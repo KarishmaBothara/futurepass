@@ -1,0 +1,11 @@
+{
+  "name": "@futureverse/react-sdk",
+  "version": "0.0.1-pre.53",
+  "sideEffects": false,
+  "type": "module",
+  "dependencies": {
+    "@apollo/client": "^3.7.11",
+    "siwe": "^1.1.6"
+  },
+  "peerDependencies": {}
+}

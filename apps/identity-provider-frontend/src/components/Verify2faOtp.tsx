@@ -1,0 +1,281 @@
+import * as React from 'react'
+import { keyframes, styled } from '../styles'
+import { Button, FutureverseLogo, Icon } from '.'
+
+export const CODE_MAX_LENGTH = 6
+
+type Props = {
+  otp: string[]
+  phoneNumber: string
+  otpValidationError: string | null
+  retryRemainingTime: number
+  isOtpSentBtnDisabled: boolean
+  areMaxAttemptsReached: boolean
+  onVerifyCode: () => void
+  sendNewCode: () => void
+  setOtp: React.Dispatch<React.SetStateAction<string[]>>
+  onCancel: () => void
+}
+
+const Verify2faOtp = ({
+  phoneNumber,
+  otp,
+  otpValidationError = null,
+  retryRemainingTime,
+  isOtpSentBtnDisabled,
+  areMaxAttemptsReached,
+  onVerifyCode,
+  sendNewCode,
+  setOtp,
+  onCancel,
+}: Props): JSX.Element => {
+  const isButtonDisabled = React.useMemo(() => {
+    return (
+      otp.filter(x => x.trim() !== '').length < CODE_MAX_LENGTH ||
+      areMaxAttemptsReached
+    )
+  }, [otp, areMaxAttemptsReached])
+
+  const onChange = React.useCallback(
+    (idx: number) => (event: React.ChangeEvent<HTMLInputElement>) => {
+      const value = event.target.value.trim()
+      if (!/^\d+$/.test(value) && value !== '') {
+        return
+      }
+
+      const newCode = [...otp]
+      newCode[idx] = value.slice(-1)
+      setOtp(newCode)
+
+      if (value.length === CODE_MAX_LENGTH) {
+        setOtp(value.split(''))
+      }
+
+      if (value !== '') {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that nextElementSibling exists and it is a html input element
+        ;(event.target.nextElementSibling as HTMLInputElement | null)?.focus()
+      }
+    },
+    [otp, setOtp]
+  )
+
+  const onKeyDown = React.useCallback(
+    (idx: number) => (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === 'Backspace' && !event.currentTarget.value) {
+        const newCode = [...otp]
+        newCode[idx - 1] = ''
+        setOtp(newCode)
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that previousElementSibling exists and it is a html input element
+        const previousInput = event.currentTarget
+          .previousElementSibling as HTMLInputElement | null
+        previousInput?.focus()
+      }
+
+      const keyCode = event.keyCode || event.which
+
+      // Allow backspace, delete, left arrow, right arrow, tab
+      if (
+        keyCode === 8 ||
+        keyCode === 46 ||
+        keyCode === 37 ||
+        keyCode === 39 ||
+        keyCode === 9
+      ) {
+        return
+      }
+
+      const inputChar = String.fromCharCode(keyCode)
+
+      // Check if the input character is a number from 0 to 9
+      if (/^\d$/.test(inputChar)) {
+        return
+      }
+
+      // Prevent the default action (input of the character)
+      event.preventDefault()
+    },
+    [otp, setOtp]
+  )
+
+  return (
+    <StyledContainer>
+      <h1>SMS verification required</h1>
+      <p>
+        Enter the 6 digit code sent to {phoneNumber} to continue creating your
+        FuturePass.
+      </p>
+
+      <div>
+        <StyledDigitInputContainer>
+          {Array.from({ length: CODE_MAX_LENGTH }).map((_, index) => (
+            <OneDigitInput
+              key={index}
+              value={otp[index]?.toString()}
+              type="number"
+              onChange={onChange(index)}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              isInvalidCode={otpValidationError != null}
+              onKeyDown={onKeyDown(index)}
+            />
+          ))}
+        </StyledDigitInputContainer>
+
+        <StyledErrorMessageContainer isInvalidCode={otpValidationError != null}>
+          <Icon icon="Info" size={12} />
+          <p>{otpValidationError}</p>
+        </StyledErrorMessageContainer>
+      </div>
+
+      {!areMaxAttemptsReached && (
+        <StyledResendButtonContainer>
+          <p>Did not receive a code ?</p>
+          <button onClick={sendNewCode} disabled={isOtpSentBtnDisabled}>
+            {retryRemainingTime > 0
+              ? `Resend code in ${retryRemainingTime} seconds`
+              : `Resend`}
+          </button>{' '}
+        </StyledResendButtonContainer>
+      )}
+
+      <StyledInputButtonContainer>
+        <Button
+          buttonType="textPrimary"
+          text="Back"
+          onClick={
+            areMaxAttemptsReached ? () => window.history.back() : onCancel
+          }
+        />
+        <Button
+          buttonType="roundPrimary"
+          text="Next"
+          onClick={onVerifyCode}
+          disabled={isButtonDisabled}
+        />
+      </StyledInputButtonContainer>
+      <FutureverseLogo isNoUnderline />
+    </StyledContainer>
+  )
+}
+
+const StyledContainer = styled('div', {
+  flexDirection: 'column',
+  flexContainerJustifyAlign: 'center',
+  fontFamily: '$ObjektivMk1Thin',
+  gap: '$extraLarge',
+
+  '& > h1': {
+    fontSize: '$fontExtraLarge',
+    lineHeight: 1.2,
+
+    '@sm': {
+      fontSize: '$fontLarge',
+    },
+  },
+
+  '& > p': {
+    color: '$colorTertiary',
+    lineHeight: 1.48,
+    maxWidth: '450px',
+    textAlign: 'center',
+  },
+})
+
+const OneDigitInput = styled('input', {
+  width: '48px',
+  height: '48px',
+  padding: '12px',
+  border: '1px solid $colorPrimary',
+  fontSize: '$fontMedium',
+  textAlign: 'center',
+  borderRadius: '2px',
+
+  variants: {
+    isInvalidCode: {
+      true: {
+        background: '$grey800',
+      },
+    },
+  },
+
+  '@sm': {
+    width: '42px',
+  },
+
+  '&::-webkit-outer-spin-button': {
+    '-webkit-appearance': 'none',
+    margin: '0',
+  },
+  '&::-webkit-inner-spin-button': {
+    '-webkit-appearance': 'none',
+    margin: '0',
+  },
+  '&[type="number"]': {
+    '-moz-appearance': 'textfield',
+  },
+})
+
+const StyledErrorMessageContainer = styled('div', {
+  flexContainerJustifyAlign: 'center',
+  flexDirection: 'row',
+  marginTop: '$normal',
+  fontSize: '$fontExtraSmall',
+  gap: '$extraSmall',
+  lineHeight: 1.48,
+  variants: {
+    isInvalidCode: {
+      true: {
+        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- css only
+        animation: `${keyframes({
+          '0%': { transform: 'translateY(18px)', opacity: 0 },
+          '100%': { transform: 'translateY(0)', opacity: 1 },
+        })} 0.5s ease`,
+      },
+      false: {
+        display: 'none',
+      },
+    },
+  },
+})
+
+const StyledDigitInputContainer = styled('div', {
+  display: 'flex',
+  gap: '10px',
+  '@sm': {
+    gap: '8px',
+  },
+  justifyContent: 'center',
+})
+
+const StyledResendButtonContainer = styled('div', {
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'flex-start',
+  alignItems: 'flex-start',
+  gap: '10px',
+  '@sm': {
+    gap: '8px',
+  },
+  color: '$colorTertiary',
+  width: '100%',
+
+  '& > button ': {
+    fontFamily: '$ObjektivMk1Medium',
+  },
+})
+
+const StyledInputButtonContainer = styled('div', {
+  display: 'flex',
+  alignItems: 'center',
+  flexDirection: 'row',
+  paddingInline: '$extraLarge',
+  gap: '$extraLarge',
+
+  '@sm': {
+    width: '100%',
+    paddingInline: 'unset',
+    flexDirection: 'column-reverse',
+  },
+})
+
+export default Verify2faOtp

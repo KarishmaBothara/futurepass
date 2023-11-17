@@ -1,0 +1,30 @@
+terraform {
+  required_version = "~> 1.3.4"
+
+  backend "s3" {
+    bucket         = "futureverse-terraform-identity-dev"
+    dynamodb_table = "terraform-locks-dev"
+    key            = "identity-monorepo"
+    region         = "us-west-2"
+    encrypt        = true
+    acl            = "bucket-owner-full-control"
+  }
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 4.0"
+    }
+  }
+}
+
+provider "aws" {
+  region              = "us-west-2"
+  allowed_account_ids = ["267797773052"]
+  default_tags {
+    tags = {
+      CostCenter = "futureverse-identity-oidc"
+    }
+  }
+}
+

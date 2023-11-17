@@ -1,0 +1,162 @@
+import { createStitches } from '@stitches/react'
+import type * as Stitches from '@stitches/react'
+
+export const {
+  styled,
+  css,
+  globalCss,
+  keyframes,
+  getCssText,
+  theme,
+  createTheme,
+  config,
+} = createStitches({
+  theme: {
+    colors: {
+      colorBrand: '#000000',
+      colorPrimary: '#ffffff',
+      colorSecondary: '#999999',
+      colorTertiary: '#767676',
+      colorQuaternary: '#4b4b4b',
+      transparent: 'transparent',
+
+      // -- System Colours --
+      // grey025: '#F6F6F6',
+      // grey050: '#ECECEC',
+      // grey085: '#D9D9D9',
+      // grey100: '#DADADA',
+      // grey200: '#B4B4B4',
+      // grey300: '#8F8F8F',
+      // grey400: '#696969',
+      // grey500: '#444444',
+      // grey600: '#3A3A3A',
+      // grey700: '#303030',
+      grey800: '#262626',
+      // grey900: '#1C1C1C',
+      // grey950: '#121212',
+
+      // error050: '#F9E9E9',
+      // error100: '#F4D4D4',
+      // error200: '#E8A9A9',
+      // error300: '#DD7E7E',
+      // error400: '#D15353',
+      // error500: '#C62828',
+      // error600: '#B32424',
+      // error700: '#8B1C1C',
+      // error800: '#631414',
+      // error900: '#3C0C0C',
+
+      // warning050: '#FEF4E8',
+      // warning100: '#FDE9D2',
+      // warning200: '#FCD2A5',
+      // warning300: '#FABC78',
+      // warning400: '#F9A54B',
+      // warning500: '#F78F1E',
+      // warning600: '#DF811B',
+      // warning700: '#AD6415',
+      // warning800: '#7B470F',
+      // warning900: '#4B2B09',
+
+      // success050: '#ECF5EC',
+      // success100: '#D9ECDA',
+      // success200: '#B4D9B5',
+      // success300: '#8EC691',
+      // success400: '#69B36C',
+      // success500: '#43A047',
+      // success550: '#00AD95',
+      // success600: '#3C9040',
+      // success700: '#2F7032',
+      // success800: '#215023',
+      // success900: '#143015',
+
+      // utility050: '#E8F1FA',
+      // utility100: '#D1E4F6',
+      // utility200: '#A3C8ED',
+      // utility300: '#75ADE4',
+      // utility400: '#4791DB',
+      // utility500: '#1976D2',
+      // utility600: '#176ABD',
+      // utility700: '#125393',
+      // utility800: '#0C3B69',
+      // utility900: '#08243F',
+
+      // annotation050: '#F6E5F3',
+      // annotation100: '#EDCCE8',
+      // annotation200: '#DB99D1',
+      // annotation300: '#CA66B9',
+      // annotation400: '#B833A2',
+      // annotation500: '#A6008B',
+      // annotation600: '#96007D',
+      // annotation700: '#750062',
+      // annotation800: '#530045',
+      // annotation900: '#32002A',
+
+      // -- External Brand Colours --
+      // ethereumBlue: '#627EEA',
+      // socialMediaIconBg: '#999999',
+
+      // -- Brand Colours --
+      // brandPrimary050: '#FEEEEA',
+      // brandPrimary100: '#FCDED4',
+      // brandPrimary200: '#F9BDA9',
+      // brandPrimary300: '#F79C7F',
+      // brandPrimary400: '#F47B54',
+      // brandPrimary500: '#F15A29',
+      // brandPrimary500Translucent: 'rgba(241, 90, 41, 0.5)',
+      // brandPrimary600: '#D95125',
+      // brandPrimary700: '#A93F1D',
+      // brandPrimary800: '#792D14',
+      // brandPrimary900: '#481B0C',
+      // brandPrimary950: '#301208',
+
+      // brandSecondary050: '#F2ECF0',
+      // brandSecondary100: '#E5D9E2',
+      // brandSecondary200: '#CAB3C5',
+      // brandSecondary300: '#B08CA8',
+      // brandSecondary400: '#95668B',
+      // brandSecondary500: '#7B406E',
+      // brandSecondary600: '#703B66',
+      // brandSecondary700: '#5A3256',
+      // brandSecondary800: '#442946',
+      // brandSecondary900: '#2E2037',
+    },
+    fonts: {
+      ObjektivMk1Thin: 'ObjektivMk1Thin',
+      ObjektivMk1Medium: 'ObjektivMk1Medium',
+      ObjektivMk1XBold: 'ObjektivMk1XBold',
+    },
+    fontSizes: {
+      fontExtraSmall: '12px',
+      fontSmall: '14px',
+      fontMedium: '16px',
+      fontLarge: '30px',
+      fontExtraLarge: '36px',
+    },
+    space: {
+      extraLarge: '32px',
+      large: '20px',
+      medium: '18px',
+      normal: '16px',
+      small: '12px',
+      extraSmall: '8px',
+    },
+  },
+  media: {
+    sm: '(max-width: 640px)',
+    md: '(max-width: 768px)',
+    lg: '(max-width: 1280px)',
+    xl: '(min-width: 1281px)',
+  },
+
+  utils: {
+    flexContainerJustifyAlign: (
+      value: Stitches.PropertyValue<'justifyContent'>
+    ) => ({
+      display: 'flex',
+      justifyContent: value,
+      alignItems: value,
+    }),
+  },
+})
+
+export type CSS = Stitches.CSS<typeof config>

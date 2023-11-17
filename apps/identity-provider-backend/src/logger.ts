@@ -1,0 +1,297 @@
+import * as t from '@sylo/io-ts'
+import pino from 'pino'
+import 'pino-pretty'
+import * as CO from './common'
+import * as C from './serverConfig'
+
+/**
+ *
+ * Identity provider loggin code system
+ *
+ * The code system helps us quickly check the log and identify the issue
+ *
+ * Length   : 8
+ * Format   : (L|R)ABCDEFG
+ *
+ * Explain  :
+ *  L|R|S   : Indicate what is the code used for, it must be either L or R but cannot both
+ *      L   : The code is for logging purpose only
+ *      R   : The code is for api response only
+ *      S   : The code is for metering and the log is streamed to AWS OpenSearch
+ *
+ *  AB      : Digital value pissibaly from 02 to 99. ( 01 is reserved )
+ *            It defines the main categories which are pre-defined including SECURITY, PERFORMANCE and FUNCTIONALITY
+ *
+ *  CD      : Digital value pissibaly from 01 to 99.
+ *            It defines the sub-categories which are pre-defined according to the notion doc
+ *            https://www.notion.so/futureverse/FuturePass-OIDC-Tech-Debt-Design-Doc-6a3c34ec725d40d0b561ad732bd8319b?pvs=4#a9399f6ccebe4964b2960a15801bd3ba
+ *
+ *  EFG     : Digital value pissibaly from 001 to 999.
+ *            It defines the sepcific event under a certain sub-category
+ */
+
+const GENERAL_LOG_CODE = 1000000
+
+type CodeType = 'Log' | 'Respose' | 'Streaming'
+
+enum MainCategory {
+  SECURITY = '20',
+  PERFORMANCE = '30',
+  FUNCTIONALITY = '40',
+}
+
+enum SecuritySubCategory {
+  AUTHENTICATION = '01',
+  AUTHORIZATION = '02',
+  LOGIN = '03',
+  LOGOUT = '04',
+  ACCESS_CONTROL = '05',
+  DATA_SENSITIVITY = '06',
+}
+
+enum PerformanceSubCategory {
+  RESPONSE = '01',
+  ERROR = '02',
+}
+
+enum FunctionalitySubCategory {
+  REGISTER = '01',
+  WALLET = '02',
+  DEVICE = '03',
+  API = '04',
+  INTERNAL = '05', // this is not in the doc but can be used for utils, codec, ......
+}
+
+const categoryMap: { [key in MainCategory]?: string[] } = {
+  [MainCategory.SECURITY]: Object.values(SecuritySubCategory),
+  [MainCategory.PERFORMANCE]: Object.values(PerformanceSubCategory),
+  [MainCategory.FUNCTIONALITY]: Object.values(FunctionalitySubCategory),
+}
+
+// TODO: create an api to easily search the code ?
+const CodeDescriptions: Record<string, string> = {
+  2001001: 'Successful authentications',
+  2001002: 'Failed authentication',
+  2001003: 'Multi-factor authentication was used',
+
+  2001101: 'Failed to validate hCaptcha',
+  2001102: 'Failed to validate hCaptcha multiple times',
+
+  2003001: 'Successfully login',
+  2003200: 'Failed to login ( unknown internal server error )',
+  2003201: 'Failed to login ( invalid login details )',
+  2003202: 'Failed to login ( failed to accept T&C )',
+  2003230: 'Failed to login ( with Google )',
+  2003231: 'Failed to login ( with Google Callback )',
+  2003240: 'Failed to login ( with Email sending otp )',
+  2003241: 'Failed to login ( with Email Callback verifying otp )',
+
+  2004001: 'Failed to logout',
+
+  2005001: 'No ip address found',
+  2005002: 'Client IP is blacklisted',
+  2005003: 'Client IP is ratelimited',
+
+  2005101: 'Failed to verify SIWE message',
+
+  4004101: 'Invalid Account Linker (linked-futurepass) api response',
+  4004102: 'Invalid Account Linker (linked-eoa) api response',
+  4004103: 'Failed to send otp with twilio service',
+  4004104: 'Failed to verify the otp with twilio service',
+
+  4004700: 'Failed to decode the API response',
+  4004800: 'Failed to redirect to identiy privider frontend request to backend',
+
+  4005001: 'Failed to decode the data',
+  4005003: 'Failed to generate nonce for siwe',
+  4005004: 'Failed to verify nonce for siwe',
+
+  4005101: 'Failed to get interaction',
+  4005102: 'Bad interaction',
+
+  4005888: 'Invalid error code used',
+  4005999: 'Unknown system error',
+
+  // ... (Other code descriptions)
+}
+
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class -- we might extend this class later
+export class CodeSystem {
+  private static getVerifyEventCode = (eventCode: string): number => {
+    if (eventCode === GENERAL_LOG_CODE.toString()) {
+      return GENERAL_LOG_CODE
+    }
+
+    const main = eventCode.slice(0, 2)
+    const sub = eventCode.slice(2, 4)
+    const event = eventCode.slice(4, 7)
+
+    if (
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe here since the code is fully controlled
+      !!categoryMap[main as MainCategory]?.includes(sub) &&
+      /^[0-9]{3}$/.test(event)
+    ) {
+      return parseInt(eventCode)
+    }
+
+    identityProviderBackendLogger.error(
+      `Invalid event code used: ${eventCode}`,
+      4005888
+    )
+    return GENERAL_LOG_CODE
+  }
+
+  static getCode(eventCode: number, codeType: CodeType): string {
+    return `${codeType.charAt(0)}${CodeSystem.getVerifyEventCode(
+      eventCode.toString()
+    )}`
+  }
+
+  static getDescription(codeWithPrefix: string): string | undefined {
+    // Remove the prefix (L or R) to look up the description
+    const code = codeWithPrefix.substring(1)
+    return CodeDescriptions[code]
+  }
+}
+
+const LogData = t.type({
+  serviceName: t.string,
+  appName: t.string,
+  methodName: t.string,
+  code: t.union([t.undefined, t.string]),
+  msg: t.string,
+  params: t.union([t.undefined, t.JsonArray]),
+})
+
+type LogData = t.TypeOf<typeof LogData>
+
+const LogDataInputOptions = t.type({
+  serviceName: t.optional(t.string),
+  appName: t.optional(t.string),
+  methodName: t.optional(t.string),
+  code: t.optional(t.number),
+  params: t.optional(t.JsonArray),
+})
+
+type LogDataInputOptions = t.TypeOf<typeof LogDataInputOptions>
+
+const loggerLevel = C.config.loggerLevel
+class IdentityProviderBackendLogger {
+  private static instance: IdentityProviderBackendLogger | null = null
+
+  private constructor() {
+    // No need to do anything
+  }
+
+  public static getInstance(): IdentityProviderBackendLogger {
+    if (!IdentityProviderBackendLogger.instance) {
+      IdentityProviderBackendLogger.instance =
+        new IdentityProviderBackendLogger()
+    }
+    return IdentityProviderBackendLogger.instance
+  }
+
+  private logger = pino({
+    level: loggerLevel,
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        colorize: C.config.isDevelopment ? true : false,
+        translateTime: true,
+        ignore: 'pid,hostname,serviceName,appName,methodName,code,params',
+        messageFormat: (() => {
+          switch (loggerLevel) {
+            case 'debug':
+              return '[srv={serviceName}][app={appName}][method={methodName}][code={code}]:{msg}:[params={params}]'
+              break
+
+            case 'info':
+            default:
+              return '[method={methodName}][code={code}]:{msg}'
+              break
+          }
+        })(),
+      },
+    },
+  })
+
+  public debug(message: string, logDataInputOption?: unknown) {
+    // use this when you want to debug the code
+    this.logger.debug(this.createLogData(message, logDataInputOption))
+  }
+
+  public info(message: string, logDataInputOption?: unknown) {
+    // use this when you want to metering somthing
+    this.logger.info(this.createLogData(message, logDataInputOption))
+  }
+
+  public warn(message: string, logDataInputOption?: unknown) {
+    // use this when something unexpected happens but not fail the service
+    // e.g. decoding the api response
+    this.logger.warn(this.createLogData(message, logDataInputOption))
+  }
+
+  public stream(message: string, code: number) {
+    // use this when you want to metering somthing
+    this.logger.info(this.createStreamData(message, code))
+  }
+
+  public error(
+    message: string,
+    errorCode: number,
+    logDataInputOption?: unknown
+  ) {
+    // use this when something fails the service
+    // e.g. catched errors
+    const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
+    this.logger.error(
+      this.createLogData(
+        message,
+        logDataInput != null ? { ...logDataInput, errorCode } : { errorCode }
+      )
+    )
+
+    // all the error must be streamed
+    this.stream(message, errorCode)
+  }
+
+  public getLogger() {
+    return this.logger
+  }
+
+  private createLogData = (
+    message: string,
+    logDataInputOption?: unknown
+  ): LogData => {
+    const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
+
+    const parameters = CO.hush(t.JsonArray.decode(logDataInput?.params))
+    // TODO: this may not be the best place to set the default values, it totally depends on how we want to use them
+    return {
+      msg: message,
+
+      serviceName: logDataInput?.serviceName ?? 'IdentityProviderBackend',
+      appName: logDataInput?.appName ?? '',
+      methodName: logDataInput?.methodName ?? 'n/a',
+      code: CodeSystem.getCode(logDataInput?.code ?? GENERAL_LOG_CODE, 'Log'),
+      params: parameters ?? [],
+    }
+  }
+
+  private createStreamData = (message: string, code: number): LogData => {
+    // We don't want to stream all the info to AWS OpenSearch since it costs too much and it is just for metering
+    // We care about the code and message only here but can be exrtended later
+    return {
+      msg: message,
+
+      serviceName: 'IdentityProviderBackend',
+      appName: '',
+      methodName: '',
+      code: CodeSystem.getCode(code, 'Streaming'),
+      params: [],
+    }
+  }
+}
+
+export const identityProviderBackendLogger =
+  IdentityProviderBackendLogger.getInstance()

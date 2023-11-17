@@ -1,0 +1,188 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-start: 32px;
+}
+
+.header {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 16px;
+  padding-inline: 40px;
+}
+
+.contents {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 32px;
+  margin-block-start: 16px;
+  gap: 32px;
+  max-width: 500px;
+  height: 100%;
+  min-height: 90vh;
+  overflow: hidden;
+  order: 0;
+  flex-grow: 0;
+}
+
+.mediumSpacedColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+}
+
+.tabContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 32px;
+}
+
+.tabGroup {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-evenly;
+  border-bottom: 1px solid #e7e7e7;
+}
+
+.tab {
+  display: flex;
+  text-align: center;
+  justify-content: center;
+  padding-block-end: 15px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.transferToBox {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #e7e7e7;
+  border-radius: 4px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.valueDataDetails {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e7e7e7;
+  border-radius: 4px;
+  padding: 16px;
+  box-sizing: border-box;
+  gap: 16px;
+}
+
+.valueDetailsFee {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 2px;
+  align-items: center;
+}
+
+.copyData {
+  display: flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.verified {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 16px;
+}
+
+.parameters {
+  background-color: #f3f3f3;
+  padding: 8px;
+}
+
+.codeWrap {
+  overflow: scroll;
+  max-height: 100px;
+  margin-block-start: 4px;
+}
+
+.code {
+  color: #767676;
+  font-size: 12px;
+  margin: 0;
+}
+
+.urlBox {
+  width: 100%;
+  background-color: #f3f3f3;
+  padding: 4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 2px;
+}
+
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0px;
+  gap: 8px;
+  width: 100%;
+}
+
+.button {
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.loadingContainer {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.valueContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dataItemContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fixedHeightContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height: 200px;
+}

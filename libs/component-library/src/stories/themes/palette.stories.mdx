@@ -1,0 +1,86 @@
+import { Meta, ColorPalette, ColorItem } from '@storybook/addon-docs'
+import { themes, ThemeProvider, convert, ensure } from '@storybook/theming'
+import { createPalette } from '../../styles/theme/colors'
+
+<Meta title="Themes/PaletteColors" />
+
+# Palette colors
+
+The palette is exposed using the theme inside a styled component, for instance:
+
+```
+import { css, styled } from '@mui/material'
+
+const StyledDiv = styled('div')(
+  ({ theme }) => css`
+    background-color: ${theme.palette.primary.main};
+  `,
+)
+```
+
+<h2>Dark theme</h2>
+<div style={{ background: '#202020', padding: '20px' }}>
+  <ThemeProvider theme={ensure(themes.dark)}>
+    <ColorPalette>
+      {Object.entries(createPalette('dark')).map(([k, v]) => {
+        if (
+          typeof v === 'string' &&
+          (v.match(/^#/) || v.match(/^rgb/) || k.match(/color/i))
+        ) {
+          return <ColorItem key={k} title={k} colors={{ [k]: v }} />
+        } else if (typeof v === 'object' && k !== 'gradients') {
+          return (
+            <ColorItem
+              key={k}
+              title={k}
+              colors={Object.entries(v).reduce(
+                (acc, [key, value]) =>
+                  typeof value === 'string' &&
+                  (value.match(/^#/) ||
+                    value.match(/^rgb/) ||
+                    key.match(/color/i))
+                    ? { ...acc, [key]: value }
+                    : acc,
+                {}
+              )}
+            />
+          )
+        }
+        return null
+      })}
+    </ColorPalette>
+  </ThemeProvider>
+</div>
+<h2>Light theme</h2>
+<div style={{ background: '#FFF', padding: '20px' }}>
+  <ThemeProvider theme={ensure(themes.light)}>
+    <ColorPalette>
+      {Object.entries(createPalette('light')).map(([k, v]) => {
+        if (
+          typeof v === 'string' &&
+          (v.match(/^#/) || v.match(/^rgb/) || k.match(/color/i))
+        ) {
+          return <ColorItem key={k} title={k} colors={{ [k]: v }} />
+        } else if (typeof v === 'object' && k !== 'gradients') {
+          return (
+            <ColorItem
+              key={k}
+              title={k}
+              colors={Object.entries(v).reduce(
+                (acc, [key, value]) =>
+                  typeof value === 'string' &&
+                  (value.match(/^#/) ||
+                    value.match(/^rgb/) ||
+                    key.match(/color/i))
+                    ? { ...acc, [key]: value }
+                    : acc,
+                {}
+              )}
+            />
+          )
+        }
+        return null
+      })}
+    </ColorPalette>
+  </ThemeProvider>
+</div>

@@ -1,0 +1,10 @@
+{
+  "name": "@futureverse/component-library",
+  "version": "0.1.1-pre.20",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "dependencies": {
+    "@emotion/react": "~11.10.5",
+    "@emotion/styled": "~11.10.5"
+  }
+}

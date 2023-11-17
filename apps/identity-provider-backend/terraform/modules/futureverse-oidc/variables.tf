@@ -1,0 +1,171 @@
+variable "image_tag" {
+  type        = string
+  description = "tag of the image to deploy"
+}
+
+variable "repository_id" {
+  type        = string
+  description = "id of the repository to deploy"
+}
+
+variable "zone_name" {
+  type        = string
+  description = "Route53 zone name to use for the oidc server"
+}
+
+variable "domain_name" {
+  type        = string
+  description = "Route53 domain name to use for the oidc server"
+}
+
+variable "captcha_domain_name" {
+  type        = string
+  description = "Route53 domain name with subdomain removed, it is used for captcha checking"
+}
+
+variable "sendgrid_from_email" {
+  type        = string
+  description = "value to use for the sendgrid from email"
+}
+
+variable "sendgrid_template_id" {
+  type = string
+}
+
+variable "foundation_api_base_url" {
+  type = string
+}
+
+variable "eth_chain_name" {
+  type = string
+}
+
+variable "eth_chain_url" {
+  type = string
+}
+
+variable "eth_chain_id" {
+  type = string
+}
+
+variable "identity_contract" {
+  type = string
+}
+
+variable "google_client_id" {
+  type = string
+}
+
+# Uncomment when IG is required. TAG:IG_SUPPORT
+# variable "instagram_client_id" {
+#   type = string
+# }
+
+variable "oidc_hostname" {
+  type = string
+}
+
+variable "signer_client_id" {
+  type = string
+}
+
+variable "signer_hostname" {
+  type = string
+}
+
+variable "signer_redirect_uri" {
+  type = string
+}
+
+variable "demo_client_id" {
+  type = string
+}
+
+variable "demo_redirect_uri" {
+  type = string
+}
+
+variable "dashboard_hostname" {
+  type = string
+}
+
+variable "dashboard_client_id" {
+  type = string
+}
+
+variable "dashboard_redirect_uri" {
+  type = string
+}
+
+variable "sacrifice_seekers_contract" {
+  type = string
+}
+
+variable "assets_api_endpoint" {
+  type = string
+}
+
+variable "eth_json_rpc_url" {
+  type = string
+}
+
+variable "allow_wildcards" {
+  type    = bool
+  default = false
+}
+
+variable "tnl_character_contract" {
+  type = string
+}
+
+variable "graphql_endpoint" {
+  type = string
+}
+
+variable "active_challenge" {
+  type = string
+}
+
+variable "futurescore_api_gateway_base_url" {
+  type = string
+}
+
+variable "futurescore_offchain_challenge_id" {
+  type = string
+}
+
+variable "delegated_account_indexer_api_base_url" {
+  type = string
+}
+
+variable "evm_chain_id" {
+  type = string
+}
+
+variable "captcha_ip_rate_limit_threshold" {
+  type = string
+}
+
+variable "captcha_ip_rate_limit_duration" {
+  type = string
+}
+
+variable "twilio_sms_verification_service_id" {
+  type = string
+}
+
+variable "trn_rpc_url_websocket" {
+  type = string
+}
+
+variable "account_linker_api" {
+  type = string
+}
+
+variable "asset_registry_quest_event_endpoint" {
+  type = string
+}
+
+variable "logger_level" {
+  type = string
+}
