@@ -1,6 +1,6 @@
 {
-  "name": "@futureverse/react-sdk",
-  "version": "0.0.1-pre.53",
+  "name": "@futureverse/react",
+  "version": "0.1.2",
   "sideEffects": false,
   "type": "module",
   "dependencies": {

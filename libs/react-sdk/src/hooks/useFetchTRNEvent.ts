@@ -126,7 +126,7 @@ export function useFetchTRNEvent(): {
           retries: 5,
           minTimeout: 5000,
           randomize: false,
-        } as asyncRetry.Options
+        }
       );
 
       if (trnEvent == null) {

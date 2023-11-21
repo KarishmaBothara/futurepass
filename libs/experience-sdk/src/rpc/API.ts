@@ -1,5 +1,6 @@
 import * as t from '@sylo/io-ts';
 import { TransactionRequest } from './common';
+
 export { TransactionRequest };
 
 const SharedAPI = {

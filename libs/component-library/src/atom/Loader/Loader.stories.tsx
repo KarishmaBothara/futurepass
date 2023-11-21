@@ -1,5 +1,5 @@
-import { ComponentStory } from '@storybook/react';
-import Loader from './Loader';
+import { ComponentStory } from '@storybook/react'
+import Loader from './Loader'
 
 export default {
   title: 'Animation/Loader',
@@ -7,10 +7,10 @@ export default {
   parameters: {
     backgrounds: { default: '#262626' },
   },
-};
+}
 
-const Template: ComponentStory<typeof Loader> = (commonArgs) => {
-  return <Loader {...commonArgs} />;
-};
+const Template: ComponentStory<typeof Loader> = commonArgs => {
+  return <Loader {...commonArgs} />
+}
 
-export const Display = Template.bind({});
+export const Display = Template.bind({})

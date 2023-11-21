@@ -1,11 +1,11 @@
-import { Box, MenuItem } from '@mui/material';
-import { ComponentStory } from '@storybook/react';
-import Select from './Select';
+import { Box, MenuItem } from '@mui/material'
+import { ComponentStory } from '@storybook/react'
+import Select from './Select'
 
 const argTypes = {
   title: 'Input/Select',
   component: Select,
-};
+}
 
 const selectItems = [
   <MenuItem value="first" key={1}>
@@ -14,21 +14,21 @@ const selectItems = [
   <MenuItem value="second" key={2}>
     Second Item
   </MenuItem>,
-];
+]
 
-export default argTypes;
+export default argTypes
 
-const Template: ComponentStory<typeof Select> = (args) => {
+const Template: ComponentStory<typeof Select> = args => {
   return (
     <Box width="200px">
       <Select {...args} />
     </Box>
-  );
-};
+  )
+}
 
-export const Default = Template.bind({});
+export const Default = Template.bind({})
 Default.args = {
   value: 'second',
   children: selectItems,
   variant: 'standard',
-};
+}

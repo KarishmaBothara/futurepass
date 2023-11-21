@@ -1,4 +1,4 @@
-import { Alert, AlertColor, Snackbar, SnackbarProps } from '@mui/material';
+import { Alert, AlertColor, Snackbar, SnackbarProps } from '@mui/material'
 import {
   createContext,
   FC,
@@ -6,35 +6,35 @@ import {
   useCallback,
   useContext,
   useState,
-} from 'react';
-import { IconFont } from '../atom/IconFont/IconFont';
+} from 'react'
+import { IconFont } from '../atom/IconFont/IconFont'
 
 type GlobalSnackAlert = {
-  isOpen: boolean;
+  isOpen: boolean
   openAlert: (
     message: string | React.ReactNode,
     type?: AlertColor,
     config?: SnackbarProps
-  ) => void;
-  closeAlert: () => void;
-};
+  ) => void
+  closeAlert: () => void
+}
 
-const GlobalSnackAlertContext = createContext<GlobalSnackAlert | null>(null);
+const GlobalSnackAlertContext = createContext<GlobalSnackAlert | null>(null)
 
 const GlobalSnackAlertProvider: FC<PropsWithChildren> = ({ children }) => {
-  const [type, setType] = useState<AlertColor>('success');
-  const [openAlert, setOpenAlert] = useState(false);
+  const [type, setType] = useState<AlertColor>('success')
+  const [openAlert, setOpenAlert] = useState(false)
   const [snackBarConfig, setSnackBarConfig] = useState<SnackbarProps>({
     anchorOrigin: {
       horizontal: 'right',
       vertical: 'top',
     },
-  });
-  const [alertMessage, setAlertMessage] = useState<string | React.ReactNode>();
+  })
+  const [alertMessage, setAlertMessage] = useState<string | React.ReactNode>()
 
   const handleClose = useCallback(() => {
-    setOpenAlert(false);
-  }, []);
+    setOpenAlert(false)
+  }, [])
 
   const handleOpen = useCallback(
     (
@@ -42,18 +42,18 @@ const GlobalSnackAlertProvider: FC<PropsWithChildren> = ({ children }) => {
       type: AlertColor = 'success',
       config?: SnackbarProps
     ) => {
-      setOpenAlert(true);
-      setAlertMessage(message);
-      setType(type);
+      setOpenAlert(true)
+      setAlertMessage(message)
+      setType(type)
       if (config) {
-        setSnackBarConfig((prevConfig) => ({
+        setSnackBarConfig(prevConfig => ({
           ...prevConfig,
           ...config,
-        }));
+        }))
       }
     },
     []
-  );
+  )
 
   return (
     <GlobalSnackAlertContext.Provider
@@ -87,16 +87,16 @@ const GlobalSnackAlertProvider: FC<PropsWithChildren> = ({ children }) => {
         </Alert>
       </Snackbar>
     </GlobalSnackAlertContext.Provider>
-  );
-};
+  )
+}
 
 export const useSnackAlert = () => {
-  const value = useContext(GlobalSnackAlertContext);
+  const value = useContext(GlobalSnackAlertContext)
   if (value == null) {
-    throw new Error(`Must be used inside GlobalSnackAlertProvider`);
+    throw new Error(`Must be used inside GlobalSnackAlertProvider`)
   }
 
-  return value;
-};
+  return value
+}
 
-export default GlobalSnackAlertProvider;
+export default GlobalSnackAlertProvider

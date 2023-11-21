@@ -1,14 +1,14 @@
-import { Box, css, Link, styled, BoxProps } from '@mui/material';
-import { Variant } from '@mui/material/styles/createTypography';
-import { IconFont } from '../../atom/IconFont/IconFont';
-import { Typography } from '../../atom/Typography/Typography';
+import { Box, css, Link, styled, BoxProps } from '@mui/material'
+import { Variant } from '@mui/material/styles/createTypography'
+import { IconFont } from '../../atom/IconFont/IconFont'
+import { Typography } from '../../atom/Typography/Typography'
 
 type Props = {
-  text: string;
-  variant: Variant;
-  hasIcon?: boolean;
-  onClick?: () => void;
-};
+  text: string
+  variant: Variant
+  hasIcon?: boolean
+  onClick?: () => void
+}
 
 const StyledContainer = styled(Box)(
   ({ theme }) => css`
@@ -16,12 +16,12 @@ const StyledContainer = styled(Box)(
       color: ${theme.palette.text.secondary};
     }
   `
-);
+)
 
 const StyledIconFont = styled(IconFont)`
   pointer: cursor;
   transition: color 0.3s ease-in-out;
-`;
+`
 
 export const LinkIconText = ({
   variant,
@@ -90,7 +90,7 @@ export const LinkIconText = ({
         </Link>
       </Box>
     </StyledContainer>
-  );
-};
+  )
+}
 
-export default LinkIconText;
+export default LinkIconText

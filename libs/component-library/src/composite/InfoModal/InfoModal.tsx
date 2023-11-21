@@ -1,4 +1,5 @@
 import { Box, Divider, Typography, styled } from '@mui/material'
+import React from 'react'
 import Button from '../../atom/Button/Button'
 import IconFont, { IconFontName } from '../../atom/IconFont/IconFont'
 
@@ -19,6 +20,22 @@ const InfoModal = ({
   onCancel,
   onClick,
 }: Props): JSX.Element => {
+  const handleOnClick = React.useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      onClick?.()
+    },
+    [onClick]
+  )
+
+  const handleOnCancel = React.useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation()
+      onCancel?.()
+    },
+    [onCancel]
+  )
+
   return (
     <StyledContainer>
       <StyledTopContent>
@@ -31,12 +48,12 @@ const InfoModal = ({
       <StyledMainContent>{contents}</StyledMainContent>
       <StyledButtonContent>
         {onCancel != null && (
-          <Button variant="text" onClick={onCancel}>
+          <Button variant="text" onClick={handleOnCancel}>
             Cancel
           </Button>
         )}
         {buttonTitle != null && onClick != null && (
-          <Button variant="outlined" onClick={onClick}>
+          <Button variant="outlined" onClick={handleOnClick}>
             {buttonTitle}
           </Button>
         )}

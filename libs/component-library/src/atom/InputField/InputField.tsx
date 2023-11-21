@@ -1,11 +1,11 @@
-import { TextField, TextFieldProps, IconButton } from '@mui/material';
-import * as React from 'react';
+import { TextField, TextFieldProps, IconButton } from '@mui/material'
+import * as React from 'react'
 
-import { IconFont } from '../IconFont/IconFont';
+import { IconFont } from '../IconFont/IconFont'
 
 interface VisibilityIconProps {
-  visible: boolean;
-  clickHandler: () => void;
+  visible: boolean
+  clickHandler: () => void
 }
 
 const VisibilityIcon: React.FC<VisibilityIconProps> = ({
@@ -19,8 +19,8 @@ const VisibilityIcon: React.FC<VisibilityIconProps> = ({
         color="primary.main"
       />
     </IconButton>
-  );
-};
+  )
+}
 
 const preventNonNumericKeyDown = (
   event: React.KeyboardEvent<HTMLInputElement>,
@@ -32,13 +32,13 @@ const preventNonNumericKeyDown = (
     event.key === '+' ||
     (isIntegerOnly && event.key === '.')
   ) {
-    event.preventDefault();
+    event.preventDefault()
   }
-};
+}
 
 interface InputFieldProps {
-  isNumeric?: boolean;
-  integerOnly?: boolean;
+  isNumeric?: boolean
+  integerOnly?: boolean
 }
 
 export const InputField: React.FC<TextFieldProps & InputFieldProps> = ({
@@ -50,21 +50,21 @@ export const InputField: React.FC<TextFieldProps & InputFieldProps> = ({
   onKeyDown,
   ...props
 }) => {
-  const textFieldRef = React.useRef<HTMLInputElement>(null);
-  const [visible, setVisible] = React.useState(false);
+  const textFieldRef = React.useRef<HTMLInputElement>(null)
+  const [visible, setVisible] = React.useState(false)
 
   //Disable scrolling changing number inputs
   React.useEffect(() => {
-    const element = textFieldRef.current;
+    const element = textFieldRef.current
     const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-    };
-    element?.addEventListener('wheel', handleWheel);
+      e.preventDefault()
+    }
+    element?.addEventListener('wheel', handleWheel)
 
     return () => {
-      element?.removeEventListener('wheel', handleWheel);
-    };
-  }, []);
+      element?.removeEventListener('wheel', handleWheel)
+    }
+  }, [])
 
   return (
     <TextField
@@ -81,15 +81,15 @@ export const InputField: React.FC<TextFieldProps & InputFieldProps> = ({
         ),
       }}
       onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
-        onKeyDown?.(event);
+        onKeyDown?.(event)
         if (type === 'number' && isNumeric) {
-          preventNonNumericKeyDown(event, integerOnly);
+          preventNonNumericKeyDown(event, integerOnly)
         }
       }}
       {...props}
-      onWheel={(event) => event.currentTarget.blur()}
+      onWheel={event => event.currentTarget.blur()}
     />
-  );
-};
+  )
+}
 
-export default InputField;
+export default InputField

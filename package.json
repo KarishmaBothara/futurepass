@@ -6,6 +6,7 @@
     "prepare": "husky install",
     "test": "pnpm exec nx run-many --target=test",
     "commit": "cz",
+    "build:all": "pnpm exec nx run-many --target=build",
     "build:identity-provider-frontend:preview": "pnpm exec nx build identity-provider-frontend --configuration=preview",
     "build:identity-provider-frontend:staging": "pnpm exec nx build identity-provider-frontend --configuration=staging",
     "build:identity-provider-frontend:production": "pnpm exec nx run identity-provider-frontend:build --configuration=production",

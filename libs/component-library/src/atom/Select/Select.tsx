@@ -4,11 +4,11 @@ import {
   FormControl,
   FormHelperText,
   InputLabel,
-} from '@mui/material';
-import IconFont from '../IconFont/IconFont';
+} from '@mui/material'
+import IconFont from '../IconFont/IconFont'
 
 export interface SelectProps extends MuiSelectProps {
-  helperText?: string;
+  helperText?: string
 }
 
 export const Select: React.FC<SelectProps> = ({
@@ -33,7 +33,7 @@ export const Select: React.FC<SelectProps> = ({
       </MuiSelect>
       {helperText && <FormHelperText>{helperText}</FormHelperText>}
     </FormControl>
-  );
-};
+  )
+}
 
-export default Select;
+export default Select

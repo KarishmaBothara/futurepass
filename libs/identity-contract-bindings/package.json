@@ -1,6 +1,6 @@
 {
   "name": "@futureverse/identity-contract-bindings",
-  "version": "0.0.1-pre.6",
+  "version": "0.1.2",
   "type": "commonjs",
   "scripts": {
     "generate-contracts": "typechain --target ethers-v5 --out-dir src/ethContracts './abis/**/*.json'"

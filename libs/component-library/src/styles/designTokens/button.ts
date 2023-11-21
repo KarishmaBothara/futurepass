@@ -1,18 +1,18 @@
-import { Theme } from '@mui/material';
+import { Theme } from '@mui/material'
 
-import { BehaviorColors, ColorKey, getColor } from '../theme/utils';
+import { BehaviorColors, ColorKey, getColor } from '../theme/utils'
 
 type VariantStyles = {
-  [key in 'contained' | 'outlined' | 'text' | 'disabled']: BehaviorColors;
-};
+  [key in 'contained' | 'outlined' | 'text' | 'disabled']: BehaviorColors
+}
 
 export const generateButtonVariant = (
   theme: Theme,
   variant: 'contained' | 'outlined' | 'text' | 'disabled',
   color: ColorKey
 ) => {
-  const styles: VariantStyles = ButtonColors(theme);
-  const variantStyles = styles[variant];
+  const styles: VariantStyles = ButtonColors(theme)
+  const variantStyles = styles[variant]
 
   return {
     color: getColor(color, variantStyles.color),
@@ -30,8 +30,8 @@ export const generateButtonVariant = (
       borderColor: getColor(color, variantStyles.active?.borderColor),
       background: getColor(color, variantStyles.active?.background),
     },
-  };
-};
+  }
+}
 
 export const ButtonColors = (theme: Theme): VariantStyles => ({
   contained: {
@@ -162,4 +162,4 @@ export const ButtonColors = (theme: Theme): VariantStyles => ({
       secondary: theme.palette.action.disabledBackground,
     },
   },
-});
+})

@@ -37,6 +37,16 @@ export const tokenConfig = {
     // location: '0x522aC784C68eCdEce2a84225488b2438162D2619',
     location: '0x147dE5ddE61c38A5289a398B7bC096DF88E6251F', // This is the contract the erc20 bridge uses
   },
+  '1:ROOT': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xa3d4BEe77B05d4a0C943877558Ce21A763C4fa29',
+  },
+  '5:ROOT': {
+    chainId: 5,
+    chainType: 'evm',
+    location: '0x0Bf14298882cCE87a774DB1d0cD1D0B6db2d02b8',
+  },
 
   '7668:ROOT': {
     chainId: 7668,
@@ -57,6 +67,16 @@ export const tokenConfig = {
     chainId: 7672,
     chainType: 'root',
     location: '2',
+  },
+  '7668:VTX': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '3',
+  },
+  '7672:VTX': {
+    chainId: 7672,
+    chainType: 'root',
+    location: '3',
   },
   '7668:ETH': {
     chainId: 7668,

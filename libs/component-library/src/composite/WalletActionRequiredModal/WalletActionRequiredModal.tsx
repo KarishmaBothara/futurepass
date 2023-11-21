@@ -1,15 +1,15 @@
-import { Box, styled } from '@mui/material';
-import IconFactory from '../../atom/IconFactory/IconFactory';
-import IconFont from '../../atom/IconFont/IconFont';
-import Loader from '../../atom/Loader/Loader';
-import Typography from '../../atom/Typography/Typography';
+import { Box, styled } from '@mui/material'
+import IconFactory from '../../atom/IconFactory/IconFactory'
+import IconFont from '../../atom/IconFont/IconFont'
+import Loader from '../../atom/Loader/Loader'
+import Typography from '../../atom/Typography/Typography'
 
 type Props = {
-  state: 'loading' | 'success';
-  title?: string;
-  text?: string;
-  contents?: React.ReactNode;
-};
+  state: 'loading' | 'success'
+  title?: string
+  text?: string
+  contents?: React.ReactNode
+}
 
 /**
  * Displays a modal component for wallet action that requires user attention.
@@ -53,8 +53,8 @@ const WalletActionRequiredModal = ({
         <IconFactory name="FV" />
       </Box>
     </StyledContainer>
-  );
-};
+  )
+}
 
 const StyledContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -71,7 +71,7 @@ const StyledContainer = styled(Box)(({ theme }) => ({
     width: '648px',
     padding: '3rem',
   },
-}));
+}))
 
 const StyledTopContent = styled(Box)({
   display: 'flex',
@@ -79,6 +79,6 @@ const StyledTopContent = styled(Box)({
   alignItems: 'center',
   textAlign: 'center',
   gap: '1rem',
-});
+})
 
-export default WalletActionRequiredModal;
+export default WalletActionRequiredModal

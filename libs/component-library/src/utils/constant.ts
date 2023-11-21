@@ -1,4 +1,4 @@
-export type CryptoTokenName = 'ASTO' | 'SYLO' | 'ETH' | 'USDC' | 'Root' | 'XRP';
+export type CryptoTokenName = 'ASTO' | 'SYLO' | 'ETH' | 'USDC' | 'Root' | 'XRP' | 'VTX'
 
 export type CollectionName =
   | 'AIFA Allstars'
@@ -41,9 +41,9 @@ export type CollectionName =
   | 'Cool Cats'
   | 'TNL Boxers'
   | 'ATEM Vehicles'
-  | 'Unknown';
+  | 'Unknown'
 
-export type NetworkName = 'Root' | 'Ethereum';
+export type NetworkName = 'Root' | 'Ethereum'
 
 export type PlatformName =
   | 'Underground'
@@ -51,6 +51,6 @@ export type PlatformName =
   | 'Opensea'
   | 'LooksRare'
   | 'Etherscan'
-  | 'MARK';
+  | 'MARK'
 
-export const REGEX_Hexadecimal = /^0x[a-fA-F0-9]{40}$/;
+export const REGEX_Hexadecimal = /^0x[a-fA-F0-9]{40}$/

@@ -55,6 +55,11 @@ type Chain = {
   testnet?: boolean
 }
 
+interface XrplChain {
+  apiUrl: string
+  explorerUrl: string
+}
+
 // Properties are not capitalised because they adhere to Wagmi Chain type
 export const CHAINS: {
   ETHEREUM: {
@@ -64,6 +69,10 @@ export const CHAINS: {
   TRN: {
     PORCINI: Chain
     MAINNET: Chain
+  }
+  XRPL: {
+    MAINNET: XrplChain
+    TESTNET: XrplChain
   }
 } = deepFreeze({
   ETHEREUM: {
@@ -219,6 +228,16 @@ export const CHAINS: {
       testnet: true,
     },
   },
+  XRPL: {
+    MAINNET: {
+      apiUrl: 'wss://s1.ripple.com/',
+      explorerUrl: 'https://livenet.xrpl.org',
+    },
+    TESTNET: {
+      apiUrl: 'wss://s.altnet.rippletest.net/',
+      explorerUrl: 'https://testnet.xrpl.org',
+    },
+  },
 } as const)
 
 export function resolveSupportedChainRpcHttpUrl(chainId: number): string {
@@ -282,6 +301,7 @@ export interface Constants {
   readonly CHAINS: {
     readonly ETHEREUM: Chain
     readonly TRN: Chain
+    readonly XRPL: XrplChain
   }
   readonly TOKEN_IDENTIFIERS: {
     readonly ETHEREUM: Record<
@@ -314,19 +334,31 @@ const TOKEN_IDENTIFIERS = deepFreeze({
       ASTO: decodedOrThrow(
         Address.decode('0x823556202e86763853b40e9cDE725f412e294689')
       ),
+      ROOT: decodedOrThrow(
+        Address.decode('0xa3d4BEe77B05d4a0C943877558Ce21A763C4fa29')
+      ),
     },
     GOERLI: {
       ASTO: decodedOrThrow(
         Address.decode('0xBdc58b286D0e7d433bBcC84a2b7c35f43212EC6C')
+      ),
+      ROOT: decodedOrThrow(
+        Address.decode('0x0Bf14298882cCE87a774DB1d0cD1D0B6db2d02b8')
       ),
     },
   },
   TRN: {
     MAINNET: {
       ASTO: decodedOrThrow(AssetId.decode('4196')),
+      ROOT: decodedOrThrow(AssetId.decode('1')),
+      XRP: decodedOrThrow(AssetId.decode('2')),
+      VTX: decodedOrThrow(AssetId.decode('3')),
     },
     PORCINI: {
       ASTO: decodedOrThrow(AssetId.decode('17508')),
+      ROOT: decodedOrThrow(AssetId.decode('1')),
+      XRP: decodedOrThrow(AssetId.decode('2')),
+      VTX: decodedOrThrow(AssetId.decode('3')),
     },
   },
 })
@@ -337,12 +369,14 @@ const CONTRACTS = deepFreeze({
       BRIDGE: '0x110fd9a44a056cb418D07F7d9957D0303F0020e4',
       ERC20_PEG: '0xE9410B5AA32b270154c37752EcC0607c8c7aBC5F',
       ERC721_PEG: '0xc90Eda4C3aF49717dfCeb4CB237A05ee4DfE3C4d',
+      ROOT_PEG: '0x7556085E8e6A1Dabbc528fbcA2C7699fA5Ee6e11',
     },
 
     GOERLI: {
       BRIDGE: '0xc48cc24cd6A119bDF677876e06D2E3a1946FEB1d',
       ERC20_PEG: '0xB40Cf258CAd4c337dB4e52b57eDc333c3E2720A3',
       ERC721_PEG: '0xBcA77De20128DCb54560F4607d799d1FD4968d61',
+      ROOT_PEG: '0xc863d1F57e601F23836148022fc6bA21644C7c32',
     },
   },
 
@@ -414,6 +448,7 @@ export function getConstantsForStage(
         CHAINS: {
           ETHEREUM: CHAINS.ETHEREUM.GOERLI,
           TRN: CHAINS.TRN.PORCINI,
+          XRPL: CHAINS.XRPL.TESTNET,
         },
         TOKEN_IDENTIFIERS: {
           ETHEREUM: TOKEN_IDENTIFIERS.ETHEREUM.GOERLI,
@@ -439,6 +474,7 @@ export function getConstantsForStage(
         CHAINS: {
           ETHEREUM: CHAINS.ETHEREUM.HOMESTEAD,
           TRN: CHAINS.TRN.MAINNET,
+          XRPL: CHAINS.XRPL.MAINNET,
         },
         TOKEN_IDENTIFIERS: {
           ETHEREUM: TOKEN_IDENTIFIERS.ETHEREUM.HOMESTEAD,

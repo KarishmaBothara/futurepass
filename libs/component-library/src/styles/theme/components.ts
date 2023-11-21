@@ -224,6 +224,11 @@ export const overrideComponents = (theme: Theme): any => ({
       root: { borderRadius: 4 },
     },
   },
+  MuiAutocomplete: {
+    styleOverrides: {
+      paper: { marginTop: 'unset', backgroundColor: 'transparent' },
+    },
+  },
   MuiDialog: {
     styleOverrides: {
       root: {

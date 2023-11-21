@@ -2,17 +2,17 @@ import {
   JsonRpcProvider,
   JsonRpcSigner,
   WebSocketProvider,
-} from '@ethersproject/providers'
-import * as sdk from '@futureverse/experience-sdk'
-import { FutureverseConnector } from '@futureverse/experience-sdk/wagmi'
-import { PropsWithChildren, useCallback, useMemo } from 'react'
-import * as Wagmi from 'wagmi'
-import { WagmiConfig } from 'wagmi'
-import { CoinbaseWalletConnector } from 'wagmi/connectors/coinbaseWallet'
-import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
-import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
-import { alchemyProvider } from 'wagmi/providers/alchemy'
-import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
+} from '@ethersproject/providers';
+import * as sdk from '@futureverse/experience-sdk';
+import { FutureverseConnector } from '@futureverse/experience-sdk/wagmi';
+import { PropsWithChildren, useCallback, useMemo } from 'react';
+import * as Wagmi from 'wagmi';
+import { WagmiConfig } from 'wagmi';
+import { CoinbaseWalletConnector } from 'wagmi/connectors/coinbaseWallet';
+import { MetaMaskConnector } from 'wagmi/connectors/metaMask';
+import { WalletConnectConnector } from 'wagmi/connectors/walletConnect';
+import { alchemyProvider } from 'wagmi/providers/alchemy';
+import { jsonRpcProvider } from 'wagmi/providers/jsonRpc';
 import {
   ConnectorId,
   CustomizeContext,
@@ -21,7 +21,7 @@ import {
   LogoutFn,
   useFutureverse,
   Web3ProviderProps,
-} from './context'
+} from './context';
 
 export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
   const {
@@ -29,9 +29,9 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
     environment,
     walletConnectProjectId,
     ethereumProviderApiKeys,
-  } = props
+  } = props;
 
-  const { CONSTANTS } = useFutureverse()
+  const { CONSTANTS } = useFutureverse();
 
   const providers: Wagmi.ChainProviderFn<
     Wagmi.Chain,
@@ -41,7 +41,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
     if (ethereumProviderApiKeys?.alchemy == null) {
       return [
         jsonRpcProvider({
-          rpc: chain => ({
+          rpc: (chain) => ({
             http:
               chain.rpcUrls.public.http[0] ??
               /**
@@ -52,7 +52,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
           }),
           priority: 0,
         }),
-      ]
+      ];
     }
 
     // TODO: support various provider api keys been provided, will need to consider preferred priority as well
@@ -63,7 +63,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
         priority: 0,
       }),
       jsonRpcProvider({
-        rpc: chain => ({
+        rpc: (chain) => ({
           http:
             chain.rpcUrls.public.http[0] ??
             /**
@@ -74,8 +74,8 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
         }),
         priority: 1,
       }),
-    ]
-  }, [ethereumProviderApiKeys])
+    ];
+  }, [ethereumProviderApiKeys]);
 
   const wagmiClient = useMemo(() => {
     const wagmiConfig = Wagmi.configureChains(
@@ -86,13 +86,16 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
         sdk.CHAINS.TRN.MAINNET,
       ],
       providers
-    )
+    );
 
     // WalletConnectV2 implements session restrictions based on chain requirements so we have a separate config for it.
     const walletConnectWagmiConfig = Wagmi.configureChains(
-      props.requiredChains.map(chain => CONSTANTS.CHAINS[chain]),
+      props.requiredChains.reduce<Wagmi.Chain[]>((acc, chain) => {
+        if (chain === 'XRPL') return acc;
+        return [...acc, CONSTANTS.CHAINS[chain]];
+      }, []),
       providers
-    )
+    );
     return Wagmi.createClient({
       autoConnect: true,
       connectors: [
@@ -136,21 +139,21 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
                         ? this.environment.chain
                         : (() => {
                             const chainId =
-                              config.chainId ?? this.environment.chain.id
+                              config.chainId ?? this.environment.chain.id;
                             for (const chain of Object.values({
                               ...sdk.CHAINS.ETHEREUM,
                               ...sdk.CHAINS.TRN,
                             })) {
-                              if (chain.id === chainId) return chain
+                              if (chain.id === chainId) return chain;
                             }
                             throw new Error(
                               'Chain not supported; id=' + config.chainId
-                            )
-                          })()
+                            );
+                          })();
                     return new JsonRpcProvider(
                       chain.rpcUrls.default.http[0] ??
                         sdk.resolveSupportedChainRpcHttpUrl(chain.id)
-                    )
+                    );
                   },
                 },
               }),
@@ -158,7 +161,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
       ],
       // We can leave config provider as the general one as if the user is using WalletConnect the selected chains will be a subset of all chains
       provider: wagmiConfig.provider,
-    })
+    });
   }, [
     providers,
     props.requiredChains,
@@ -166,13 +169,13 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
     userSession,
     environment,
     CONSTANTS.CHAINS,
-  ])
+  ]);
   return (
     <WagmiConfig client={wagmiClient}>
       <WagmiWeb3ProviderInner>{props.children}</WagmiWeb3ProviderInner>
     </WagmiConfig>
-  )
-}
+  );
+};
 
 const connectorLookup: Record<
   ConnectorId,
@@ -185,114 +188,114 @@ const connectorLookup: Record<
     c instanceof WalletConnectConnector,
   Coinbase: (c): c is CoinbaseWalletConnector =>
     c instanceof CoinbaseWalletConnector,
-}
+};
 
 function findConnector(
   client: Wagmi.Client,
   connectorId: ConnectorId
 ): Wagmi.Connector<unknown, unknown, JsonRpcSigner> | null {
   for (const c of client.connectors ?? []) {
-    if (connectorLookup[connectorId](c)) return c
+    if (connectorLookup[connectorId](c)) return c;
   }
-  return null
+  return null;
 }
 
 function WagmiWeb3ProviderInner(props: PropsWithChildren) {
-  const client = Wagmi.useClient()
-  const { connectAsync } = Wagmi.useConnect()
-  const { disconnectAsync } = Wagmi.useDisconnect()
+  const client = Wagmi.useClient();
+  const { connectAsync } = Wagmi.useConnect();
+  const { disconnectAsync } = Wagmi.useDisconnect();
 
   const loginAdapter = useMemo(() => {
     const adapter: LoginAdapter = {
       async connect(selectedConnectorId: ConnectorId) {
-        if (client == null) throw new Error('Wagmi client not found')
-        const connector = findConnector(client, selectedConnectorId)
+        if (client == null) throw new Error('Wagmi client not found');
+        const connector = findConnector(client, selectedConnectorId);
         if (connector == null) {
           throw new Error(
             `Connector not found; selectedConnectorId=${selectedConnectorId}; have=${client.connectors
-              .map(x => x.id)
+              .map((x) => x.id)
               .join(',')}`
-          )
+          );
         }
         try {
-          await connectAsync({ connector })
+          await connectAsync({ connector });
         } catch (e) {
           if (e instanceof Wagmi.ConnectorAlreadyConnectedError) {
-            console.warn('[wagmi] already connected!')
+            console.warn('[wagmi] already connected!');
             // ignore!
           } else {
-            throw e
+            throw e;
           }
         }
-        const signer = await connector.getSigner()
-        return signer.getAddress()
+        const signer = await connector.getSigner();
+        return signer.getAddress();
       },
       async signMessage(selectedConnectorId: ConnectorId, message: string) {
         let connector: Wagmi.Connector<unknown, unknown, JsonRpcSigner> | null =
-          null
-        if (client == null) throw new Error('Wagmi client not found')
+          null;
+        if (client == null) throw new Error('Wagmi client not found');
         for (const c of client.connectors ?? []) {
           if (
             selectedConnectorId === 'MetaMask' &&
             c instanceof MetaMaskConnector
           ) {
-            connector = c
-            break
+            connector = c;
+            break;
           }
           if (
             selectedConnectorId === 'WalletConnect' &&
             c instanceof WalletConnectConnector
           ) {
-            connector = c
-            break
+            connector = c;
+            break;
           }
           if (
             selectedConnectorId === 'Coinbase' &&
             c instanceof CoinbaseWalletConnector
           ) {
-            connector = c
-            break
+            connector = c;
+            break;
           }
         }
         if (connector == null) {
           throw new Error(
             `Connector not found; selectedConnectorId=${selectedConnectorId}; have=${client.connectors
-              .map(x => x.id)
+              .map((x) => x.id)
               .join(',')}`
-          )
+          );
         }
-        const signer = await connector.getSigner()
-        return signer.signMessage(message)
+        const signer = await connector.getSigner();
+        return signer.signMessage(message);
       },
-    }
-    return adapter
-  }, [client, connectAsync])
+    };
+    return adapter;
+  }, [client, connectAsync]);
 
-  const value = useFutureverse()
+  const value = useFutureverse();
 
-  const parentLogoutFn = value.logout
+  const parentLogoutFn = value.logout;
   const logout: LogoutFn = useCallback(() => {
     parentLogoutFn({
       async onBeforeRedirect() {
-        console.info('[wagmi] disconnecting due to logout')
-        await disconnectAsync().catch(e => {
-          console.warn('[wagmi] failed to disconnect', e)
-        })
+        console.info('[wagmi] disconnecting due to logout');
+        await disconnectAsync().catch((e) => {
+          console.warn('[wagmi] failed to disconnect', e);
+        });
       },
-    })
-  }, [parentLogoutFn, disconnectAsync])
+    });
+  }, [parentLogoutFn, disconnectAsync]);
 
-  const parentLoginFn = value.login
+  const parentLoginFn = value.login;
   const login: LoginFn = useCallback(
-    opts => {
-      parentLoginFn({ ...opts, adapter: loginAdapter })
+    (opts) => {
+      parentLoginFn({ ...opts, adapter: loginAdapter });
     },
     [parentLoginFn, loginAdapter]
-  )
+  );
 
   return (
     <CustomizeContext login={login} logout={logout}>
       {props.children}
     </CustomizeContext>
-  )
+  );
 }

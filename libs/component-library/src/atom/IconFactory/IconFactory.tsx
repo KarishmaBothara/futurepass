@@ -1,41 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any,@typescript-eslint/no-var-requires -- this is the only way to get the icons to work with Next, React etc. */
 import { css, styled } from '@mui/material';
 
-// import { ReactComponent as Amulets } from '../../assets/icons/Amulets.svg';
-// import { ReactComponent as Coinbase } from '../../assets/icons/CoinBase.svg';
-// import { ReactComponent as CoolCats } from '../../assets/icons/CoolCats.svg';
-// import { ReactComponent as DrugReceiptsGenesisCollection } from '../../assets/icons/DrugReceiptsGenesisCollection.svg';
-// import { ReactComponent as DRxGreetingCards } from '../../assets/icons/DRxGreetingCards.svg';
-// import { ReactComponent as DRxKillTeamHalloween } from '../../assets/icons/DRxKillTeamHalloween.svg';
-// import { ReactComponent as DRxKillTeamStabbiCollection } from '../../assets/icons/DRxKillTeamStabbiCollection.svg';
-// import { ReactComponent as DRxTravelCo } from '../../assets/icons/DRxTravelCo.svg';
-import { ReactComponent as Ethereum } from '../../assets/icons/Ethereum.svg';
-// import { ReactComponent as Etherscan } from '../../assets/icons/Etherscan.svg';
-// import { ReactComponent as Fallback } from '../../assets/icons/Fallback.svg';
-// import { ReactComponent as Fluf } from '../../assets/icons/Fluf.svg';
-// import { ReactComponent as FPassDark } from '../../assets/icons/FPassDark.svg';
-// import { ReactComponent as FPassLight } from '../../assets/icons/FPassLight.svg';
-// import { ReactComponent as Futureverse } from '../../assets/icons/Futureverse.svg';
-// import { ReactComponent as Gift } from '../../assets/icons/Gift.svg';
-// import { ReactComponent as GnG } from '../../assets/icons/GnG.svg';
-// import { ReactComponent as Google } from '../../assets/icons/Google.svg';
-// import { ReactComponent as LooksRare } from '../../assets/icons/Looks Rare.svg';
-// import { ReactComponent as MetaMask } from '../../assets/icons/MetaMask.svg';
-// import { ReactComponent as MNTGEBale } from '../../assets/icons/MNTGEBale.svg';
-// import { ReactComponent as MNTGESWGarmentOrInk } from '../../assets/icons/MNTGESWGarmentOrInk.svg';
-// import { ReactComponent as MNTGESWTrunks } from '../../assets/icons/MNTGESWTrunks.svg';
-// import { ReactComponent as Opensea } from '../../assets/icons/Opensea.svg';
-// import { ReactComponent as Rarible } from '../../assets/icons/Rarible.svg';
-// import { ReactComponent as Root } from '../../assets/icons/Root.svg';
-// import { ReactComponent as Seeker } from '../../assets/icons/Seeker.svg';
-// import { ReactComponent as SYLO } from '../../assets/icons/SYLO.svg';
-// import { ReactComponent as ThingiesArt } from '../../assets/icons/ThingiesArt.svg';
-// import { ReactComponent as Trophy } from '../../assets/icons/Trophy.svg';
-// import { ReactComponent as USDC } from '../../assets/icons/USDC.svg';
-// import { ReactComponent as WalletConnect } from '../../assets/icons/WalletConnect.svg';
-// import { ReactComponent as XRP } from '../../assets/icons/XRP.svg';
-
 import Amulets from '../../assets/icons/Amulets.svg';
+import AIFA_Allstars from '../../assets/icons/ASM AIFA All Stars.webp';
+import ASM_AIFA_Genesis from '../../assets/icons/ASM AIFA Genesis.webp';
+import ASM_Brains from '../../assets/icons/ASM Brains.webp';
+import ASM_Gen_II_Brains from '../../assets/icons/ASM Gen II Brains.webp';
+import Asto from '../../assets/icons/Asto.webp';
+import ATEM_Car_Club_Membership_Cards from '../../assets/icons/ATEM Car Club Membership Cards.webp';
+import ATEM_On_Track from '../../assets/icons/ATEM On Track.webp';
+import ATEM_Vehicle from '../../assets/icons/ATEM Vehicle.png';
+import Burrows from '../../assets/icons/Burrows.webp';
+import Buzzies from '../../assets/icons/Buzzies.webp';
 import Coinbase from '../../assets/icons/CoinBase.svg';
 import CoolCats from '../../assets/icons/CoolCats.svg';
 import DrugReceiptsGenesisCollection from '../../assets/icons/DrugReceiptsGenesisCollection.svg';
@@ -43,10 +19,13 @@ import DRxGreetingCards from '../../assets/icons/DRxGreetingCards.svg';
 import DRxKillTeamHalloween from '../../assets/icons/DRxKillTeamHalloween.svg';
 import DRxKillTeamStabbiCollection from '../../assets/icons/DRxKillTeamStabbiCollection.svg';
 import DRxTravelCo from '../../assets/icons/DRxTravelCo.svg';
-// import Ethereum from '../../assets/icons/Ethereum.svg';
+import EGGs from '../../assets/icons/EGGs.webp';
+import { ReactComponent as Ethereum } from '../../assets/icons/Ethereum.svg';
+
 import Etherscan from '../../assets/icons/Etherscan.svg';
 import Fallback from '../../assets/icons/Fallback.svg';
 import Fluf from '../../assets/icons/Fluf.svg';
+import FlufHaus from '../../assets/icons/FlufHaus.webp';
 import FPassDark from '../../assets/icons/FPassDark.svg';
 import FPassLight from '../../assets/icons/FPassLight.svg';
 import Futureverse from '../../assets/icons/Futureverse.svg';
@@ -55,43 +34,32 @@ import GnG from '../../assets/icons/GnG.svg';
 import Google from '../../assets/icons/Google.svg';
 import LooksRare from '../../assets/icons/Looks Rare.svg';
 import MetaMask from '../../assets/icons/MetaMask.svg';
+import MNTGE_Pass from '../../assets/icons/MNTGE Pass.webp';
 import MNTGEBale from '../../assets/icons/MNTGEBale.svg';
 import MNTGESWGarmentOrInk from '../../assets/icons/MNTGESWGarmentOrInk.svg';
 import MNTGESWTrunks from '../../assets/icons/MNTGESWTrunks.svg';
 import Opensea from '../../assets/icons/Opensea.svg';
+import Party_Bears from '../../assets/icons/PartyBears.webp';
+import POTA from '../../assets/icons/POTA.png';
 import Rarible from '../../assets/icons/Rarible.svg';
+import Rayguns from '../../assets/icons/Rayguns.webp';
 import Root from '../../assets/icons/Root.svg';
+import Scenes_and_Sounds from '../../assets/icons/Scenes and Sounds.webp';
 import Seeker from '../../assets/icons/Seeker.svg';
+import Stake from '../../assets/icons/Stake.svg';
 import SYLO from '../../assets/icons/SYLO.svg';
+import TheMARK from '../../assets/icons/theMarkIcon.png';
+import Thingies from '../../assets/icons/Thingies.webp';
 import ThingiesArt from '../../assets/icons/ThingiesArt.svg';
+import The_Next_Legends_Bags from '../../assets/icons/TNL Bags.webp';
+import The_Next_Legends_Boxers from '../../assets/icons/TNL Boxers.webp';
 import Trophy from '../../assets/icons/Trophy.svg';
 import USDC from '../../assets/icons/USDC.svg';
+import VTX from '../../assets/icons/VTX.svg';
 import WalletConnect from '../../assets/icons/WalletConnect.svg';
 import XRP from '../../assets/icons/XRP.svg';
 
-import AIFA_Allstars from '../../assets/icons/ASM AIFA All Stars.webp';
-import ASM_AIFA_Genesis from '../../assets/icons/ASM AIFA Genesis.webp';
-import ASM_Brains from '../../assets/icons/ASM Brains.webp';
-import ASM_Gen_II_Brains from '../../assets/icons/ASM Gen II Brains.webp';
-import Asto from '../../assets/icons/Asto.webp';
-import ATEM_Car_Club_Membership_Cards from '../../assets/icons/ATEM Car Club Membership Cards.webp';
-import ATEM_On_Track from '../../assets/icons/ATEM On Track.webp';
-import Burrows from '../../assets/icons/Burrows.webp';
-import Buzzies from '../../assets/icons/Buzzies.webp';
-import EGGs from '../../assets/icons/EGGs.webp';
-import FlufHaus from '../../assets/icons/FlufHaus.webp';
-import MNTGE_Pass from '../../assets/icons/MNTGE Pass.webp';
-import Party_Bears from '../../assets/icons/PartyBears.webp';
-import POTA from '../../assets/icons/POTA.png';
-import Rayguns from '../../assets/icons/Rayguns.webp';
-import Scenes_and_Sounds from '../../assets/icons/Scenes and Sounds.webp';
-import Thingies from '../../assets/icons/Thingies.webp';
-import The_Next_Legends_Bags from '../../assets/icons/TNL Bags.webp';
-import The_Next_Legends_Boxers from '../../assets/icons/TNL Boxers.webp';
 import { transientPropCheck } from '../../styles/theme/utils';
-
-import TheMARK from '../../assets/icons/theMarkIcon.png';
-import ATEM_Vehicle from '../../assets/icons/ATEM Vehicle.png';
 
 import {
   CollectionName,
@@ -109,7 +77,8 @@ export type IconName =
   | 'FPassLight'
   | 'FV'
   | 'Trophy'
-  | 'Gift';
+  | 'Gift'
+  | 'Stake';
 
 export type IconType =
   | IconName
@@ -195,6 +164,8 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <Trophy />;
     case 'Gift':
       return <Gift />;
+    case 'VTX':
+      return <VTX />;
     //**The those logos will need to be a PNG because of the nature of it's colour. It has gradients etc**
     //TODO: figure out how to add a common webpack config for Dashboard Next.js & UI-Library Storybook
     case 'ASTO':
@@ -353,6 +324,8 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
           alt="ATEM_Vehicle"
         />
       );
+    case 'Stake':
+      return <Stake />;
     default:
       return <Fallback />;
   }

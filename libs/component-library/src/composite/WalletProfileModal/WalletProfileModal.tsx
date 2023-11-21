@@ -1,28 +1,30 @@
-import { Box, Divider, useTheme, styled } from '@mui/material';
-import { Button } from '../../atom/Button/Button';
-import IconFactory from '../../atom/IconFactory/IconFactory';
-import { IconFont } from '../../atom/IconFont/IconFont';
-import { Typography } from '../../atom/Typography/Typography';
-import { NetworkName } from '../../utils/constant';
-import { CopyButton } from '../CopyButton/CopyButton';
-import { LinkIconText } from '../LinkIconText/LinkIconText';
-import { Modal } from '../Modal/Modal';
+import { Box, Divider, useTheme, styled } from '@mui/material'
+import { Button } from '../../atom/Button/Button'
+import { IconFactory } from '../../atom/IconFactory/IconFactory'
+import { IconFont } from '../../atom/IconFont/IconFont'
+import { Typography } from '../../atom/Typography/Typography'
+import { NetworkName } from '../../utils/constant'
+import { CopyButton } from '../CopyButton/CopyButton'
+import { LinkIconText } from '../LinkIconText/LinkIconText'
+import { Modal } from '../Modal/Modal'
 
 type WalletStatus = {
-  address: string;
-  connected: boolean;
-};
+  address: string
+  connected: boolean
+}
 
 export type WalletProfileModalProps = {
-  futurePassAddress: string;
-  wallets: WalletStatus[];
-  currentNetworkName: NetworkName;
-  ethExplorerUrl: string;
-  rootExplorerUrl: string;
-  handleClose: () => void;
-  handleLogout: () => void;
-  className?: string;
-};
+  futurePassAddress: string
+  wallets: WalletStatus[]
+  currentNetworkName: NetworkName
+  ethExplorerUrl: string
+  rootExplorerUrl: string
+  handleClose: () => void
+  handleLogout: () => void
+  className?: string
+  didCopy?: boolean
+  onFuturePassCopy?: () => void
+}
 
 export const WalletProfileModal = ({
   futurePassAddress,
@@ -32,9 +34,11 @@ export const WalletProfileModal = ({
   handleClose,
   handleLogout,
   className,
+  onFuturePassCopy,
+  didCopy = false,
 }: WalletProfileModalProps): JSX.Element => {
-  const theme = useTheme();
-  const mainEoa = wallets[0]?.address;
+  const theme = useTheme()
+  const mainEoa = wallets[0]?.address
 
   return (
     <StyledModal
@@ -56,7 +60,12 @@ export const WalletProfileModal = ({
           backgroundColor: 'secondary.light',
         }}
       >
-        <CopyButton value={futurePassAddress} onlyIconChange>
+        <CopyButton
+          onlyIconChange
+          didCopy={didCopy}
+          value={futurePassAddress}
+          onBypass={onFuturePassCopy}
+        >
           <StyledFPAddress variant="caption">
             {futurePassAddress.slice(0, 6)}...{futurePassAddress.slice(-4)}
           </StyledFPAddress>
@@ -70,7 +79,7 @@ export const WalletProfileModal = ({
       {wallets.map(({ address, connected }, index) => {
         return (
           <StyledCopyDiv key={index}>
-            <CopyButton value={address} onlyIconChange>
+            <CopyButton onlyIconChange value={address}>
               <StyledFPAddress variant="caption">
                 {address.slice(0, 6)}...{address.slice(-4)}
               </StyledFPAddress>
@@ -87,7 +96,7 @@ export const WalletProfileModal = ({
               </StyledFPAddress>
             )}
           </StyledCopyDiv>
-        );
+        )
       })}
 
       <StyledTitle2 variant="overline" color="text.secondary">
@@ -100,7 +109,7 @@ export const WalletProfileModal = ({
           variant={'caption'}
           onClick={() => {
             // TODO: explorer url need to point to either the mainnet or testnet according to environment
-            window.open(`${ethExplorerUrl}/address/${mainEoa}`, 'new');
+            window.open(`${ethExplorerUrl}/address/${mainEoa}`, 'new')
           }}
         />
       )}
@@ -113,7 +122,7 @@ export const WalletProfileModal = ({
             // TODO: explorer url need to point to either the mainnet or testnet according to environment
             `${rootExplorerUrl}/account/${futurePassAddress}`,
             'new'
-          );
+          )
         }}
       />
 
@@ -131,10 +140,10 @@ export const WalletProfileModal = ({
         Logout
       </StyledButton>
     </StyledModal>
-  );
-};
+  )
+}
 
-export default WalletProfileModal;
+export default WalletProfileModal
 
 // Styled Components
 
@@ -142,57 +151,57 @@ const StyledModal = styled(Modal)`
   width: 100%;
   width: 368px;
   transition: all 0.1s;
-`;
+`
 
 const StyledIconFactory = styled(IconFactory)`
   width: 85px;
-`;
+`
 
 const StyledTitle = styled(Typography)`
   display: block;
   margin-bottom: 8px;
-`;
+`
 
 const StyledTitle2 = styled(Typography)`
   display: block;
   margin-top: 32px;
   margin-bottom: 8px;
-`;
+`
 
 const StyledBox = styled(Box)`
   padding: 8px;
   border-width: 1px;
   border-style: solid;
-`;
+`
 
 const StyledFPAddress = styled(Typography)`
   max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
-`;
+`
 
 const StyledCopyDiv = styled(Box)`
   display: flex;
   justify-content: space-between;
   margin-bottom: 4px;
-`;
+`
 
 const StyledConnectionDiv = styled(Box)`
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-`;
+`
 
 const StyledLinkIconText = styled(LinkIconText)`
   margin-bottom: 8px;
-`;
+`
 
 const StyledDivider = styled(Divider)`
   margin-top: 32px;
   margin-bottom: 32px;
-`;
+`
 
 const StyledButton = styled(Button)`
   width: 100%;
-`;
+`

@@ -1,11 +1,11 @@
-import { Box, Card, styled } from '@mui/material';
-import IconFactory from '../../atom/IconFactory/IconFactory';
-import Typography from '../../atom/Typography/Typography';
-import Loader from './Loader';
+import { Box, Card, styled } from '@mui/material'
+import { IconFactory } from '../../atom/IconFactory/IconFactory'
+import Typography from '../../atom/Typography/Typography'
+import Loader from './Loader'
 
 type WaitingForWalletModalProps = {
-  message: string;
-};
+  message: string
+}
 
 export const WaitingForWalletModal = ({
   message,
@@ -58,8 +58,8 @@ export const WaitingForWalletModal = ({
         </StyledFVLogo>
       </Box>
     </StyledCard>
-  );
-};
+  )
+}
 
 const StyledCard = styled(Card)(({ theme }) => ({
   padding: 24,
@@ -72,13 +72,13 @@ const StyledCard = styled(Card)(({ theme }) => ({
     width: 648,
     padding: 48,
   },
-}));
+}))
 
 const StyledFVLogo = styled('div')({
   cursor: 'pointer',
-});
+})
 
 const StyledSection = styled(Typography)({
   marginBottom: 20,
   textAlign: 'center',
-});
+})

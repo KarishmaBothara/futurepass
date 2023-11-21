@@ -43,7 +43,8 @@
             "output": "."
           }
         ],
-        "formats": ["esm", "cjs"]
+        "formats": ["esm", "cjs"],
+        "external": "all"
       }
     },
     "version": {

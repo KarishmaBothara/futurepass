@@ -5,6 +5,7 @@ import { initializeConnector, Web3ReactProvider } from '@web3-react/core'
 import { MetaMask as Web3React_MetaMask } from '@web3-react/metamask'
 import { WalletConnect as Web3React_WalletConnectV2 } from '@web3-react/walletconnect-v2'
 import { useCallback, useMemo } from 'react'
+import { Chain } from 'wagmi'
 import {
   CustomizeContext,
   LoginAdapter,
@@ -38,8 +39,12 @@ export const Web3ReactWeb3Provider = (
     []
   )
   const walletConnect = useMemo(() => {
-    const supportedChains = props.requiredChains.map(
-      reqChain => CONSTANTS.CHAINS[reqChain]
+    const supportedChains = props.requiredChains.reduce<Chain[]>(
+      (acc, eqChain) => {
+        if (eqChain === 'XRPL') return acc
+        return [...acc, CONSTANTS.CHAINS[eqChain]]
+      },
+      []
     )
 
     return initializeConnector(

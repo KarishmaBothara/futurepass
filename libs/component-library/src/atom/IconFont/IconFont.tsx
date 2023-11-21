@@ -24,7 +24,6 @@ export type IconFontName =
   | 'language'
   | 'delete'
   | 'info'
-  | 'account_circle'
   | 'add'
   | 'remove'
   | 'redeem'
@@ -36,8 +35,6 @@ export type IconFontName =
   | 'access_time'
   | 'refresh'
   | 'arrow_outward'
-  | 'delete'
-  | 'verified'
   | 'arrow_circle_up'
   | 'arrow_circle_down';
 
