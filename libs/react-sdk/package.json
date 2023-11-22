@@ -7,5 +7,7 @@
     "@apollo/client": "^3.7.11",
     "siwe": "^1.1.6"
   },
-  "peerDependencies": {}
+  "peerDependencies": {
+    "react": "^18.2.0"
+  }
 }

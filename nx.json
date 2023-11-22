@@ -99,5 +99,10 @@
     "default": {
       "options": {}
     }
+  },
+  "pluginsConfig": {
+    "@nx/js": {
+      "analyzeSourceFiles": true
+    }
   }
 }
