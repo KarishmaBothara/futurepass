@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await -- this is used for dev only */
 /* eslint-disable @typescript-eslint/no-unsafe-call -- this is used for dev only */
 /* eslint-disable no-console -- this is used for dev only */
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- this is used for dev only */
@@ -26,7 +27,7 @@ type PackageJSON = {
 
 type Section = 'dependencies' | 'devDependencies' | 'peerDependencies';
 
-export default function runExecutor(
+export default async function runExecutor(
   options: BuildExecutorSchema,
   context: ExecutorContext
 ) {
@@ -142,6 +143,7 @@ export default function runExecutor(
   };
 }
 
+/* eslint-enable @typescript-eslint/require-await -- this is used for dev only */
 /* eslint-enable @typescript-eslint/no-unsafe-call -- this is used for dev only */
 /* eslint-enable no-console -- this is used for dev only */
 /* eslint-enable @typescript-eslint/no-non-null-assertion -- this is used for dev only */

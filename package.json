@@ -4,20 +4,17 @@
   "license": "MIT",
   "scripts": {
     "prepare": "husky install",
-    "test": "pnpm exec nx run-many --target=test",
     "commit": "cz",
-    "pre_build": "pnpm exec nx run nx-tools:build",
+    "test": "pnpm exec nx run-many --target=test",
     "build:all": "pnpm exec nx run-many --target=build",
-
+    "prepublish:all": "pnpm build:all && pnpm exec nx run-many --target=prepublish",
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
-    "build:identity-provider-frontend:preview": "pnpm exec nx build identity-provider-frontend --configuration=preview",
-    "build:identity-provider-frontend:staging": "pnpm exec nx build identity-provider-frontend --configuration=staging",
-    "build:identity-provider-frontend:production": "pnpm exec nx run identity-provider-frontend:build --configuration=production",
-    "build:identity-provider-frontend:audit": "pnpm exec nx run identity-provider-frontend:build --configuration=audit",
     "dev:identity-provider-backend": "pnpm exec nx build identity-provider-frontend --configuration=development && export PORT=4206 && yarn nx serve identity-provider-backend",
-    "start:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
-    "publish:identity-provider-backend": "pnpm exec nx container identity-provider-backend --prod && apps/identity-provider-backend/ecr_push.sh"
+    "start:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
+    "publish:identity-provider-backend": "pnpm exec nx container identity-provider-backend --prod && apps/identity-provider-backend/ecr_push.sh",
+
+    "howto:build:identity-provider-frontend": "echo 'Usage: pnpm exec nx build identity-provider-frontend -- --configuration=[preview|staging|production|audit]'" 
   },
   "private": true,
   "devDependencies": {
