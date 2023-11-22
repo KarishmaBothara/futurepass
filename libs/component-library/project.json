@@ -12,7 +12,7 @@
       }
     },
     "prepublish": {
-      "outputs": ["dist/libs/component-library"]
+      "outputs": ["{workspaceRoot}/dist/libs/component-library"]
     },
     "build": {
       "executor": "@nx/rollup:rollup",

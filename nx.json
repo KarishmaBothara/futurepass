@@ -6,6 +6,19 @@
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
     },
+    "prepublish": {
+      "executor": "./dist/libs/nx-tools:sync-pjson",
+      "dependsOn": ["^prepublish", "build"],
+      "options": {
+        "peerDependencies": [
+          "react",
+          "wagmi",
+          "@wagmi/*",
+          "@web3-react/*",
+          "next-auth"
+        ]
+      }
+    },
     "lint": {
       "cache": true,
       "inputs": [
@@ -84,9 +97,7 @@
   },
   "tasksRunnerOptions": {
     "default": {
-      "options": {
-        "cacheableOperations": ["build-storybook"]
-      }
+      "options": {}
     }
   }
 }

@@ -21,7 +21,8 @@
       }
     },
     "prepublish": {
-      "outputs": ["dist/libs/react-sdk"]
+      "outputs": ["{workspaceRoot}/dist/libs/react-sdk"],
+      "dependsOn": ["build"]
     },
     "build": {
       "executor": "@nx/rollup:rollup",

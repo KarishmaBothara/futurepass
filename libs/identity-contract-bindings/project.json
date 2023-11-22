@@ -5,7 +5,7 @@
   "projectType": "library",
   "targets": {
     "prepublish": {
-      "outputs": ["dist/libs/identity-contract-bindings"]
+      "outputs": ["{workspaceRoot}/dist/libs/identity-contract-bindings"]
     },
     "build": {
       "executor": "@nx/js:tsc",
@@ -21,9 +21,7 @@
       "executor": "@nx/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": [
-          "libs/identity-contract-bindings/**/*.ts"
-        ],
+        "lintFilePatterns": ["libs/identity-contract-bindings/**/*.ts"],
         "ignorePath": "libs/identity-contract-bindings/.eslintignore"
       }
     },

@@ -5,7 +5,7 @@
   "projectType": "library",
   "targets": {
     "prepublish": {
-      "outputs": ["dist/libs/rpc-kit"]
+      "outputs": ["{workspaceRoot}/dist/libs/rpc-kit"]
     },
     "build": {
       "executor": "@nx/js:tsc",

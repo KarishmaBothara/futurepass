@@ -6,26 +6,17 @@
   "targets": {
     "lint": {
       "executor": "@nx/linter:eslint",
-      "outputs": [
-        "{options.outputFile}"
-      ],
+      "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": [
-          "libs/experience-sdk/**/*.{ts,tsx,js,jsx}"
-        ]
+        "lintFilePatterns": ["libs/experience-sdk/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "prepublish": {
-      "outputs": [
-        "dist/libs/experience-sdk"
-      ]
+      "outputs": ["{workspaceRoot}/dist/libs/experience-sdk"]
     },
     "build": {
       "executor": "@nx/rollup:rollup",
-      "outputs": [
-        "{options.outputPath}",
-        "{options.outputPath}/src"
-      ],
+      "outputs": ["{options.outputPath}", "{options.outputPath}/src"],
       "options": {
         "outputPath": "dist/libs/experience-sdk",
         "tsConfig": "libs/experience-sdk/tsconfig.lib.json",
@@ -45,9 +36,7 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/{projectRoot}"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "jestConfig": "libs/experience-sdk/jest.config.ts",
         "passWithNoTests": true

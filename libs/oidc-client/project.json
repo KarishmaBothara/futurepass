@@ -5,7 +5,7 @@
   "projectType": "library",
   "targets": {
     "prepublish": {
-      "outputs": ["dist/libs/oidc-client"]
+      "outputs": ["{workspaceRoot}/dist/libs/oidc-client"]
     },
     "build": {
       "executor": "@nx/js:tsc",

@@ -1,0 +1,10 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "executors": {
+    "sync-pjson": {
+      "implementation": "./src/executors/sync-pjson/executor",
+      "schema": "./src/executors/sync-pjson/schema.json",
+      "description": "Synchronize Package.json"
+    }
+  }
+}
