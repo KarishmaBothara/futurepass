@@ -1,6 +1,6 @@
 {
   "extends": ["../../.eslintrc.json"],
-  "ignorePatterns": ["!**/*", "**/.storybook/main.ts"],
+  "ignorePatterns": ["!**/*", "**/.storybook/*"],
   "plugins": [
     "jsx-a11y"
   ],

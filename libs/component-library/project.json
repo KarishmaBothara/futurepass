@@ -20,14 +20,14 @@
       "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
-        "rollupConfig": "libs/component-library/rollup.config.js",
+        "rollupConfig": "libs/component-library/rollup.config.cjs",
         "outputPath": "dist/libs/component-library",
         "tsConfig": "libs/component-library/tsconfig.lib.json",
         "project": "libs/component-library/package.json",
         "main": "libs/component-library/index.ts",
         "assets": [],
         "extractCss": "styles.css",
-        "formats": ["cjs"]
+        "format": ["esm", "cjs"]
       }
     },
     "test": {

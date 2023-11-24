@@ -44,7 +44,7 @@
             "output": "."
           }
         ],
-        "formats": ["esm", "cjs"],
+        "format": ["esm", "cjs"],
         "external": "all"
       }
     },

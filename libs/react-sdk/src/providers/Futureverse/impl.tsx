@@ -1,16 +1,16 @@
-import { InMemoryCache } from '@apollo/client/cache/inmemory/inMemoryCache.js'
-import { InMemoryCacheConfig } from '@apollo/client/cache/inmemory/types'
-import { ApolloClient } from '@apollo/client/core/ApolloClient.js'
+import { InMemoryCache } from '@apollo/client/cache/inmemory/inMemoryCache.js';
+import { InMemoryCacheConfig } from '@apollo/client/cache/inmemory/types';
+import { ApolloClient } from '@apollo/client/core/ApolloClient.js';
 import {
   FutureverseThemeProvider,
   NoMetamaskInstalledModal,
-} from '@futureverse/component-library'
-import * as sdk from '@futureverse/experience-sdk'
-import { Dialog } from '@mui/material'
-import * as React from 'react'
-import { SiweMessage, generateNonce } from 'siwe'
-import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
-import { UserSession } from '../../interfaces'
+} from '@futureverse/component-library';
+import * as sdk from '@futureverse/experience-sdk';
+import { Dialog } from '@mui/material';
+import * as React from 'react';
+import { SiweMessage, generateNonce } from 'siwe';
+import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal';
+import { UserSession } from '../../interfaces';
 
 import {
   ConnectorId,
@@ -22,34 +22,34 @@ import {
   Web3ProviderProps,
   RequiredChains,
   ProviderApiKeys,
-} from './context'
-import { FutureverseAuthClient, UserState } from './FutureverseAuthClient'
+} from './context';
+import { FutureverseAuthClient, UserState } from './FutureverseAuthClient';
 
 export type LoginMethod =
   | {
-      type: 'eoa'
-      address: string
-      connector: ConnectorId
+      type: 'eoa';
+      address: string;
+      connector: ConnectorId;
     }
-  | { type: 'silent'; targetEOA: string | null }
+  | { type: 'silent'; targetEOA: string | null };
 
 type ProviderProps = React.PropsWithChildren<{
-  stage: 'development' | 'production'
-  authClient: FutureverseAuthClient
+  stage: 'development' | 'production';
+  authClient: FutureverseAuthClient;
   // Some experiences don't need connected wallets to be able to support TRN yet
   // so we leave it up to the experience to define the chains they need.
-  requiredChains?: RequiredChains
+  requiredChains?: RequiredChains;
 
   // Each experience will need to provide and manage their own project id. We could consider making this
   // optional and exclude WalletConnect as a connection option if it's undefined.
-  walletConnectProjectId: string
-  ethereumProviderApiKeys?: ProviderApiKeys
-  Web3Provider?: 'web3react' | 'wagmi' | React.ComponentType<Web3ProviderProps>
+  walletConnectProjectId: string;
+  ethereumProviderApiKeys?: ProviderApiKeys;
+  Web3Provider?: 'web3react' | 'wagmi' | React.ComponentType<Web3ProviderProps>;
   graphqlConfig?: {
-    uri?: string
-    cacheConfig?: InMemoryCacheConfig
-  }
-}>
+    uri?: string;
+    cacheConfig?: InMemoryCacheConfig;
+  };
+}>;
 
 export const FutureverseProvider = (props: ProviderProps) => {
   const {
@@ -59,49 +59,51 @@ export const FutureverseProvider = (props: ProviderProps) => {
     requiredChains,
     walletConnectProjectId,
     ethereumProviderApiKeys,
-  } = props
-  const CONSTANTS = sdk.getConstantsForStage(stage)
+  } = props;
+  const CONSTANTS = sdk.getConstantsForStage(stage);
 
-  const environment = authClient.environment
+  const environment = authClient.environment;
 
-  const [userSession, setUserSession] = React.useState<UserSession | null>(null)
+  const [userSession, setUserSession] = React.useState<UserSession | null>(
+    null
+  );
 
   const apolloClient = React.useMemo(() => {
     return new ApolloClient({
       uri: graphqlConfig?.uri ?? CONSTANTS.ENDPOINTS.ASSET_INDEXER_GRAPHQL_URL,
       cache: new InMemoryCache(graphqlConfig?.cacheConfig),
-    })
+    });
   }, [
     CONSTANTS.ENDPOINTS.ASSET_INDEXER_GRAPHQL_URL,
     graphqlConfig?.cacheConfig,
     graphqlConfig?.uri,
-  ])
+  ]);
 
   React.useEffect(() => {
     const userStateChange = (
       userState: UserState,
       userSession: UserSession | null
     ) => {
-      setUserSession(userSession)
-    }
-    authClient.addUserStateListener(userStateChange)
+      setUserSession(userSession);
+    };
+    authClient.addUserStateListener(userStateChange);
     return () => {
-      authClient.removeUserStateListener(userStateChange)
-    }
-  }, [authClient])
+      authClient.removeUserStateListener(userStateChange);
+    };
+  }, [authClient]);
 
   const logout: LogoutFn = React.useCallback(
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
-      await authClient.logout(opts)
+      await authClient.logout(opts);
     },
     [authClient]
-  )
+  );
 
   const loginImpl = React.useCallback(
     async (adapter: LoginAdapter, method: LoginMethod) => {
-      const nonce = generateNonce()
+      const nonce = generateNonce();
 
-      let login_hint: string | undefined
+      let login_hint: string | undefined;
       if (method.type === 'eoa') {
         const msg = new SiweMessage({
           version: '1',
@@ -111,12 +113,12 @@ export const FutureverseProvider = (props: ProviderProps) => {
           uri: environment.idpURL,
           domain: typeof window === 'undefined' ? '' : window.location.host,
           chainId: environment.chain.id,
-        })
+        });
 
         const signature = await adapter.signMessage(
           method.connector,
           msg.toMessage()
-        )
+        );
 
         // capture all params the server needs to reconstruct this SIWE message.
         const params = new URLSearchParams({
@@ -125,9 +127,9 @@ export const FutureverseProvider = (props: ProviderProps) => {
           issuedAt: msg.issuedAt,
           domain: msg.domain, // TODO this should be inferred by client id instead (shortcut!)
           signature,
-        })
+        });
 
-        login_hint = 'eoa:' + params.toString()
+        login_hint = 'eoa:' + params.toString();
       }
 
       await authClient.login({
@@ -141,73 +143,73 @@ export const FutureverseProvider = (props: ProviderProps) => {
         login_hint:
           method.type === 'silent' ? method.targetEOA ?? '' : login_hint ?? '',
         scope: 'openid',
-      })
+      });
     },
     [environment.chain.id, environment.idpURL, authClient]
-  )
+  );
 
-  const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
+  const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null);
   const login: LoginFn = React.useCallback(
-    async opts => {
-      const adapter = opts?.adapter
+    async (opts) => {
+      const adapter = opts?.adapter;
       if (adapter == null) {
-        throw new Error('login adapter is required')
+        throw new Error('login adapter is required');
       }
       if (opts?.silent) {
         await loginImpl(adapter, {
           type: 'silent',
           targetEOA: opts.targetEOA ?? null,
-        })
-        return
+        });
+        return;
       }
       setLoginModal({
         adapter,
-        connect: async connectorId => {
+        connect: async (connectorId) => {
           // TODO error handling here!
-          const address = await adapter.connect(connectorId)
+          const address = await adapter.connect(connectorId);
           await loginImpl(adapter, {
             type: 'eoa',
             address,
             connector: connectorId,
-          })
+          });
         },
-      })
+      });
     },
     [loginImpl]
-  )
+  );
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
-    React.useState(false)
+    React.useState(false);
 
   const [Web3Provider, setWeb3Provider] =
-    React.useState<React.ComponentType<Web3ProviderProps> | null>(null)
+    React.useState<React.ComponentType<Web3ProviderProps> | null>(null);
 
   React.useEffect(() => {
     if (
       props.Web3Provider === 'wagmi' ||
       props.Web3Provider == null /* default */
     ) {
-      void import('./wagmi').then(x => {
-        setWeb3Provider(() => x.WagmiWeb3Provider)
-      })
-      return
+      void import('./wagmi').then((x) => {
+        setWeb3Provider(() => x.WagmiWeb3Provider);
+      });
+      return;
     }
 
     if (props.Web3Provider === 'web3react') {
-      void import('./web3react').then(x => {
-        setWeb3Provider(() => x.Web3ReactWeb3Provider)
-      })
-      return
+      void import('./web3react').then((x) => {
+        setWeb3Provider(() => x.Web3ReactWeb3Provider);
+      });
+      return;
     }
 
-    const provider = props.Web3Provider ?? NoWeb3Provider
-    setWeb3Provider(() => provider)
-  }, [props.Web3Provider])
+    const provider = props.Web3Provider ?? NoWeb3Provider;
+    setWeb3Provider(() => provider);
+  }, [props.Web3Provider]);
 
   React.useEffect(() => {
-    if (Web3Provider == null) return
-    void authClient.loadUser()
-  }, [Web3Provider, authClient])
+    if (Web3Provider == null) return;
+    void authClient.loadUser();
+  }, [Web3Provider, authClient]);
 
   return (
     <context.Provider
@@ -238,7 +240,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
           }}
         >
           <ConnectWalletModal
-            handleConnect={async c => loginModal?.connect(c)}
+            handleConnect={async (c) => loginModal?.connect(c)}
             handleNoMetamaskInstalled={() =>
               setIsNoMetamaskInstalledModalOpen(true)
             }
@@ -268,9 +270,9 @@ export const FutureverseProvider = (props: ProviderProps) => {
         </Web3Provider>
       )}
     </context.Provider>
-  )
-}
+  );
+};
 
-const NoWeb3Provider: React.FC<Web3ProviderProps> = props => {
-  return <div>{props.children}</div>
-}
+const NoWeb3Provider: React.FC<Web3ProviderProps> = (props) => {
+  return <div>{props.children}</div>;
+};

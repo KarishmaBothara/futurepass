@@ -13,8 +13,7 @@
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
     "start:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "publish:identity-provider-backend": "pnpm exec nx container identity-provider-backend --prod && apps/identity-provider-backend/ecr_push.sh",
-
-    "howto:build:identity-provider-frontend": "echo 'Usage: pnpm exec nx build identity-provider-frontend -- --configuration=[preview|staging|production|audit]'" 
+    "howto:build:identity-provider-frontend": "echo 'Usage: pnpm exec nx build identity-provider-frontend -- --configuration=[preview|staging|production|audit]'"
   },
   "private": true,
   "devDependencies": {
@@ -35,6 +34,7 @@
     "@nx/cypress": "16.9.1",
     "@nx/devkit": "^16.9.1",
     "@nx/esbuild": "^16.9.1",
+    "@nx/eslint": "^17.1.3",
     "@nx/eslint-plugin": "16.9.1",
     "@nx/express": "^16.9.1",
     "@nx/jest": "^16.9.1",
@@ -47,7 +47,6 @@
     "@nx/storybook": "^16.9.1",
     "@nx/webpack": "^16.9.1",
     "@nx/workspace": "16.9.1",
-    "@nx/eslint": "^17.1.3",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.5.11",
     "@rollup/plugin-url": "^8.0.2",
     "@storybook/addon-essentials": "^7.5.3",

@@ -1,20 +1,25 @@
 {
   "name": "@futureverse/experience-sdk",
-  "version": "0.9.3",
+  "version": "0.9.8",
   "license": "MIT",
   "sideEffects": false,
   "type": "module",
   "module": "./index.js",
   "exports": {
     ".": {
-      "import": "./index.js",
+      "import": "./index.e.js",
+      "require": "./index.c.cjs",
       "types": "./src/index.d.ts"
     },
     "./wagmi": {
-      "import": "./src/wagmi/index.js"
+      "import": "./wagmi.e.js",
+      "require": "./wagmi.c.cjs",
+      "types": "./wagmi.d.ts"
     },
     "./web3-react": {
-      "import": "./src/web3-react/index.js"
+      "import": "./web3react.e.js",
+      "require": "./web3react.c.cjs",
+      "types": "./web3react.d.ts"
     }
   },
   "typesVersions": {

@@ -31,7 +31,8 @@
             "input": ".",
             "output": "."
           }
-        ]
+        ],
+        "format": ["cjs", "esm"]
       }
     },
     "test": {
