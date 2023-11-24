@@ -1,13 +1,12 @@
-import { QueryHookOptions } from '@apollo/client'
-import { useQuery } from '@apollo/client/react/hooks/useQuery.js'
+import { QueryHookOptions, useQuery } from '@apollo/client';
 import {
   BlockchainLocationInput,
   GenericTokenBalanceDocument,
   GenericTokenBalanceQuery,
   GenericTokenBalanceQueryVariables,
-} from '../../__generated__/graphql'
-import { tokenConfig } from '../../constants'
-import { useFutureverse } from '../../providers'
+} from '../../__generated__/graphql';
+import { tokenConfig } from '../../constants';
+import { useFutureverse } from '../../providers';
 
 interface QueryTokenBalanceProps {
   options?: Omit<
@@ -16,16 +15,16 @@ interface QueryTokenBalanceProps {
       GenericTokenBalanceQueryVariables
     >,
     'variables'
-  >
-  address: string
-  chainLocation: BlockchainLocationInput | keyof typeof tokenConfig
+  >;
+  address: string;
+  chainLocation: BlockchainLocationInput | keyof typeof tokenConfig;
 }
 
 export function useTokenBalance(args: QueryTokenBalanceProps) {
-  const { apolloClient } = useFutureverse()
+  const { apolloClient } = useFutureverse();
 
   if (typeof args.chainLocation === 'string') {
-    args.chainLocation = tokenConfig[args.chainLocation]
+    args.chainLocation = tokenConfig[args.chainLocation];
   }
 
   const response = useQuery(GenericTokenBalanceDocument, {
@@ -35,9 +34,9 @@ export function useTokenBalance(args: QueryTokenBalanceProps) {
       address: args.address,
       chainLocation: args.chainLocation,
     },
-  })
+  });
 
-  return response
+  return response;
 }
 
-export default useTokenBalance
+export default useTokenBalance;

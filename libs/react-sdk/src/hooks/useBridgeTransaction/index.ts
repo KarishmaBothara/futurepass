@@ -1,11 +1,11 @@
-import { useQuery } from '@apollo/client/react/hooks/useQuery.js'
-import { QueryHookOptions } from '@apollo/client/react/types/types'
+import { useQuery } from '@apollo/client';
+import { QueryHookOptions } from '@apollo/client/react/types/types';
 import {
   GetBridgeStatusDocument,
   GetBridgeStatusQuery,
   GetBridgeStatusQueryVariables,
-} from '../../__generated_bridging__/graphql'
-import { useMongoDbApolloClient } from '../useMongoDbApolloClient'
+} from '../../__generated_bridging__/graphql';
+import { useMongoDbApolloClient } from '../useMongoDbApolloClient';
 
 export const useBridgeTransaction = (
   hash: string,
@@ -14,14 +14,14 @@ export const useBridgeTransaction = (
     'variables'
   >
 ) => {
-  const apolloClient = useMongoDbApolloClient()
+  const apolloClient = useMongoDbApolloClient();
 
   const result = useQuery(GetBridgeStatusDocument, {
     variables: { hash },
     ...options,
     skip: !hash,
     client: apolloClient,
-  })
+  });
 
-  return result
-}
+  return result;
+};

@@ -1,11 +1,11 @@
-import { useQuery } from '@apollo/client/react/hooks/useQuery.js'
-import { QueryHookOptions } from '@apollo/client/react/types/types'
+import { useQuery } from '@apollo/client';
+import { QueryHookOptions } from '@apollo/client/react/types/types';
 import {
   GetEthTransactionsBySenderDocument,
   GetEthTransactionsBySenderQuery,
   GetEthTransactionsBySenderQueryVariables,
-} from '../../__generated_bridging__/graphql'
-import { useMongoDbApolloClient } from '../useMongoDbApolloClient'
+} from '../../__generated_bridging__/graphql';
+import { useMongoDbApolloClient } from '../useMongoDbApolloClient';
 
 // TODO: confirm query still works evm root -> eth bridgng
 
@@ -19,7 +19,7 @@ export const useBridgeTransactions = (
     'variables'
   >
 ) => {
-  const apolloClient = useMongoDbApolloClient()
+  const apolloClient = useMongoDbApolloClient();
 
   // TODO: type return value
   const result = useQuery(GetEthTransactionsBySenderDocument, {
@@ -27,7 +27,7 @@ export const useBridgeTransactions = (
     ...options,
     skip: !address,
     client: apolloClient,
-  })
+  });
 
-  return result
-}
+  return result;
+};
