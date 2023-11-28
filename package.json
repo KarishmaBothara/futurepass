@@ -9,9 +9,8 @@
     "build:all": "pnpm exec nx run-many --target=build",
     "prepublish:all": "pnpm build:all && pnpm exec nx run-many --target=prepublish",
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
-    "dev:identity-provider-backend": "pnpm exec nx build identity-provider-frontend --configuration=development && export PORT=4206 && yarn nx serve identity-provider-backend",
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
-    "start:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
+    "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "publish:identity-provider-backend": "pnpm exec nx container identity-provider-backend --prod && apps/identity-provider-backend/ecr_push.sh",
     "howto:build:identity-provider-frontend": "echo 'Usage: pnpm exec nx build identity-provider-frontend -- --configuration=[preview|staging|production|audit]'"
   },

@@ -12,9 +12,6 @@ const config: StorybookConfig = {
     name: '@storybook/react-webpack5',
     options: {},
   },
-  features: {
-    storyStoreV7: false,
-  },
   webpackFinal: async (config, { configType }) => {
     if (config.resolve?.alias) {
       const alias = config.resolve.alias as any;
