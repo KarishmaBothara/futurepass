@@ -15,6 +15,7 @@ import { arrayify } from 'ethers/lib/utils.js';
 import * as React from 'react';
 import { createContainer } from '../util/container';
 import { useFutureverse } from './Futureverse';
+import '@therootnetwork/api-types';
 
 // TODO: Should this be in the SDK?
 function filterExtrinsicEvents(

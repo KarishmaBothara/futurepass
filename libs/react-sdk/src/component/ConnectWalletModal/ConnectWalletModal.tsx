@@ -16,12 +16,14 @@ import {
 import UnsupportedNetwork from './UnsupportedNetwork';
 
 export type Props = {
+  isCustodialLoginEnabled: boolean;
   handleConnect: (connectId: ConnectorId) => Promise<void>;
   handleNoMetamaskInstalled: () => void;
   handleLogin: LoginFn;
 };
 
 const ConnectWalletModal = ({
+  isCustodialLoginEnabled,
   handleConnect,
   handleNoMetamaskInstalled,
   handleLogin,
@@ -176,9 +178,11 @@ const ConnectWalletModal = ({
           variant="outlined"
           startIcon={<IconFactory name="Google" />}
           onClick={() => handleCustodialLogin('social', 'google')}
+          disabled={!isCustodialLoginEnabled}
         >
           Google
         </Button>
+
         {/* <Button
           variant="outlined"
           startIcon={<IconFactory name="Seekers" />}
@@ -190,6 +194,7 @@ const ConnectWalletModal = ({
           variant="outlined"
           startIcon={<IconFont name="mail" />}
           onClick={() => handleCustodialLogin('email')}
+          disabled={!isCustodialLoginEnabled}
         >
           Email
         </Button>

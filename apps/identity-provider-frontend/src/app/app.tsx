@@ -35,7 +35,6 @@ const hcaptchaSiteKey = environment.NX_PUBLIC_HCAPTCHA_SITE_KEY;
 const identityProviderBackendUrl = environment.IDENTITY_PROVIDER_BACKEND_URL;
 const enableCustodialSupport = environment.NX_PUBLIC_ENABLE_CUSTODIAL_SUPPORT;
 
-console.log(enableCustodialSupport);
 // TODO: is this still used? Do we need to refine the chains here? If so how?
 // const { chains, provider, webSocketProvider } = configureChains(
 //   [sdk.CHAINS.TRN.PORCINI, sdk.CHAINS.TRN.MAINNET, goerli, mainnet],

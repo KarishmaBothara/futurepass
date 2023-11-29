@@ -19,6 +19,7 @@ import {
   LoginModal,
   LogoutFn,
   RequiredChains,
+  ProviderApiKeys,
   Web3ProviderProps,
 } from './context';
 import { FutureverseAuthClient, UserState } from './FutureverseAuthClient';
@@ -43,11 +44,15 @@ type ProviderProps = React.PropsWithChildren<{
   // Each experience will need to provide and manage their own project id. We could consider making this
   // optional and exclude WalletConnect as a connection option if it's undefined.
   walletConnectProjectId: string;
+  ethereumProviderApiKeys?: ProviderApiKeys;
   Web3Provider?: 'web3react' | 'wagmi' | React.ComponentType<Web3ProviderProps>;
   graphqlConfig?: {
     uri?: string;
     cacheConfig?: InMemoryCacheConfig;
   };
+
+  // It is used to determine if enabling the custodial login
+  isCustodialLoginEnabled?: boolean;
 }>;
 
 export const FutureverseProvider = (props: ProviderProps) => {
@@ -57,6 +62,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
     graphqlConfig,
     requiredChains,
     walletConnectProjectId,
+    ethereumProviderApiKeys,
+    isCustodialLoginEnabled,
   } = props;
   const CONSTANTS = sdk.getConstantsForStage(stage);
 
@@ -263,6 +270,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
           }}
         >
           <ConnectWalletModal
+            isCustodialLoginEnabled={!!isCustodialLoginEnabled}
             handleConnect={async (c) => loginModal?.connect(c)}
             handleNoMetamaskInstalled={() =>
               setIsNoMetamaskInstalledModalOpen(true)
@@ -288,6 +296,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
               : requiredChains
           }
           walletConnectProjectId={walletConnectProjectId}
+          ethereumProviderApiKeys={ethereumProviderApiKeys}
         >
           {props.children}
         </Web3Provider>

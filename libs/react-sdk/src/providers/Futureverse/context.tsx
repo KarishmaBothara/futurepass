@@ -17,11 +17,17 @@ export type SupportedChains = Exclude<keyof typeof CHAINS, 'XRPL'>;
 
 export type RequiredChains = [SupportedChains, ...SupportedChains[]];
 
+// Implemented as an object for when we support more provider options in the future
+export type ProviderApiKeys = {
+  alchemy?: string;
+};
+
 export type Web3ProviderProps = React.PropsWithChildren<{
   userSession: UserSession | null;
   environment: Environment;
   requiredChains: RequiredChains;
   walletConnectProjectId: string;
+  ethereumProviderApiKeys?: ProviderApiKeys;
 }>;
 
 export type LoginAdapter = {
