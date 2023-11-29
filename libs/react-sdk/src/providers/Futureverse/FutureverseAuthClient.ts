@@ -85,7 +85,15 @@ export class FutureverseAuthClient {
     } catch (e) {
       // ignore
     }
+    this.clearWagmiStorage();
     window.location.href = url;
+  }
+
+  private clearWagmiStorage() {
+    const keys = Object.keys(localStorage).filter((k) =>
+      k.startsWith('wagmi.')
+    );
+    keys.forEach((k) => localStorage.removeItem(k));
   }
 
   async loadUser() {

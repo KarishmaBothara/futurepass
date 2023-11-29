@@ -1,8 +1,5 @@
-import {
-  InMemoryCache,
-  InMemoryCacheConfig,
-  ApolloClient,
-} from '@apollo/client';
+import { InMemoryCache, ApolloClient } from '@apollo/client';
+import { InMemoryCacheConfig } from '@apollo/client/cache/inmemory/types';
 import {
   FutureverseThemeProvider,
   NoMetamaskInstalledModal,
@@ -10,7 +7,7 @@ import {
 import * as sdk from '@futureverse/experience-sdk';
 import { Dialog } from '@mui/material';
 import * as React from 'react';
-import { SiweMessage, generateNonce } from 'siwe';
+import { generateNonce, SiweMessage } from 'siwe';
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal';
 import { UserSession } from '../../interfaces';
 
@@ -21,9 +18,8 @@ import {
   LoginFn,
   LoginModal,
   LogoutFn,
-  Web3ProviderProps,
   RequiredChains,
-  ProviderApiKeys,
+  Web3ProviderProps,
 } from './context';
 import { FutureverseAuthClient, UserState } from './FutureverseAuthClient';
 
@@ -33,7 +29,9 @@ export type LoginMethod =
       address: string;
       connector: ConnectorId;
     }
-  | { type: 'silent'; targetEOA: string | null };
+  | { type: 'silent'; targetEOA: string | null }
+  | { type: 'email' }
+  | { type: 'social'; targetSSO: 'google' | 'instagram' };
 
 type ProviderProps = React.PropsWithChildren<{
   stage: 'development' | 'production';
@@ -45,7 +43,6 @@ type ProviderProps = React.PropsWithChildren<{
   // Each experience will need to provide and manage their own project id. We could consider making this
   // optional and exclude WalletConnect as a connection option if it's undefined.
   walletConnectProjectId: string;
-  ethereumProviderApiKeys?: ProviderApiKeys;
   Web3Provider?: 'web3react' | 'wagmi' | React.ComponentType<Web3ProviderProps>;
   graphqlConfig?: {
     uri?: string;
@@ -60,7 +57,6 @@ export const FutureverseProvider = (props: ProviderProps) => {
     graphqlConfig,
     requiredChains,
     walletConnectProjectId,
-    ethereumProviderApiKeys,
   } = props;
   const CONSTANTS = sdk.getConstantsForStage(stage);
 
@@ -134,6 +130,14 @@ export const FutureverseProvider = (props: ProviderProps) => {
         login_hint = 'eoa:' + params.toString();
       }
 
+      if (method.type === 'email') {
+        login_hint = 'email:';
+      }
+
+      if (method.type === 'social') {
+        login_hint = `social:${method.targetSSO}`;
+      }
+
       await authClient.login({
         prompt:
           method.type === 'silent'
@@ -157,13 +161,30 @@ export const FutureverseProvider = (props: ProviderProps) => {
       if (adapter == null) {
         throw new Error('login adapter is required');
       }
-      if (opts?.silent) {
+
+      const loginMethod = opts?.loginMethod;
+
+      if (loginMethod?.type === 'silent') {
         await loginImpl(adapter, {
           type: 'silent',
-          targetEOA: opts.targetEOA ?? null,
+          targetEOA: loginMethod.targetEOA,
         });
         return;
       }
+
+      if (loginMethod?.type === 'email') {
+        await loginImpl(adapter, { type: 'email' });
+        return;
+      }
+
+      if (loginMethod?.type === 'social') {
+        await loginImpl(adapter, {
+          type: 'social',
+          targetSSO: loginMethod.targetSSO,
+        });
+        return;
+      }
+
       setLoginModal({
         adapter,
         connect: async (connectorId) => {
@@ -246,6 +267,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
             handleNoMetamaskInstalled={() =>
               setIsNoMetamaskInstalledModalOpen(true)
             }
+            handleLogin={login}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>
@@ -266,7 +288,6 @@ export const FutureverseProvider = (props: ProviderProps) => {
               : requiredChains
           }
           walletConnectProjectId={walletConnectProjectId}
-          ethereumProviderApiKeys={ethereumProviderApiKeys}
         >
           {props.children}
         </Web3Provider>

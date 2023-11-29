@@ -1,17 +1,13 @@
-import {
-  JsonRpcProvider,
-  JsonRpcSigner,
-  WebSocketProvider,
-} from '@ethersproject/providers';
+import { JsonRpcProvider, JsonRpcSigner } from '@ethersproject/providers';
 import * as sdk from '@futureverse/experience-sdk';
 import { FutureverseConnector } from '@futureverse/experience-sdk/wagmi';
+import { Signer } from 'ethers';
 import { PropsWithChildren, useCallback, useMemo } from 'react';
 import * as Wagmi from 'wagmi';
 import { WagmiConfig } from 'wagmi';
 import { CoinbaseWalletConnector } from 'wagmi/connectors/coinbaseWallet';
 import { MetaMaskConnector } from 'wagmi/connectors/metaMask';
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect';
-import { alchemyProvider } from 'wagmi/providers/alchemy';
 import { jsonRpcProvider } from 'wagmi/providers/jsonRpc';
 import {
   ConnectorId,
@@ -24,22 +20,19 @@ import {
 } from './context';
 
 export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
-  const {
-    userSession,
-    environment,
-    walletConnectProjectId,
-    ethereumProviderApiKeys,
-  } = props;
+  const { userSession, environment, walletConnectProjectId } = props;
 
   const { CONSTANTS } = useFutureverse();
 
-  const providers: Wagmi.ChainProviderFn<
-    Wagmi.Chain,
-    JsonRpcProvider,
-    WebSocketProvider
-  >[] = useMemo(() => {
-    if (ethereumProviderApiKeys?.alchemy == null) {
-      return [
+  const wagmiClient = useMemo(() => {
+    const wagmiConfig = Wagmi.configureChains(
+      [
+        sdk.CHAINS.ETHEREUM.GOERLI,
+        sdk.CHAINS.ETHEREUM.HOMESTEAD,
+        sdk.CHAINS.TRN.PORCINI,
+        sdk.CHAINS.TRN.MAINNET,
+      ],
+      [
         jsonRpcProvider({
           rpc: (chain) => ({
             http:
@@ -52,49 +45,32 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
           }),
           priority: 0,
         }),
-      ];
-    }
-
-    // TODO: support various provider api keys been provided, will need to consider preferred priority as well
-    // If an API key is available prioritise it over the public rpc url
-    return [
-      alchemyProvider({
-        apiKey: ethereumProviderApiKeys.alchemy,
-        priority: 0,
-      }),
-      jsonRpcProvider({
-        rpc: (chain) => ({
-          http:
-            chain.rpcUrls.public.http[0] ??
-            /**
-             * This will throw if it sees an invalid chainId. Should never happen as we define chain.rpcUrls.public.http[0]
-             * for each supported chain. If it does something is seriously wrong with the config.
-             */
-            sdk.resolveSupportedChainRpcHttpUrl(chain.id),
-        }),
-        priority: 1,
-      }),
-    ];
-  }, [ethereumProviderApiKeys]);
-
-  const wagmiClient = useMemo(() => {
-    const wagmiConfig = Wagmi.configureChains(
-      [
-        sdk.CHAINS.ETHEREUM.GOERLI,
-        sdk.CHAINS.ETHEREUM.HOMESTEAD,
-        sdk.CHAINS.TRN.PORCINI,
-        sdk.CHAINS.TRN.MAINNET,
-      ],
-      providers
+        // TODO: add these in when we have api keys
+        // infuraProvider({ apiKey: '', priority: 1 }),
+        // alchemyProvider({
+        //   apiKey: '',
+        //   priority: 2,
+        // }),
+      ]
     );
 
     // WalletConnectV2 implements session restrictions based on chain requirements so we have a separate config for it.
     const walletConnectWagmiConfig = Wagmi.configureChains(
-      props.requiredChains.reduce<Wagmi.Chain[]>((acc, chain) => {
-        if (chain === 'XRPL') return acc;
-        return [...acc, CONSTANTS.CHAINS[chain]];
-      }, []),
-      providers
+      props.requiredChains.map((chain) => CONSTANTS.CHAINS[chain]),
+      [
+        jsonRpcProvider({
+          rpc: (chain) => ({
+            http:
+              chain.rpcUrls.public.http[0] ??
+              /**
+               * This will throw if it sees an invalid chainId. Should never happen as we define chain.rpcUrls.public.http[0]
+               * for each supported chain. If it does something is seriously wrong with the config.
+               */
+              sdk.resolveSupportedChainRpcHttpUrl(chain.id),
+          }),
+          priority: 0,
+        }),
+      ]
     );
     return Wagmi.createClient({
       autoConnect: true,
@@ -124,6 +100,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
           ? []
           : [
               new FutureverseConnector({
+                chains: wagmiConfig.chains,
                 options: {
                   user: {
                     // we reconstruct this to have only primitives in
@@ -136,7 +113,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
                   getProvider(config) {
                     const chain =
                       config?.chainId == null
-                        ? this.environment.chain
+                        ? environment.chain
                         : (() => {
                             const chainId =
                               config.chainId ?? this.environment.chain.id;
@@ -151,8 +128,8 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
                             );
                           })();
                     return new JsonRpcProvider(
-                      chain.rpcUrls.default.http[0] ??
-                        sdk.resolveSupportedChainRpcHttpUrl(chain.id)
+                      sdk.resolveSupportedChainRpcHttpUrl(chain.id) ??
+                        chain.rpcUrls.default.http[0]
                     );
                   },
                 },
@@ -163,10 +140,11 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
       provider: wagmiConfig.provider,
     });
   }, [
-    providers,
     props.requiredChains,
     walletConnectProjectId,
-    userSession,
+    userSession?.eoa,
+    userSession?.custodian,
+    userSession?.chainId,
     environment,
     CONSTANTS.CHAINS,
   ]);
@@ -177,9 +155,15 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
   );
 };
 
+type InternalWagmiConnector = Wagmi.Connector<
+  unknown,
+  unknown,
+  JsonRpcSigner | Signer
+>;
+
 const connectorLookup: Record<
   ConnectorId,
-  (c: Wagmi.Connector) => c is Wagmi.Connector<unknown, unknown, JsonRpcSigner>
+  (c: Wagmi.Connector) => c is InternalWagmiConnector
 > = {
   // type guard function sigs are not inferred
   // see https://github.com/microsoft/TypeScript/issues/38390
@@ -188,12 +172,14 @@ const connectorLookup: Record<
     c instanceof WalletConnectConnector,
   Coinbase: (c): c is CoinbaseWalletConnector =>
     c instanceof CoinbaseWalletConnector,
+  FutureverseConnector: (c): c is FutureverseConnector =>
+    c instanceof FutureverseConnector,
 };
 
 function findConnector(
   client: Wagmi.Client,
   connectorId: ConnectorId
-): Wagmi.Connector<unknown, unknown, JsonRpcSigner> | null {
+): InternalWagmiConnector | null {
   for (const c of client.connectors ?? []) {
     if (connectorLookup[connectorId](c)) return c;
   }
@@ -231,8 +217,7 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
         return signer.getAddress();
       },
       async signMessage(selectedConnectorId: ConnectorId, message: string) {
-        let connector: Wagmi.Connector<unknown, unknown, JsonRpcSigner> | null =
-          null;
+        let connector: InternalWagmiConnector | null = null;
         if (client == null) throw new Error('Wagmi client not found');
         for (const c of client.connectors ?? []) {
           if (
@@ -252,6 +237,13 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
           if (
             selectedConnectorId === 'Coinbase' &&
             c instanceof CoinbaseWalletConnector
+          ) {
+            connector = c;
+            break;
+          }
+          if (
+            selectedConnectorId === 'FutureverseConnector' &&
+            c instanceof FutureverseConnector
           ) {
             connector = c;
             break;

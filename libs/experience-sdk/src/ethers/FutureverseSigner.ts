@@ -12,8 +12,8 @@ import {
   resolveProperties,
   serializeTransaction,
   shallowCopy,
-  toUtf8String,
-} from 'ethers/lib/utils';
+  hexlify,
+} from 'ethers/lib/utils.js';
 import { either as E } from 'fp-ts';
 import {
   IFVClient,
@@ -53,7 +53,7 @@ export class FutureverseSigner extends Signer {
   }
 
   override async signMessage(message: string | Bytes): Promise<string> {
-    const msg = typeof message === 'string' ? message : toUtf8String(message); // TODO check that this is right
+    const msg = typeof message === 'string' ? message : hexlify(message);
     const signature = await this.#sign((client) =>
       client.signMessage({
         account: this.#requireEOA(),
@@ -67,6 +67,8 @@ export class FutureverseSigner extends Signer {
     transaction: Deferrable<TransactionRequest>
   ): Promise<string> {
     const tx = await resolveProperties(transaction);
+
+    tx.from = this.#requireEOA();
 
     const signature = await this.#sign((client) => {
       if (client.signTransaction == null) {
@@ -83,9 +85,7 @@ export class FutureverseSigner extends Signer {
 
     const signedTransaction = serializeTransaction(
       tx as UnsignedTransaction,
-      // TODO this is a hack because of the signatures returned by the
-      //      foundation API (uneven hex string.)
-      Buffer.from(signature.slice(2) /* drop 0x */, 'hex')
+      signature
     );
 
     return signedTransaction;
@@ -102,6 +102,10 @@ export class FutureverseSigner extends Signer {
     const tx: TransactionRequest = shallowCopy(
       await resolveProperties(transaction)
     );
+
+    tx.from = this.#requireEOA();
+    tx.nonce = await this.provider.getTransactionCount(tx.from);
+    tx.chainId = await this.getChainId();
 
     // otherwise we'll have to prepare the tx right here, sign it, and send it
     // see e.g. JsonRPCSigner.sendTransaction for reference
@@ -120,6 +124,10 @@ export class FutureverseSigner extends Signer {
       tx.gasLimit = await this.provider.estimateGas(estimate);
     }
 
+    if (tx.gasPrice == null) {
+      tx.gasPrice = await this.provider.getGasPrice();
+    }
+
     delete tx.from;
 
     const { signature } = unwrap(
@@ -132,12 +140,7 @@ export class FutureverseSigner extends Signer {
 
     // broadcast to network
     return this.provider.sendTransaction(
-      serializeTransaction(
-        tx as UnsignedTransaction,
-        // TODO this is a hack because of the signatures returned by the
-        //      foundation API (uneven hex string.)
-        Buffer.from(signature.slice(2) /* drop 0x */, 'hex')
-      )
+      serializeTransaction(tx as UnsignedTransaction, signature)
     );
   }
 
@@ -151,7 +154,7 @@ export class FutureverseSigner extends Signer {
         result.left.tag === 'runError' &&
         result.left.error.code === 'USER_REJECTED'
       ) {
-        // throw error that ethers will recognize as user rejection
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- throw error that ethers will recognize as user rejection
         const error: any = new Error('user rejected');
         error.code = 'ACTION_REJECTED'; // see ethers sources
         throw error;
@@ -163,7 +166,7 @@ export class FutureverseSigner extends Signer {
   }
 }
 
-function unwrap<A>(e: E.Either<any, A>): A {
+function unwrap<A>(e: E.Either<unknown, A>): A {
   if (E.isLeft(e)) {
     console.error('rpc call failed', e.left);
     throw new Error('rpc call failed:' + stringify(e.left));

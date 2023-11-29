@@ -3,58 +3,88 @@ import {
   IconFactory,
   IconFont,
   Loader,
-  Tooltip,
   Typography,
-} from '@futureverse/component-library'
-import { Box, Card, Link, styled } from '@mui/material'
-import * as React from 'react'
-import { ConnectorId } from '../../providers'
-import UnsupportedNetwork from './UnsupportedNetwork'
+} from '@futureverse/component-library';
+import { Box, Card, Link, styled } from '@mui/material';
+import * as React from 'react';
+import {
+  ConnectorId,
+  LoginAdapter,
+  LoginFn,
+  LoginMethod,
+} from '../../providers';
+import UnsupportedNetwork from './UnsupportedNetwork';
 
 export type Props = {
-  handleConnect: (connectId: ConnectorId) => Promise<void>
-  handleNoMetamaskInstalled: () => void
-}
+  handleConnect: (connectId: ConnectorId) => Promise<void>;
+  handleNoMetamaskInstalled: () => void;
+  handleLogin: LoginFn;
+};
 
 const ConnectWalletModal = ({
   handleConnect,
   handleNoMetamaskInstalled,
+  handleLogin,
 }: Props): JSX.Element => {
-  const [isConnecting, setConnecting] = React.useState(false)
-  const [showInfo, setShowInfo] = React.useState(false)
+  const [isConnecting, setConnecting] = React.useState(false);
+  const [showInfo, setShowInfo] = React.useState(false);
   const [showAlternativeWalletOption, setShowAlternativeWalletOption] =
-    React.useState(false)
+    React.useState(false);
 
   const [unsupportedChainsError, setUnsupportedChainsError] =
-    React.useState(false)
+    React.useState(false);
 
-  const isBrowser = typeof window !== 'undefined'
-  const userAgent = isBrowser ? navigator.userAgent : ''
-  const isAndroid = /(Android)/i.test(userAgent)
-  const isIphone = /(iPhone|iPod)/i.test(userAgent)
-  const isIpad = /(iPad)/i.test(userAgent)
-  const isMobile = isIphone || isAndroid || isIpad
-  const isMetamask = isMobile && userAgent.includes('MetaMaskMobile')
+  const isBrowser = typeof window !== 'undefined';
+  const userAgent = isBrowser ? navigator.userAgent : '';
+  const isAndroid = /(Android)/i.test(userAgent);
+  const isIphone = /(iPhone|iPod)/i.test(userAgent);
+  const isIpad = /(iPad)/i.test(userAgent);
+  const isMobile = isIphone || isAndroid || isIpad;
+  const isMetamask = isMobile && userAgent.includes('MetaMaskMobile');
 
   const handleConnectWallet = React.useCallback(
     async (connectId: ConnectorId) => {
-      setConnecting(true)
+      setConnecting(true);
       try {
-        await handleConnect(connectId)
+        await handleConnect(connectId);
       } catch (error) {
         if (
           error instanceof Error &&
           // Checking the message is the only way to detect the error type
           error.message.includes('Requested chains are not supported')
         ) {
-          setUnsupportedChainsError(true)
+          setUnsupportedChainsError(true);
         }
       } finally {
-        setConnecting(false)
+        setConnecting(false);
       }
     },
     [handleConnect]
-  )
+  );
+
+  const handleCustodialLogin = React.useCallback(
+    (type: 'email' | 'social', targetSSO?: 'google' | 'instagram') => {
+      // this adapter is never used, but for type checking only
+      const adapter: LoginAdapter = {
+        async connect() {
+          throw new Error('Not implemented: connect');
+        },
+        async signMessage() {
+          throw new Error('Not implemented: signMessage');
+        },
+      };
+
+      const loginMethod: LoginMethod | undefined =
+        type === 'email'
+          ? { type: 'email' }
+          : type === 'social' && targetSSO != null
+          ? { type: 'social', targetSSO }
+          : undefined;
+
+      handleLogin({ adapter, loginMethod });
+    },
+    [handleLogin]
+  );
 
   const renderAlternativeWalletOption = () => (
     <>
@@ -84,7 +114,7 @@ const ConnectWalletModal = ({
         Back
       </WalletButton>
     </>
-  )
+  );
 
   const renderConnectWallet = () => (
     <>
@@ -106,9 +136,9 @@ const ConnectWalletModal = ({
             startIcon={<IconFactory name="Metamask" />}
             onClick={() => {
               if (window.ethereum == null) {
-                handleNoMetamaskInstalled()
+                handleNoMetamaskInstalled();
               } else {
-                handleConnectWallet('MetaMask')
+                handleConnectWallet('MetaMask');
               }
             }}
           >
@@ -142,32 +172,35 @@ const ConnectWalletModal = ({
         Or continue with an alternative
       </Typography>
       <Box display="flex" justifyContent="center" gap={2} width="100%">
-        <Tooltip title="Coming Soon">
-          <Button
-            variant="outlined"
-            startIcon={<IconFactory name="Google" />}
-            disabled
-          >
-            Google
-          </Button>
-        </Tooltip>
-        <Tooltip title="Coming Soon">
-          <Button
-            variant="outlined"
-            startIcon={<IconFont name="mail" />}
-            disabled
-          >
-            Email
-          </Button>
-        </Tooltip>
+        <Button
+          variant="outlined"
+          startIcon={<IconFactory name="Google" />}
+          onClick={() => handleCustodialLogin('social', 'google')}
+        >
+          Google
+        </Button>
+        {/* <Button
+          variant="outlined"
+          startIcon={<IconFactory name="Seekers" />}
+          onClick={() => handleCustodialLogin('social', 'instagram')}
+        >
+          Instagram
+        </Button> */}
+        <Button
+          variant="outlined"
+          startIcon={<IconFont name="mail" />}
+          onClick={() => handleCustodialLogin('email')}
+        >
+          Email
+        </Button>
       </Box>
     </>
-  )
+  );
 
   if (unsupportedChainsError) {
     return (
       <UnsupportedNetwork onOkClick={() => setUnsupportedChainsError(false)} />
-    )
+    );
   }
 
   return (
@@ -289,10 +322,10 @@ const ConnectWalletModal = ({
         </>
       )}
     </StyledCard>
-  )
-}
+  );
+};
 
-export default ConnectWalletModal
+export default ConnectWalletModal;
 
 const StyledCard = styled(Card)(({ theme }) => ({
   padding: 24,
@@ -305,7 +338,7 @@ const StyledCard = styled(Card)(({ theme }) => ({
     width: 648,
     padding: 48,
   },
-}))
+}));
 
 const WalletButton = styled(Button)({
   width: '100%',
@@ -316,12 +349,12 @@ const WalletButton = styled(Button)({
     position: 'absolute',
     left: 30,
   },
-})
+});
 
 const FVLogo = styled('div')({
   cursor: 'pointer',
-})
+});
 
 const Section = styled(Typography)({
   marginBottom: 20,
-})
+});
