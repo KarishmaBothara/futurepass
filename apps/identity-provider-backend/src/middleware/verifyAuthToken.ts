@@ -41,6 +41,7 @@ export function verifyAuthToken(
           decoded.iss === 'https://login.futureverse.dev' ||
           decoded.iss === 'https://login.futureverse.kiwi')
       ) {
+        // todo: put it into the req header instead of body ?
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- we need to add verifiedEoa to the request body
         req.body.verifiedEoa = decoded.eoa;
         next();

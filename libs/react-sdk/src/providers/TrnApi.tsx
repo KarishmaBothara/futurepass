@@ -112,6 +112,7 @@ function useTrnApiImpl(_logger: L.Logger): {
           nonce: 'u32',
         },
       },
+      noInitWarn: true,
     });
     setTrnApiState(api);
     isCreatingTrnApi.current = false;

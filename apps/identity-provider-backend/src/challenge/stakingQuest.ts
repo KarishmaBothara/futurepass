@@ -131,6 +131,7 @@ export class StakingQuest implements IChallenge {
           nonce: 'u32',
         },
       },
+      noInitWarn: true,
     });
   }
 
