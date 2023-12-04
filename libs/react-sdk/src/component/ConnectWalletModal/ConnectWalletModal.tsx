@@ -144,7 +144,7 @@ const ConnectWalletModal = ({
               }
             }}
           >
-            Metamask
+            MetaMask
           </WalletButton>
         ))}
       <WalletButton

@@ -1,6 +1,141 @@
-import { ethers } from 'ethers'
+import { ethers } from 'ethers';
 
 export const tokenConfig = {
+  '1:USDT': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xdAC17F958D2ee523a2206206994597C13D831ec7',
+  },
+  '1:IMX': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF',
+  },
+  '1:WBTC': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
+  },
+  '1:DAI': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x6B175474E89094C44Da98b954EedeAC495271d0F',
+  },
+  '1:PRIME': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xb23d80f5FefcDDaa212212F028021B41DEd428CF',
+  },
+  '1:PEPE': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x6982508145454Ce325dDbE47a25d4ec3d2311933',
+  },
+  '1:wstETH': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0',
+  },
+  '1:DYDX': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x92D6C1e31e14520e676a687F0a93788B716BEff5',
+  },
+  '1:LINK': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x514910771AF9Ca656af840dff83E8264EcF986CA',
+  },
+  '1:HEX': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x2b591e99afe9f32eaa6214f7b7629768c40eeb39',
+  },
+  '1:LDO': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32',
+  },
+  '1:BLUR': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x5283D291DBCF85356A21bA090E6db59121208b44',
+  },
+  '1:cbETH': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xBe9895146f7AF43049ca1c1AE358B0541Ea49704',
+  },
+  '1:UNI': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984',
+  },
+  '1:FRAX': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x853d955aCEf822Db058eb8505911ED77F175b99e',
+  },
+  '1:MATIC': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0',
+  },
+  '1:RLB': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x046EeE2cc3188071C02BfC1745A6b17c656e3f3d',
+  },
+  '1:PNDC': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x423f4e6138E475D85CF7Ea071AC92097Ed631eea',
+  },
+  '1:FET': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85',
+  },
+  '1:LUSD': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x5f98805A4E8be255a32880FDeC7F6728C6568bA0',
+  },
+  '1:BITCOIN': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9',
+  },
+  '1:rETH': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xae78736Cd615f374D3085123A210448E74Fc6393',
+  },
+  '1:agEUR': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8',
+  },
+  '1:RPL': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0xD33526068D116cE69F19A9ee46F0bd304F21A51f',
+  },
+  '1:SHIB': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE',
+  },
+  '1:BONE': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x9813037ee2218799597d83D4a5B6F3b6778218d9',
+  },
+  '1:FUN': {
+    chainId: 1,
+    chainType: 'evm',
+    location: '0x419D0d8BdD9aF5e606Ae2232ed285Aff190E711b',
+  },
   '1:ASTO': {
     chainId: 1,
     chainType: 'evm',
@@ -118,7 +253,143 @@ export const tokenConfig = {
     chainType: 'root',
     location: '17508',
   },
-} as const
+
+  '7668:USDT': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '6244',
+  },
+  '7668:IMX': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '7268',
+  },
+  '7668:WBTC': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '8292',
+  },
+  '7668:DAI': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '9316',
+  },
+  '7668:PRIME': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '10340',
+  },
+  '7668:PEPE': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '11364',
+  },
+  '7668:wstETH': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '12388',
+  },
+  '7668:DYDX': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '13412',
+  },
+  '7668:LINK': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '14436',
+  },
+  '7668:HEX': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '15460',
+  },
+  '7668:LDO': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '16484',
+  },
+  '7668:BLUR': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '17508',
+  },
+  '7668:cbETH': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '18532',
+  },
+  '7668:UNI': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '19556',
+  },
+  '7668:FRAX': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '20580',
+  },
+  '7668:MATIC': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '21604',
+  },
+  '7668:RLB': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '22628',
+  },
+  '7668:PNDC': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '23652',
+  },
+  '7668:FET': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '24676',
+  },
+  '7668:LUSD': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '25700',
+  },
+  '7668:BITCOIN': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '26724',
+  },
+  '7668:rETH': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '27748',
+  },
+  '7668:agEUR': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '28772',
+  },
+  '7668:RPL': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '29796',
+  },
+  '7668:SHIB': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '30820',
+  },
+  '7668:BONE': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '31844',
+  },
+  '7668:FUN': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '32868',
+  },
+} as const;
 
 export const collectionConfig = {
   '1:AIFA Allstars': {
@@ -306,4 +577,4 @@ export const collectionConfig = {
     chainType: 'root',
     location: '2148',
   },
-}
+};

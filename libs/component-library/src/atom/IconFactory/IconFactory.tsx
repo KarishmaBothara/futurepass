@@ -2,66 +2,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any,@typescript-eslint/no-var-requires -- this is the only way to get the icons to work with Next, React etc. */
 import { css, styled } from '@mui/material';
 
-// import Amulets from '../../assets/icons/Amulets.svg';
-// import AIFA_Allstars from '../../assets/icons/ASM AIFA All Stars.webp';
-// import ASM_AIFA_Genesis from '../../assets/icons/ASM AIFA Genesis.webp';
-// import ASM_Brains from '../../assets/icons/ASM Brains.webp';
-// import ASM_Gen_II_Brains from '../../assets/icons/ASM Gen II Brains.webp';
-// import Asto from '../../assets/icons/Asto.webp';
-// import ATEM_Car_Club_Membership_Cards from '../../assets/icons/ATEM Car Club Membership Cards.webp';
-// import ATEM_On_Track from '../../assets/icons/ATEM On Track.webp';
-// import ATEM_Vehicle from '../../assets/icons/ATEM Vehicle.png';
-// import Burrows from '../../assets/icons/Burrows.webp';
-// import Buzzies from '../../assets/icons/Buzzies.webp';
-// import Coinbase from '../../assets/icons/CoinBase.svg';
-// import CoolCats from '../../assets/icons/CoolCats.svg';
-// import DrugReceiptsGenesisCollection from '../../assets/icons/DrugReceiptsGenesisCollection.svg';
-// import DRxGreetingCards from '../../assets/icons/DRxGreetingCards.svg';
-// import DRxKillTeamHalloween from '../../assets/icons/DRxKillTeamHalloween.svg';
-// import DRxKillTeamStabbiCollection from '../../assets/icons/DRxKillTeamStabbiCollection.svg';
-// import DRxTravelCo from '../../assets/icons/DRxTravelCo.svg';
-// import EGGs from '../../assets/icons/EGGs.webp';
-// import { ReactComponent as Ethereum } from '../../assets/icons/Ethereum.svg';
-
-// import Etherscan from '../../assets/icons/Etherscan.svg';
-// import Fallback from '../../assets/icons/Fallback.svg';
-// import Fluf from '../../assets/icons/Fluf.svg';
-// import FlufHaus from '../../assets/icons/FlufHaus.webp';
-// import FPassDark from '../../assets/icons/FPassDark.svg';
-// import FPassLight from '../../assets/icons/FPassLight.svg';
-// import Futureverse from '../../assets/icons/Futureverse.svg';
-// import Gift from '../../assets/icons/Gift.svg';
-// import GnG from '../../assets/icons/GnG.svg';
-// import Google from '../../assets/icons/Google.svg';
-// import LooksRare from '../../assets/icons/Looks Rare.svg';
-// import MetaMask from '../../assets/icons/MetaMask.svg';
-// import MNTGE_Pass from '../../assets/icons/MNTGE Pass.webp';
-// import MNTGEBale from '../../assets/icons/MNTGEBale.svg';
-// import MNTGESWGarmentOrInk from '../../assets/icons/MNTGESWGarmentOrInk.svg';
-// import MNTGESWTrunks from '../../assets/icons/MNTGESWTrunks.svg';
-// import Opensea from '../../assets/icons/Opensea.svg';
-// import Party_Bears from '../../assets/icons/PartyBears.webp';
-// import POTA from '../../assets/icons/POTA.png';
-// import Rarible from '../../assets/icons/Rarible.svg';
-// import Rayguns from '../../assets/icons/Rayguns.webp';
-// import Root from '../../assets/icons/Root.svg';
-// import Scenes_and_Sounds from '../../assets/icons/Scenes and Sounds.webp';
-// import Seeker from '../../assets/icons/Seeker.svg';
-// import Stake from '../../assets/icons/Stake.svg';
-// import SYLO from '../../assets/icons/SYLO.svg';
-// import TheMARK from '../../assets/icons/theMarkIcon.png';
-// import Thingies from '../../assets/icons/Thingies.webp';
-// import ThingiesArt from '../../assets/icons/ThingiesArt.svg';
-// import The_Next_Legends_Bags from '../../assets/icons/TNL Bags.webp';
-// import The_Next_Legends_Boxers from '../../assets/icons/TNL Boxers.webp';
-// import Trophy from '../../assets/icons/Trophy.svg';
-// import USDC from '../../assets/icons/USDC.svg';
-// import VTX from '../../assets/icons/VTX.svg';
-// import WalletConnect from '../../assets/icons/WalletConnect.svg';
-// import XRP from '../../assets/icons/XRP.svg';
-
-// import { transientPropCheck } from '../../styles/theme/utils';
-
 import { ReactComponent as Amulets } from '../../assets/icons/Amulets.svg';
 import AIFA_Allstars from '../../assets/icons/ASM AIFA All Stars.webp';
 import ASM_AIFA_Genesis from '../../assets/icons/ASM AIFA Genesis.webp';
@@ -114,12 +54,40 @@ import Thingies from '../../assets/icons/Thingies.webp';
 import { ReactComponent as ThingiesArt } from '../../assets/icons/ThingiesArt.svg';
 import The_Next_Legends_Bags from '../../assets/icons/TNL Bags.webp';
 import The_Next_Legends_Boxers from '../../assets/icons/TNL Boxers.webp';
+import AGEUR from '../../assets/icons/tokens/AGEUR.png';
+import BITCOIN from '../../assets/icons/tokens/BITCOIN.png';
+import BLUR from '../../assets/icons/tokens/BLUR.png';
+import BONE from '../../assets/icons/tokens/BONE.png';
+import { ReactComponent as CBETH } from '../../assets/icons/tokens/CBETH.svg';
+import DAI from '../../assets/icons/tokens/DAI.png';
+import DYDX from '../../assets/icons/tokens/DYDX.png';
+import FET from '../../assets/icons/tokens/FET.png';
+import FRAX from '../../assets/icons/tokens/FRAX.png';
+import FUN from '../../assets/icons/tokens/FUN.png';
+import HEX from '../../assets/icons/tokens/HEX.png';
+import IMX from '../../assets/icons/tokens/IMX.png';
+import LDO from '../../assets/icons/tokens/LDO.png';
+import LINK from '../../assets/icons/tokens/LINK.png';
+import LUSD from '../../assets/icons/tokens/LUSD.png';
+import MATIC from '../../assets/icons/tokens/MATIC.png';
+import PEPE from '../../assets/icons/tokens/PEPE.png';
+import PNDC from '../../assets/icons/tokens/PNDC.png';
+import PRIME from '../../assets/icons/tokens/PRIME.png';
+import RLB from '../../assets/icons/tokens/RLB.png';
+import UNI from '../../assets/icons/tokens/UNI.png';
+import USDT from '../../assets/icons/tokens/USDT.png';
 import { ReactComponent as Trophy } from '../../assets/icons/Trophy.svg';
 import { ReactComponent as USDC } from '../../assets/icons/USDC.svg';
 import { ReactComponent as VTX } from '../../assets/icons/VTX.svg';
 import { ReactComponent as WalletConnect } from '../../assets/icons/WalletConnect.svg';
 import { ReactComponent as XRP } from '../../assets/icons/XRP.svg';
 import { transientPropCheck } from '../../styles/theme/utils';
+
+import WBTC from '../../assets/icons/tokens/WBTC.png';
+import WSTETH from '../../assets/icons/tokens/WSTETH.png';
+import RETH from '../../assets/icons/tokens/RETH.png';
+import RPL from '../../assets/icons/tokens/RPL.png';
+import SHIB from '../../assets/icons/tokens/SHIB.png';
 
 import {
   CollectionName,
@@ -226,8 +194,63 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <Gift />;
     case 'VTX':
       return <VTX />;
+    case 'cbETH':
+      return <CBETH />;
     //**The those logos will need to be a PNG because of the nature of it's colour. It has gradients etc**
     //TODO: figure out how to add a common webpack config for Dashboard Next.js & UI-Library Storybook
+    case 'wstETH':
+      return <img src={String((WSTETH as any).src || USDT)} alt="WSTETH" />;
+    case 'PRIME':
+      return <img src={String((PRIME as any).src || USDT)} alt="PRIME" />;
+    case 'BITCOIN':
+      return <img src={String((BITCOIN as any).src || USDT)} alt="BITCOIN" />;
+    case 'USDT':
+      return <img src={String((USDT as any).src || USDT)} alt="USDT" />;
+    case 'IMX':
+      return <img src={String((IMX as any).src || IMX)} alt="IMX" />;
+    case 'WBTC':
+      return <img src={String((WBTC as any).src || WBTC)} alt="WBTC" />;
+    case 'DAI':
+      return <img src={String((DAI as any).src || DAI)} alt="DAI" />;
+    case 'PEPE':
+      return <img src={String((PEPE as any).src || PEPE)} alt="PEPE" />;
+    case 'DYDX':
+      return <img src={String((DYDX as any).src || DYDX)} alt="DYDX" />;
+    case 'LINK':
+      return <img src={String((LINK as any).src || LINK)} alt="LINK" />;
+    case 'HEX':
+      return <img src={String((HEX as any).src || HEX)} alt="HEX" />;
+    case 'LDO':
+      return <img src={String((LDO as any).src || LDO)} alt="LDO" />;
+    case 'BLUR':
+      return <img src={String((BLUR as any).src || BLUR)} alt="BLUR" />;
+    case 'UNI':
+      return <img src={String((UNI as any).src || UNI)} alt="UNI" />;
+    case 'FRAX':
+      return <img src={String((FRAX as any).src || FRAX)} alt="FRAX" />;
+    case 'MATIC':
+      return <img src={String((MATIC as any).src || MATIC)} alt="MATIC" />;
+    case 'RLB':
+      return <img src={String((RLB as any).src || RLB)} alt="RLB" />;
+    case 'PNDC':
+      return <img src={String((PNDC as any).src || PNDC)} alt="PNDC" />;
+    case 'FET':
+      return <img src={String((FET as any).src || FET)} alt="FET" />;
+    case 'LUSD':
+      return <img src={String((LUSD as any).src || LUSD)} alt="LUSD" />;
+    case 'rETH':
+      return <img src={String((RETH as any).src || RETH)} alt="rETH" />;
+    case 'agEUR':
+      return <img src={String((AGEUR as any).src || AGEUR)} alt="agEUR" />;
+    case 'RPL':
+      return <img src={String((RPL as any).src || RPL)} alt="RPL" />;
+    case 'SHIB':
+      return <img src={String((SHIB as any).src || SHIB)} alt="SHIB" />;
+    case 'BONE':
+      return <img src={String((BONE as any).src || BONE)} alt="BONE" />;
+    case 'FUN':
+      return <img src={String((FUN as any).src || FUN)} alt="FUN" />;
+
     case 'ASTO':
       return <img src={String((Asto as any).src || Asto)} alt="ASTO" />;
     case 'AIFA Allstars':

@@ -1,79 +1,79 @@
-import { Address, AssetId } from './types'
-import { decodedOrThrow, deepFreeze } from './utils'
+import { Address, AssetId } from './types';
+import { decodedOrThrow, deepFreeze } from './utils';
 
 /**
  * The below is adjusted version of Chain from Wagmi to avoid Wagmi dependency in this package.
  * It also renders `blockExplorers` mandatory.
  */
 type RpcUrls = {
-  http: readonly string[]
-  webSocket?: readonly string[]
-}
+  http: readonly string[];
+  webSocket?: readonly string[];
+};
 
 type BlockExplorer = {
-  name: string
-  url: string
-}
+  name: string;
+  url: string;
+};
 
 type Contract = {
-  address: `0x${string}`
-  blockCreated?: number
-}
+  address: `0x${string}`;
+  blockCreated?: number;
+};
 
 type Chain = {
   /** ID in number form */
-  id: number
+  id: number;
   /** Human-readable name */
-  name: string
+  name: string;
   /** Internal network name */
-  network: string
+  network: string;
   /** Currency used by chain */
   nativeCurrency: {
-    name: string
+    name: string;
     /** 2-6 characters long */
-    symbol: string
-    decimals: number
-  }
+    symbol: string;
+    decimals: number;
+  };
   /** Collection of RPC endpoints */
   rpcUrls: {
-    [key: string]: RpcUrls
-    default: RpcUrls
-    public: RpcUrls
-  }
+    [key: string]: RpcUrls;
+    default: RpcUrls;
+    public: RpcUrls;
+  };
   /** Collection of block explorers */
   blockExplorers: {
-    [key: string]: BlockExplorer
-    default: BlockExplorer
-  }
+    [key: string]: BlockExplorer;
+    default: BlockExplorer;
+  };
   /** Collection of contracts */
   contracts?: {
-    ensRegistry?: Contract
-    ensUniversalResolver?: Contract
-    multicall3?: Contract
-  }
+    ensRegistry?: Contract;
+    ensUniversalResolver?: Contract;
+    multicall3?: Contract;
+  };
   /** Flag for test networks */
-  testnet?: boolean
-}
+  testnet?: boolean;
+};
 
 interface XrplChain {
-  apiUrl: string
-  explorerUrl: string
+  apiUrl: string;
+  explorerUrl: string;
 }
 
 // Properties are not capitalised because they adhere to Wagmi Chain type
 export const CHAINS: {
   ETHEREUM: {
-    HOMESTEAD: Chain
-    GOERLI: Chain
-  }
+    HOMESTEAD: Chain;
+    GOERLI: Chain;
+  };
   TRN: {
-    PORCINI: Chain
-    MAINNET: Chain
-  }
+    PORCINI: Chain;
+    MAINNET: Chain;
+  };
   XRPL: {
-    MAINNET: XrplChain
-    TESTNET: XrplChain
-  }
+    MAINNET: XrplChain;
+    TESTNET: XrplChain;
+  };
 } = deepFreeze({
   ETHEREUM: {
     HOMESTEAD: {
@@ -238,23 +238,23 @@ export const CHAINS: {
       explorerUrl: 'https://testnet.xrpl.org',
     },
   },
-} as const)
+} as const);
 
 export function resolveSupportedChainRpcHttpUrl(chainId: number): string {
   if (chainId === 1) {
-    return 'https://cloudflare-eth.com'
+    return 'https://cloudflare-eth.com';
   } else if (chainId === 5) {
-    return 'https://rpc.ankr.com/eth_goerli'
+    return 'https://rpc.ankr.com/eth_goerli';
   } else if (chainId === 7668) {
-    return 'https://root.rootnet.live/'
+    return 'https://root.rootnet.live/';
   } else if (chainId === 7672) {
-    return 'https://porcini.rootnet.app'
+    return 'https://porcini.rootnet.app';
   }
 
-  throw new Error(`Found invalid chainId=${chainId}`)
+  throw new Error(`Found invalid chainId=${chainId}`);
 }
 
-export type Environment = { idpURL: string; signerURL: string; chain: Chain }
+export type Environment = { idpURL: string; signerURL: string; chain: Chain };
 
 // Properties are not capitalised because they adhere to NODE_ENV casing
 export const ENVIRONMENTS = deepFreeze({
@@ -283,7 +283,7 @@ export const ENVIRONMENTS = deepFreeze({
     idpURL: 'http://localhost:4200',
     signerURL: 'http://localhost:4202',
   },
-} as const)
+} as const);
 
 // Not using our codecs (e.g. Address, URL) to avoid enforcing their usage in downstream experiences.
 /**
@@ -299,34 +299,35 @@ export interface Constants {
   //   readonly TRN: Record<keyof (typeof ASSETS)['TRN']['MAINNET'], Asset>;
   // };
   readonly CHAINS: {
-    readonly ETHEREUM: Chain
-    readonly TRN: Chain
-    readonly XRPL: XrplChain
-  }
+    readonly ETHEREUM: Chain;
+    readonly TRN: Chain;
+    readonly XRPL: XrplChain;
+  };
   readonly TOKEN_IDENTIFIERS: {
     readonly ETHEREUM: Record<
       keyof (typeof TOKEN_IDENTIFIERS)['ETHEREUM']['HOMESTEAD'],
       Address
-    >
+    >;
     readonly TRN: Record<
       keyof (typeof TOKEN_IDENTIFIERS)['TRN']['MAINNET'],
       AssetId
-    >
-  }
+    >;
+  };
   readonly CONTRACTS: {
     readonly ETHEREUM: Record<
       keyof (typeof CONTRACTS)['ETHEREUM']['HOMESTEAD'],
       string
-    >
-    readonly TRN: Record<keyof (typeof CONTRACTS)['TRN']['MAINNET'], string>
-  }
-  readonly ENDPOINTS: Record<keyof (typeof ENDPOINTS)['PRODUCTION'], string>
-  readonly MISC: Record<keyof (typeof MISC)['PRODUCTION'], string>
+    >;
+    readonly TRN: Record<keyof (typeof CONTRACTS)['TRN']['MAINNET'], string>;
+  };
+  readonly ENDPOINTS: Record<keyof (typeof ENDPOINTS)['PRODUCTION'], string>;
+  readonly MISC: Record<keyof (typeof MISC)['PRODUCTION'], string>;
 }
 
 // This is used by OIDC so needs to be separately exported. Once we have another `internal-sdk` app,
 // it should be moved there.
-export const FUTUREPASS_REGISTRAR = '0x000000000000000000000000000000000000FFFF'
+export const FUTUREPASS_REGISTRAR =
+  '0x000000000000000000000000000000000000FFFF';
 
 const TOKEN_IDENTIFIERS = deepFreeze({
   ETHEREUM: {
@@ -337,6 +338,90 @@ const TOKEN_IDENTIFIERS = deepFreeze({
       ROOT: decodedOrThrow(
         Address.decode('0xa3d4BEe77B05d4a0C943877558Ce21A763C4fa29')
       ),
+      USDC: decodedOrThrow(
+        Address.decode('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
+      ),
+      USDT: decodedOrThrow(
+        Address.decode('0xdAC17F958D2ee523a2206206994597C13D831ec7')
+      ),
+      IMX: decodedOrThrow(
+        Address.decode('0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF')
+      ),
+      WBTC: decodedOrThrow(
+        Address.decode('0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599')
+      ),
+      DAI: decodedOrThrow(
+        Address.decode('0x6B175474E89094C44Da98b954EedeAC495271d0F')
+      ),
+      PRIME: decodedOrThrow(
+        Address.decode('0xb23d80f5FefcDDaa212212F028021B41DEd428CF')
+      ),
+      PEPE: decodedOrThrow(
+        Address.decode('0x6982508145454Ce325dDbE47a25d4ec3d2311933')
+      ),
+      WSTETH: decodedOrThrow(
+        Address.decode('0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0')
+      ),
+      DYTX: decodedOrThrow(
+        Address.decode('0x92D6C1e31e14520e676a687F0a93788B716BEff5')
+      ),
+      LINK: decodedOrThrow(
+        Address.decode('0x514910771AF9Ca656af840dff83E8264EcF986CA')
+      ),
+      HEX: decodedOrThrow(
+        Address.decode('0x2b591e99afe9f32eaa6214f7b7629768c40eeb39')
+      ),
+      LDO: decodedOrThrow(
+        Address.decode('0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32')
+      ),
+      BLUR: decodedOrThrow(
+        Address.decode('0x5283D291DBCF85356A21bA090E6db59121208b44')
+      ),
+      CBETH: decodedOrThrow(
+        Address.decode('0xBe9895146f7AF43049ca1c1AE358B0541Ea49704')
+      ),
+      UNI: decodedOrThrow(
+        Address.decode('0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984')
+      ),
+      FRAX: decodedOrThrow(
+        Address.decode('0x853d955aCEf822Db058eb8505911ED77F175b99e')
+      ),
+      MATIC: decodedOrThrow(
+        Address.decode('0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0')
+      ),
+      RLB: decodedOrThrow(
+        Address.decode('0x046eee2cc3188071c02bfc1745a6b17c656e3f3d')
+      ),
+      PNDC: decodedOrThrow(
+        Address.decode('0x423f4e6138E475D85CF7Ea071AC92097Ed631eea')
+      ),
+      FET: decodedOrThrow(
+        Address.decode('0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85')
+      ),
+      LUSD: decodedOrThrow(
+        Address.decode('0x5f98805A4E8be255a32880FDeC7F6728C6568bA0')
+      ),
+      BITCOIN: decodedOrThrow(
+        Address.decode('0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9')
+      ),
+      RETH: decodedOrThrow(
+        Address.decode('0xae78736Cd615f374D3085123A210448E74Fc6393')
+      ),
+      AGEUR: decodedOrThrow(
+        Address.decode('0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8')
+      ),
+      RPL: decodedOrThrow(
+        Address.decode('0xD33526068D116cE69F19A9ee46F0bd304F21A51f')
+      ),
+      SHIB: decodedOrThrow(
+        Address.decode('0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE')
+      ),
+      BONE: decodedOrThrow(
+        Address.decode('0x9813037ee2218799597d83D4a5B6F3b6778218d9')
+      ),
+      FUN: decodedOrThrow(
+        Address.decode('0x419D0d8BdD9aF5e606Ae2232ed285Aff190E711b')
+      ),
     },
     GOERLI: {
       ASTO: decodedOrThrow(
@@ -344,6 +429,91 @@ const TOKEN_IDENTIFIERS = deepFreeze({
       ),
       ROOT: decodedOrThrow(
         Address.decode('0x0Bf14298882cCE87a774DB1d0cD1D0B6db2d02b8')
+      ),
+      // TODO: Remove or update these contract addresses. They are mainnet addresses.
+      USDC: decodedOrThrow(
+        Address.decode('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
+      ),
+      USDT: decodedOrThrow(
+        Address.decode('0xdAC17F958D2ee523a2206206994597C13D831ec7')
+      ),
+      IMX: decodedOrThrow(
+        Address.decode('0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF')
+      ),
+      WBTC: decodedOrThrow(
+        Address.decode('0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599')
+      ),
+      DAI: decodedOrThrow(
+        Address.decode('0x6B175474E89094C44Da98b954EedeAC495271d0F')
+      ),
+      PRIME: decodedOrThrow(
+        Address.decode('0xb23d80f5FefcDDaa212212F028021B41DEd428CF')
+      ),
+      PEPE: decodedOrThrow(
+        Address.decode('0x6982508145454Ce325dDbE47a25d4ec3d2311933')
+      ),
+      WSTETH: decodedOrThrow(
+        Address.decode('0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0')
+      ),
+      DYTX: decodedOrThrow(
+        Address.decode('0x92D6C1e31e14520e676a687F0a93788B716BEff5')
+      ),
+      LINK: decodedOrThrow(
+        Address.decode('0x514910771AF9Ca656af840dff83E8264EcF986CA')
+      ),
+      HEX: decodedOrThrow(
+        Address.decode('0x2b591e99afe9f32eaa6214f7b7629768c40eeb39')
+      ),
+      LDO: decodedOrThrow(
+        Address.decode('0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32')
+      ),
+      BLUR: decodedOrThrow(
+        Address.decode('0x5283D291DBCF85356A21bA090E6db59121208b44')
+      ),
+      CBETH: decodedOrThrow(
+        Address.decode('0xBe9895146f7AF43049ca1c1AE358B0541Ea49704')
+      ),
+      UNI: decodedOrThrow(
+        Address.decode('0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984')
+      ),
+      FRAX: decodedOrThrow(
+        Address.decode('0x853d955aCEf822Db058eb8505911ED77F175b99e')
+      ),
+      MATIC: decodedOrThrow(
+        Address.decode('0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0')
+      ),
+      RLB: decodedOrThrow(
+        Address.decode('0x046eee2cc3188071c02bfc1745a6b17c656e3f3d')
+      ),
+      PNDC: decodedOrThrow(
+        Address.decode('0x423f4e6138E475D85CF7Ea071AC92097Ed631eea')
+      ),
+      FET: decodedOrThrow(
+        Address.decode('0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85')
+      ),
+      LUSD: decodedOrThrow(
+        Address.decode('0x5f98805A4E8be255a32880FDeC7F6728C6568bA0')
+      ),
+      BITCOIN: decodedOrThrow(
+        Address.decode('0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9')
+      ),
+      RETH: decodedOrThrow(
+        Address.decode('0xae78736Cd615f374D3085123A210448E74Fc6393')
+      ),
+      AGEUR: decodedOrThrow(
+        Address.decode('0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8')
+      ),
+      RPL: decodedOrThrow(
+        Address.decode('0xD33526068D116cE69F19A9ee46F0bd304F21A51f')
+      ),
+      SHIB: decodedOrThrow(
+        Address.decode('0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE')
+      ),
+      BONE: decodedOrThrow(
+        Address.decode('0x9813037ee2218799597d83D4a5B6F3b6778218d9')
+      ),
+      FUN: decodedOrThrow(
+        Address.decode('0x419D0d8BdD9aF5e606Ae2232ed285Aff190E711b')
       ),
     },
   },
@@ -353,15 +523,95 @@ const TOKEN_IDENTIFIERS = deepFreeze({
       ROOT: decodedOrThrow(AssetId.decode('1')),
       XRP: decodedOrThrow(AssetId.decode('2')),
       VTX: decodedOrThrow(AssetId.decode('3')),
+      USDC: decodedOrThrow(AssetId.decode('3172')),
+
+      USDT: decodedOrThrow(AssetId.decode('6244')),
+      IMX: decodedOrThrow(AssetId.decode('7268')),
+      WBTC: decodedOrThrow(AssetId.decode('8292')),
+      DAI: decodedOrThrow(AssetId.decode('9316')),
+      PRIME: decodedOrThrow(AssetId.decode('10340')),
+      PEPE: decodedOrThrow(AssetId.decode('11364')),
+      WSTETH: decodedOrThrow(AssetId.decode('12388')),
+      DYTX: decodedOrThrow(AssetId.decode('13412')),
+      LINK: decodedOrThrow(AssetId.decode('14436')),
+      HEX: decodedOrThrow(AssetId.decode('15460')),
+      LDO: decodedOrThrow(AssetId.decode('16484')),
+      BLUR: decodedOrThrow(AssetId.decode('17508')),
+      CBETH: decodedOrThrow(AssetId.decode('18532')),
+      UNI: decodedOrThrow(AssetId.decode('19556')),
+      FRAX: decodedOrThrow(AssetId.decode('20580')),
+      MATIC: decodedOrThrow(AssetId.decode('21604')),
+      RLB: decodedOrThrow(AssetId.decode('22628')),
+      PNDC: decodedOrThrow(AssetId.decode('23652')),
+      FET: decodedOrThrow(AssetId.decode('24676')),
+      LUSD: decodedOrThrow(AssetId.decode('25700')),
+      BITCOIN: decodedOrThrow(AssetId.decode('26724')),
+      RETH: decodedOrThrow(AssetId.decode('27748')),
+      AGEUR: decodedOrThrow(AssetId.decode('28772')),
+      RPL: decodedOrThrow(AssetId.decode('29796')),
+      SHIB: decodedOrThrow(AssetId.decode('30820')),
+      BONE: decodedOrThrow(AssetId.decode('31844')),
+      FUN: decodedOrThrow(AssetId.decode('32868')),
+      // TODO: Update with PROD assetIds when created
+      PARTY_BEARS_V1: decodedOrThrow(AssetId.decode('204900')),
+      PARTY_BEARS_V2: decodedOrThrow(AssetId.decode('303204')),
+      PARTY_BEARS_HEAD: decodedOrThrow(AssetId.decode('244836')),
+      PARTY_BEARS_NECK: decodedOrThrow(AssetId.decode('276580')),
+      PARTY_BEARS_NOSE: decodedOrThrow(AssetId.decode('277604')),
+      PARTY_BEARS_MOUTH: decodedOrThrow(AssetId.decode('275556')),
+      PARTY_BEARS_ANIMATION: decodedOrThrow(AssetId.decode('243812')),
+      PARTY_BEARS_CLOTHING: decodedOrThrow(AssetId.decode('241764')),
+      PARTY_BEARS_EAR: decodedOrThrow(AssetId.decode('240740')),
+      PARTY_BEARS_EYEWEAR: decodedOrThrow(AssetId.decode('245860')),
     },
     PORCINI: {
       ASTO: decodedOrThrow(AssetId.decode('17508')),
       ROOT: decodedOrThrow(AssetId.decode('1')),
       XRP: decodedOrThrow(AssetId.decode('2')),
       VTX: decodedOrThrow(AssetId.decode('3')),
+      USDC: decodedOrThrow(AssetId.decode('2148')),
+
+      // TODO: Remove or update these assetIds. They are mainnet assetIds.
+      USDT: decodedOrThrow(AssetId.decode('6244')),
+      IMX: decodedOrThrow(AssetId.decode('7268')),
+      WBTC: decodedOrThrow(AssetId.decode('8292')),
+      DAI: decodedOrThrow(AssetId.decode('9316')),
+      PRIME: decodedOrThrow(AssetId.decode('10340')),
+      PEPE: decodedOrThrow(AssetId.decode('11364')),
+      WSTETH: decodedOrThrow(AssetId.decode('12388')),
+      DYTX: decodedOrThrow(AssetId.decode('13412')),
+      LINK: decodedOrThrow(AssetId.decode('14436')),
+      HEX: decodedOrThrow(AssetId.decode('15460')),
+      LDO: decodedOrThrow(AssetId.decode('16484')),
+      BLUR: decodedOrThrow(AssetId.decode('17508')),
+      CBETH: decodedOrThrow(AssetId.decode('18532')),
+      UNI: decodedOrThrow(AssetId.decode('19556')),
+      FRAX: decodedOrThrow(AssetId.decode('20580')),
+      MATIC: decodedOrThrow(AssetId.decode('21604')),
+      RLB: decodedOrThrow(AssetId.decode('22628')),
+      PNDC: decodedOrThrow(AssetId.decode('23652')),
+      FET: decodedOrThrow(AssetId.decode('24676')),
+      LUSD: decodedOrThrow(AssetId.decode('25700')),
+      BITCOIN: decodedOrThrow(AssetId.decode('26724')),
+      RETH: decodedOrThrow(AssetId.decode('27748')),
+      AGEUR: decodedOrThrow(AssetId.decode('28772')),
+      RPL: decodedOrThrow(AssetId.decode('29796')),
+      SHIB: decodedOrThrow(AssetId.decode('30820')),
+      BONE: decodedOrThrow(AssetId.decode('31844')),
+      FUN: decodedOrThrow(AssetId.decode('32868')),
+      PARTY_BEARS_V1: decodedOrThrow(AssetId.decode('204900')),
+      PARTY_BEARS_V2: decodedOrThrow(AssetId.decode('303204')),
+      PARTY_BEARS_HEAD: decodedOrThrow(AssetId.decode('244836')),
+      PARTY_BEARS_NECK: decodedOrThrow(AssetId.decode('276580')),
+      PARTY_BEARS_NOSE: decodedOrThrow(AssetId.decode('277604')),
+      PARTY_BEARS_MOUTH: decodedOrThrow(AssetId.decode('275556')),
+      PARTY_BEARS_ANIMATION: decodedOrThrow(AssetId.decode('243812')),
+      PARTY_BEARS_CLOTHING: decodedOrThrow(AssetId.decode('241764')),
+      PARTY_BEARS_EAR: decodedOrThrow(AssetId.decode('240740')),
+      PARTY_BEARS_EYEWEAR: decodedOrThrow(AssetId.decode('245860')),
     },
   },
-})
+});
 
 const CONTRACTS = deepFreeze({
   ETHEREUM: {
@@ -389,7 +639,7 @@ const CONTRACTS = deepFreeze({
       FUTUREPASS_REGISTRAR, // It's the same address on mainnet and porcini
     },
   },
-} as const)
+} as const);
 
 const ENDPOINTS = deepFreeze({
   PRODUCTION: {
@@ -407,6 +657,8 @@ const ENDPOINTS = deepFreeze({
       'https://io3re3gndd.execute-api.us-west-2.amazonaws.com/api/v1',
     BRIDGE_MONGO_URL:
       'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
+    ASSET_REGISTRY_URL:
+      'https://6b20qa1273.execute-api.us-west-2.amazonaws.com/graphql',
   },
   DEVELOPMENT: {
     ASSET_INDEXER_GRAPHQL_URL:
@@ -422,8 +674,10 @@ const ENDPOINTS = deepFreeze({
       'https://jo098ctpr0.execute-api.us-west-2.amazonaws.com/api/v1',
     BRIDGE_MONGO_URL:
       'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
+    ASSET_REGISTRY_URL:
+      'https://saybx2ywpd.execute-api.us-west-2.amazonaws.com/graphql',
   },
-} as const)
+} as const);
 
 const MISC = deepFreeze({
   PRODUCTION: {
@@ -432,7 +686,7 @@ const MISC = deepFreeze({
   DEVELOPMENT: {
     MONGO_APP_ID: 'porcini-web-apps-hvfnd',
   },
-} as const)
+} as const);
 
 export function getConstantsForStage(
   stage: 'development' | 'production'
@@ -460,7 +714,7 @@ export function getConstantsForStage(
         },
         ENDPOINTS: ENDPOINTS.DEVELOPMENT,
         MISC: MISC.DEVELOPMENT,
-      } as const)
+      } as const);
     }
 
     default:
@@ -486,7 +740,7 @@ export function getConstantsForStage(
         },
         ENDPOINTS: ENDPOINTS.PRODUCTION,
         MISC: MISC.PRODUCTION,
-      } as const)
+      } as const);
     }
   }
 }

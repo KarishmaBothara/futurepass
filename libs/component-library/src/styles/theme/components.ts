@@ -566,6 +566,12 @@ export const overrideComponents = (theme: Theme): any => ({
         '.MuiSelect-icon': {
           right: 10,
         },
+        '&.Mui-disabled:hover': {
+          backgroundColor: 'transparent',
+        },
+        '&.Mui-disabled:hover .MuiOutlinedInput-notchedOutline': {
+          border: `1px solid ${theme.palette.secondary.main}`,
+        },
       },
     },
   },
