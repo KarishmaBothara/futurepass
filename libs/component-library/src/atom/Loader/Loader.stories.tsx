@@ -9,7 +9,7 @@ export default {
   },
 }
 
-const Template: ComponentStory<typeof Loader> = commonArgs => {
+const Template: ComponentStory<typeof Loader> = (commonArgs) => {
   return <Loader {...commonArgs} />
 }
 
