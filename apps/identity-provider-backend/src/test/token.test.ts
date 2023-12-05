@@ -9,9 +9,12 @@ import * as t from 'io-ts';
 import jwt from 'jsonwebtoken';
 import * as CO from '../common';
 
+const identityProviderOrigin = 'https://login.futureverse.cloud';
+const clientOrigin = 'https://identity-dashboard.futureverse.cloud';
+
 // required fields
-const authBaseUrl = 'https://login.futureverse.cloud/auth';
-const tokenBaseUrl = 'https://login.futureverse.cloud/token';
+const authBaseUrl = `${identityProviderOrigin}/auth`;
+const tokenBaseUrl = `${identityProviderOrigin}/token`;
 
 const responseType = 'code';
 const scope = 'openid';
@@ -33,7 +36,7 @@ const login_hint = `eoa:nonce=hNraSZYmhj7t8h6Ft&address=${eoa}&issuedAt=2023-11-
 describe('Authorization Endpoint Tests', () => {
   it('should obtain tokens with valid authorization code', async () => {
     const clientId = 'dashboard';
-    const redirectUri = 'https://identity-dashboard.futureverse.cloud/login';
+    const redirectUri = `${clientOrigin}/login`;
 
     const result = await loginToIdentityProviderBackend(
       clientId,
@@ -74,7 +77,7 @@ describe('Authorization Endpoint Tests', () => {
 
   it('should throw an error with invalid authorization code', async () => {
     const clientId = 'dashboard';
-    const redirectUri = 'https://identity-dashboard.futureverse.cloud/login';
+    const redirectUri = `${clientOrigin}/login`;
 
     // Pass an invalid authorization code
     const authorizationCode = 'invalid-authorization-code';
@@ -193,7 +196,7 @@ const loginToIdentityProviderBackend = async (
 
   if (loginLocation) {
     const loginRedirectResponse = await fetch(
-      `https://login.futureverse.cloud${loginLocation}`,
+      `${identityProviderOrigin}${loginLocation}`,
       {
         method: 'GET',
         headers: {

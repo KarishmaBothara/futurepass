@@ -10,5 +10,5 @@
     "src/**/*.test.ts",
     "src/**/*.spec.ts",
     "src/**/*.d.ts"
-  ]
+, "src/test/refresh_token_local.test_.ts", "src/test/auth.test_.ts"  ]
 }

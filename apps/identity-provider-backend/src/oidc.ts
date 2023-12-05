@@ -104,11 +104,25 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
   const oidcProviderConfiguration: Configuration = {
     adapter: config.adapter,
     issueRefreshToken(ctx, client, code) {
+      console.log(
+        `issueRefreshToken`,
+        client.grantTypeAllowed('refresh_token'),
+        code.scopes.has('offline_access'),
+        client.applicationType === 'web',
+        client.clientAuthMethod === 'none'
+      );
+      // return (
+      //   client.grantTypeAllowed('refresh_token') &&
+      //   (code.scopes.has('offline_access') ||
+      //     // for now always issue refresh tokens to the signer
+      //     client.clientId === config.wellKnownClients.signer.client_id)
+      // );
+      if (!client.grantTypeAllowed('refresh_token')) {
+        return false;
+      }
       return (
-        client.grantTypeAllowed('refresh_token') &&
-        (code.scopes.has('offline_access') ||
-          // for now always issue refresh tokens to the signer
-          client.clientId === config.wellKnownClients.signer.client_id)
+        code.scopes.has('offline_access') ||
+        (client.applicationType === 'web' && client.clientAuthMethod === 'none')
       );
     },
     findAccount: async (ctx, id) => {

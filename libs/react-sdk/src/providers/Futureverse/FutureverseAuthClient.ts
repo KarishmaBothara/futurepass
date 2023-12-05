@@ -77,6 +77,11 @@ export class FutureverseAuthClient {
   async login(args?: SigninRedirectArgs) {
     await this._userManager.signinRedirect(args);
   }
+
+  async silentLogin(args?: SigninRedirectArgs) {
+    return await this._userManager.signinSilent(args);
+  }
+
   async logout(opts?: { onBeforeRedirect?: () => Promise<void> }) {
     await this._userManager.removeUser();
     const url = `${this.environment.idpURL}/logout`;
