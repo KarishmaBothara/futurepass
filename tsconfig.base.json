@@ -32,7 +32,6 @@
       "@futureverse/identity-contract-bindings": [
         "libs/identity-contract-bindings/src/index.ts"
       ],
-      "@futureverse/nx-tools": ["libs/nx-tools/src/index.ts"],
       "@futureverse/oidc-client": ["libs/oidc-client/src/index.ts"],
       "@futureverse/react-sdk": ["libs/react-sdk/src/index.ts"],
       "@futureverse/rpc-kit": ["libs/rpc-kit/src/index.ts"],

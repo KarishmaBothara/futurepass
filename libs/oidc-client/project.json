@@ -4,9 +4,6 @@
   "sourceRoot": "libs/oidc-client/src",
   "projectType": "library",
   "targets": {
-    "prepublish": {
-      "outputs": ["{workspaceRoot}/dist/libs/oidc-client"]
-    },
     "build": {
       "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],

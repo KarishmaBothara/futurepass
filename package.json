@@ -7,7 +7,6 @@
     "commit": "cz",
     "test": "pnpm exec nx run-many --target=test",
     "build:all": "pnpm exec nx run-many --target=build && ./update-generated-package-json.sh",
-    "prepublish:all": "pnpm build:all && pnpm exec nx run-many --target=prepublish",
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
     "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",

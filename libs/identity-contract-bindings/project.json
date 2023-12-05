@@ -4,9 +4,6 @@
   "sourceRoot": "libs/identity-contract-bindings/src",
   "projectType": "library",
   "targets": {
-    "prepublish": {
-      "outputs": ["{workspaceRoot}/dist/libs/identity-contract-bindings"]
-    },
     "build": {
       "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],

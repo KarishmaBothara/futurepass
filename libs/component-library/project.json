@@ -11,9 +11,6 @@
         "lintFilePatterns": ["libs/component-library/**/*.{ts,tsx}"]
       }
     },
-    "prepublish": {
-      "outputs": ["{workspaceRoot}/dist/libs/component-library"]
-    },
     "build": {
       "executor": "@nx/rollup:rollup",
       "outputs": ["{options.outputPath}"],

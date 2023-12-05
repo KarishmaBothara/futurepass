@@ -11,9 +11,6 @@
         "lintFilePatterns": ["libs/experience-sdk/**/*.{ts,tsx,js,jsx}"]
       }
     },
-    "prepublish": {
-      "outputs": ["{workspaceRoot}/dist/libs/experience-sdk"]
-    },
     "build": {
       "executor": "@nx/rollup:rollup",
       "outputs": ["{options.outputPath}", "{options.outputPath}/src"],

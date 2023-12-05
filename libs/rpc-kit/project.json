@@ -4,9 +4,6 @@
   "sourceRoot": "libs/rpc-kit/src",
   "projectType": "library",
   "targets": {
-    "prepublish": {
-      "outputs": ["{workspaceRoot}/dist/libs/rpc-kit"]
-    },
     "build": {
       "executor": "@nx/js:tsc",
       "outputs": ["{options.outputPath}"],
