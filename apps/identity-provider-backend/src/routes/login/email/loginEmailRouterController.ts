@@ -11,7 +11,7 @@ import { RouterController } from '../../routerController'
 import LoginEmailRouterService from './loginEmailRouterService'
 
 export default class LoginEmailRouterController extends RouterController {
-  private readonly loginSwieRouter: Router = express.Router()
+  private readonly loginEmailRouter: Router = express.Router()
   private provider: Provider
   private config: OIDCRoutesConfig
 
@@ -107,15 +107,15 @@ export default class LoginEmailRouterController extends RouterController {
 
   public override getRouter() {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginSwieRouter.all('/otp/verify', M.originVerifier)
+    this.loginEmailRouter.all('/otp/verify', M.originVerifier)
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginSwieRouter.post('/otp', this.otpCallback.bind(this))
+    this.loginEmailRouter.post('/otp', this.otpCallback.bind(this))
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginSwieRouter.post('/otp/verify', this.verifyCallback.bind(this))
+    this.loginEmailRouter.post('/otp/verify', this.verifyCallback.bind(this))
 
-    return this.loginSwieRouter
+    return this.loginEmailRouter
   }
 }
 

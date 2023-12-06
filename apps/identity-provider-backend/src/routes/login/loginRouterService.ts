@@ -1,10 +1,12 @@
 import * as sdk from '@futureverse/experience-sdk'
-import { ethers } from 'ethers'
-import { Request, Response } from 'express'
+import * as sdk from '@futureverse/experience-sdk'
+import { ethers, ethers } from 'ethers'
+import { Request, Response, Request, Response } from 'express'
 import * as njose from 'node-jose'
-import { Snowflake } from 'nodejs-snowflake'
+import * as njose from 'node-jose'
+import { Snowflake, Snowflake } from 'nodejs-snowflake'
 import Provider from 'oidc-provider'
-import { SiweMessage } from 'siwe'
+import { SiweMessage, SiweMessage } from 'siwe'
 
 import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
@@ -26,7 +28,7 @@ export default class LoginRouterService extends RouterService {
 
   public async getLoginRedirectUri(
     req: Request,
-    res: Response,
+    res: Response
   ): Promise<string> {
     const details = await this.provider.interactionDetails(req, res)
     if (details.prompt.name === 'login') {
@@ -36,77 +38,80 @@ export default class LoginRouterService extends RouterService {
         return null
       })()
 
-      if (login_hint?.startsWith('eoa:')) {
-        const msgURLEncoded = login_hint.slice(4)
-        const msg = new URLSearchParams(msgURLEncoded)
-        const params: Record<string, string> = {}
+      if (login_hint) {
+        if (login_hint.startsWith('eoa:')) {
+          const msgURLEncoded = login_hint.slice(4)
+          const msg = new URLSearchParams(msgURLEncoded)
+          const params: Record<string, string> = {}
 
-        msg.forEach((v, k) => {
-          if (k === 'signature') return
-          params[k] = v
-        })
+          msg.forEach((v, k) => {
+            if (k === 'signature') return
+            params[k] = v
+          })
 
-        const siwe = new SiweMessage(params)
+          const siwe = new SiweMessage(params)
 
-        // the client MUST set these as per below.
+          // the client MUST set these as per below.
 
-        siwe.version = '1'
-        siwe.uri = this.config.hostname
-        siwe.chainId = this.config.chainId
+          siwe.version = '1'
+          siwe.uri = this.config.hostname
+          siwe.chainId = this.config.chainId
 
-        // TODO this MUST be inferred by client id, but we allow it via 'params' for
-        //      now (it's 11.15pm and release is tomorrow 10am...)
-        // siwe.domain = new URL(environment.host).host;
+          // TODO this MUST be inferred by client id, but we allow it via 'params' for
+          //      now (it's 11.15pm and release is tomorrow 10am...)
+          // siwe.domain = new URL(environment.host).host;
 
-        // TODO XXX since the client is in control of the nonce how can we check
-        //          for replays? Should we additionally also verify issuedAt field
-        //          accounting for some time skew?
-        await siwe.validate(msg.get('signature') ?? undefined)
+          // TODO XXX since the client is in control of the nonce how can we check
+          //          for replays? Should we additionally also verify issuedAt field
+          //          accounting for some time skew?
+          await siwe.validate(msg.get('signature') ?? undefined)
 
-        // if we get here we have a valid siwe message and we can complete the
-        // interaction.
+          // if we get here we have a valid siwe message and we can complete the
+          // interaction.
 
-        return await this.checkUserAndRedirect(
-          {
-            type: 'eoa',
-            eoa: siwe.address,
-          },
-          req,
-          res,
-        )
-      } else {
-        const loginHint = login_hint?.split(':')
-
-        // we know that the login_hint is formatted as A:B
-        if (loginHint == null || loginHint.length !== 2) {
-          return '/error'
-        }
-
-        if (loginHint[0] === 'email') {
           return await this.checkUserAndRedirect(
             {
-              type: 'email',
-              email: '',
+              type: 'eoa',
+              eoa: siwe.address,
             },
             req,
-            res,
+            res
           )
-        }
+        } else {
+          const loginHint = login_hint.split(':')
 
-        if (loginHint[0] === 'social' && loginHint[1] != '') {
-          return await this.checkUserAndRedirect(
-            {
-              type: 'idp',
-              idp: loginHint[1],
-              sub: '',
-            },
-            req,
-            res,
-          )
+          // we know that the login_hint is formatted as A:B
+          if (loginHint.length !== 2) {
+            return '/error'
+          }
+
+          if (loginHint[0] === 'email') {
+            return await this.checkUserAndRedirect(
+              {
+                type: 'email',
+                email: '',
+              },
+              req,
+              res
+            )
+          }
+
+          if (loginHint[0] === 'social' && loginHint[1] != '') {
+            return await this.checkUserAndRedirect(
+              {
+                type: 'idp',
+                idp: loginHint[1],
+                sub: '',
+              },
+              req,
+              res
+            )
+          }
         }
       }
 
-      return '/error'
+      // this redirects user to the frontend fvlogin page
+      return await this.redirectToFvLoginPage()
     }
 
     return '/error'
@@ -115,7 +120,7 @@ export default class LoginRouterService extends RouterService {
   public async checkUserAndRedirect(
     sub: FVSub,
     req: Request,
-    res: Response,
+    res: Response
   ): Promise<string> {
     // find user by their id
     const user = await this.config.fv.findUserBySub(sub)
@@ -123,7 +128,7 @@ export default class LoginRouterService extends RouterService {
       `checkUserAndRedirect, find user by sub, ${JSON.stringify(user)}`,
       {
         methodName: `${this.checkUserAndRedirect.name}`,
-      },
+      }
     )
     // if user does not exist or has not accepted terms, redirect to terms page
     if (user == null || !user.hasAcceptedTerms) {
@@ -147,7 +152,7 @@ export default class LoginRouterService extends RouterService {
           }`,
           {
             methodName: `${this.checkUserAndRedirect.name}`,
-          },
+          }
         )
         if (is2faRequired && !is2faVerified) {
           return this.redirectToLoginPage(`/login/auth/sms?eoa=${eoa}`, sub)
@@ -166,7 +171,7 @@ export default class LoginRouterService extends RouterService {
             // we only support idp:google for now
             return this.redirectToLoginPage(
               `/login/social?hint=social&target=google`,
-              sub,
+              sub
             )
           }
 
@@ -199,7 +204,7 @@ export default class LoginRouterService extends RouterService {
         }
         const signedToken = await njose.JWS.createSign(
           { format: 'compact' },
-          keystore.all(),
+          keystore.all()
         )
           .update(JSON.stringify(payload), 'utf8')
           .final()
@@ -224,7 +229,7 @@ export default class LoginRouterService extends RouterService {
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
-        keystore.all(),
+        keystore.all()
       )
         .update(JSON.stringify(payload), 'utf8')
         .final()
@@ -247,7 +252,7 @@ export default class LoginRouterService extends RouterService {
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
-        keystore.all(),
+        keystore.all()
       )
         .update(JSON.stringify(payload), 'utf8')
         .final()
@@ -266,6 +271,31 @@ export default class LoginRouterService extends RouterService {
     return '/error'
   }
 
+  private async redirectToFvLoginPage() {
+    const nonce: string | undefined = snowflake.getUniqueID().toString()
+
+    const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
+
+    const payload = {
+      nonce,
+    }
+
+    const signedToken = await njose.JWS.createSign(
+      { format: 'compact' },
+      keystore.all()
+    )
+      .update(JSON.stringify(payload), 'utf8')
+      .final()
+
+    await this.config.redis?.set(nonce, nonce)
+
+    // TODO: nonce is valid in 15 mins ?
+    await this.config.redis?.expire(nonce, 1000 * 60 * 15)
+
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here since we know signed token can be converted to string
+    return `/fvlogin?token=${signedToken}`
+  }
+
   private async isTwoFactorAuthRequired(eoa: sdk.Address) {
     if (C.isDevelopment) {
       return false
@@ -273,15 +303,15 @@ export default class LoginRouterService extends RouterService {
 
     // check if balanc is 0
     const provider = new ethers.providers.JsonRpcProvider(
-      `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`,
+      `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`
     )
     const balance = await provider.getBalance(eoa)
 
     identityProviderBackendLogger.debug(
       `isTwoFactorAuthRequired eoa=${eoa.toLowerCase()}; ethBalance=${ethers.utils.formatEther(
-        balance,
+        balance
       )}`,
-      { methodName: `${this.isTwoFactorAuthRequired.name}` },
+      { methodName: `${this.isTwoFactorAuthRequired.name}` }
     )
     return balance.eq(0)
   }

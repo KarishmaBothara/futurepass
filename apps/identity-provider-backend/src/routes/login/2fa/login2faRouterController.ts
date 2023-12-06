@@ -17,7 +17,7 @@ import Login2faRouterService from './login2faRouterService'
 const twilioSmsOtpService: TwilioSmsOtpService | null = C.twilioService
 
 export default class Login2faRouterController extends RouterController {
-  private readonly loginSwieRouter: Router = express.Router()
+  private readonly login2faRouter: Router = express.Router()
   private provider: Provider
   private config: OIDCRoutesConfig
 
@@ -73,7 +73,7 @@ export default class Login2faRouterController extends RouterController {
 
   private async otpSmsVerifyCallback(req: Request, res: Response) {
     try {
-      const loginSwieRouterService = new Login2faRouterService(
+      const login2faRouterService = new Login2faRouterService(
         this.provider,
         this.config,
       )
@@ -92,7 +92,7 @@ export default class Login2faRouterController extends RouterController {
         )
         if (verifySmsOTPSid != null) {
           return res.status(200).json({
-            redirectTo: await loginSwieRouterService.checkUserAndRedirect(
+            redirectTo: await login2faRouterService.checkUserAndRedirect(
               {
                 type: 'eoa',
                 eoa: otpSmsVerifyCallbackRequest.eoa,
@@ -135,18 +135,18 @@ export default class Login2faRouterController extends RouterController {
 
   public override getRouter() {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginSwieRouter.all('/otp/sms/verify', M.originVerifier)
+    this.login2faRouter.all('/otp/sms/verify', M.originVerifier)
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginSwieRouter.post('/otp/sms', this.otpSmsCallback.bind(this))
+    this.login2faRouter.post('/otp/sms', this.otpSmsCallback.bind(this))
 
-    this.loginSwieRouter.post(
+    this.login2faRouter.post(
       '/otp/sms/verify',
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
       this.otpSmsVerifyCallback.bind(this),
     )
 
-    return this.loginSwieRouter
+    return this.login2faRouter
   }
 }
 

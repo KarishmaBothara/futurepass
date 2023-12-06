@@ -13,7 +13,6 @@ import { fadeInUp, styled } from '../../styles'
 
 type Props = {
   sitekey: string
-  identityProviderBackendUrl: string
 }
 export default function Terms(props: Props) {
   const [checked, setChecked] = React.useState(false)

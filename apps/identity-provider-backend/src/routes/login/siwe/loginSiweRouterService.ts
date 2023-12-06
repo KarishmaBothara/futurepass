@@ -8,7 +8,7 @@ import { identityProviderBackendLogger } from '../../../logger'
 import { SignInHeaders } from '../../../types'
 import LoginRouterService from '../loginRouterService'
 
-export default class LoginSwieRouterService extends LoginRouterService {
+export default class LoginSiweRouterService extends LoginRouterService {
   public async siweVerify(req: Request, res: Response): Promise<string | null> {
     const signinR = await this.signIn(req, this.config.csrfSecret)
     if (E.isLeft(signinR)) {

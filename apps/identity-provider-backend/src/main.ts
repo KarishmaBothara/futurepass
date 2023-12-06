@@ -485,7 +485,11 @@ async function main() {
     '/login/email',
   ]
 
-  const identityProviderFrontendPublicRoutes = ['/signout', '/manageclients']
+  const identityProviderFrontendPublicRoutes = [
+    '/signout',
+    '/manageclients',
+    '/fvlogin',
+  ]
 
   const identityProviderFrontendProxiesRoutes = [
     '/login/terms',

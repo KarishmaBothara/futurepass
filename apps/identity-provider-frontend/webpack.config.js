@@ -1,8 +1,13 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment -- webpack config file*/
 /* eslint-disable @typescript-eslint/no-unsafe-call -- webpack config file*/
 /* eslint-disable @typescript-eslint/no-unsafe-return -- webpack config file*/
 /* eslint-disable @typescript-eslint/no-unsafe-member-access -- webpack config file*/
 
+const webpack = require('webpack')
+
 module.exports = (config) => {
+  if (!config.module) config.module = { rules: [] }
+  if (!config.module.rules) config.module.rules = []
   if (!config.module) config.module = { rules: [] }
   if (!config.module.rules) config.module.rules = []
 
@@ -36,8 +41,17 @@ module.exports = (config) => {
     ],
   })
 
+  // Work around for Buffer is undefined:
+  // https://github.com/webpack/changelog-v5/issues/10
+  config.plugins.push(
+    new webpack.ProvidePlugin({
+      Buffer: ['buffer', 'Buffer'],
+    })
+  )
   return config
 }
+
+/* eslint-enable @typescript-eslint/no-unsafe-assignment -- webpack config file*/
 /* eslint-enable @typescript-eslint/no-unsafe-call -- webpack config file*/
 /* eslint-enable @typescript-eslint/no-unsafe-return -- webpack config file*/
 /* eslint-enable @typescript-eslint/no-unsafe-member-access -- webpack config file*/

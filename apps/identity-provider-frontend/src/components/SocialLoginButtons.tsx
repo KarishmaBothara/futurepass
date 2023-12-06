@@ -34,6 +34,7 @@ const SocialLoginButtons = ({
             comingSoon={!enableCustodialSupport}
             iconBackgroundSize={16}
             buttonType="roundSecondary"
+            disabled={!enableCustodialSupport}
           />
         </form>
 
@@ -67,6 +68,7 @@ const SocialLoginButtons = ({
           iconBackgroundSize={16}
           buttonType="roundSecondary"
           onClick={onClick}
+          disabled={!enableCustodialSupport}
         />
       </StyledButtonGroup>
     </StyledContainer>
