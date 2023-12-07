@@ -1,5 +1,5 @@
-import { Environment, ENVIRONMENTS } from '@futureverse/experience-sdk';
-import { CookieStorage } from 'cookie-storage';
+import { Environment, ENVIRONMENTS } from '@futureverse/experience-sdk'
+import { CookieStorage } from 'cookie-storage'
 import {
   AsyncStorage,
   ErrorResponse,
@@ -8,17 +8,17 @@ import {
   UserManager,
   UserManagerSettings,
   WebStorageStateStore,
-} from 'oidc-client-ts';
-import { UserSession } from '../../interfaces';
-import { getUserFromToken } from '../../util/token';
+} from 'oidc-client-ts'
+import { UserSession } from '../../interfaces'
+import { getUserFromToken } from '../../util/token'
 
 interface AuthClientConfig {
-  clientId: string;
-  redirectUri: string;
-  environment?: Environment;
-  responseType?: 'code' | 'id_token';
-  userStore?: AsyncStorage | Storage;
-  clientSecret?: string;
+  clientId: string
+  redirectUri: string
+  environment?: Environment
+  responseType?: 'code' | 'id_token'
+  userStore?: AsyncStorage | Storage
+  clientSecret?: string
 }
 
 export enum UserState {
@@ -30,19 +30,19 @@ export enum UserState {
 export type UserStateEventHandler = (
   userState: UserState,
   user: UserSession | null
-) => void;
+) => void
 
 export class FutureverseAuthClient {
-  private _userManager: UserManager;
+  private _userManager: UserManager
 
-  private _userStateHandler: UserStateEventHandler[] = [];
+  private _userStateHandler: UserStateEventHandler[] = []
 
-  environment: Environment;
-  userState: UserState = UserState.SignedOut;
-  userSession: UserSession | null;
+  environment: Environment
+  userState: UserState = UserState.SignedOut
+  userSession: UserSession | null
 
   constructor(config: AuthClientConfig) {
-    this.environment = config.environment ?? ENVIRONMENTS.production;
+    this.environment = config.environment ?? ENVIRONMENTS.production
 
     let userManagerSettings: UserManagerSettings = {
       client_id: config.clientId,
@@ -57,89 +57,87 @@ export class FutureverseAuthClient {
           new CookieStorage({ path: '/', sameSite: 'Strict' }),
         prefix: 'fv.',
       }),
-    };
+    }
 
     if (config.clientSecret != null) {
       userManagerSettings = {
         disablePKCE: true,
         client_secret: config.clientSecret,
         ...userManagerSettings,
-      };
+      }
     }
 
-    this._userManager = new UserManager(userManagerSettings);
+    this._userManager = new UserManager(userManagerSettings)
 
-    this.userSession = null;
-    this._userManager.events.addUserLoaded(this._userLoaded.bind(this));
-    this._userManager.events.addUserUnloaded(this._userUnloaded.bind(this));
+    this.userSession = null
+    this._userManager.events.addUserLoaded(this._userLoaded.bind(this))
+    this._userManager.events.addUserUnloaded(this._userUnloaded.bind(this))
   }
 
   async login(args?: SigninRedirectArgs) {
-    await this._userManager.signinRedirect(args);
+    await this._userManager.signinRedirect(args)
   }
 
   async silentLogin(args?: SigninRedirectArgs) {
-    return await this._userManager.signinSilent(args);
+    return await this._userManager.signinSilent(args)
   }
 
   async logout(opts?: { onBeforeRedirect?: () => Promise<void> }) {
-    await this._userManager.removeUser();
-    const url = `${this.environment.idpURL}/logout`;
+    await this._userManager.removeUser()
+    const url = `${this.environment.idpURL}/logout`
     try {
-      await opts?.onBeforeRedirect?.();
+      await opts?.onBeforeRedirect?.()
     } catch (e) {
       // ignore
     }
-    this.clearWagmiStorage();
-    window.location.href = url;
+    this.clearWagmiStorage()
+    window.location.href = url
   }
 
   private clearWagmiStorage() {
-    const keys = Object.keys(localStorage).filter((k) =>
-      k.startsWith('wagmi.')
-    );
-    keys.forEach((k) => localStorage.removeItem(k));
+    const keys = Object.keys(localStorage).filter((k) => k.startsWith('wagmi.'))
+    keys.forEach((k) => localStorage.removeItem(k))
   }
 
   async loadUser() {
-    let user: User | null = await this._userManager.getUser();
+    let user: User | null = await this._userManager.getUser()
     if (!user) {
       try {
-        user = await this._userManager.signinRedirectCallback();
+        user = await this._userManager.signinRedirectCallback()
       } catch (error) {
         if (error instanceof ErrorResponse) {
-          return this._updateUserSession(UserState.SignInFailed, null);
+          return this._updateUserSession(UserState.SignInFailed, null)
         }
-        return this._updateUserSession(UserState.SignedOut, null);
+        return this._updateUserSession(UserState.SignedOut, null)
       }
 
       if (user) {
-        this._userManager.startSilentRenew();
+        this._userManager.startSilentRenew()
       }
     }
     return this._updateUserSession(
       user ? UserState.SignedIn : UserState.SignedOut,
       user
-    );
+    )
   }
 
   addUserStateListener(cb: UserStateEventHandler) {
-    this._userStateHandler.push(cb);
+    this._userStateHandler.push(cb)
   }
   removeUserStateListener(cb: UserStateEventHandler) {
-    const index = this._userStateHandler.indexOf(cb);
+    const index = this._userStateHandler.indexOf(cb)
     if (index > -1) {
-      this._userStateHandler.splice(index, 1);
+      this._userStateHandler.splice(index, 1)
     }
   }
 
   private _sessionFromUser(user: User | null): UserSession | null {
     if (!user || !user.id_token) {
-      return null;
+      return null
     }
-    const profile = getUserFromToken(user.id_token);
+    const profile = getUserFromToken(user.id_token)
     if (!profile) {
-      return null;
+      return null
     }
     return {
       eoa: profile.eoa,
@@ -147,23 +145,23 @@ export class FutureverseAuthClient {
       custodian: profile.custodian,
       linked: [{ eoa: profile.eoa, chainId: profile.chainId }],
       user,
-    };
+    }
   }
 
   private _userLoaded(user: User) {
-    this._updateUserSession(UserState.SignedIn, user);
+    this._updateUserSession(UserState.SignedIn, user)
   }
   private _userUnloaded() {
-    this._updateUserSession(UserState.SignedOut, null);
+    this._updateUserSession(UserState.SignedOut, null)
   }
 
   private _updateUserSession(userState: UserState, user: User | null) {
-    this.userSession = this._sessionFromUser(user);
-    this.userState = userState;
+    this.userSession = this._sessionFromUser(user)
+    this.userState = userState
 
     this._userStateHandler.forEach((handler) => {
-      handler(this.userState, this.userSession);
-    });
-    return this.userSession;
+      handler(this.userState, this.userSession)
+    })
+    return this.userSession
   }
 }
