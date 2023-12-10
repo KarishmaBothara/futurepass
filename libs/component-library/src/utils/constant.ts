@@ -32,7 +32,7 @@ export type CryptoTokenName =
   | 'RPL'
   | 'SHIB'
   | 'BONE'
-  | 'FUN';
+  | 'FUN'
 
 export type CollectionName =
   | 'AIFA Allstars'
@@ -62,6 +62,8 @@ export type CollectionName =
   | 'POTAs'
   | 'Rayguns'
   | 'Sacrifice'
+  | 'Scenes'
+  | 'Sounds'
   | 'Scenes and Sounds'
   | 'Seekers'
   | 'The Next Legends Bags'
@@ -75,9 +77,9 @@ export type CollectionName =
   | 'Cool Cats'
   | 'TNL Boxers'
   | 'ATEM Vehicles'
-  | 'Unknown';
+  | 'Unknown'
 
-export type NetworkName = 'Root' | 'Ethereum' | 'XRPL';
+export type NetworkName = 'Root' | 'Ethereum' | 'XRPL'
 
 export type PlatformName =
   | 'Underground'
@@ -85,6 +87,6 @@ export type PlatformName =
   | 'Opensea'
   | 'LooksRare'
   | 'Etherscan'
-  | 'MARK';
+  | 'MARK'
 
-export const REGEX_Hexadecimal = /^0x[a-fA-F0-9]{40}$/;
+export const REGEX_Hexadecimal = /^0x[a-fA-F0-9]{40}$/
