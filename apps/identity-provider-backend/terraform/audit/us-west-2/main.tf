@@ -12,7 +12,7 @@ module "futureverse-oidc" {
   # base config
   zone_name               = "futureverse.kiwi"
   domain_name             = "login.futureverse.kiwi"
-  captcha_domain_name     = "futureverse.kiwi"
+  captcha_domain_name     = "login.futureverse.kiwi"
   oidc_hostname           = "https://login.futureverse.kiwi"
   sendgrid_from_email     = "verify@futureverse.kiwi"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
