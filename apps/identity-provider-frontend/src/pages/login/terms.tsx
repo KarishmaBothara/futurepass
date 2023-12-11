@@ -141,62 +141,59 @@ export default function Terms(props: Props) {
     <div className="page">
       <StyledContainer className="container">
         <StyledTitleContainer>
-          <h1>Terms and Conditions.</h1>
+          <h1>FuturePass Terms and Conditions</h1>
         </StyledTitleContainer>
         <StyledTextContainer>
-          <p>These were created by lawyers. Scroll down and read.</p>
-          <p>
-            FuturePass is your portal in and out of apps, experiences and worlds
-            throughout the Open Metaverse.
-          </p>
-          <p>
-            It protects all aspects of your identity and data, it stores your
-            assets, manages permissions, helps you build status and safeguards
-            your funds wherever you go.
-          </p>
-          <p>
-            Your FuturePass makes your journey simpler and safer than ever
-            before.
-          </p>
-
-          <p>
-            <strong>FuturePass Terms and Conditions&nbsp;</strong>
-          </p>
-          <p>
-            These FuturePass Terms and Conditions (<strong>Terms</strong>) apply
-            to all FuturePass Owners (“<strong>Owners</strong>”,
-            <strong>&nbsp;</strong>“<strong>you</strong>”, “
-            <strong>yourself</strong>”, “<strong>your</strong>”) – they govern
+          <p id="a5099200-1c68-446a-aecc-4acc003a93ad" className="">
+            These FuturePass Terms and Conditions ( <strong>Terms</strong>)
+            apply to all FuturePass Owners (“ <strong>Owners</strong>”,{' '}
+            <strong></strong>“ <strong>you</strong>”, “{' '}
+            <strong>yourself</strong>”, “ <strong>your</strong>”) – they govern
             use of your FuturePass within metaverse experiences. Please read
             these Terms carefully – by creating a FuturePass you agree to these
-            Terms.&nbsp;
+            Terms.{' '}
           </p>
-          <p>
-            In these Terms, references to “<strong>Futureverse</strong>”, “
-            <strong>we</strong>”, “<strong>our</strong>” and “
+          <p id="556875a6-c500-411e-b200-c1b383e288b5" className="">
+            In these Terms, references to “ <strong>Futureverse</strong>”, “{' '}
+            <strong>we</strong>”, “ <strong>our</strong>” and “{' '}
             <strong>us</strong>” means Futureverse Corporation Limited, a New
             Zealand company with its registered office at 17 South Street,
             Newton, Auckland 1010, New Zealand, or to experiences hosted in the
-            web3 environments (as the context requires).
+            web3 environments (as the context requires).{' '}
           </p>
-          <p>
+          <p id="4531a8d3-9de5-4a01-ad8e-1a4fa2317898" className="">
             <strong>Early Access Version</strong>: We are currently rolling out
             an Early Access Version of FuturePass while we continue to build on
             the existing FuturePass functionalities. Certain FuturePass
             functions referred to in these Terms (such as Dashboards and
             Permissions) are not currently available – but we are working on
             operationalizing these (and other) FuturePass functions to improve
-            your FuturePass user experience in the future.&nbsp;
+            your FuturePass user experience in the future.
           </p>
-          <ol>
+          <p id="d6b62922-bb08-4738-be11-8da1227a282d" className=""></p>
+
+          <ol
+            type="1"
+            id="8f89edcc-731f-46d0-a177-156e103e6149"
+            className="numbered-list"
+            start={1}
+          >
             <li>
               <strong>Definitions</strong>
-              <ol>
+              <ol
+                type="1"
+                id="278465c9-8858-4feb-89e9-30b491825356"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
-                  <strong>Assets</strong> means the digital assets,
-                  collectibles, funds, keypairs, and other assets stored and
-                  managed in your FuturePass in accordance with associated
-                  Permissions. &nbsp;
+                  <strong>Stuff</strong> means the digital collectibles, funds,
+                  keypairs, and other tokens stored and managed in your
+                  FuturePass in accordance with associated Permissions.
+                </li>
+                <li>
+                  <strong>Digital collectible </strong>means a unique or limited
+                  virtual item, featuring a verifiable certificate of ownership.
                 </li>
                 <li>
                   <strong>Content</strong> means any content that is created,
@@ -205,11 +202,11 @@ export default function Terms(props: Props) {
                 </li>
                 <li>
                   <strong>Custodial</strong> means a wallet where the private
-                  keys are held and controlled by a third party.&nbsp;
+                  keys are held and controlled by a third party.
                 </li>
                 <li>
-                  <strong>Dashboard&nbsp;</strong>means the management dashboard
-                  for your FuturePass which is accessible when logged into your
+                  <strong>Dashboard </strong>means the management dashboard for
+                  your FuturePass which is accessible when logged into your
                   FuturePass via your Primary Wallet(s), where you can view,
                   manage, and update FuturePass details, including changing
                   Permissioned Wallets.
@@ -218,58 +215,82 @@ export default function Terms(props: Props) {
                   <strong>Experience</strong> means any Metaverse and/or web3
                   experience and/or application (App) that has adopted
                   FuturePass for identity and Asset management within their
-                  experience/App.&nbsp;
+                  experience/App.
                 </li>
                 <li>
-                  <strong>FuturePass&nbsp;</strong>means an on-chain identity
-                  contract that can be used to manage Assets and engage with
-                  metaverse Experiences. A FuturePass is accessed by proving
-                  ownership of a Permissioned Wallet.
+                  <strong>FuturePass </strong>means an on-chain identity
+                  contract that can be used to manage Digital Collectibles and
+                  engage with metaverse Experiences. A FuturePass is accessed by
+                  proving ownership of a Permissioned Wallet.
                 </li>
                 <li>
-                  <strong>Non-Custodial&nbsp;</strong>means a wallet where the
-                  private keys are solely held and controlled by the user.&nbsp;
+                  <strong>Non-Custodial </strong>means a wallet where the
+                  private keys are solely held and controlled by the user.
                 </li>
                 <li>
-                  <strong>Permissioned Wallet&nbsp;</strong>means any Custodial
-                  or Non-Custodial wallet that you have granted Permissions to
+                  <strong>Permissioned Wallet </strong>means any Custodial or
+                  Non-Custodial wallet that you have granted Permissions to
                   access and/or engage with your FuturePass, including and in
                   addition to your Primary Wallet(s).
                 </li>
                 <li>
-                  <strong>Permissions&nbsp;</strong>means specific
-                  authoriszations and/or restrictions a Permissioned Wallet has
-                  to:
-                  <ul className="alpha-list">
+                  <strong>Permissions </strong>means specific authoriszations
+                  and/or restrictions a Permissioned Wallet has to:
+                  <ol
+                    type="a"
+                    id="75fe967a-28fc-46ff-99ee-3267d02ee04d"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>Use a FuturePass to interact with Experiences; and</li>
-                    <li>Access a FuturePass’ Assets and Content.</li>
-                  </ul>
-                  <p>
+                    <li>
+                      Access a FuturePass’ Digital Collectibles and Content.
+                    </li>
+                  </ol>
+                  <p id="8989fb3c-6038-47a5-90e8-aefcd826e2c5" className="">
                     Available Permissions for a FuturePass will vary between
-                    Permissioned Wallets across different Experiences and
-                    Assets.&nbsp;
+                    Permissioned Wallets across different Experiences and Stuff.
                   </p>
                 </li>
                 <li>
-                  <strong>Primary Wallet&nbsp;</strong>means the main
-                  Permissioned Wallet(s) (either Custodial or Non-custodial)
-                  underpinning and with Permissions giving you access to your
-                  FuturePass.
+                  <strong>Primary Wallet </strong>means the main Permissioned
+                  Wallet(s) (either Custodial or Non-custodial) underpinning and
+                  with Permissions giving you access to your FuturePass.
                 </li>
                 <li>
-                  <strong>Vault&nbsp;</strong>means the Futureverse vault where
-                  the private keypair(s) for Custodial Permissioned Wallets are
-                  stored in an encrypted state. &nbsp;
+                  <strong>Vault </strong>means the Futureverse vault where the
+                  private keypair(s) for Custodial Permissioned Wallets are
+                  stored in an encrypted state.
+                </li>
+                <li>
+                  <strong>ASTO</strong> is a protocol utility token for the ASTO
+                  AI Protocol
+                </li>
+                <li>
+                  <strong>Tickets</strong> means proof of paid entry the gives
+                  the ability and access to{' '}
+                  <u>enter into a paid event or experience.</u>
                 </li>
               </ol>
+              <p id="c75c31bc-92f3-4bf0-b7aa-1cd18a217368" className=""></p>
             </li>
 
             <li>
               <strong>FuturePass eligibility</strong>
-              <ol>
+              <ol
+                type="1"
+                id="635bbf77-f32a-4a5c-a5a8-99ccd787de96"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
-                  In order to create a FuturePass, you must:&nbsp;
-                  <ul className="alpha-list">
+                  In order to create a FuturePass, you must:
+                  <ol
+                    type="1"
+                    id="ee68dbc1-2f74-4a34-a5e6-ba9daf43df43"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>not already have a FuturePass;</li>
                     <li>have your own valid Permissioned Wallet; and</li>
                     <li>
@@ -278,53 +299,82 @@ export default function Terms(props: Props) {
                       act on its behalf and that the entity agrees to these
                       Terms.
                     </li>
-                  </ul>
+                    <li>
+                      {' '}
+                      be a person over the age of 18 years old (or of legal age
+                      in your country of residence) and able to enter into
+                      contracts or have the permission of your parent/guardian.
+                    </li>
+                  </ol>
                 </li>
+
                 <li>
                   Each FuturePass is limited to one identity (i.e., one
                   FuturePass Holder) only – the FuturePass Holder must validly
-                  own or have the right to their Primary Wallet.&nbsp;
+                  own or have the right to their Primary Wallet.
                 </li>
                 <li>
                   There is a limit of one (1) FuturePass per person/FuturePass
-                  Holder – i.e. you can only create one (1) FuturePass.&nbsp;
+                  Holder – i.e. you can only create one (1) FuturePass.
                 </li>
               </ol>
+              <p id="c78a1b03-4730-49c1-94e6-a8235572cb35" className=""></p>
             </li>
+
             <li>
               <strong>Creating a FuturePass</strong>
-              <ol>
+              <ol
+                type="1"
+                id="b410cb5e-9f7e-4aff-9f0d-5b278f6bf034"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   You can create a FuturePass by connecting an existing
                   Non-Custodial Primary Wallet, or with a Custodial Primary
-                  Wallet:&nbsp;
-                  <ul className="alpha-list">
+                  Wallet:
+                  <ol
+                    type="1"
+                    id="4c0741d3-626d-4237-870c-06f00fbc0fbe"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>
                       <strong>Non-Custodial</strong>: to create a FuturePass
-                      using a Non-Custodial Primary Wallet you’ll need to:
-                      <ul className="roman-numeric-list">
+                      using a Non-Custodial Primary Wallet you’ll need to:{' '}
+                      <ol
+                        type="1"
+                        id="6151b08a-d4ce-4c4f-b86b-ac0b0a769862"
+                        className="numbered-list"
+                        start={1}
+                      >
                         <li>
                           sign a prompted transaction using an existing
                           Non-Custodial wallet; and
                         </li>
                         <li>
-                          agree to these Terms and read the{' '}
-                          <a
-                            href="https://futureverse.com/policies/futurepass-risk"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Risk Disclosure Statement
-                          </a>
-                          ; or
+                          agree to these Terms and read the Risk Disclosure
+                          Statement; or
                         </li>
-                      </ul>
+                      </ol>
                     </li>
+                  </ol>
+                  <ol
+                    type="1"
+                    id="e0ce64d6-50cf-4977-9067-ed3b16af2b98"
+                    className="numbered-list"
+                    start={2}
+                  >
                     <li>
-                      <strong>Custodial</strong>:<strong>&nbsp;</strong>to
-                      create a FuturePass using a Custodial Primary Wallet
-                      you’ll need to:&nbsp;
-                      <ul className="roman-numeric-list">
+                      <strong>Custodial</strong>: <strong></strong>to create a
+                      FuturePass using a Custodial Primary Wallet you’ll need
+                      to:{' '}
+                      <ol
+                        type="1"
+                        id="cf2fbaed-5df6-4520-9bbc-db563df97c60"
+                        className="numbered-list"
+                        start={1}
+                      >
                         <li>
                           either login using your Google account or by entering
                           a 6-digit code sent to your email address. In this
@@ -334,18 +384,12 @@ export default function Terms(props: Props) {
                           Futureverse Vault; and
                         </li>
                         <li>
-                          agree to these Terms and read the{' '}
-                          <a
-                            href="https://futureverse.com/policies/futurepass-risk"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Risk Disclosure Statement
-                          </a>
+                          agree to these Terms and read the Risk Disclosure
+                          Statement
                         </li>
-                      </ul>
+                      </ol>
                     </li>
-                  </ul>
+                  </ol>
                 </li>
                 <li>
                   You agree to provide us with any other information we may
@@ -354,56 +398,71 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>FuturePass security&nbsp;</strong>
-              <ol>
+              <strong>FuturePass security</strong>
+              <ol
+                type="1"
+                id="9fc70dc1-e1e8-4d69-bc63-d67818c8679e"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   You are responsible for maintaining security of your
                   FuturePass. Do not share access to your Primary Wallet(s) with
                   anyone else. Provided we have complied with our Custodial
                   Primary Wallet obligations (if any), you accept all risk of
                   any unauthorized use of or access to your FuturePass and any
-                  actions and transactions made through the same.&nbsp;
+                  actions and transactions made through the same.
                 </li>
                 <li>
-                  <strong>Custodial Primary Wallet(s):&nbsp;</strong>where your
+                  <strong>Custodial Primary Wallet(s): </strong>where your
                   FuturePass has a Custodial Primary Wallet(s), the private
                   key(s) for your Primary Wallet(s) will be created, encrypted,
                   and stored in the Futureverse Vault. You can manage and change
-                  your Primary Wallet(s) and Permissions through your
-                  Dashboard.&nbsp;
+                  your Primary Wallet(s) and Permissions through your Dashboard.
                 </li>
                 <li>
                   <strong>Non-custodial Primary Wallet</strong>: where your
                   FuturePass has a Non-Custodial Primary Wallet(s), you have
                   sole control of and responsibility for your private key(s) and
                   for keeping access to your FuturePass via the Primary
-                  Wallet(s) secure.&nbsp;
+                  Wallet(s) secure.
                 </li>
                 <li>
-                  FuturePass security protocols will change in accordance with
-                  any FuturePass updates you make between Custodial and
-                  Non-Custodial Primary Wallets and Permissioned Wallets.&nbsp;
+                  <strong>FuturePass security protocols</strong> will change in
+                  accordance with any FuturePass updates you make between
+                  Custodial and Non-Custodial Primary Wallets and Permissioned
+                  Wallets.
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>Dashboard (‘Coming Soon’)</strong>
-              <ol>
+              <strong>Futurepass Dashboard</strong>
+              <ol
+                type="1"
+                id="99a1f441-7c57-4ca4-98f3-4cc7ffa84751"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
-                  Access to your Dashboard is not currently available in the
-                  launch version of your FuturePass – we are working to roll out
-                  this functionality soon.&nbsp;
+                  Access to your Futurepass Dashboard is available at
+                  futurepass.futureverse.app.{' '}
                 </li>
                 <li>
                   You can only access your Dashboard (and make changes to your
-                  FuturePass) when logged in through your Primary
-                  Wallet(s).&nbsp;
+                  FuturePass) when logged in through your Primary Wallet(s).
                 </li>
                 <li>
                   Your Dashboard allows you to view, manage, update, and
-                  customize your FuturePass at any time, including: &nbsp;
-                  <ul className="alpha-list">
+                  customize your FuturePass at any time, including:
+                  <ol
+                    type="1"
+                    id="99f730ff-224d-4f23-bcd6-211c1c6a900f"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>
                       <strong>Primary Wallet(s):</strong> you can view, add, and
                       remove your Primary Wallet(s) including switching between
@@ -412,64 +471,76 @@ export default function Terms(props: Props) {
                       times).
                     </li>
                     <li>
-                      <strong>Permissioned Wallet(s):&nbsp;</strong>you can
-                      view, add, and remove your Permissioned Wallet(s) and
-                      update associated Permissions for any Permissioned
-                      Wallets. &nbsp;
+                      <strong>Permissioned Wallet(s): </strong>you can view,
+                      add, and remove your Permissioned Wallet(s) and update
+                      associated Permissions for any Permissioned Wallets.
                     </li>
                     <li>
-                      <strong>Assets:</strong> you can view, manage, send, add,
-                      remove, and use the Assets linked to your FuturePass,
-                      including the Permissions relevant to any Asset.&nbsp;
+                      <strong>Stuff: </strong>you can view, manage, send, add,
+                      remove, and use the Collectibles linked to your
+                      FuturePass, including the Permissions relevant to any
+                      Asset.
                     </li>
                     <li>
-                      <strong>History:&nbsp;</strong>you can review recent
-                      FuturePass transactions and activity, including engagement
-                      with Experiences.&nbsp;
+                      <strong>History: </strong>(’Coming Soon’){' '}
+                      <strong></strong>you can review recent FuturePass
+                      transactions and activity, including engagement with
+                      Experiences.
                     </li>
                     <li>
-                      <strong>Permissions:&nbsp;</strong>you can review, manage,
-                      and update your Permissions (including transferring
-                      Permissions between Permissioned Wallets (if any)).&nbsp;
+                      <strong>Permissions: </strong>you can review, manage, and
+                      update your Permissions (including transferring
+                      Permissions between Permissioned Wallets (if any).
                     </li>
-                  </ul>
+                  </ol>
                 </li>
                 <li>
-                  <strong>Dashboard features:&nbsp;</strong>additional and/or
-                  amended FuturePass management features may be available
-                  through the Dashboard from time to time, including as we
-                  launch the Dashboard and Permissions functions. Any updates
-                  will not affect your ability to manage your Assets, Primary
-                  Wallet, and Permissioned Wallet(s).&nbsp; &nbsp;
+                  <strong>Dashboard features: </strong>additional and/or amended
+                  FuturePass management features may be available through the
+                  Dashboard from time to time, including as we launch the
+                  Dashboard and Permissions functions. Any updates will not
+                  affect your ability to manage your Stuff, Primary Wallet, and
+                  Permissioned Wallet(s).
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>Permissions (‘Coming Soon’)</strong>
-              <ol>
+              <strong>Permissions</strong>
+              <ol
+                type="1"
+                id="45b64126-7dc6-4634-b9ee-b817c9804256"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   Permissions are not currently available in the launch version
                   of your FuturePass – we are working to roll out this
-                  functionality soon.&nbsp;
+                  functionality soon.
                 </li>
                 <li>
-                  You control how your FuturePass is accessed and used within
-                  available Permissions. Experiences and Permissioned Wallets
-                  can only engage with your FuturePass in the way you have
-                  authorised (or, as the case may be, restricted) them to
-                  through available Permissions.&nbsp;
+                  Permissions allow you to control how your FuturePass is
+                  accessed and used within available Experiences. Experiences
+                  and Permissioned Wallets can only engage with your FuturePass
+                  in the way you have authorised (or, as the case may be,
+                  restricted) them to through available Permissions.
                 </li>
                 <li>
                   You can manage and control your FuturePass accessibility and
                   activity by using Permissions to authorise and/or restrict
-                  Permissioned Wallets to use your FuturePass to:&nbsp;
-                  <ul className="alpha-list">
+                  Permissioned Wallets to use your FuturePass to:
+                  <ol
+                    type="1"
+                    id="26eb5acc-909c-4190-b3b9-0910c10c6e9c"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>
                       engage with Experiences (and each Experience’s ability to
                       engage with your FuturePass); and
                     </li>
-                    <li>use/utilize your Assets.&nbsp; &nbsp; &nbsp;</li>
-                  </ul>
+                    <li>use/utilize your Stuff.</li>
+                  </ol>
                 </li>
                 <li>
                   You can review and update your Permissions through your
@@ -477,16 +548,27 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>Content&nbsp;</strong>
-              <ol>
+              <strong>Content</strong>
+              <ol
+                type="1"
+                id="68cc2c6e-03d2-41b9-8907-8fa4f227d22b"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   You are solely responsible and liable for all Content in
-                  relation to your FuturePass.&nbsp;
+                  relation to your FuturePass.
                 </li>
                 <li>
-                  You represent and warrant that your Content:&nbsp;
-                  <ul className="alpha-list">
+                  You represent and warrant that your Content:
+                  <ol
+                    type="1"
+                    id="f0cc7a90-154c-445b-9876-96ff2aa194a3"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>
                       will not be defamatory, offensive, inappropriate,
                       inappropriate, hateful, violent, harmful, racist, or
@@ -498,103 +580,335 @@ export default function Terms(props: Props) {
                       world; and
                     </li>
                     <li>
-                      will comply with all applicable laws and
-                      regulations.&nbsp;
+                      will comply with all applicable laws and regulations.
                     </li>
-                  </ul>
+                  </ol>
+                  <p id="972ee33c-bfe1-4339-a2ad-7f2f22203ab5" className=""></p>
                 </li>
               </ol>
             </li>
+
             <li>
               <strong>Experiences and Permissioned Wallets</strong>
-              <ol>
+              <ol
+                type="1"
+                id="4431c561-0247-4983-af62-6cae49c5d6f5"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   You can use your FuturePass, and grant Permissions to any
-                  Experience(s).&nbsp;
+                  Experience(s).
                 </li>
                 <li>
                   Where you use, access or otherwise engage in activity through
                   your FuturePass in any third-party Experience (i.e. a
                   non-Futureverse Experience), and/or grant Permissions to any
-                  Permissioned Wallet(s), you acknowledge and confirm
-                  that:&nbsp;
-                  <ul className="alpha-list">
-                    <li>
-                      use of your FuturePass in any Experience and/or a
-                      Permissioned Wallet’s interaction with your FuturePass,
-                      may be subject to additional terms and conditions that are
-                      specific to that Experience and/or Permissioned
-                      Wallet;&nbsp;
-                    </li>
-                    <li>
-                      we have no control over third-party Experiences and are
-                      not responsible or liable for the availability of any
-                      third-party or external Experience(s), or any content,
-                      activities, material, and/or experiences available through
-                      any third-party Experience(s);
-                    </li>
-                    <li>
-                      we have no control over Permissioned Wallets and their
-                      interaction with your FuturePass and/or Assets (in
-                      accordance with Permissions or not) &nbsp;
-                    </li>
-                  </ul>
+                  Permissioned Wallet(s), you acknowledge and confirm that:
+                </li>
+                <li>
+                  use of your FuturePass in any Experience and/or a Permissioned
+                  Wallet’s interaction with your FuturePass, may be subject to
+                  additional terms and conditions that are specific to that
+                  Experience and/or Permissioned Wallet;
+                </li>
+                <li>
+                  we have no control over third-party Experiences and are not
+                  responsible or liable for the availability of any third-party
+                  or external Experience(s), or any content, activities,
+                  material, and/or experiences available through any third-party
+                  Experience(s);
+                </li>
+                <li>
+                  we have no control over Permissioned Wallets and their
+                  interaction with your FuturePass and/or Stuff (in accordance
+                  with Permissions or not)
                 </li>
                 <li>
                   Where you use your FuturePass in any Futureverse Experience –
                   to the extent there is any inconsistency between these Terms
                   and the relevant terms and conditions for the Futureverse
                   Experience, the Experience terms and conditions will apply (to
-                  the extent of the inconsistency). &nbsp;
+                  the extent of the inconsistency).
                 </li>
               </ol>
             </li>
+
             <li>
               <strong>FuturePass use</strong>
-              <ol>
+              <ol
+                type="1"
+                id="331c8c3b-7519-467f-a4b8-2bd725371120"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   You are in control of your FuturePass, how it is used
                   (including through Permissions), and the way it interacts
                   on-chain with Experiences, Permissioned Wallets, and your
-                  Assets, subject to applicable laws and these Terms.&nbsp;
+                  Stuff, subject to applicable laws and these Terms.
                 </li>
                 <li>
                   Futureverse has provided the interface to create your on-chain
                   identity FuturePass. Once you have created your FuturePass,
                   Futureverse can only interact with your FuturePass in
                   accordance with relevant Permissions granted for Futureverse
-                  Experiences.&nbsp;
+                  Experiences.
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>Intellectual property&nbsp;</strong>
-              <ol>
+              <strong>FutureScore</strong>
+              <ol
+                type="1"
+                id="0ab591b7-5137-4884-8f13-925d3e69eaf5"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
-                  You are the owner and/or licensee of all Assets that you
-                  choose to store, collect, manage, and/or use through your
-                  FuturePass and of all Content you create or otherwise make
-                  available through your FuturePass. &nbsp;
+                  FutureScore is a feature on your FuturePass Dashboard
+                  available to FuturePass Holders. It’s our gamified
+                  loyalty/status system which acts as a measure of FuturePass
+                  Holders’ active and constructive engagement, interaction, and
+                  participation within the Futureverse ecosystem.
+                </li>
+                <li>
+                  FutureScore is a dynamic engagement measure that’s influenced
+                  by your FuturePass ‘Activities’ in the Futureverse ecosystem.
+                  Your FutureScore updates in real-time based on your ongoing
+                  interaction with Futureverse, Experiences and the Digital
+                  Collectibles you own, trade or exchange within your
+                  FuturePass.
+                </li>
+                <li>
+                  You can track your FutureScore at any time in your Dashboard.
+                </li>
+                <li>FutureScore is only available to FuturePass Holders.</li>
+              </ol>
+            </li>
+
+            <li>
+              <strong>FutureScore Quests</strong>
+              <ol
+                type="1"
+                id="161192e7-4550-4e6f-887b-d2be2cf2819d"
+                className="numbered-list"
+                start={1}
+              >
+                <li>
+                  FutureScore Quests are a series of interactive challenges made
+                  available to eligible FuturePass Holders to help engage,
+                  improve, and grow the Futureverse ecosystem and our community.
+                </li>
+                <li>
+                  Each Quest is different – ranging from simple interactions on
+                  your FuturePass Dashboard to more immersive and complex
+                  challenges that involve increased engagement with the
+                  Futureverse ecosystem, community, and Futureverse Experiences.
+                </li>
+                <li>
+                  Quests are entirely voluntary and there is no cost to
+                  participate. You can choose to participate in some Quests and
+                  not others.
+                </li>
+                <li>
+                  Your Dashboard provides oversight of your current FutureScore
+                  and tracks your active, completed, and upcoming FutureScore
+                  Quests.
+                </li>
+                <li>
+                  Your Dashboard provides oversight of your current FutureScore
+                  and tracks your active, completed, and upcoming FutureScore
+                  Quests.
+                </li>
+                <li>
+                  Quests may be subject to separate terms and conditions. Where
+                  you use your FuturePass to participate in any Quest – to the
+                  extent there is any inconsistency between these Terms and the
+                  relevant terms and conditions for that Quest, the Quest terms
+                  and conditions will apply (to the extent of the
+                  inconsistency).
+                </li>
+              </ol>
+            </li>
+
+            <li>
+              <strong>Quest Rewards</strong>
+              <ol
+                type="1"
+                id="d9aa4a39-56c8-4e66-abb7-5df2184bae2c"
+                className="numbered-list"
+                start={1}
+              >
+                <li>
+                  Provided you are entitled by law to receive them in your
+                  jurisdiction, FuturePass Holders may receive ROOT token
+                  rewards for completing Quests.
+                </li>
+                <li>
+                  <strong>ROOT tokens</strong> are the primary tokens of The
+                  Root Network and are issued by FV Platform (BVI) Limited ({' '}
+                  <strong>FV BVI</strong>). FV BVI has made 20% of its ROOT
+                  token supply available to Futureverse to use as rewards for
+                  completed Quests.
+                </li>
+                <li>
+                  ROOT token rewards may be distributed to FuturePass Holders
+                  who complete each Quest in accordance with these Terms. The
+                  total ROOT token rewards distributed to eligible FuturePass
+                  Holders on completion of a Quest is determined by us with
+                  reference to their FutureScore which acts as a multiplier for
+                  the ROOT token rewards.
+                </li>
+                <li>
+                  The amount of ROOT token rewards available on completion of
+                  each Quest will be different. The ROOT Reward for any Quest
+                  does not guarantee or otherwise mean you will receive the same
+                  (or even similar) rewards for the same or similar Quests in
+                  future.
+                </li>
+                <li>
+                  We reserve the right not to deliver ROOT token rewards to, or
+                  otherwise permit the acquisition of ROOT tokens by, persons in
+                  any jurisdiction where to do so would be illegal or require
+                  Futureverse, FV BVI or any other person to take any step
+                  including (without limitation) registration or licensing,
+                  where such persons are the subject of economic or financial
+                  sanctions or trade embargoes which are binding on us, or where
+                  we may otherwise be restricted from doing so by any relevant
+                  law or rule.
+                </li>
+              </ol>
+            </li>
+
+            <li>
+              <strong>Tickets</strong>
+              <ol
+                type="1"
+                id="07e7486b-6f94-4ac2-8e07-5f200bdd8a9d"
+                className="numbered-list"
+                start={1}
+              >
+                <li>
+                  A ticket is an entry into a paid Futureverse event or
+                  experience.
+                </li>
+                <li>
+                  Tickets are able to be purchased within the Futurepass
+                  Dashboard with the ASTO token.
+                </li>
+                <li>
+                  Purchase of tickets are nonrefundable and non-transferable.{' '}
+                </li>
+                <li>
+                  Tickets are able to be redeemed within compatible Futureverse
+                  Experiences
+                </li>
+                <li>
+                  Any activity relating to the use of tickets is subject to the
+                  specific game or experience they are being redeemed within.
+                </li>
+                <li>
+                  You can view your ticket balance at any time within the
+                  Futurepass Dashboard
+                </li>
+              </ol>
+              <p id="b7a4e53c-55e2-4e78-bf62-a24051011c73" className="">
+                Please remember as per 8.3 the use of your FuturePass in any
+                Experience and/or a Permissioned Wallet’s interaction with your
+                FuturePass, may be subject to additional terms and conditions
+                that are specific to that Experience and/or Permissioned Wallet;
+              </p>
+            </li>
+
+            <li>
+              <strong>Swappables Experience</strong>
+              <ol
+                type="1"
+                id="5b9fb8ff-a8f3-4b4a-9364-b9c71d508884"
+                className="numbered-list"
+                start={1}
+              >
+                <li>
+                  The Swappables Experience will be accessed within your
+                  FuturePass and opened through a sub-domain. It uses the
+                  Swappables Engine, which enables viewing and interaction with
+                  interchangeable content in the open metaverse.
+                </li>
+                <li>
+                  You can interact with different IPs within the Swappables
+                  Experience as they become available. Each IP will have unique
+                  outcomes based on their interaction with the Swappables
+                  Engine.
+                </li>
+                <li>
+                  If you choose to bridge your digital collectible to The Root
+                  Network and want to interact with the Swappables Engine, some
+                  of your digital collectibles will require going through the
+                  split.
+                </li>
+                <p id="b853af02-71ad-4b0b-8ecc-a742ae9bddcc" className="">
+                  <strong>Please Note</strong> - Splitting is irreversible. When
+                  you split your collectible, you burn your existing digital
+                  collectible and mint new digital collectible’s as accessories
+                  on The Root Network. This step is necessary to enable
+                  Swappables Functionality via the Swappables Engine and Asset
+                  Registry. Please ensure you understand this before proceeding
+                  with any split of your current digital collectible.
+                </p>
+                <li>
+                  A cost may be associated with using the Swappables Experience.
+                  XRP will be the currency for payment but not limited to. Fees
+                  may be different depending on network activity. Please always
+                  review and accept costs before proceeding at any time within
+                  the experience.
+                </li>
+                <li>
+                  The Swappables Experience may be subject to separate terms and
+                  conditions. Where you use your FuturePass to access The
+                  Swappables Experience – to the extent there is any
+                  inconsistency between these Terms and the relevant terms and
+                  conditions for the experience, the Swappables Experience terms
+                  and conditions will apply (to the extent of the
+                  inconsistency).
+                </li>
+              </ol>
+            </li>
+
+            <li>
+              <strong>Intellectual property</strong>
+              <ol
+                type="1"
+                id="d078d3f5-b6e8-4580-ae00-e7b5b37ac125"
+                className="numbered-list"
+                start={1}
+              >
+                <li>
+                  You are the owner and/or licensee of all Stuff that you choose
+                  to store, collect, manage, and/or use through your FuturePass
+                  and of all Content you create or otherwise make available
+                  through your FuturePass.
                 </li>
                 <li>
                   You grant Futureverse (and/or our licensors) a limited,
-                  royalty-free, worldwide license to use your FuturePass Assets
+                  royalty-free, worldwide license to use your FuturePass Stuff
                   for the sole purpose of and to the extent necessary to comply
-                  with the Permissions granted to Futureverse.&nbsp;
+                  with the Permissions granted to Futureverse.
                 </li>
                 <li>
                   You represent and warrant that you are the owner or valid
                   licensee of, or otherwise have all necessary intellectual
-                  property rights in or to, the Assets you use in any
-                  Futureverse Experience.&nbsp;
+                  property rights in or to, the Stuff you use in any Futureverse
+                  Experience.
                 </li>
                 <li>
                   You indemnify Futureverse for any direct loss, damages, costs,
                   and/or expenses (including legal expenses) incurred by us
                   arising from or in connection with any infringement or alleged
                   infringement of third-party intellectual property rights
-                  through your FuturePass activity (including use of any Assets)
-                  in any Futureverse Experience.&nbsp;
+                  through your FuturePass activity (including use of any Stuff)
+                  in any Futureverse Experience.
                 </li>
                 <li>
                   Futureverse and/or our licensors reserve all rights in or to
@@ -605,58 +919,77 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>Acknowledgements&nbsp;</strong>
-              <ol>
+              <strong>Acknowledgements</strong>
+              <ol
+                type="1"
+                id="21ec17dd-1bf3-4bb8-ad6a-f74dce11b610"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   You acknowledge and confirm that use of your FuturePass may be
                   subject to applicable laws (in addition to these Terms) and
                   you represent and warrant that your use of your FuturePass
-                  will at all times:&nbsp;
-                  <ul className="alpha-list">
+                  will at all times:{' '}
+                  <ol
+                    type="1"
+                    id="e13f8ddd-6363-4607-96a0-4c1212299fb6"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>comply with these Terms; and</li>
                     <li>comply with all applicable laws.</li>
-                  </ul>
+                  </ol>
                 </li>
                 <li>
                   You are not required to pay any fees to create a FuturePass.
                   However, you are solely responsible and liable for any fees,
                   costs, expenses, gas, or other liabilities incurred through
-                  FuturePass activity.&nbsp; &nbsp;
+                  FuturePass activity.
                 </li>
               </ol>
             </li>
+
             <li>
               <strong>Disclaimer – Risk Disclosure</strong>
-              <ol>
+              <ol
+                type="1"
+                id="a1841480-4561-4b49-b24e-e3f5a678be63"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   There are inherent risks associated with transactions and
                   activity conducted through your FuturePass – please refer to
-                  our{' '}
-                  <a
-                    href="https://futureverse.com/policies/futurepass-risk"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Risk Disclosure Statement
-                  </a>{' '}
-                  for further information.&nbsp;
+                  our Risk Disclosure Statement for further information.
                 </li>
               </ol>
             </li>
+
             <li>
               <strong>
                 FuturePass suspension, deactivation, and termination
               </strong>
-              <ol>
+              <ol
+                type="1"
+                id="ea51b396-b499-4d89-bdc5-2628989b66de"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
-                  <strong>Deactivation:&nbsp;</strong>you can deactivate your
-                  FuturePass by updating your Permissions&nbsp;&nbsp;through the
-                  Dashboard to remove all Primary Wallet(s) and Permissioned
-                  Wallets. Once you have removed/revoked all Permissions you
-                  will no longer have access to your FuturePass.
-                  Notwithstanding:&nbsp;
-                  <ul className="alpha-list">
+                  <strong>Deactivation: </strong>you can deactivate your
+                  FuturePass by updating your Permissions through the Dashboard
+                  to remove all Primary Wallet(s) and Permissioned Wallets. Once
+                  you have removed/revoked all Permissions you will no longer
+                  have access to your FuturePass. Notwithstanding:
+                  <ol
+                    type="1"
+                    id="a16c4a18-3e55-4600-9d31-54b062cd3ab4"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>
                       all on-chain activities conducted through your FuturePass
                       while it was active will remain visible; and
@@ -665,16 +998,21 @@ export default function Terms(props: Props) {
                       removal or revocation of certain Permissions may be
                       subject to applicable notice period(s) imposed by an
                       Experience and/or Permissioned Wallet before becoming
-                      effective.&nbsp;
+                      effective.
                     </li>
-                  </ul>
+                  </ol>
                 </li>
                 <li>
-                  <strong>Suspension and termination:&nbsp;</strong>we reserve
-                  the right to suspend and/or terminate use of your FuturePass
-                  in Futureverse Experiences with immediate effect if at any
-                  time we:&nbsp;
-                  <ul className="alpha-list">
+                  <strong>Suspension and termination: </strong>we reserve the
+                  right to suspend and/or terminate use of your FuturePass in
+                  Futureverse Experiences with immediate effect if at any time
+                  we:
+                  <ol
+                    type="1"
+                    id="76e5816e-b284-4440-bdf7-52e40109b600"
+                    className="numbered-list"
+                    start={1}
+                  >
                     <li>
                       reasonably believe you have breached these Terms; and/or
                     </li>
@@ -685,149 +1023,139 @@ export default function Terms(props: Props) {
                       conduct or activity/ies; and/or
                     </li>
                     <li>
-                      are required to do so to meet our own legal
-                      requirements.&nbsp;
+                      are required to do so to meet our own legal requirements.
                     </li>
-                  </ul>
+                  </ol>
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>Privacy&nbsp;</strong>
-              <ol>
+              <strong>Privacy</strong>
+              <ol
+                type="1"
+                id="22fa8227-9b83-4e20-ab88-ad4e385cf03e"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   By creating a FuturePass, you acknowledge and consent to
                   Futureverse collecting, storing, and using personal
                   information associated with your FuturePass in accordance with
                   our{' '}
-                  <a
-                    href="http://www.futureverse.com/policies/privacy"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="https://futureverse.com/legal/privacy">
                     Privacy Policy
                   </a>{' '}
                   in order to comply with the Permissions granted to it for the
-                  purpose of Futureverse Experiences.&nbsp;
+                  purpose of Futureverse Experiences. We do not knowingly
+                  collect Personal Information from children under the age of
+                  18. If you are a parent or guardian and believe your minor
+                  child has provided us with Personal Information without your
+                  consent, please contact us at{' '}
+                  <a href="mailto:privacy@futureverse.com">
+                    privacy@futureverse.com
+                  </a>{' '}
+                  and we will take steps to delete such Personal Information
+                  from our systems.{' '}
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>Limitation of liability&nbsp;</strong>
-              <ol>
+              <strong>Limitation of liability</strong>
+              <ol
+                type="1"
+                id="e072b8ed-903a-419c-9dd1-21e7f06dec15"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   Subject to clause 15.2, 15.3, and to the extent permitted by
                   law, Futureverse excludes and is not liable for any loss,
                   costs, liability, expenses, and/or damages (including direct,
                   indirect, incidental, consequential, or exemplary) arising
-                  from or in relation to use of your FuturePass.&nbsp;
-                </li>
-                <li>
-                  Futureverse’s total liability to you (whether in contract,
-                  tort or otherwise):&nbsp;
-                  <ol>
-                    <ul className="alpha-list">
-                      <li>
-                        <strong>Custodial Primary Wallet:</strong> in relation
-                        to a claim directly attributable to a breach by
-                        Futureverse of its Custodial Vault obligations in
-                        respect of your Custodial Primary Wallet, or through the
-                        negligence of Futureverse, will be limited in aggregate
-                        to the greater of:&nbsp;
-                        <ul className="roman-numeric-list">
-                          <li>
-                            the market value of the Assets stored in your
-                            FuturePass at the time of such breach which are
-                            affected by the breach (causing you loss); and
-                          </li>
-                          <li>
-                            the value of Futureverse’s applicable insurance
-                            cover (if any).
-                          </li>
-                        </ul>
-                      </li>
-                      <li>
-                        <strong>Non-Custodial Primary Wallet:</strong> in
-                        relation to your FuturePass where your Primary
-                        Wallet&nbsp;&nbsp;is Non-Custodial, shall be limited in
-                        aggregate to the market value of the gas costs absorbed
-                        by Futureverse in creating your FuturePass. &nbsp;
-                      </li>
-                    </ul>
-                  </ol>
+                  from or in relation to use of your FuturePass.
                 </li>
                 <li>
                   Where you are a “consumer” pursuant to the Consumer Guarantees
-                  Act 1993 (<strong>CGA</strong>), nothing in these Terms limits
-                  or excludes your rights under the CGA.
+                  Act 1993 ( <strong>CGA</strong>), nothing in these Terms
+                  limits or excludes your rights under the CGA.{' '}
                 </li>
               </ol>
             </li>
+
             <li>
               <strong>Tax</strong>
-              <ol>
+              <ol
+                type="1"
+                id="3fdaf771-c8be-42c1-acbd-ef7b481b6e78"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
                   You are solely responsible and liable for determining and
                   meeting your own tax obligations under any applicable laws in
-                  any jurisdiction, in relation to your Assets, transactions,
-                  and other activity conducted via your FuturePass. &nbsp;
+                  any jurisdiction, in relation to your Stuff, transactions, and
+                  other activity conducted via your FuturePass.
                 </li>
               </ol>
             </li>
+
             <li>
-              <strong>General&nbsp;</strong>
-              <ol>
+              <strong>General</strong>
+              <ol
+                type="1"
+                id="9624e4eb-c4d5-4f3b-beda-3a702dca45a2"
+                className="numbered-list"
+                start={1}
+              >
                 <li>
-                  <strong>Updates:&nbsp;</strong>We may update or amend these
-                  Terms from time to time (including to comply with changing
-                  laws and in line with updates to FuturePass functions and
-                  operations). If we make any material changes then we’ll notify
-                  you via a notification (or something similar) when you log in
-                  to your FuturePass, and provide a reasonable notice period
-                  where relevant. If you do not agree to any changes, then you
-                  may deactivate your FuturePass, or remove all Futureverse
-                  Permissions via the Dashboard.&nbsp;&nbsp;If you do not
-                  deactivate your FuturePass or remove all Futureverse
-                  Permissions within any notice period provided, you will be
-                  deemed to have accepted the changes to the Terms.
-                  <strong>&nbsp;&nbsp;</strong>
+                  <strong>Updates: </strong>We may update or amend these Terms
+                  from time to time (including to comply with changing laws and
+                  in line with updates to FuturePass functions and operations).
+                  If we make any material changes then we’ll notify you via a
+                  notification (or something similar) when you log in to your
+                  FuturePass, and provide a reasonable notice period where
+                  relevant. If you do not agree to any changes, then you may
+                  deactivate your FuturePass, or remove all Futureverse
+                  Permissions via the Dashboard. If you do not deactivate your
+                  FuturePass or remove all Futureverse Permissions within any
+                  notice period provided, you will be deemed to have accepted
+                  the changes to the Terms.
                 </li>
                 <li>
-                  <strong>Notices:&nbsp;</strong>any notices will be deemed to
-                  be delivered to and received by you on that date that we issue
+                  <strong>Notices: </strong>any notices will be deemed to be
+                  delivered to and received by you on that date that we issue
                   them to the Primary Wallet associated with your FuturePass.
                 </li>
                 <li>
-                  <strong>Severability:&nbsp;</strong>If any provision contained
-                  in these Terms is held to be invalid or unenforceable by any
+                  <strong>Severability: </strong>If any provision contained in
+                  these Terms is held to be invalid or unenforceable by any
                   competent authority, all other provisions of these Terms will
                   remain in full force and effective and will not in any way be
-                  impaired.&nbsp;
+                  impaired.
                 </li>
                 <li>
-                  <strong>Waiver:&nbsp;</strong>A failure to enforce and
-                  provision of these Terms shall not constitute a waiver of such
-                  provision unless it is in writing and signed by the party
-                  providing the waiver.
+                  <strong>Waiver: </strong>A failure to enforce and provision of
+                  these Terms shall not constitute a waiver of such provision
+                  unless it is in writing and signed by the party providing the
+                  waiver.
                 </li>
                 <li>
-                  <strong>Translation:&nbsp;</strong>Where these Terms and have
-                  been translated into languages other than English and issued
-                  by Futureverse as an official translated version of these
-                  Terms, in the event of any discrepancy between the English and
-                  the translated texts, the English text shall prevail and be
-                  used to solve doubts of interpretation.&nbsp;
+                  <strong>Translation: </strong>Where these Terms and have been
+                  translated into languages other than English and issued by
+                  Futureverse as an official translated version of these Terms,
+                  in the event of any discrepancy between the English and the
+                  translated texts, the English text shall prevail and be used
+                  to solve doubts of interpretation.
                 </li>
                 <li>
-                  <strong>Governing law:&nbsp;</strong>These Terms are governed
-                  by New Zealand law.&nbsp;
+                  <strong>Governing law: </strong>These Terms are governed by
+                  New Zealand law.
                 </li>
               </ol>
             </li>
           </ol>
-          <p>
-            <strong>Last updated: 9 March 2023</strong>
-          </p>
         </StyledTextContainer>
 
         <StyledFixedFooter>
@@ -836,7 +1164,7 @@ export default function Terms(props: Props) {
               ref={hCaptchaRef}
               sitekey={props.sitekey}
               theme="dark"
-              onVerify={token => setHCaptchaToken(token)}
+              onVerify={(token) => setHCaptchaToken(token)}
             />
           </StyledLabelCheckbox>
           <StyledBlankSpace />
