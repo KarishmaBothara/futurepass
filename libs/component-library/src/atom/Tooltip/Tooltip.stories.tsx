@@ -34,7 +34,7 @@ const StyledTooltip = styled(Tooltip)`
   margin: 80px;
 `
 
-const Template: ComponentStory<typeof Tooltip> = commonArgs => {
+const Template: ComponentStory<typeof Tooltip> = (commonArgs) => {
   return (
     <>
       <StyledTooltip {...commonArgs} arrow={false}>

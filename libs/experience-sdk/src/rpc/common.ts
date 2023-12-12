@@ -14,7 +14,7 @@ export const BigNumber = new t.Type<BigNumberImpl, string, unknown>(
     }
     return t.failure(s, c, 'Expected a JS number or base-10 encoded string')
   },
-  a => (typeof a === 'string' ? a : a.toHexString()) // ...
+  (a) => (typeof a === 'string' ? a : a.toHexString()), // ...
 )
 
 const BytesLike = t.union([t.string, t.number, t.array(t.number)], 'BytesLike')
@@ -36,5 +36,5 @@ export const TransactionRequest = t.partial(
     customData: t.any,
     ccipReadEnabled: t.boolean,
   },
-  'TransactionRequest'
+  'TransactionRequest',
 )

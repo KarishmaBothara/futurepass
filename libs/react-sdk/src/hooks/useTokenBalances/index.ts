@@ -1,13 +1,13 @@
-import { QueryHookOptions, useQuery } from '@apollo/client';
-import * as sdk from '@futureverse/experience-sdk';
+import { QueryHookOptions, useQuery } from '@apollo/client'
+import * as sdk from '@futureverse/experience-sdk'
 import {
   BlockchainLocationInput,
   GenericTokenBalancesDocument,
   GenericTokenBalancesQuery,
   GenericTokenBalancesQueryVariables,
-} from '../../__generated__/graphql';
-import { tokenConfig } from '../../constants';
-import { useFutureverse } from '../../providers';
+} from '../../__generated__/graphql'
+import { tokenConfig } from '../../constants'
+import { useFutureverse } from '../../providers'
 
 interface QueryTokenBalancesProps {
   options?: Omit<
@@ -16,22 +16,22 @@ interface QueryTokenBalancesProps {
       GenericTokenBalancesQueryVariables
     >,
     'variables'
-  >;
-  addresses: string[];
-  chainLocations: (BlockchainLocationInput | keyof typeof tokenConfig)[];
+  >
+  addresses: string[]
+  chainLocations: (BlockchainLocationInput | keyof typeof tokenConfig)[]
 }
 
 export function useTokenBalances(args: QueryTokenBalancesProps) {
-  const { userSession: user } = useFutureverse();
+  const { userSession: user } = useFutureverse()
 
-  const { apolloClient } = useFutureverse();
+  const { apolloClient } = useFutureverse()
 
   const chainLocations = args.chainLocations.map((chainLocation) => {
     if (typeof chainLocation === 'string') {
-      return tokenConfig[chainLocation];
+      return tokenConfig[chainLocation]
     }
-    return chainLocation;
-  });
+    return chainLocation
+  })
 
   const response = useQuery(GenericTokenBalancesDocument, {
     client: apolloClient,
@@ -41,11 +41,11 @@ export function useTokenBalances(args: QueryTokenBalancesProps) {
         args.addresses.length > 0
           ? args.addresses
           : user
-          ? user.linked.map((address) => address.eoa)
-          : [],
+            ? user.linked.map((address) => address.eoa)
+            : [],
       chainLocations,
     },
-  });
+  })
 
   return {
     ...response,
@@ -54,13 +54,13 @@ export function useTokenBalances(args: QueryTokenBalancesProps) {
       // Long term we need to add support for Sepolia to FuturePass
       try {
         // sdk.chainIdToName throws if the chainId is not one we expect
-        sdk.chainIdToName(Number(token.node.genericToken.chainId));
-        return true;
+        sdk.chainIdToName(Number(token.node.genericToken.chainId))
+        return true
       } catch {
-        return false;
+        return false
       }
     }),
-  };
+  }
 }
 
-export default useTokenBalances;
+export default useTokenBalances

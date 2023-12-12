@@ -14,5 +14,5 @@ export default {
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
   coverageDirectory: '../../coverage/apps/custodial-signer',
-};
+}
 /* eslint-enable import/no-anonymous-default-export -- jest.config.ts */

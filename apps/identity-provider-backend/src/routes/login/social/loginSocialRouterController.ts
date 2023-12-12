@@ -19,7 +19,7 @@ export default class LoginSocialRouterController extends RouterController {
   public override getRouter() {
     this.loginSocialRouter.use(
       '/google',
-      new LoginGoogleRouterController(this.provider, this.config).getRouter()
+      new LoginGoogleRouterController(this.provider, this.config).getRouter(),
     )
 
     return this.loginSocialRouter

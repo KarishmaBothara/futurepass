@@ -1,11 +1,11 @@
-import * as sdk from '@futureverse/experience-sdk';
-import * as t from '@sylo/io-ts';
-import asyncRetry from 'async-retry';
-import { either as E } from 'fp-ts';
-import reporter from 'io-ts-reporters';
-import React from 'react';
-import { useFutureverse } from '../providers';
-import { useRealmApp } from './useRealmApp';
+import * as sdk from '@futureverse/experience-sdk'
+import * as t from '@sylo/io-ts'
+import asyncRetry from 'async-retry'
+import { either as E } from 'fp-ts'
+import reporter from 'io-ts-reporters'
+import React from 'react'
+import { useFutureverse } from '../providers'
+import { useRealmApp } from './useRealmApp'
 
 const GetETHWithdrawalByExtrinsicId = `
 query GetETHWithdrawalByExtrinsicId($extrinsicId: String!) {
@@ -27,7 +27,7 @@ query GetETHWithdrawalByExtrinsicId($extrinsicId: String!) {
     }
   }
 }
-`;
+`
 
 /**
  * We could further refine these types for the byte data but it doesn't give use much as
@@ -52,41 +52,41 @@ const TRNEvent = t.type(
       s: t.array(t.string),
     }),
   },
-  'TRNEvent'
-);
+  'TRNEvent',
+)
 
-type TRNEvent = t.TypeOf<typeof TRNEvent>;
+type TRNEvent = t.TypeOf<typeof TRNEvent>
 
 const BridgeResponse = t.type(
   {
     ethWithdrawals: t.array(TRNEvent),
   },
-  'BridgeResponse'
-);
+  'BridgeResponse',
+)
 
-type BridgeResponse = t.TypeOf<typeof BridgeResponse>;
+type BridgeResponse = t.TypeOf<typeof BridgeResponse>
 
 export function useFetchTRNEvent(): {
-  fetchTRNEvent: (extrinsicId: string, attempts?: number) => Promise<TRNEvent>;
+  fetchTRNEvent: (extrinsicId: string, attempts?: number) => Promise<TRNEvent>
 } {
-  const getAccessToken = useRealmApp();
-  const [accessToken, setAccessToken] = React.useState<string>();
-  const { CONSTANTS } = useFutureverse();
+  const getAccessToken = useRealmApp()
+  const [accessToken, setAccessToken] = React.useState<string>()
+  const { CONSTANTS } = useFutureverse()
 
   const resolveAccessToken = React.useCallback(async () => {
-    if (accessToken) return accessToken;
+    if (accessToken) return accessToken
 
-    const newAccessToken = await getAccessToken();
+    const newAccessToken = await getAccessToken()
 
-    setAccessToken(newAccessToken);
+    setAccessToken(newAccessToken)
 
-    return newAccessToken;
-  }, [accessToken, getAccessToken]);
+    return newAccessToken
+  }, [accessToken, getAccessToken])
 
   const fetchTRNEvent = React.useCallback(
     async (extrinsicId: string): Promise<TRNEvent> => {
       // Ensure access token has been fetched before attempting query
-      const accessTokenToUse = await resolveAccessToken();
+      const accessTokenToUse = await resolveAccessToken()
 
       const trnEvent = await asyncRetry(
         async (bail) => {
@@ -94,51 +94,51 @@ export function useFetchTRNEvent(): {
             CONSTANTS.ENDPOINTS.BRIDGE_GRAPHQL_URL,
             GetETHWithdrawalByExtrinsicId,
             { extrinsicId },
-            accessTokenToUse
-          );
+            accessTokenToUse,
+          )
 
           if (errors) {
-            bail(errors[0]);
-            return;
+            bail(errors[0])
+            return
           }
 
-          const resR = BridgeResponse.decode(data);
+          const resR = BridgeResponse.decode(data)
 
           if (E.isLeft(resR)) {
             bail(
               new Error(
-                `Invalid response data ${reporter.report(resR).join(', ')}`
-              )
-            );
-            return;
+                `Invalid response data ${reporter.report(resR).join(', ')}`,
+              ),
+            )
+            return
           }
 
           if (
             !resR.right.ethWithdrawals.length ||
             resR.right.ethWithdrawals[0] == null
           ) {
-            throw new Error('Failed to fetch root event');
+            throw new Error('Failed to fetch root event')
           }
 
-          return resR.right.ethWithdrawals[0];
+          return resR.right.ethWithdrawals[0]
         },
         {
           retries: 5,
           minTimeout: 5000,
           randomize: false,
-        }
-      );
+        },
+      )
 
       if (trnEvent == null) {
-        throw new Error('Failed to fetch root event');
+        throw new Error('Failed to fetch root event')
       }
 
-      return trnEvent;
+      return trnEvent
     },
-    [CONSTANTS.ENDPOINTS.BRIDGE_GRAPHQL_URL, resolveAccessToken]
-  );
+    [CONSTANTS.ENDPOINTS.BRIDGE_GRAPHQL_URL, resolveAccessToken],
+  )
 
   return {
     fetchTRNEvent,
-  };
+  }
 }

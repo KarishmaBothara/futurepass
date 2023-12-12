@@ -9,7 +9,7 @@ type Props = {
   urlOnly?: boolean
 }
 
-const DAppProfile: React.FC<Props> = props => {
+const DAppProfile: React.FC<Props> = (props) => {
   const { appHost, urlOnly } = props
   const name = appHost?.appName ?? 'FuturePass'
 

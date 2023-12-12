@@ -8,7 +8,7 @@ import { RedirectionPayload } from '../types'
 export async function originVerifier(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   const authHeader = req.headers.authorization
 
@@ -23,7 +23,7 @@ export async function originVerifier(
       const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
       const verifiedToken = await njose.JWS.createVerify(keystore).verify(token)
       const verifiedPayload = CO.hush(
-        RedirectionPayload.decode(JSON.parse(verifiedToken.payload.toString()))
+        RedirectionPayload.decode(JSON.parse(verifiedToken.payload.toString())),
       )
 
       if (verifiedPayload != null) {

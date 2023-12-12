@@ -10,9 +10,9 @@ export default {
   },
 }
 
-const Template: ComponentStory<
-  typeof WalletActionRequiredModal
-> = commonArgs => {
+const Template: ComponentStory<typeof WalletActionRequiredModal> = (
+  commonArgs,
+) => {
   return <WalletActionRequiredModal {...commonArgs} />
 }
 

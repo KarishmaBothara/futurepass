@@ -124,7 +124,7 @@ interface IconFactoryProps {
 
 const IconWrapper = styled(
   'div',
-  transientPropCheck
+  transientPropCheck,
 )(
   ({ $width, $color }: { $width: string; $color?: string }) => css`
     width: ${$width};
@@ -144,7 +144,7 @@ const IconWrapper = styled(
         color: ${$color};
       }
     `}
-  `
+  `,
 )
 
 const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
@@ -285,7 +285,7 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
         <img
           src={String(
             (ATEM_Car_Club_Membership_Cards as any).src ||
-              ATEM_Car_Club_Membership_Cards
+              ATEM_Car_Club_Membership_Cards,
           )}
           alt="ATEM Car Club Membership Cards"
         />
@@ -334,7 +334,7 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return (
         <img
           src={String(
-            (The_Next_Legends_Bags as any).src || The_Next_Legends_Bags
+            (The_Next_Legends_Bags as any).src || The_Next_Legends_Bags,
           )}
           alt="The Next Legends Bags"
         />
@@ -344,7 +344,7 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return (
         <img
           src={String(
-            (The_Next_Legends_Boxers as any).src || The_Next_Legends_Boxers
+            (The_Next_Legends_Boxers as any).src || The_Next_Legends_Boxers,
           )}
           alt="The Next Legends Boxers"
         />

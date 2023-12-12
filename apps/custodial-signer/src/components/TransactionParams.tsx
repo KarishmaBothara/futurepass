@@ -13,7 +13,7 @@ type Props = {
   hexDataTitle?: string
 }
 
-const TransactionParams: React.FC<Props> = props => {
+const TransactionParams: React.FC<Props> = (props) => {
   const { functionType, functionInputs, hexData, hexDataTitle } = props
 
   return (

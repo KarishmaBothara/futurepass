@@ -14,7 +14,7 @@ import * as E from 'fp-ts/lib/Either'
 // max value on the curve
 const secp256k1N = new BN(
   'fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141',
-  16
+  16,
 )
 
 // half of the curve
@@ -27,12 +27,12 @@ export function rawHexString(hexString: string): string {
 /**
  * Finds the correct 'v' value for a given Ethereum signature and expected address.
  * the value of `v` is required to generate the eip2 signature.
- * 
+ *
  * There are two matching signatures on the elliptic curve
  * we need to find the one that matches to our public key
  * it can be v = 27 or v = 28
- * 
- * 
+ *
+ *
  * @param {BytesLike} digest - The message digest to verify the signature.
  * @param {BN} r - The 'r' component of the Ethereum signature.
  * @param {BN} s - The 's' component of the Ethereum signature.
@@ -45,7 +45,7 @@ export function findRightKey(
   digest: BytesLike,
   r: BN,
   s: BN,
-  expectedEthAddr: string
+  expectedEthAddr: string,
 ): number {
   expectedEthAddr = expectedEthAddr.toLowerCase()
   let v = 27
@@ -55,7 +55,7 @@ export function findRightKey(
       r: '0x' + r.toString(16),
       s: '0x' + s.toString(16),
       v,
-    })
+    }),
   )
   if (recoveredEthAddr.toLowerCase() !== expectedEthAddr) {
     // if the pub key for v = 27 does not match
@@ -67,7 +67,7 @@ export function findRightKey(
         r: '0x' + r.toString(16),
         s: '0x' + s.toString(16),
         v,
-      })
+      }),
     )
     // If neither v values match, throw an error since the address is not consistent with the signature
     if (recoveredEthAddr.toLowerCase() !== expectedEthAddr) {
@@ -80,7 +80,7 @@ export function findRightKey(
 export function edscaToEip2Signature(
   edscaSignature: string,
   digest: string,
-  expectedEthAdd: string
+  expectedEthAdd: string,
 ): string {
   const decoded = ASN1.decode(Hex.decode(rawHexString(edscaSignature)))
 
@@ -116,13 +116,13 @@ export function renderCryptoAmount(value: BigNumber, token: Token): string {
 }
 
 export function isRootNetwork(
-  network: TransactionNetwork
+  network: TransactionNetwork,
 ): network is RootNetwork {
   return network.chainId === 7672 || network.chainId === 7668
 }
 
 export function bytesFromHexString(
-  hexData: string /* assumes 0x prefix */
+  hexData: string /* assumes 0x prefix */,
 ): number {
   if (!hexData.startsWith('0x')) return 0
 

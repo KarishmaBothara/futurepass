@@ -15,4 +15,4 @@ export default {
   testEnvironment: 'node',
   coverageDirectory: '../../coverage/libs/experience-sdk',
   extensionsToTreatAsEsm: ['.ts'],
-};
+}

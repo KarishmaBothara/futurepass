@@ -55,7 +55,7 @@ export class TransactionDecoder {
   // creating a class function instead of using directly so its easier to unit test the whole class.
   async getEthereumContractAbi(
     contractAddress: string,
-    network: EthereumNetwork
+    network: EthereumNetwork,
   ) {
     return getEthereumContractAbi(contractAddress, network)
   }
@@ -114,7 +114,7 @@ export class TransactionDecoder {
 
     const contractInterface = await this.getEthereumContractAbi(
       parsedTransaction.to,
-      network
+      network,
     )
 
     // Means contract can't be verified by etherscan
@@ -153,7 +153,7 @@ export class TransactionDecoder {
       }
     } else if (isKnownContractMethod('nftTransfer', transactionDescription)) {
       const from = decodeOrThrow(
-        t.string.decode(transactionDescription.args[0])
+        t.string.decode(transactionDescription.args[0]),
       )
       const to = decodeOrThrow(t.string.decode(transactionDescription.args[1]))
       const tokenId = ethers.BigNumber.from(transactionDescription.args[2])
@@ -171,7 +171,7 @@ export class TransactionDecoder {
       }
     } else if (isKnownContractMethod('tokenApproval', transactionDescription)) {
       const spender = decodeOrThrow(
-        t.string.decode(transactionDescription.args[0])
+        t.string.decode(transactionDescription.args[0]),
       )
       const value = ethers.BigNumber.from(transactionDescription.args[1])
 

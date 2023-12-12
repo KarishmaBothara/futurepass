@@ -33,7 +33,7 @@ const Input = ({
       setErrorMessage(null)
       setValue(event.target.value)
     },
-    [type, allowSiblingEmails, setErrorMessage, setValue]
+    [type, allowSiblingEmails, setErrorMessage, setValue],
   )
 
   return (

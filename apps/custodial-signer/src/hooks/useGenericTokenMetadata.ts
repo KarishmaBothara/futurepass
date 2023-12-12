@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 
 export const useGenericTokenMetadata = (
   chainId: number,
-  contractAddress: string
+  contractAddress: string,
 ) => {
   const chainLocation = toChainLocation(chainId, contractAddress)
   const genericTokenQuery = useQuery({

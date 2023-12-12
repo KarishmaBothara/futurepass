@@ -31,7 +31,7 @@ describe('estimateFee', () => {
 
     const result = await decoder.estimateFee(
       instance(mockProvider),
-      mockedTransactionObject
+      mockedTransactionObject,
     )
 
     expect(result).toEqual(ethers.BigNumber.from('0x4170facecf00'))
@@ -49,7 +49,7 @@ describe('estimateFee', () => {
 
     const result = await decoder.estimateFee(
       instance(mockProvider),
-      mockedTransactionObject
+      mockedTransactionObject,
     )
 
     expect(result).toBeNull()

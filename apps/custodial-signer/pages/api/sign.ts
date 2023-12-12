@@ -21,7 +21,7 @@ function hush<E, A>(e: E.Either<E, A>): A | null {
 
 export default async function SignR(
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
 ): Promise<void> {
   const session = await getServerSession(req, res, authOptions)
   const jwt = await getToken({
@@ -29,9 +29,8 @@ export default async function SignR(
     cookieName: authOptions.cookies?.sessionToken?.name,
   })
 
-  const access_token = hush(
-    t.strict({ access_token: t.string }).decode(jwt)
-  )?.access_token
+  const access_token = hush(t.strict({ access_token: t.string }).decode(jwt))
+    ?.access_token
 
   if (session == null || access_token == null) {
     res.status(401).json({ error: 'unauthorized', message: 'no session' })
@@ -64,7 +63,7 @@ export default async function SignR(
   const signature = await FoundationAPI.sign(
     config.server.foundationAPIHost,
     access_token,
-    digest
+    digest,
   )
 
   res.json({

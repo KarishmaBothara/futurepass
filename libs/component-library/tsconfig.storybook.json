@@ -22,8 +22,8 @@
     "src/**/*.stories.tsx",
     "src/**/*.stories.mdx",
     "typings/**/*",
-    ".storybook/*.js", 
+    ".storybook/*.js",
     ".storybook/preview.ts",
-    ".storybook/main.ts" 
+    ".storybook/main.ts"
   ]
 }

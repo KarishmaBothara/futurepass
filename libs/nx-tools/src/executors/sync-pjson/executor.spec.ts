@@ -8,6 +8,6 @@ describe('Build Executor', () => {
     // const output = await executor(options);
     // expect(output.success).toBe(true);
 
-    expect(true).toBe(true);
-  });
-});
+    expect(true).toBe(true)
+  })
+})

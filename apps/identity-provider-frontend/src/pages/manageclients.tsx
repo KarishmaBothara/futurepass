@@ -65,16 +65,16 @@ export default function ManageClients() {
 
   React.useEffect(() => {
     if (redirectUrlInput.length !== 0) {
-      const urls = redirectUrlInput.split(';').map(url => url.trim())
-      const validatedUrls = urls.filter(url => {
+      const urls = redirectUrlInput.split(';').map((url) => url.trim())
+      const validatedUrls = urls.filter((url) => {
         return urlPattern.test(url)
       })
       setRedirectUrls(validatedUrls)
     }
 
     if (redirectUrlUpdate.length !== 0) {
-      const urls = redirectUrlUpdate.split(';').map(url => url.trim())
-      const validatedUrls = urls.filter(url => {
+      const urls = redirectUrlUpdate.split(';').map((url) => url.trim())
+      const validatedUrls = urls.filter((url) => {
         return urlPattern.test(url)
       })
       setUpdatedRedirectUrls(validatedUrls)
@@ -213,7 +213,7 @@ export default function ManageClients() {
                   if (registeredClient?.client_id != null) {
                     setClientIdInput(registeredClient.client_id)
                     setAccessTokenInput(
-                      registeredClient.registration_access_token
+                      registeredClient.registration_access_token,
                     )
                   }
 
@@ -284,7 +284,7 @@ export default function ManageClients() {
                 <input
                   type="text"
                   value={clientNameInput}
-                  onChange={event => setClientNameInput(event.target.value)}
+                  onChange={(event) => setClientNameInput(event.target.value)}
                 />
               </StyledFormGroup>
               <StyledFormGroup>
@@ -293,7 +293,7 @@ export default function ManageClients() {
                   type="text"
                   placeholder="separate the urls using semicolon"
                   value={redirectUrlInput}
-                  onChange={event => setRedirectUrlInput(event.target.value)}
+                  onChange={(event) => setRedirectUrlInput(event.target.value)}
                 />
               </StyledFormGroup>
               {/* <StyledFormGroup>
@@ -323,7 +323,7 @@ export default function ManageClients() {
                 <input
                   type="text"
                   value={clientIdInput}
-                  onChange={event => setClientIdInput(event.target.value)}
+                  onChange={(event) => setClientIdInput(event.target.value)}
                 />
               </StyledFormGroup>
               <StyledFormGroup>
@@ -331,7 +331,7 @@ export default function ManageClients() {
                 <input
                   type="text"
                   value={accessTokenInput}
-                  onChange={event => setAccessTokenInput(event.target.value)}
+                  onChange={(event) => setAccessTokenInput(event.target.value)}
                 />
               </StyledFormGroup>
               <StyledFormGroup>
@@ -354,7 +354,7 @@ export default function ManageClients() {
                 <input
                   type="text"
                   value={clientIdUpdate}
-                  onChange={event => setClientIdUpdate(event.target.value)}
+                  onChange={(event) => setClientIdUpdate(event.target.value)}
                 />
               </StyledFormGroup>
               <StyledFormGroup>
@@ -362,7 +362,7 @@ export default function ManageClients() {
                 <input
                   type="text"
                   value={clientNameUpdate}
-                  onChange={event => setClientNameUpdate(event.target.value)}
+                  onChange={(event) => setClientNameUpdate(event.target.value)}
                 />
               </StyledFormGroup>
               <StyledFormGroup>
@@ -371,7 +371,7 @@ export default function ManageClients() {
                   type="text"
                   placeholder="separate the urls using semicolon"
                   value={redirectUrlUpdate}
-                  onChange={event => setRedirectUrlUpdate(event.target.value)}
+                  onChange={(event) => setRedirectUrlUpdate(event.target.value)}
                 />
               </StyledFormGroup>
               <StyledFormGroup>
@@ -387,7 +387,7 @@ export default function ManageClients() {
                 <input
                   type="text"
                   value={accessTokenUpdate}
-                  onChange={event => setAccessTokenUpdate(event.target.value)}
+                  onChange={(event) => setAccessTokenUpdate(event.target.value)}
                 />
               </StyledFormGroup>
               <StyledFormGroup>

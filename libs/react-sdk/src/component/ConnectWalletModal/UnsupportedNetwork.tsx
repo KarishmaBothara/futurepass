@@ -1,20 +1,20 @@
-import { Typography, Button, IconFont } from '@futureverse/component-library';
+import { Typography, Button, IconFont } from '@futureverse/component-library'
 import {
   Card,
   Accordion,
   AccordionSummary,
   AccordionDetails,
   styled,
-} from '@mui/material';
-import { useFutureverse } from '../../providers';
+} from '@mui/material'
+import { useFutureverse } from '../../providers'
 
 type Props = {
-  onOkClick: () => void;
-};
+  onOkClick: () => void
+}
 
 function UnsupportedNetwork({ onOkClick }: Props): JSX.Element {
-  const { CONSTANTS } = useFutureverse();
-  const Trn = CONSTANTS.CHAINS.TRN;
+  const { CONSTANTS } = useFutureverse()
+  const Trn = CONSTANTS.CHAINS.TRN
   return (
     <StyledCard
       variant="outlined"
@@ -134,10 +134,10 @@ function UnsupportedNetwork({ onOkClick }: Props): JSX.Element {
         Ok
       </Button>
     </StyledCard>
-  );
+  )
 }
 
-export default UnsupportedNetwork;
+export default UnsupportedNetwork
 
 const StyledCard = styled(Card)(({ theme }) => ({
   padding: 24,
@@ -150,8 +150,8 @@ const StyledCard = styled(Card)(({ theme }) => ({
     width: 648,
     padding: 48,
   },
-}));
+}))
 
 const Section = styled(Typography)({
   marginBottom: 20,
-});
+})

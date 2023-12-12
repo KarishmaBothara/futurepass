@@ -15,7 +15,7 @@ type Props = {
   spender?: string
 }
 
-const TransactionData: React.FC<Props> = props => {
+const TransactionData: React.FC<Props> = (props) => {
   const {
     isVerified,
     functionType,

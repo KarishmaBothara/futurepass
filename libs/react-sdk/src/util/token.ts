@@ -1,10 +1,10 @@
-import { Custodian } from '@futureverse/experience-sdk';
-import { either as E } from 'fp-ts';
-import * as t from 'io-ts';
-import reporter from 'io-ts-reporters';
-import { jwtDecode } from 'jwt-decode';
+import { Custodian } from '@futureverse/experience-sdk'
+import { either as E } from 'fp-ts'
+import * as t from 'io-ts'
+import reporter from 'io-ts-reporters'
+import { jwtDecode } from 'jwt-decode'
 
-const optionalString = t.union([t.string, t.undefined, t.null]);
+const optionalString = t.union([t.string, t.undefined, t.null])
 export const IdTokenC = t.strict(
   {
     eoa: t.string,
@@ -19,8 +19,8 @@ export const IdTokenC = t.strict(
     iat: t.number,
     iss: t.string,
   },
-  'IdToken'
-);
+  'IdToken',
+)
 
 export const TokenEndpointResponseC = t.strict(
   {
@@ -30,14 +30,14 @@ export const TokenEndpointResponseC = t.strict(
     scope: t.string,
     token_type: t.string,
   },
-  'TokenEndpointResponse'
-);
+  'TokenEndpointResponse',
+)
 
 export const getUserFromToken = (idToken: string) => {
-  const decoded = IdTokenC.decode(jwtDecode(idToken));
+  const decoded = IdTokenC.decode(jwtDecode(idToken))
   if (E.isLeft(decoded)) {
-    console.warn('invalid jwt; error=' + reporter.report(decoded).join(', '));
-    return;
+    console.warn('invalid jwt; error=' + reporter.report(decoded).join(', '))
+    return
   }
-  return decoded.right;
-};
+  return decoded.right
+}

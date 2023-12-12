@@ -59,7 +59,7 @@ export abstract class OffChainChallenge implements IChallenge {
         'processed',
         this._challengeId,
         this._eoa,
-        this._futurepass
+        this._futurepass,
       )
 
       if (isFuturepassAdded) {
@@ -77,7 +77,7 @@ export abstract class OffChainChallenge implements IChallenge {
         const transactionId =
           await dbImpl.getOffChainTransactionIdForFuturepass(
             this._challengeId,
-            this._futurepass
+            this._futurepass,
           )
 
         if (transactionId != null) {
@@ -90,7 +90,7 @@ export abstract class OffChainChallenge implements IChallenge {
             'failure',
             this._challengeId,
             this._eoa,
-            this._futurepass
+            this._futurepass,
           )
         }
       }
@@ -99,7 +99,7 @@ export abstract class OffChainChallenge implements IChallenge {
         let retryCount = 0
         let isOffChainChallengeCompleted = false
         do {
-          await new Promise(resolve => setTimeout(resolve, 1000 * 3))
+          await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
 
           if (await this.checkOffChainChallengeCompletion()) {
             isOffChainChallengeCompleted = true
@@ -112,7 +112,7 @@ export abstract class OffChainChallenge implements IChallenge {
     }
 
     throw new Error(
-      `Internal server error. Fail to add futurepass to db, please check the challenge implementation: ${this._challengeId}`
+      `Internal server error. Fail to add futurepass to db, please check the challenge implementation: ${this._challengeId}`,
     )
   }
 
@@ -122,7 +122,7 @@ export abstract class OffChainChallenge implements IChallenge {
       // Call futurescore service to check if off-chain challenge has completed
       const transactionId = await dbImpl.getOffChainTransactionIdForFuturepass(
         this._challengeId,
-        this._futurepass
+        this._futurepass,
       )
 
       if (transactionId != null) {
@@ -135,7 +135,7 @@ export abstract class OffChainChallenge implements IChallenge {
             'completion',
             this._challengeId,
             this._eoa,
-            this._futurepass
+            this._futurepass,
           )
           return true
         }
@@ -162,7 +162,7 @@ export abstract class OffChainChallenge implements IChallenge {
           headers: {
             'Content-Type': 'application/json',
           },
-        }
+        },
       )
 
       if (!response.ok) {
@@ -179,12 +179,12 @@ export abstract class OffChainChallenge implements IChallenge {
       await dbImpl.addOffChainTransactionIdForFuturepass(
         this._challengeId,
         this._futurepass,
-        completeOffChainChallengeResponse.right.transactionId
+        completeOffChainChallengeResponse.right.transactionId,
       )
 
       return await dbImpl.getOffChainTransactionIdForFuturepass(
         this._challengeId,
-        this._futurepass
+        this._futurepass,
       )
     }
 
@@ -192,15 +192,15 @@ export abstract class OffChainChallenge implements IChallenge {
   }
 
   private async checkOffChainChallengeCompletionOnFS(
-    offChainTransactionId: string
+    offChainTransactionId: string,
   ): Promise<boolean> {
     if (this._futurepass != null && this._eoa != null) {
       const url = new URL(
-        `${C.FUTURESCORE_API_GATEWAY_BASE_URL}${CHECK_OFF_CHAIN_COMPLETION_URL}`
+        `${C.FUTURESCORE_API_GATEWAY_BASE_URL}${CHECK_OFF_CHAIN_COMPLETION_URL}`,
       )
       url.searchParams.append(
         'challengeId',
-        C.FUTURESCORE_OFFCHAIN_CHALLENGE_ID
+        C.FUTURESCORE_OFFCHAIN_CHALLENGE_ID,
       )
       url.searchParams.append('offChainTransactionId', offChainTransactionId)
       url.searchParams.append('futurePass', this._futurepass)

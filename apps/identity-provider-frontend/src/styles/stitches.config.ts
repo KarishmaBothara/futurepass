@@ -150,7 +150,7 @@ export const {
 
   utils: {
     flexContainerJustifyAlign: (
-      value: Stitches.PropertyValue<'justifyContent'>
+      value: Stitches.PropertyValue<'justifyContent'>,
     ) => ({
       display: 'flex',
       justifyContent: value,

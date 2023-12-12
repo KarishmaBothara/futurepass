@@ -1,5 +1,5 @@
-import { styled, css, useTheme } from '@mui/material';
-import { getThemeColor, transientPropCheck } from '../../styles/theme/utils';
+import { styled, css, useTheme } from '@mui/material'
+import { getThemeColor, transientPropCheck } from '../../styles/theme/utils'
 
 export type IconFontName =
   | 'send'
@@ -36,30 +36,33 @@ export type IconFontName =
   | 'refresh'
   | 'arrow_outward'
   | 'arrow_circle_up'
-  | 'arrow_circle_down';
+  | 'arrow_circle_down'
 
 interface IconFontProps {
-  name: IconFontName;
-  fill?: boolean;
-  color?: string;
-  fontSize?: string | number;
-  className?: string;
-  style?: React.CSSProperties;
+  name: IconFontName
+  fill?: boolean
+  color?: string
+  fontSize?: string | number
+  className?: string
+  style?: React.CSSProperties
 }
 
 const IconFontWrapper = styled(
   'div',
-  transientPropCheck
+  transientPropCheck,
 )(
   ({ $color, $fill }: { $color: string; $fill?: boolean }) => css`
     display: flex;
     align-items: center;
     max-width: 24px;
     color: ${$color};
-    font-variation-settings: 'FILL' ${$fill ? 1 : 0}, 'wght' 400, 'GRAD' 0,
+    font-variation-settings:
+      'FILL' ${$fill ? 1 : 0},
+      'wght' 400,
+      'GRAD' 0,
       'opsz' 48;
-  `
-);
+  `,
+)
 
 // IconFont component can be used to centralise the way we import svg icons
 //  and make easier to switch between icons just by changing the iconName property.
@@ -70,10 +73,8 @@ export const IconFont: React.FC<IconFontProps> = ({
   color,
   ...props
 }) => {
-  const theme = useTheme();
-  const renderingColor = color
-    ? getThemeColor(theme.palette, color)
-    : 'inherit';
+  const theme = useTheme()
+  const renderingColor = color ? getThemeColor(theme.palette, color) : 'inherit'
 
   return (
     <IconFontWrapper
@@ -91,9 +92,9 @@ export const IconFont: React.FC<IconFontProps> = ({
         {name}
       </span>
     </IconFontWrapper>
-  );
-};
+  )
+}
 
-export default IconFont;
+export default IconFont
 
-export type { IconFontProps };
+export type { IconFontProps }

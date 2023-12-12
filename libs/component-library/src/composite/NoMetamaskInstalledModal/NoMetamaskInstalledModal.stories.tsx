@@ -9,9 +9,9 @@ export default {
   },
 }
 
-const Template: ComponentStory<
-  typeof NoMetamaskInstalledModal
-> = commonArgs => {
+const Template: ComponentStory<typeof NoMetamaskInstalledModal> = (
+  commonArgs,
+) => {
   return <NoMetamaskInstalledModal {...commonArgs} />
 }
 

@@ -14,7 +14,7 @@ export default class LogoutRouterController extends RouterController {
       // 2. remove frontend logout page
 
       req.session.destroy(() => {
-        ;['connect.sid', '_session', '_session.legacy'].forEach(token => {
+        ;['connect.sid', '_session', '_session.legacy'].forEach((token) => {
           // res.cookie(token, null, { expires: new Date() })
           res.clearCookie(token)
         })
@@ -27,7 +27,7 @@ export default class LogoutRouterController extends RouterController {
         2004001,
         {
           methodName: `${this.logoutCallback.name}`,
-        }
+        },
       )
       return res.redirect('/error')
     }

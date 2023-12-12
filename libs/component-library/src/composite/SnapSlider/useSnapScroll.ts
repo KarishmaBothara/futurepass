@@ -38,7 +38,7 @@ export const useSnapScroll = (itemDistance: number, size: number) => {
     ref.current?.scrollBy({ left: itemDistance, behavior: 'smooth' })
   }
 
-  const onScrollHandler: UIEventHandler<HTMLDivElement> = useCallback(e => {
+  const onScrollHandler: UIEventHandler<HTMLDivElement> = useCallback((e) => {
     if (e.currentTarget) {
       const { scrollLeft, scrollWidth, clientWidth } = e.currentTarget
       // Left

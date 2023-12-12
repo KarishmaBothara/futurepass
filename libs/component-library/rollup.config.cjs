@@ -6,26 +6,26 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return -- it is rollup config */
 /* eslint-disable no-undef -- it is rollup config */
 
-const fs = require('fs');
-const nrwlConfig = require('@nx/react/plugins/bundle-rollup');
-const image = require('@rollup/plugin-image');
-const url = require('@rollup/plugin-url');
-const svgr = require('@svgr/rollup');
+const fs = require('fs')
+const nrwlConfig = require('@nx/react/plugins/bundle-rollup')
+const image = require('@rollup/plugin-image')
+const url = require('@rollup/plugin-url')
+const svgr = require('@svgr/rollup')
 
 module.exports = (config) => {
-  const nxConfig = nrwlConfig(config);
+  const nxConfig = nrwlConfig(config)
 
-  delete nxConfig.output.file;
-  delete nxConfig.output.chunkFileNames;
+  delete nxConfig.output.file
+  delete nxConfig.output.chunkFileNames
 
   const input = {
     index: 'libs/component-library/index.ts',
-  };
+  }
 
   // package each asset as an individual entrypoint
   for (const assetDir of ['', 'icons', 'fonts']) {
     for (const f of fs.readdirSync(
-      `libs/component-library/src/assets/${assetDir}`
+      `libs/component-library/src/assets/${assetDir}`,
     )) {
       if (
         f.indexOf('.webp') < 0 &&
@@ -34,11 +34,11 @@ module.exports = (config) => {
         f.indexOf('.woff') < 0 &&
         f.indexOf('.woff2') < 0
       ) {
-        continue;
+        continue
       }
-      const projRelPath = `libs/component-library/src/assets/${assetDir}/${f}`;
-      if (fs.lstatSync(projRelPath).isDirectory()) continue;
-      input[f] = projRelPath;
+      const projRelPath = `libs/component-library/src/assets/${assetDir}/${f}`
+      if (fs.lstatSync(projRelPath).isDirectory()) continue
+      input[f] = projRelPath
     }
   }
 
@@ -50,13 +50,13 @@ module.exports = (config) => {
       ...nxConfig.output,
       entryFileNames: (() => {
         if (nxConfig.output.format === 'cjs') {
-          return `[name].c.cjs`;
+          return `[name].c.cjs`
         }
         if (nxConfig.output.format === 'esm') {
-          return `[name].e.js`;
+          return `[name].e.js`
         }
 
-        throw new Error('invalid format');
+        throw new Error('invalid format')
       })(),
       preserveModules: true,
       preserveModulesRoot: 'libs/component-library',
@@ -80,13 +80,13 @@ module.exports = (config) => {
         limit: Infinity,
       }),
       ...nxConfig.plugins.filter(
-        (x) => !['svgr', 'url', 'image'].includes(x.name)
+        (x) => !['svgr', 'url', 'image'].includes(x.name),
       ),
     ],
-  };
+  }
 
-  return output;
-};
+  return output
+}
 
 /* eslint-enable @typescript-eslint/no-unsafe-argument -- it is rollup config */
 /* eslint-enable @typescript-eslint/no-unsafe-call -- it is rollup config */

@@ -66,7 +66,7 @@ export const CopyButton: FC<PropsWithChildren<CopyButtonProps>> = ({
         }
       }
     },
-    [onBypass, value, copying]
+    [onBypass, value, copying],
   )
 
   return (

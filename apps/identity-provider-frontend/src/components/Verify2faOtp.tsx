@@ -31,7 +31,7 @@ const Verify2faOtp = ({
 }: Props): JSX.Element => {
   const isButtonDisabled = React.useMemo(() => {
     return (
-      otp.filter(x => x.trim() !== '').length < CODE_MAX_LENGTH ||
+      otp.filter((x) => x.trim() !== '').length < CODE_MAX_LENGTH ||
       areMaxAttemptsReached
     )
   }, [otp, areMaxAttemptsReached])
@@ -56,7 +56,7 @@ const Verify2faOtp = ({
         ;(event.target.nextElementSibling as HTMLInputElement | null)?.focus()
       }
     },
-    [otp, setOtp]
+    [otp, setOtp],
   )
 
   const onKeyDown = React.useCallback(
@@ -94,7 +94,7 @@ const Verify2faOtp = ({
       // Prevent the default action (input of the character)
       event.preventDefault()
     },
-    [otp, setOtp]
+    [otp, setOtp],
   )
 
   return (

@@ -16,7 +16,7 @@ type VerifyOTP =
 export async function verifyOTP(
   email: Email,
   otp: OTP,
-  storage: IOTPStorage
+  storage: IOTPStorage,
 ): Promise<VerifyOTP> {
   if (otp.length !== 6) return 'Incorrect code entered'
   const savedOTP = await storage.getOTP(email)

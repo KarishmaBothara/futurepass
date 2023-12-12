@@ -494,7 +494,7 @@ type FuturePassKeyManagerConstructorParams =
   | ConstructorParameters<typeof ContractFactory>
 
 const isSuperArgs = (
-  xs: FuturePassKeyManagerConstructorParams
+  xs: FuturePassKeyManagerConstructorParams,
 ): xs is ConstructorParameters<typeof ContractFactory> => xs.length > 1
 
 export class FuturePassKeyManager__factory extends ContractFactory {
@@ -507,12 +507,12 @@ export class FuturePassKeyManager__factory extends ContractFactory {
   }
 
   override deploy(
-    overrides?: Overrides & { from?: PromiseOrValue<string> }
+    overrides?: Overrides & { from?: PromiseOrValue<string> },
   ): Promise<FuturePassKeyManager> {
     return super.deploy(overrides || {}) as Promise<FuturePassKeyManager>
   }
   override getDeployTransaction(
-    overrides?: Overrides & { from?: PromiseOrValue<string> }
+    overrides?: Overrides & { from?: PromiseOrValue<string> },
   ): TransactionRequest {
     return super.getDeployTransaction(overrides || {})
   }
@@ -530,7 +530,7 @@ export class FuturePassKeyManager__factory extends ContractFactory {
   }
   static connect(
     address: string,
-    signerOrProvider: Signer | Provider
+    signerOrProvider: Signer | Provider,
   ): FuturePassKeyManager {
     return new Contract(address, _abi, signerOrProvider) as FuturePassKeyManager
   }

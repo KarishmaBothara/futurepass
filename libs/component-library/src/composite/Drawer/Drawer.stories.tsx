@@ -18,7 +18,7 @@ const Template: ComponentStory<typeof Drawer & { contentLength: number }> = ({
 
   return (
     <Box>
-      <Button onClick={() => setOpen(state => !state)}>
+      <Button onClick={() => setOpen((state) => !state)}>
         {open ? 'Close Drawer' : 'Open Drawer'}
       </Button>
       <Drawer

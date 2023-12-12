@@ -1,17 +1,17 @@
-import { themes } from '@storybook/theming';
-import { useDarkMode } from 'storybook-dark-mode';
-import React, { useEffect } from 'react';
-import { FutureverseThemeProvider, useColorMode } from '../src/index';
-import { Box } from '@mui/material';
+import { themes } from '@storybook/theming'
+import { useDarkMode } from 'storybook-dark-mode'
+import React, { useEffect } from 'react'
+import { FutureverseThemeProvider, useColorMode } from '../src/index'
+import { Box } from '@mui/material'
 
 export const decorators = [
   (Story) => {
-    const { toggleColorMode } = useColorMode();
-    const colorMode = useDarkMode();
+    const { toggleColorMode } = useColorMode()
+    const colorMode = useDarkMode()
 
     useEffect(() => {
-      toggleColorMode(colorMode ? 'dark' : 'light');
-    }, [colorMode, toggleColorMode]);
+      toggleColorMode(colorMode ? 'dark' : 'light')
+    }, [colorMode, toggleColorMode])
 
     return (
       <Box
@@ -24,16 +24,16 @@ export const decorators = [
       >
         <Story />
       </Box>
-    );
+    )
   },
   (Story) => {
     return (
       <FutureverseThemeProvider>
         <Story />
       </FutureverseThemeProvider>
-    );
+    )
   },
-];
+]
 
 export const parameters = {
   actions: { argTypesRegex: '^on[A-Z].*' },
@@ -56,4 +56,4 @@ export const parameters = {
       disable: true,
     },
   },
-};
+}

@@ -24,7 +24,7 @@ const VisibilityIcon: React.FC<VisibilityIconProps> = ({
 
 const preventNonNumericKeyDown = (
   event: React.KeyboardEvent<HTMLInputElement>,
-  isIntegerOnly = false
+  isIntegerOnly = false,
 ) => {
   if (
     event.key === 'e' ||
@@ -87,7 +87,7 @@ export const InputField: React.FC<TextFieldProps & InputFieldProps> = ({
         }
       }}
       {...props}
-      onWheel={event => event.currentTarget.blur()}
+      onWheel={(event) => event.currentTarget.blur()}
     />
   )
 }

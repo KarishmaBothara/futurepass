@@ -8,7 +8,7 @@ type Props = {
   setIsLoading: (isLoading: boolean) => void
 }
 
-const ConfirmCancelButtons: React.FC<Props> = props => {
+const ConfirmCancelButtons: React.FC<Props> = (props) => {
   const { confirm, cancel, setIsLoading } = props
   // TODO update to use comp lib buttons when available - needed variants still look like default MUI buttons at the moment
   return (

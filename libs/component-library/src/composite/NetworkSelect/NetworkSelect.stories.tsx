@@ -12,7 +12,7 @@ const argTypes = {
 
 export default argTypes
 
-const Template: ComponentStory<typeof NetworkSelect> = args => {
+const Template: ComponentStory<typeof NetworkSelect> = (args) => {
   return (
     <Box width="200px">
       <NetworkSelect {...args} />

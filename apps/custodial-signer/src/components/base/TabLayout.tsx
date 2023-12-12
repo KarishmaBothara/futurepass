@@ -9,7 +9,7 @@ type Props = {
   hexTabComponent: React.ReactElement
 }
 
-const TabLayout: React.FC<Props> = props => {
+const TabLayout: React.FC<Props> = (props) => {
   const { view, detailsTabComponent, dataTabComponent, hexTabComponent } = props
 
   const [tab, setTab] = React.useState<'details' | 'data' | 'hex'>('details')

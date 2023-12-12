@@ -1,4 +1,4 @@
-import { ethers } from 'ethers';
+import { ethers } from 'ethers'
 
 export const tokenConfig = {
   '1:USDT': {
@@ -389,7 +389,7 @@ export const tokenConfig = {
     chainType: 'root',
     location: '32868',
   },
-} as const;
+} as const
 
 export const collectionConfig = {
   '1:AIFA Allstars': {
@@ -577,4 +577,4 @@ export const collectionConfig = {
     chainType: 'root',
     location: '2148',
   },
-};
+}

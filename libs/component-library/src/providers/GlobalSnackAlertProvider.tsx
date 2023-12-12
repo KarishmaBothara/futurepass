@@ -14,7 +14,7 @@ type GlobalSnackAlert = {
   openAlert: (
     message: string | React.ReactNode,
     type?: AlertColor,
-    config?: SnackbarProps
+    config?: SnackbarProps,
   ) => void
   closeAlert: () => void
 }
@@ -40,19 +40,19 @@ const GlobalSnackAlertProvider: FC<PropsWithChildren> = ({ children }) => {
     (
       message: string | React.ReactNode,
       type: AlertColor = 'success',
-      config?: SnackbarProps
+      config?: SnackbarProps,
     ) => {
       setOpenAlert(true)
       setAlertMessage(message)
       setType(type)
       if (config) {
-        setSnackBarConfig(prevConfig => ({
+        setSnackBarConfig((prevConfig) => ({
           ...prevConfig,
           ...config,
         }))
       }
     },
-    []
+    [],
   )
 
   return (

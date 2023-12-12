@@ -10,7 +10,7 @@ export default {
   },
 }
 
-export const Default = args => (
+export const Default = (args) => (
   <>
     <div style={{ marginBottom: 16 }}>
       <SwitchIconButton onSwitch={args.switchHandler} />

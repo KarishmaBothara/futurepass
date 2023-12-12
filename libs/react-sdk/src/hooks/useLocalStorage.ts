@@ -3,7 +3,7 @@ import { Dispatch, SetStateAction, useState } from 'react'
 // TODO: use a codec
 export function useLocalStorage<T>(
   key: string | undefined,
-  initialValue: T
+  initialValue: T,
 ): [T, Dispatch<SetStateAction<T>>] {
   const [storedValue, setStoredValue] = useState<T>(() => {
     if (typeof window === 'undefined' || key == null) {

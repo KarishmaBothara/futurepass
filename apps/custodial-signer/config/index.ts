@@ -13,8 +13,8 @@ export const config = {
       return sdk.io.fromEnv('CLIENT_SECRET')
     },
     get jwtExpirySlippageSeconds() {
-      return sdk.io.fromEnv('JWT_EXPIRY_SLIPPAGE_SECONDS', 0, i =>
-        t.number.decode(JSON.parse(i))
+      return sdk.io.fromEnv('JWT_EXPIRY_SLIPPAGE_SECONDS', 0, (i) =>
+        t.number.decode(JSON.parse(i)),
       )
     },
     get host() {
@@ -27,26 +27,26 @@ export const config = {
         'NEXT_PUBLIC_STAGE',
         process.env['NEXT_PUBLIC_STAGE'],
         'development',
-        sdk.Stage.decode
+        sdk.Stage.decode,
       )
       const env: sdk.Environment =
         stage === 'production'
           ? sdk.ENVIRONMENTS.production
           : stage === 'staging'
-          ? sdk.ENVIRONMENTS.staging
-          : stage === 'audit'
-          ? sdk.ENVIRONMENTS.audit
-          : {
-              get idpURL() {
-                // TODO should be NEXT_PUBLIC_* (only affects DX)
-                return sdk.io.fromEnv('OIDC_HOSTNAME')
-              },
-              get signerURL() {
-                // TODO should be NEXT_PUBLIC_* (only affects DX)
-                return sdk.io.fromEnv('NEXTAUTH_URL')
-              },
-              chain: sdk.ENVIRONMENTS.staging.chain,
-            }
+            ? sdk.ENVIRONMENTS.staging
+            : stage === 'audit'
+              ? sdk.ENVIRONMENTS.audit
+              : {
+                  get idpURL() {
+                    // TODO should be NEXT_PUBLIC_* (only affects DX)
+                    return sdk.io.fromEnv('OIDC_HOSTNAME')
+                  },
+                  get signerURL() {
+                    // TODO should be NEXT_PUBLIC_* (only affects DX)
+                    return sdk.io.fromEnv('NEXTAUTH_URL')
+                  },
+                  chain: sdk.ENVIRONMENTS.staging.chain,
+                }
 
       return {
         ...env,
@@ -58,7 +58,7 @@ export const config = {
         'NEXT_PUBLIC_ASSET_INDEXER_GRAPHQL_API',
         process.env['NEXT_PUBLIC_ASSET_INDEXER_GRAPHQL_API'],
         undefined,
-        t.string.decode
+        t.string.decode,
       )
       if (!url) {
         throw new Error('Invalid NEXT_PUBLIC_ASSET_INDEXER_GRAPHQL_API')
@@ -70,7 +70,7 @@ export const config = {
         'NEXT_PUBLIC_ETHERSCAN_API_KEY',
         process.env['NEXT_PUBLIC_ETHERSCAN_API_KEY'],
         undefined,
-        t.string.decode
+        t.string.decode,
       )
 
       if (!apiKey) {

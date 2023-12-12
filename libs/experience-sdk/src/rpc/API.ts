@@ -1,7 +1,7 @@
-import * as t from '@sylo/io-ts';
-import { TransactionRequest } from './common';
+import * as t from '@sylo/io-ts'
+import { TransactionRequest } from './common'
 
-export { TransactionRequest };
+export { TransactionRequest }
 
 const SharedAPI = {
   health: {
@@ -42,7 +42,7 @@ const SharedAPI = {
       signature: t.string,
     }),
   },
-} as const;
+} as const
 
 export const CustodialAPI = {
   ...SharedAPI,
@@ -77,9 +77,9 @@ export const CustodialAPI = {
       signature: t.string,
     }),
   },
-} as const;
+} as const
 
-export type CustodialAPI = typeof CustodialAPI;
+export type CustodialAPI = typeof CustodialAPI
 
 export const SelfCustodialAPI = {
   ...SharedAPI,
@@ -191,11 +191,11 @@ export const SelfCustodialAPI = {
       signature: t.string,
     }),
   },
-} as const;
+} as const
 
-export type SelfCustodialAPI = typeof SelfCustodialAPI;
+export type SelfCustodialAPI = typeof SelfCustodialAPI
 
-export type SharedAPI = typeof SharedAPI;
+export type SharedAPI = typeof SharedAPI
 
 // this is not part of SDK, strictly speaking
 export const SignRequestTransaction = t.strict(
@@ -204,10 +204,10 @@ export const SignRequestTransaction = t.strict(
     type: t.literal('transaction'),
     transaction: t.string, // serialized tx
   },
-  'SignRequestTransaction'
-);
+  'SignRequestTransaction',
+)
 
-export type SignRequestTransaction = t.TypeOf<typeof SignRequestTransaction>;
+export type SignRequestTransaction = t.TypeOf<typeof SignRequestTransaction>
 
 export const SignRequestMessage = t.strict(
   {
@@ -215,13 +215,10 @@ export const SignRequestMessage = t.strict(
     type: t.literal('message'),
     message: t.string,
   },
-  'SignRequestMessage'
-);
+  'SignRequestMessage',
+)
 
-export type SignRequestMessage = t.TypeOf<typeof SignRequestMessage>;
+export type SignRequestMessage = t.TypeOf<typeof SignRequestMessage>
 
-export const SignRequest = t.union([
-  SignRequestTransaction,
-  SignRequestMessage,
-]);
-export type SignRequest = t.TypeOf<typeof SignRequest>;
+export const SignRequest = t.union([SignRequestTransaction, SignRequestMessage])
+export type SignRequest = t.TypeOf<typeof SignRequest>

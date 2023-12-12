@@ -25,11 +25,11 @@ describe('Authorization Endpoint Tests', () => {
   test('should redirect to login page upon successful authorization', async () => {
     const response = await fetch(
       `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-        redirectUri
+        redirectUri,
       )}&response_type=${responseType}&scope=${scope}&state=${state}&nonce=${nonce}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${login_hint}&display=${display}`,
       {
         redirect: 'manual', // prevent auto redirection to capture the response
-      }
+      },
     )
 
     expect(response.status).toBe(303)
@@ -46,17 +46,17 @@ describe('Authorization Endpoint Tests', () => {
     async () => {
       await silentLoginToIdentityProviderBackend()
     },
-    1000 * 60
+    1000 * 60,
   )
 
   test('should fail when client_id is missing', async () => {
     const response = await fetch(
       `${baseUrl}?redirect_uri=${encodeURIComponent(
-        redirectUri
+        redirectUri,
       )}&response_type=${responseType}&scope=${scope}&state=${state}&nonce=${nonce}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${login_hint}&display=${display}`,
       {
         redirect: 'manual', // prevent auto redirection to capture the response
-      }
+      },
     )
 
     expect(response.status).not.toBe(200)
@@ -67,7 +67,7 @@ describe('Authorization Endpoint Tests', () => {
       `${baseUrl}?client_id=${clientId}&response_type=${responseType}&scope=${scope}&state=${state}&nonce=${nonce}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${login_hint}&display=${display}`,
       {
         redirect: 'manual', // prevent auto redirection to capture the response
-      }
+      },
     )
 
     expect(response.status).not.toBe(200)
@@ -76,11 +76,11 @@ describe('Authorization Endpoint Tests', () => {
   test('should fail when responseType is missing', async () => {
     const response = await fetch(
       `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-        redirectUri
+        redirectUri,
       )}&scope=${scope}&state=${state}&nonce=${nonce}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${login_hint}&display=${display}`,
       {
         redirect: 'manual', // prevent auto redirection to capture the response
-      }
+      },
     )
 
     expect(response.status).not.toBe(200)
@@ -89,11 +89,11 @@ describe('Authorization Endpoint Tests', () => {
   test('should fail when scope is missing', async () => {
     const response = await fetch(
       `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-        redirectUri
+        redirectUri,
       )}&response_type=${responseType}&state=${state}&nonce=${nonce}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${login_hint}&display=${display}`,
       {
         redirect: 'manual', // prevent auto redirection to capture the response
-      }
+      },
     )
 
     expect(response.status).not.toBe(200)
@@ -102,11 +102,11 @@ describe('Authorization Endpoint Tests', () => {
   test('should fail when state is missing', async () => {
     const response = await fetch(
       `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-        redirectUri
+        redirectUri,
       )}&response_type=${responseType}&scope=${scope}&nonce=${nonce}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${login_hint}&display=${display}`,
       {
         redirect: 'manual', // prevent auto redirection to capture the response
-      }
+      },
     )
 
     expect(response.status).not.toBe(200)
@@ -124,13 +124,13 @@ describe('Authorization Endpoint Tests', () => {
 const loginToIdentityProviderBackend = async () => {
   const response = await fetch(
     `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-      redirectUri
+      redirectUri,
     )}&response_type=${responseType}&scope=${scope}&nonce=${nonce}&state=${state}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${encodeURIComponent(
-      login_hint
+      login_hint,
     )}&code_challenge=${code_challenge}&code_challenge_method=${code_challenge_method}`,
     {
       redirect: 'manual', // prevent auto redirection to capture the response
-    }
+    },
   )
 
   let cookieHeader = ''
@@ -154,7 +154,7 @@ const loginToIdentityProviderBackend = async () => {
           Cookie: cookieHeader,
         },
         redirect: 'manual',
-      }
+      },
     )
 
     cookieHeader = ''
@@ -197,13 +197,13 @@ const loginToIdentityProviderBackend = async () => {
 const silentLoginToIdentityProviderBackend = async () => {
   const response = await fetch(
     `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-      redirectUri
+      redirectUri,
     )}&response_type=${responseType}&scope=${scope}&nonce=${nonce}&state=${state}&response_mode=${response_mode}&prompt=${prompt}&login_hint=${encodeURIComponent(
-      login_hint
+      login_hint,
     )}&code_challenge=${code_challenge}&code_challenge_method=${code_challenge_method}`,
     {
       redirect: 'manual', // prevent auto redirection to capture the response
-    }
+    },
   )
 
   let cookieHeader = ''
@@ -227,7 +227,7 @@ const silentLoginToIdentityProviderBackend = async () => {
           Cookie: cookieHeader,
         },
         redirect: 'manual',
-      }
+      },
     )
 
     cookieHeader = ''
@@ -275,16 +275,16 @@ const silentLoginToIdentityProviderBackend = async () => {
 
         const silentLoginResponse = await fetch(
           `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-            redirectUri
+            redirectUri,
           )}&response_type=${responseType}&scope=${scope}&nonce=${nonce}&state=${state}&response_mode=${response_mode}&prompt=none&login_hint=${encodeURIComponent(
-            login_hint
+            login_hint,
           )}&code_challenge=${code_challenge}&code_challenge_method=${code_challenge_method}`,
           {
             headers: {
               Cookie: cookieHeader,
             },
             redirect: 'manual', // prevent auto redirection to capture the response
-          }
+          },
         )
 
         expect(silentLoginResponse.status).toBe(303)
@@ -293,7 +293,7 @@ const silentLoginToIdentityProviderBackend = async () => {
         expect(silentLoginResponseLocation).not.toBeNull()
         if (silentLoginResponseLocation) {
           const silentLoginResponseLocationUrl = new URL(
-            silentLoginResponseLocation
+            silentLoginResponseLocation,
           )
           expect(silentLoginResponseLocationUrl.origin).toBe(clientOrigin)
           expect(silentLoginResponseLocationUrl.pathname).toBe('/login')

@@ -6,7 +6,7 @@ export default {
   component: LinkIconText,
 }
 
-const Template: ComponentStory<typeof LinkIconText> = args => {
+const Template: ComponentStory<typeof LinkIconText> = (args) => {
   return <LinkIconText {...args} />
 }
 

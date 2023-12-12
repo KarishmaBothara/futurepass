@@ -9,7 +9,7 @@ export class DynamoDBAdapter implements Adapter {
   constructor(
     name: string,
     dynamoClient: DynamoDB.DocumentClient,
-    oauthTableName: string
+    oauthTableName: string,
   ) {
     this.name = name
     this.dynamoClient = dynamoClient
@@ -19,7 +19,7 @@ export class DynamoDBAdapter implements Adapter {
   async upsert(
     id: string,
     payload: AdapterPayload,
-    expiresIn?: number
+    expiresIn?: number,
   ): Promise<void> {
     // DynamoDB can recognise TTL values only in seconds
     const expiresAt = expiresIn
@@ -179,7 +179,7 @@ export class DynamoDBAdapter implements Adapter {
                 ...acc,
                 { DeleteRequest: { Key: { modelId: item.modelId } } },
               ],
-              []
+              [],
             ),
         },
       }

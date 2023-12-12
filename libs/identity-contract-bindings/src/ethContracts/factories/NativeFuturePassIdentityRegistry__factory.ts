@@ -72,17 +72,17 @@ export class NativeFuturePassIdentityRegistry__factory {
   static readonly abi = _abi
   static createInterface(): NativeFuturePassIdentityRegistryInterface {
     return new utils.Interface(
-      _abi
+      _abi,
     ) as NativeFuturePassIdentityRegistryInterface
   }
   static connect(
     address: string,
-    signerOrProvider: Signer | Provider
+    signerOrProvider: Signer | Provider,
   ): NativeFuturePassIdentityRegistry {
     return new Contract(
       address,
       _abi,
-      signerOrProvider
+      signerOrProvider,
     ) as NativeFuturePassIdentityRegistry
   }
 }

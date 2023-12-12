@@ -34,7 +34,7 @@ const Asset = () => (
   </Card>
 )
 
-const Template: ComponentStory<typeof GridView> = args => (
+const Template: ComponentStory<typeof GridView> = (args) => (
   <Container>
     <GridView onScrollEnd={args.onScrollEnd}>
       {Array(40)

@@ -6,7 +6,7 @@ type Props = {
   address: string
 }
 
-const ToAddress: React.FC<Props> = props => {
+const ToAddress: React.FC<Props> = (props) => {
   const { address } = props
 
   const [hasCopied, setHasCopied] = React.useState<boolean>(false)

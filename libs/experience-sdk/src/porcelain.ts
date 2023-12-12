@@ -7,7 +7,7 @@ import { User } from './types'
 
 export function createFVClient(
   user: User,
-  environment: Environment
+  environment: Environment,
 ): IFVClient {
   if (user.custodian === 'fv') {
     return new FVCustodialClient(environment.signerURL, environment.chain.id)

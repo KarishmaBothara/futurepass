@@ -1,4 +1,4 @@
-import { css, keyframes, styled } from '@mui/material';
+import { css, keyframes, styled } from '@mui/material'
 
 const pulsIn = keyframes`
   0% {
@@ -11,7 +11,7 @@ const pulsIn = keyframes`
     box-shadow: inset 0 0 0 0 #fff;
     opacity: 0;
   }
-`;
+`
 
 const pulsOut = keyframes`
   0%,
@@ -24,7 +24,7 @@ const pulsOut = keyframes`
     box-shadow: 0 0 0 1rem #fff;
     opacity: 1;
   }
-`;
+`
 
 const StyledLoader = styled('div')(
   () => css`
@@ -57,11 +57,11 @@ const StyledLoader = styled('div')(
       padding-bottom: calc(100% - 2rem);
       box-shadow: 0 0 0 0 #fff;
     }
-  `
-);
+  `,
+)
 
 export const Loader: React.FC = () => {
-  return <StyledLoader />;
-};
+  return <StyledLoader />
+}
 
-export default Loader;
+export default Loader

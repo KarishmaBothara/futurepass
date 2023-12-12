@@ -1,16 +1,16 @@
-import { Box, Divider, Typography, styled } from '@mui/material';
-import React from 'react';
-import { Button } from '../../atom/Button/Button';
-import { IconFontName, IconFont } from '../../atom/IconFont/IconFont';
+import { Box, Divider, Typography, styled } from '@mui/material'
+import React from 'react'
+import { Button } from '../../atom/Button/Button'
+import { IconFontName, IconFont } from '../../atom/IconFont/IconFont'
 
 type Props = {
-  title: string;
-  contents: React.ReactNode;
-  buttonTitle?: string;
-  iconFontName?: IconFontName;
-  onClick?: () => void;
-  onCancel?: () => void;
-};
+  title: string
+  contents: React.ReactNode
+  buttonTitle?: string
+  iconFontName?: IconFontName
+  onClick?: () => void
+  onCancel?: () => void
+}
 
 const InfoModal = ({
   iconFontName,
@@ -22,19 +22,19 @@ const InfoModal = ({
 }: Props): JSX.Element => {
   const handleOnClick = React.useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
-      e.stopPropagation();
-      onClick?.();
+      e.stopPropagation()
+      onClick?.()
     },
-    [onClick]
-  );
+    [onClick],
+  )
 
   const handleOnCancel = React.useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
-      e.stopPropagation();
-      onCancel?.();
+      e.stopPropagation()
+      onCancel?.()
     },
-    [onCancel]
-  );
+    [onCancel],
+  )
 
   return (
     <StyledContainer>
@@ -59,8 +59,8 @@ const InfoModal = ({
         )}
       </StyledButtonContent>
     </StyledContainer>
-  );
-};
+  )
+}
 
 const StyledContainer = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -84,7 +84,7 @@ const StyledContainer = styled(Box)(({ theme }) => ({
   [theme.breakpoints.up('md')]: {
     width: '648px',
   },
-}));
+}))
 
 const StyledTopContent = styled(Box)({
   display: 'flex',
@@ -92,13 +92,13 @@ const StyledTopContent = styled(Box)({
   alignItems: 'center',
   gap: '0.5rem',
   padding: '2rem',
-});
+})
 
 const StyledMainContent = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
   padding: '2rem',
-});
+})
 
 const StyledButtonContent = styled(Box)({
   display: 'flex',
@@ -107,6 +107,6 @@ const StyledButtonContent = styled(Box)({
   paddingBottom: '2rem',
   alignSelf: 'flex-end',
   gap: '1rem',
-});
+})
 
-export default InfoModal;
+export default InfoModal

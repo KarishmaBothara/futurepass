@@ -85,7 +85,7 @@ async function main() {
 
   const identityRegistry = NativeFuturePassIdentityRegistry__factory.connect(
     sdk.FUTUREPASS_REGISTRAR,
-    C.wallet
+    C.wallet,
   )
 
   const dynamodbClient = new DynamoDB.DocumentClient()
@@ -106,14 +106,14 @@ async function main() {
     requestId: string,
     contract: NativeFuturePassIdentityRegistry,
     eoa: string,
-    nonceManager: NonceManager
+    nonceManager: NonceManager,
   ) {
     let actionStart = Date.now()
     identityProviderBackendLogger.debug(
       `[POST /login/accept_terms][E][${requestId}] Action start: nonce manager get lock at: ${actionStart}`,
       {
         methodName: `${createFuturePassIdentity.name}`,
-      }
+      },
     )
 
     return nonceManager.withNonceLock(async (nonce) => {
@@ -124,7 +124,7 @@ async function main() {
         } milliseconds`,
         {
           methodName: `${nonceManager.withNonceLock.name}`,
-        }
+        },
       )
 
       // const gasLimit = await contract.estimateGas.create(eoa, {
@@ -136,7 +136,7 @@ async function main() {
         `[POST /login/accept_terms][E][${requestId}] Action start: create fp on chain at: ${actionStart}`,
         {
           methodName: `${nonceManager.withNonceLock.name}`,
-        }
+        },
       )
       const tx = await contract.create(eoa, { nonce })
       await tx.wait()
@@ -147,13 +147,13 @@ async function main() {
         } milliseconds`,
         {
           methodName: `${nonceManager.withNonceLock.name}`,
-        }
+        },
       )
     })
   }
 
   const getDelegatedAccountLinkedFuturepassResponse = async (
-    eoa: sdk.Address
+    eoa: sdk.Address,
   ): Promise<FuturePassForEoaResponse | null> => {
     const linkedFuturepassUrl = `${C.DELEGATED_ACCOUNT_INDEXER_API_BASE_URL}/api/v1/linked-futurepass?eoa=${C.EVM_CHAIN_ID}:evm:${eoa}`
 
@@ -173,7 +173,7 @@ async function main() {
                 {
                   methodName: `${getDelegatedAccountLinkedFuturepassResponse.name}`,
                   code: 4004700,
-                }
+                },
               )
               return E.left(PathReporter.report(r).join(', '))
             }
@@ -181,7 +181,7 @@ async function main() {
           })()
           return out
         },
-      }
+      },
     )
 
     if (E.isLeft(linkedFuturepassR)) {
@@ -191,7 +191,7 @@ async function main() {
         {
           methodName: `${getDelegatedAccountLinkedFuturepassResponse.name}`,
           code: 4004101,
-        }
+        },
       )
 
       return null
@@ -201,7 +201,7 @@ async function main() {
   }
 
   const getDelegatedAccountLinkedEoasResponse = async (
-    futurepass: sdk.Address
+    futurepass: sdk.Address,
   ): Promise<FuturePassAccount | null> => {
     const linkedEoaUrl = `${C.DELEGATED_ACCOUNT_INDEXER_API_BASE_URL}/api/v1/linked-eoa?futurepass=${C.ETH_CHAIN_ID}:root:${futurepass}`
 
@@ -220,7 +220,7 @@ async function main() {
                 {
                   methodName: `${getDelegatedAccountLinkedEoasResponse.name}`,
                   code: 4004700,
-                }
+                },
               )
               return E.left(PathReporter.report(r).join(', '))
             }
@@ -228,7 +228,7 @@ async function main() {
           })()
           return out
         },
-      }
+      },
     )
 
     if (E.isLeft(delegatedAccountLinkedEoasR)) {
@@ -238,7 +238,7 @@ async function main() {
         {
           methodName: `${getDelegatedAccountLinkedEoasResponse.name}`,
           code: 4004102,
-        }
+        },
       )
 
       return null
@@ -264,7 +264,7 @@ async function main() {
             {
               methodName: `${fvAdapter.findUserBySub.name}`,
               code: 4005001,
-            }
+            },
           )
 
           return null
@@ -297,7 +297,7 @@ async function main() {
           // query all the EOA(s) linked to this futurepass
           const delegatedAccountLinkedEoasResponse =
             await getDelegatedAccountLinkedEoasResponse(
-              delegatedAccountlinkedFuturepassResponse.linkedFuturepass
+              delegatedAccountlinkedFuturepassResponse.linkedFuturepass,
             )
 
           if (delegatedAccountLinkedEoasResponse == null) {
@@ -331,7 +331,7 @@ async function main() {
               }
 
               await userDB.updateUserData(linkedUser.sub, linkedUser)
-            }
+            },
           )
 
           // return current delegated EOA after update user data in local database
@@ -380,7 +380,7 @@ async function main() {
           issuer: ISSUER_ALT,
           subject: FVSub.encode(sub),
           secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
-        })
+        }),
       )
 
       if (info == null) return null // not found
@@ -394,14 +394,14 @@ async function main() {
     },
     async findOrCreateSmartAccount(
       requestId: string,
-      eoa: ETHAddress
+      eoa: ETHAddress,
     ): Promise<FVSmartAccount> {
       const actionStart = Date.now()
       identityProviderBackendLogger.debug(
         `[POST /login/accept_terms][E][${requestId}] Action start: get fp at: ${actionStart}`,
         {
           methodName: `${fvAdapter.findOrCreateSmartAccount.name}`,
-        }
+        },
       )
       let accountAddress = await safeIdentityOf(eoa)
       const actionEnd = Date.now()
@@ -411,7 +411,7 @@ async function main() {
         } milliseconds`,
         {
           methodName: `${fvAdapter.findOrCreateSmartAccount.name}`,
-        }
+        },
       )
 
       if (accountAddress == null) {
@@ -419,20 +419,20 @@ async function main() {
           requestId,
           identityRegistry,
           eoa,
-          C.nonceManager
+          C.nonceManager,
         )
       }
       accountAddress = await safeIdentityOf(eoa)
       if (accountAddress == null) {
         // this should not happen, but, alas, it will.
         throw new Error(
-          'failed to create account on-chain (identityOf still returns 0x00..00))'
+          'failed to create account on-chain (identityOf still returns 0x00..00))',
         )
       }
       return accountAddress
     },
     async findOrCreateCustodialAccount(
-      sub: FVSub
+      sub: FVSub,
     ): Promise<FVCustodialAccount> {
       const { publicKey } = await FoundationAPI.getOrCreateKey(
         C.FOUNDATION_API_BASE_URL,
@@ -440,7 +440,7 @@ async function main() {
           issuer: ISSUER_ALT,
           subject: FVSub.encode(sub),
           secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
-        })
+        }),
       )
       return ethers.utils.computeAddress(publicKey)
     },
@@ -475,7 +475,7 @@ async function main() {
   })
 
   server.use(
-    express.static(path.join(__dirname, '..', 'identity-provider-frontend'))
+    express.static(path.join(__dirname, '..', 'identity-provider-frontend')),
   )
 
   const identityProviderFrontendPrivateRoutes = [
@@ -536,12 +536,12 @@ async function main() {
       if (req.query['token']) {
         const verifiedToken = await njose.JWS.createVerify(keystore).verify(
           // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that req.query['token'] is a string
-          req.query['token'] as string
+          req.query['token'] as string,
         )
         const verifiedPayload = CO.hush(
           RedirectionPayload.decode(
-            JSON.parse(verifiedToken.payload.toString())
-          )
+            JSON.parse(verifiedToken.payload.toString()),
+          ),
         )
 
         if (verifiedPayload != null) {
@@ -563,8 +563,8 @@ async function main() {
               __dirname,
               '..',
               'identity-provider-frontend',
-              'index.html'
-            )
+              'index.html',
+            ),
           )
         }
 
@@ -573,12 +573,12 @@ async function main() {
           error: 'Invalid token',
         })
       }
-    }
+    },
   )
 
   server.get(identityProviderFrontendPublicRoutes, (req, res) => {
     return res.sendFile(
-      path.join(__dirname, '..', 'identity-provider-frontend', 'index.html')
+      path.join(__dirname, '..', 'identity-provider-frontend', 'index.html'),
     )
   })
 
@@ -592,7 +592,7 @@ async function main() {
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
-        keystore.all()
+        keystore.all(),
       )
         .update(JSON.stringify(payload), 'utf8')
         .final()

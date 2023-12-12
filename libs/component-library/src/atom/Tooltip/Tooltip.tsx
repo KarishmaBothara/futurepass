@@ -15,7 +15,7 @@ const WrapperComponent = React.forwardRef<HTMLDivElement, Props>(
         {children}
       </div>
     )
-  }
+  },
 )
 
 export const Tooltip = ({ children, ...props }: Props & TooltipProps) => {

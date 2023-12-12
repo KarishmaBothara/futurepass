@@ -121,7 +121,7 @@ export const WalletProfileModal = ({
           window.open(
             // TODO: explorer url need to point to either the mainnet or testnet according to environment
             `${rootExplorerUrl}/account/${futurePassAddress}`,
-            'new'
+            'new',
           )
         }}
       />

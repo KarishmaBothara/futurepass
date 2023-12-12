@@ -5,13 +5,13 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return -- it is rollup config */
 /* eslint-disable no-undef -- it is rollup config */
 
-const nrwlConfig = require('@nx/react/plugins/bundle-rollup');
+const nrwlConfig = require('@nx/react/plugins/bundle-rollup')
 
-const wagmi = 'libs/experience-sdk/src/wagmi/index.ts';
-const web3react = 'libs/experience-sdk/src/web3-react/index.ts';
+const wagmi = 'libs/experience-sdk/src/wagmi/index.ts'
+const web3react = 'libs/experience-sdk/src/web3-react/index.ts'
 
 module.exports = (options) => {
-  const nxConfig = nrwlConfig(options);
+  const nxConfig = nrwlConfig(options)
 
   return {
     ...nxConfig,
@@ -23,26 +23,26 @@ module.exports = (options) => {
       entryFileNames: (x) => {
         if (x.facadeModuleId.endsWith(wagmi)) {
           if (nxConfig.output.format === 'cjs') {
-            return `wagmi.c.cjs`;
+            return `wagmi.c.cjs`
           }
           if (nxConfig.output.format === 'esm') {
-            return `wagmi.e.js`;
+            return `wagmi.e.js`
           }
         }
         if (x.facadeModuleId.endsWith(web3react)) {
           if (nxConfig.output.format === 'cjs') {
-            return `web3react.c.cjs`;
+            return `web3react.c.cjs`
           }
           if (nxConfig.output.format === 'esm') {
-            return `web3react.e.js`;
+            return `web3react.e.js`
           }
         }
 
         if (nxConfig.output.format === 'cjs') {
-          return `[name].c.cjs`;
+          return `[name].c.cjs`
         }
         if (nxConfig.output.format === 'esm') {
-          return `[name].e.js`;
+          return `[name].e.js`
         }
 
         // if (x.facadeModuleId.endsWith(wagmi)) return 'wagmi.js';
@@ -51,15 +51,15 @@ module.exports = (options) => {
       },
       chunkFileNames: (() => {
         if (nxConfig.output.format === 'cjs') {
-          return `[name].c.cjs`;
+          return `[name].c.cjs`
         }
         if (nxConfig.output.format === 'esm') {
-          return `[name].e.js`;
+          return `[name].e.js`
         }
       })(),
     },
-  };
-};
+  }
+}
 
 /* eslint-enable @typescript-eslint/no-unsafe-call -- it is rollup config */
 /* eslint-enable @typescript-eslint/no-unsafe-assignment -- it is rollup config */

@@ -22,13 +22,13 @@ export type ApiCall<API extends APIBuilder, T extends keyof API> = Promise<
 
 export type Req0<API extends APIBuilder, T extends keyof API> = (
   onEvent?: (event: EventOf<API, T>) => void,
-  abortSignal?: AbortSignal
+  abortSignal?: AbortSignal,
 ) => ResponseOf<API, T>
 
 export type Req1<API extends APIBuilder, T extends keyof API> = (
   payload: RequestPayloadOf<API, T>,
   onEvent?: (event: EventOf<API, T>) => void,
-  abortSignal?: AbortSignal
+  abortSignal?: AbortSignal,
 ) => ResponseOf<API, T>
 
 export abstract class BaseRPCClient<API extends APIBuilder> {
@@ -45,30 +45,30 @@ export abstract class BaseRPCClient<API extends APIBuilder> {
   }
 
   protected req0<T extends keyof API>(
-    k: T
+    k: T,
   ): (
     onEvent?: (event: EventOf<API, T>) => void,
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
   ) => ResponseOf<API, T> {
     return (
       onEvent?: (event: EventOf<API, T>) => void,
-      abortSignal?: AbortSignal
+      abortSignal?: AbortSignal,
     ) => {
       return this.makeRequest(k, undefined, onEvent, abortSignal)
     }
   }
 
   protected req1<T extends keyof API>(
-    k: T
+    k: T,
   ): (
     payload: RequestPayloadOf<API, T>,
     onEvent?: (event: EventOf<API, T>) => void,
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
   ) => ResponseOf<API, T> {
     return (
       payload: RequestPayloadOf<API, T>,
       onEvent?: (event: EventOf<API, T>) => void,
-      abortSignal?: AbortSignal
+      abortSignal?: AbortSignal,
     ) => {
       return this.makeRequest(k, payload, onEvent, abortSignal)
     }
@@ -78,7 +78,7 @@ export abstract class BaseRPCClient<API extends APIBuilder> {
     k: T,
     payload: RequestPayloadOf<API, T>,
     onEvent?: (event: EventOf<API, T>) => void,
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
   ): ResponseOf<API, T> {
     const id = 'client:' + String(this.reqId++)
     const codec = Request(this.api[k])
@@ -100,10 +100,10 @@ export abstract class BaseRPCClient<API extends APIBuilder> {
     abortSignal?.addEventListener('abort', cancel)
 
     return new Promise<E.Either<ErrorOf<API, T>, ResponsePayloadOf<API, T>>>(
-      resolve => {
-        const handler: (
-          response: t.TypeOf<ResponseCodecOf<API>>
-        ) => void = response => {
+      (resolve) => {
+        const handler: (response: t.TypeOf<ResponseCodecOf<API>>) => void = (
+          response,
+        ) => {
           if (response.payload.tag === 'event') {
             if (cancelled) return
             // TypeScript is unable to keep up. This should be safe. See comment
@@ -132,7 +132,7 @@ export abstract class BaseRPCClient<API extends APIBuilder> {
         }
         this.pending.set(id, { handler, tag: desc.tag })
         this.postMessage(encoded)
-      }
+      },
     )
   }
 

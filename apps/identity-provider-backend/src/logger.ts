@@ -136,14 +136,14 @@ export class CodeSystem {
 
     identityProviderBackendLogger.error(
       `Invalid event code used: ${eventCode}`,
-      4005888
+      4005888,
     )
     return GENERAL_LOG_CODE
   }
 
   static getCode(eventCode: number, codeType: CodeType): string {
     return `${codeType.charAt(0)}${CodeSystem.getVerifyEventCode(
-      eventCode.toString()
+      eventCode.toString(),
     )}`
   }
 
@@ -239,7 +239,7 @@ class IdentityProviderBackendLogger {
   public error(
     message: string,
     errorCode: number,
-    logDataInputOption?: unknown
+    logDataInputOption?: unknown,
   ) {
     // use this when something fails the service
     // e.g. catched errors
@@ -247,8 +247,8 @@ class IdentityProviderBackendLogger {
     this.logger.error(
       this.createLogData(
         message,
-        logDataInput != null ? { ...logDataInput, errorCode } : { errorCode }
-      )
+        logDataInput != null ? { ...logDataInput, errorCode } : { errorCode },
+      ),
     )
 
     // all the error must be streamed
@@ -261,7 +261,7 @@ class IdentityProviderBackendLogger {
 
   private createLogData = (
     message: string,
-    logDataInputOption?: unknown
+    logDataInputOption?: unknown,
   ): LogData => {
     const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
 

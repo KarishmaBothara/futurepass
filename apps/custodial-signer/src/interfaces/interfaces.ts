@@ -130,7 +130,7 @@ export const EtherscanContractAbiResponse = t.type(
   {
     result: t.string,
   },
-  'EtherscanContractAbiResponse'
+  'EtherscanContractAbiResponse',
 )
 export type EtherscanContractAbiResponse = t.TypeOf<
   typeof EtherscanContractAbiResponse

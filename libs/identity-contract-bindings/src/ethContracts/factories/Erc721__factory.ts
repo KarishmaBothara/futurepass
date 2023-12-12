@@ -2,341 +2,341 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import { Contract, Signer, utils } from "ethers";
-import type { Provider } from "@ethersproject/providers";
-import type { Erc721, Erc721Interface } from "../Erc721";
+import { Contract, Signer, utils } from 'ethers'
+import type { Provider } from '@ethersproject/providers'
+import type { Erc721, Erc721Interface } from '../Erc721'
 
 const _abi = [
   {
-    type: "event",
-    name: "Approval",
+    type: 'event',
+    name: 'Approval',
     inputs: [
       {
         indexed: true,
-        name: "owner",
-        type: "address",
+        name: 'owner',
+        type: 'address',
       },
       {
         indexed: true,
-        name: "spender",
-        type: "address",
+        name: 'spender',
+        type: 'address',
       },
       {
         indexed: true,
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
   },
   {
-    type: "event",
-    name: "ApprovalForAll",
+    type: 'event',
+    name: 'ApprovalForAll',
     inputs: [
       {
         indexed: true,
-        name: "owner",
-        type: "address",
+        name: 'owner',
+        type: 'address',
       },
       {
         indexed: true,
-        name: "operator",
-        type: "address",
+        name: 'operator',
+        type: 'address',
       },
       {
         indexed: false,
-        name: "approved",
-        type: "bool",
+        name: 'approved',
+        type: 'bool',
       },
     ],
   },
   {
-    type: "event",
-    name: "Transfer",
+    type: 'event',
+    name: 'Transfer',
     inputs: [
       {
         indexed: true,
-        name: "from",
-        type: "address",
+        name: 'from',
+        type: 'address',
       },
       {
         indexed: true,
-        name: "to",
-        type: "address",
+        name: 'to',
+        type: 'address',
       },
       {
         indexed: true,
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
   },
   {
-    type: "function",
-    name: "approve",
-    stateMutability: "payable",
+    type: 'function',
+    name: 'approve',
+    stateMutability: 'payable',
     inputs: [
       {
-        name: "spender",
-        type: "address",
+        name: 'spender',
+        type: 'address',
       },
       {
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
     outputs: [],
   },
   {
-    type: "function",
-    name: "balanceOf",
-    stateMutability: "view",
+    type: 'function',
+    name: 'balanceOf',
+    stateMutability: 'view',
     inputs: [
       {
-        name: "account",
-        type: "address",
+        name: 'account',
+        type: 'address',
       },
     ],
     outputs: [
       {
-        name: "",
-        type: "uint256",
+        name: '',
+        type: 'uint256',
       },
     ],
   },
   {
-    type: "function",
-    name: "getApproved",
-    stateMutability: "view",
+    type: 'function',
+    name: 'getApproved',
+    stateMutability: 'view',
     inputs: [
       {
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
     outputs: [
       {
-        name: "",
-        type: "address",
+        name: '',
+        type: 'address',
       },
     ],
   },
   {
-    type: "function",
-    name: "isApprovedForAll",
-    stateMutability: "view",
+    type: 'function',
+    name: 'isApprovedForAll',
+    stateMutability: 'view',
     inputs: [
       {
-        name: "owner",
-        type: "address",
+        name: 'owner',
+        type: 'address',
       },
       {
-        name: "operator",
-        type: "address",
+        name: 'operator',
+        type: 'address',
       },
     ],
     outputs: [
       {
-        name: "",
-        type: "bool",
+        name: '',
+        type: 'bool',
       },
     ],
   },
   {
-    type: "function",
-    name: "name",
-    stateMutability: "view",
+    type: 'function',
+    name: 'name',
+    stateMutability: 'view',
     inputs: [],
     outputs: [
       {
-        name: "",
-        type: "string",
+        name: '',
+        type: 'string',
       },
     ],
   },
   {
-    type: "function",
-    name: "ownerOf",
-    stateMutability: "view",
+    type: 'function',
+    name: 'ownerOf',
+    stateMutability: 'view',
     inputs: [
       {
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
     outputs: [
       {
-        name: "owner",
-        type: "address",
+        name: 'owner',
+        type: 'address',
       },
     ],
   },
   {
-    type: "function",
-    name: "safeTransferFrom",
-    stateMutability: "payable",
+    type: 'function',
+    name: 'safeTransferFrom',
+    stateMutability: 'payable',
     inputs: [
       {
-        name: "from",
-        type: "address",
+        name: 'from',
+        type: 'address',
       },
       {
-        name: "to",
-        type: "address",
+        name: 'to',
+        type: 'address',
       },
       {
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
     outputs: [],
   },
   {
-    type: "function",
-    name: "safeTransferFrom",
-    stateMutability: "nonpayable",
+    type: 'function',
+    name: 'safeTransferFrom',
+    stateMutability: 'nonpayable',
     inputs: [
       {
-        name: "from",
-        type: "address",
+        name: 'from',
+        type: 'address',
       },
       {
-        name: "to",
-        type: "address",
+        name: 'to',
+        type: 'address',
       },
       {
-        name: "id",
-        type: "uint256",
+        name: 'id',
+        type: 'uint256',
       },
       {
-        name: "data",
-        type: "bytes",
+        name: 'data',
+        type: 'bytes',
       },
     ],
     outputs: [],
   },
   {
-    type: "function",
-    name: "setApprovalForAll",
-    stateMutability: "nonpayable",
+    type: 'function',
+    name: 'setApprovalForAll',
+    stateMutability: 'nonpayable',
     inputs: [
       {
-        name: "operator",
-        type: "address",
+        name: 'operator',
+        type: 'address',
       },
       {
-        name: "approved",
-        type: "bool",
+        name: 'approved',
+        type: 'bool',
       },
     ],
     outputs: [],
   },
   {
-    type: "function",
-    name: "symbol",
-    stateMutability: "view",
+    type: 'function',
+    name: 'symbol',
+    stateMutability: 'view',
     inputs: [],
     outputs: [
       {
-        name: "",
-        type: "string",
+        name: '',
+        type: 'string',
       },
     ],
   },
   {
-    type: "function",
-    name: "tokenByIndex",
-    stateMutability: "view",
+    type: 'function',
+    name: 'tokenByIndex',
+    stateMutability: 'view',
     inputs: [
       {
-        name: "index",
-        type: "uint256",
+        name: 'index',
+        type: 'uint256',
       },
     ],
     outputs: [
       {
-        name: "",
-        type: "uint256",
+        name: '',
+        type: 'uint256',
       },
     ],
   },
   {
-    type: "function",
-    name: "tokenByIndex",
-    stateMutability: "view",
+    type: 'function',
+    name: 'tokenByIndex',
+    stateMutability: 'view',
     inputs: [
       {
-        name: "owner",
-        type: "address",
+        name: 'owner',
+        type: 'address',
       },
       {
-        name: "index",
-        type: "uint256",
+        name: 'index',
+        type: 'uint256',
       },
     ],
     outputs: [
       {
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
   },
   {
-    type: "function",
-    name: "tokenURI",
-    stateMutability: "view",
+    type: 'function',
+    name: 'tokenURI',
+    stateMutability: 'view',
     inputs: [
       {
-        name: "tokenId",
-        type: "uint256",
+        name: 'tokenId',
+        type: 'uint256',
       },
     ],
     outputs: [
       {
-        name: "",
-        type: "string",
+        name: '',
+        type: 'string',
       },
     ],
   },
   {
-    type: "function",
-    name: "totalSupply",
-    stateMutability: "view",
+    type: 'function',
+    name: 'totalSupply',
+    stateMutability: 'view',
     inputs: [],
     outputs: [
       {
-        name: "",
-        type: "uint256",
+        name: '',
+        type: 'uint256',
       },
     ],
   },
   {
-    type: "function",
-    name: "transferFrom",
-    stateMutability: "payable",
+    type: 'function',
+    name: 'transferFrom',
+    stateMutability: 'payable',
     inputs: [
       {
-        name: "sender",
-        type: "address",
+        name: 'sender',
+        type: 'address',
       },
       {
-        name: "recipient",
-        type: "address",
+        name: 'recipient',
+        type: 'address',
       },
       {
-        name: "tokeId",
-        type: "uint256",
+        name: 'tokeId',
+        type: 'uint256',
       },
     ],
     outputs: [],
   },
-] as const;
+] as const
 
 export class Erc721__factory {
-  static readonly abi = _abi;
+  static readonly abi = _abi
   static createInterface(): Erc721Interface {
-    return new utils.Interface(_abi) as Erc721Interface;
+    return new utils.Interface(_abi) as Erc721Interface
   }
   static connect(address: string, signerOrProvider: Signer | Provider): Erc721 {
-    return new Contract(address, _abi, signerOrProvider) as Erc721;
+    return new Contract(address, _abi, signerOrProvider) as Erc721
   }
 }

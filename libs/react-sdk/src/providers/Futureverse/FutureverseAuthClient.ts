@@ -29,7 +29,7 @@ export enum UserState {
 
 export type UserStateEventHandler = (
   userState: UserState,
-  user: UserSession | null
+  user: UserSession | null,
 ) => void
 
 export class FutureverseAuthClient {
@@ -117,7 +117,7 @@ export class FutureverseAuthClient {
     }
     return this._updateUserSession(
       user ? UserState.SignedIn : UserState.SignedOut,
-      user
+      user,
     )
   }
 

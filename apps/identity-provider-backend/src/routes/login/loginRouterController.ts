@@ -30,23 +30,23 @@ export default class LoginRouterController extends RouterController {
     // A user must be successfully authenticated before going into this login callback and start the login process
     identityProviderBackendLogger.stream(
       `Successful authentications before login`,
-      2001001
+      2001001,
     )
 
     try {
       const loginRouterService = new LoginRouterService(
         this.provider,
-        this.config
+        this.config,
       )
       const loginRedirectUri = await loginRouterService.getLoginRedirectUri(
         req,
-        res
+        res,
       )
       if (!loginRedirectUri.startsWith('/')) {
         // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
         identityProviderBackendLogger.stream(
           `Successfully login ${loginRedirectUri}`,
-          2003001
+          2003001,
         )
       } else if (loginRedirectUri.startsWith('/error')) {
         // if loginRedirectUri starts with '/error', it means somehow to login failed
@@ -60,7 +60,7 @@ export default class LoginRouterController extends RouterController {
         2003020,
         {
           methodName: `${this.loginCallback.name}`,
-        }
+        },
       )
       return res.status(500).redirect('/error')
     }
@@ -70,26 +70,26 @@ export default class LoginRouterController extends RouterController {
     try {
       const loginAcceptTermsRouterService = new LoginAcceptTermsRouterService(
         this.provider,
-        this.config
+        this.config,
       )
 
       const redirectTo = await loginAcceptTermsRouterService.acceptTerms(
         req,
-        res
+        res,
       )
 
       identityProviderBackendLogger.debug(
         `[POST /login/accept_terms][D] redirecting; redirectTo= ${redirectTo}`,
         {
           methodName: `${this.acceptTermsCallback.name}`,
-        }
+        },
       )
 
       if (!redirectTo.startsWith('/')) {
         // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
         identityProviderBackendLogger.stream(
           `Successfully login with accept T&C${redirectTo}`,
-          2003001
+          2003001,
         )
       }
       return res.json({
@@ -101,7 +101,7 @@ export default class LoginRouterController extends RouterController {
         2003202,
         {
           methodName: `${this.acceptTermsCallback.name}`,
-        }
+        },
       )
 
       const apiError = CO.hush(ApiError.decode(e))
@@ -130,22 +130,22 @@ export default class LoginRouterController extends RouterController {
 
     this.loginRouter.use(
       '/swie',
-      new LoginSwieRouterController(this.provider, this.config).getRouter()
+      new LoginSwieRouterController(this.provider, this.config).getRouter(),
     )
 
     this.loginRouter.use(
       '/2fa',
-      new Login2faRouterController(this.provider, this.config).getRouter()
+      new Login2faRouterController(this.provider, this.config).getRouter(),
     )
 
     this.loginRouter.use(
       '/social',
-      new LoginSocialRouterController(this.provider, this.config).getRouter()
+      new LoginSocialRouterController(this.provider, this.config).getRouter(),
     )
 
     this.loginRouter.use(
       '/email',
-      new LoginEmailRouterController(this.provider, this.config).getRouter()
+      new LoginEmailRouterController(this.provider, this.config).getRouter(),
     )
 
     return this.loginRouter

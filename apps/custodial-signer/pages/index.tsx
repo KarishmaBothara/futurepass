@@ -56,13 +56,13 @@ export default function IndexR(props: { user?: User | null }) {
       dumpRPCCall(rpcCall)
       incrementLoginAttempt()
       await signIn('fv')
-      return new Promise(r => {
+      return new Promise((r) => {
         /* never */
       })
     }
 
     async function closeWindowAfterRPCCall<T>(
-      promise: () => Promise<T>
+      promise: () => Promise<T>,
     ): Promise<T> {
       const out = await promise()
       // close window on next tick to ensure we send any outgoing RPC messages
@@ -80,12 +80,12 @@ export default function IndexR(props: { user?: User | null }) {
       ['::fv/health'] = this.nonCancel<'fv/health'>(async () =>
         closeWindowAfterRPCCall(async () => {
           return E.right('ready')
-        })
+        }),
       )
 
       #signAPI(
         payload: SignRequest,
-        info: InfoFor<ARPCServer>
+        info: InfoFor<ARPCServer>,
       ): Promise<HandlerReturn<CustodialAPI, 'fv/sign-msg' | 'fv/sign-tx'>> {
         return closeWindowAfterRPCCall(async () => {
           if (
@@ -110,7 +110,7 @@ export default function IndexR(props: { user?: User | null }) {
             return gotoLogin(info.message)
           }
 
-          return new Promise(resolve => {
+          return new Promise((resolve) => {
             setActiveRequest({
               type: 'sign',
               request: payload,
@@ -127,7 +127,7 @@ export default function IndexR(props: { user?: User | null }) {
                 if (response.status !== 200) {
                   // internal error
                   throw new Error(
-                    'failed to sign message; bad status=' + response.status
+                    'failed to sign message; bad status=' + response.status,
                   )
                 }
 
@@ -138,21 +138,21 @@ export default function IndexR(props: { user?: User | null }) {
                   // internal error
                   throw new Error(
                     'failed to sign message; bad response; error=' +
-                      PathReporter.report(resultR).join(', ')
+                      PathReporter.report(resultR).join(', '),
                   )
                 }
 
                 resolve(
                   E.right({
                     signature: resultR.right.signature,
-                  })
+                  }),
                 )
               },
               reject: () => {
                 resolve(
                   E.left({
                     code: 'USER_REJECTED',
-                  })
+                  }),
                 )
               },
               origin: info.connection?.origin ?? '',
@@ -169,8 +169,8 @@ export default function IndexR(props: { user?: User | null }) {
               account: payload.account,
               transaction: payload.transaction,
             },
-            info
-          )
+            info,
+          ),
       );
 
       ['::fv/sign-msg'] = this.nonCancel<'fv/sign-msg'>(
@@ -181,8 +181,8 @@ export default function IndexR(props: { user?: User | null }) {
               account: payload.account,
               message: payload.message,
             },
-            info
-          )
+            info,
+          ),
       )
     }
 
@@ -238,7 +238,7 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
               // NOTE: next-auth is not inferring this correctly; this should
               //       work ('Session' type should be inferred from return value
               //       of authOptions 'session' callback)
-              session.user as any
+              session.user as any,
             ),
     },
   }

@@ -29,18 +29,18 @@ export const KNOWN_CONTRACT_METHOD_SIGNATURES = {
 
 export function isKnownContractMethod(
   signatureType: keyof typeof KNOWN_CONTRACT_METHOD_SIGNATURES,
-  transactionDescription: TransactionDescription
+  transactionDescription: TransactionDescription,
 ): boolean {
   return (
     KNOWN_CONTRACT_METHOD_SIGNATURES[signatureType].find(
-      sig => sig === transactionDescription.signature
+      (sig) => sig === transactionDescription.signature,
     ) != null
   )
 }
 
 export async function getEthereumContractAbi(
   contractAddress: string,
-  network: EthereumNetwork
+  network: EthereumNetwork,
 ): Promise<Interface | null> {
   const apiEndpoint =
     network.chainId === 1
@@ -67,12 +67,12 @@ export async function getEthereumContractAbi(
           method: 'GET',
         }),
       {
-        200: raw => {
+        200: (raw) => {
           const r = sdk.io.fromJSONString(EtherscanContractAbiResponse, raw)
           const out: E.Either<string, EtherscanContractAbiResponse> = (() => {
             if (E.isLeft(r)) {
               console.warn(
-                'failed to decode etherscan contract abi response; raw=' + raw
+                'failed to decode etherscan contract abi response; raw=' + raw,
               )
               return E.left(PathReporter.report(r).join(', '))
             }
@@ -80,7 +80,7 @@ export async function getEthereumContractAbi(
           })()
           return out
         },
-      }
+      },
     )
 
     if (E.isLeft(dataR)) {
@@ -102,7 +102,7 @@ export async function getEthereumContractAbi(
 }
 
 export function createProvider(
-  network: TransactionNetwork
+  network: TransactionNetwork,
 ): EvmProvider | null {
   try {
     if (isRootNetwork(network)) {
@@ -117,7 +117,7 @@ export function createProvider(
   } catch (e) {
     console.warn(
       `Failed to create provider for chainId=${network.chainId}: `,
-      e
+      e,
     )
     return null
   }

@@ -9,7 +9,7 @@ type Props = {
 /**
  * TODO: use CopyButton from component library when we can change icon positions
  */
-const CopyButton: React.FC<Props> = props => {
+const CopyButton: React.FC<Props> = (props) => {
   const { copyValue } = props
 
   const [hasCopied, setHasCopied] = React.useState<boolean>(false)

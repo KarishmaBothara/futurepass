@@ -28,7 +28,7 @@ export default class LoginEmailRouterController extends RouterController {
       if (otpCallbackRequest != null) {
         const otp = await generateOTP(
           otpCallbackRequest.email,
-          this.config.otpStorage
+          this.config.otpStorage,
         )
         await this.config.mailer.sendEmail(otpCallbackRequest.email, otp)
         return res.status(200).json({})
@@ -38,12 +38,12 @@ export default class LoginEmailRouterController extends RouterController {
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Email, failed to generate otp ${JSON.stringify(
-          e
+          e,
         )}`,
         2003240,
         {
           methodName: `${this.otpCallback.name}`,
-        }
+        },
       )
       return res.status(500).redirect('/error')
     }
@@ -53,17 +53,17 @@ export default class LoginEmailRouterController extends RouterController {
     try {
       const loginEmailRouterService = new LoginEmailRouterService(
         this.provider,
-        this.config
+        this.config,
       )
 
       const verifyCallbackRequest = CO.hush(
-        VerifyCallbackRequest.decode(req.body)
+        VerifyCallbackRequest.decode(req.body),
       )
       if (verifyCallbackRequest != null) {
         const verifyOTPResult = await verifyOTP(
           verifyCallbackRequest.email,
           verifyCallbackRequest.otp,
-          this.config.otpStorage
+          this.config.otpStorage,
         )
 
         if (verifyOTPResult === 'code valid') {
@@ -73,14 +73,14 @@ export default class LoginEmailRouterController extends RouterController {
               email: verifyCallbackRequest.email,
             },
             req,
-            res
+            res,
           )
 
           if (!redirectTo.startsWith('/')) {
             // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
             identityProviderBackendLogger.stream(
               `Successfully Email login ${redirectTo}`,
-              2003001
+              2003001,
             )
           }
 
@@ -99,7 +99,7 @@ export default class LoginEmailRouterController extends RouterController {
         2003241,
         {
           methodName: `${this.verifyCallback.name}`,
-        }
+        },
       )
       return res.status(500).redirect('/error')
     }

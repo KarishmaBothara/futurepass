@@ -1,87 +1,87 @@
-import { ApolloClient, NormalizedCacheObject } from '@apollo/client';
-import { CHAINS, Constants, Environment } from '@futureverse/experience-sdk';
-import { createContext, PropsWithChildren, useContext } from 'react';
-import { UserSession } from '../../interfaces';
-import { FutureverseAuthClient } from './FutureverseAuthClient';
-import { LoginMethod } from './impl';
+import { ApolloClient, NormalizedCacheObject } from '@apollo/client'
+import { CHAINS, Constants, Environment } from '@futureverse/experience-sdk'
+import { createContext, PropsWithChildren, useContext } from 'react'
+import { UserSession } from '../../interfaces'
+import { FutureverseAuthClient } from './FutureverseAuthClient'
+import { LoginMethod } from './impl'
 
 export type ConnectorId =
   | 'MetaMask'
   | 'WalletConnect'
   | 'Coinbase'
-  | 'FutureverseConnector';
+  | 'FutureverseConnector'
 
 // export type SupportedChains = keyof typeof CHAINS;
 // we have XRPL supported and added into sdk which needs to be removed here
-export type SupportedChains = Exclude<keyof typeof CHAINS, 'XRPL'>;
+export type SupportedChains = Exclude<keyof typeof CHAINS, 'XRPL'>
 
-export type RequiredChains = [SupportedChains, ...SupportedChains[]];
+export type RequiredChains = [SupportedChains, ...SupportedChains[]]
 
 // Implemented as an object for when we support more provider options in the future
 export type ProviderApiKeys = {
-  alchemy?: string;
-};
+  alchemy?: string
+}
 
 export type Web3ProviderProps = React.PropsWithChildren<{
-  userSession: UserSession | null;
-  environment: Environment;
-  requiredChains: RequiredChains;
-  walletConnectProjectId: string;
-  ethereumProviderApiKeys?: ProviderApiKeys;
-}>;
+  userSession: UserSession | null
+  environment: Environment
+  requiredChains: RequiredChains
+  walletConnectProjectId: string
+  ethereumProviderApiKeys?: ProviderApiKeys
+}>
 
 export type LoginAdapter = {
-  connect(connector: ConnectorId): Promise<string /* address */>;
-  signMessage(connector: ConnectorId, message: string): Promise<string>;
-};
+  connect(connector: ConnectorId): Promise<string /* address */>
+  signMessage(connector: ConnectorId, message: string): Promise<string>
+}
 
 export type LoginModal = {
-  adapter: LoginAdapter;
-  connect: (connectorId: ConnectorId) => Promise<void>;
-};
+  adapter: LoginAdapter
+  connect: (connectorId: ConnectorId) => Promise<void>
+}
 
 export type LoginFn = (opts?: {
-  adapter?: LoginAdapter;
-  loginMethod?: LoginMethod;
-}) => void;
+  adapter?: LoginAdapter
+  loginMethod?: LoginMethod
+}) => void
 
 export type LogoutFn = (opts?: {
-  onBeforeRedirect?: () => Promise<void>;
-}) => void;
+  onBeforeRedirect?: () => Promise<void>
+}) => void
 
 export type ProviderContext = {
-  userSession: UserSession | null;
-  login: LoginFn;
-  logout: LogoutFn;
-  loginModal: LoginModal | null;
-  apolloClient: ApolloClient<NormalizedCacheObject>;
-  authClient: FutureverseAuthClient;
-  CONSTANTS: Constants;
-};
+  userSession: UserSession | null
+  login: LoginFn
+  logout: LogoutFn
+  loginModal: LoginModal | null
+  apolloClient: ApolloClient<NormalizedCacheObject>
+  authClient: FutureverseAuthClient
+  CONSTANTS: Constants
+}
 
-export const context = createContext<ProviderContext | null>(null);
+export const context = createContext<ProviderContext | null>(null)
 
 export function useFutureverse() {
-  const value = useContext(context);
+  const value = useContext(context)
 
   if (value === null) {
-    throw new Error(`Must be used inside FutureverseProvider`);
+    throw new Error(`Must be used inside FutureverseProvider`)
   }
 
-  return value;
+  return value
 }
 
 export function CustomizeContext(
   props: PropsWithChildren<{
-    login: LoginFn;
-    logout: LogoutFn;
-  }>
+    login: LoginFn
+    logout: LogoutFn
+  }>,
 ) {
-  const parentContext = useFutureverse();
+  const parentContext = useFutureverse()
   const value: ProviderContext = {
     ...parentContext,
     login: props.login,
     logout: props.logout,
-  };
-  return <context.Provider value={value}>{props.children}</context.Provider>;
+  }
+  return <context.Provider value={value}>{props.children}</context.Provider>
 }

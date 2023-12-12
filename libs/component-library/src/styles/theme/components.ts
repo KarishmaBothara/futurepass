@@ -1,5 +1,5 @@
-import { Theme } from '@mui/material/styles';
-import { ButtonColors, generateButtonVariant } from '../designTokens/button';
+import { Theme } from '@mui/material/styles'
+import { ButtonColors, generateButtonVariant } from '../designTokens/button'
 import {
   objektivFontFaceLt,
   objektivFontFaceTh,
@@ -7,8 +7,8 @@ import {
   objektivFontFaceMd,
   objektivFontFaceBd,
   objektivMk1FontFamily,
-} from './fonts'; //objektivFontFace,
-import { createTypography } from './typography';
+} from './fonts' //objektivFontFace,
+import { createTypography } from './typography'
 
 import {
   fontWeightThin,
@@ -16,7 +16,7 @@ import {
   fontWeightMedium,
   fontWeightRegular,
   fontWeightLight,
-} from './utils';
+} from './utils'
 
 // Overrides are assigned here so we can use theme.breakpoints
 // Defaults can be deleted. These are used to test that Storybook Mui theming works
@@ -621,4 +621,4 @@ export const overrideComponents = (theme: Theme): any => ({
       },
     },
   },
-});
+})

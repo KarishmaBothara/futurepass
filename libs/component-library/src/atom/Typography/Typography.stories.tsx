@@ -25,7 +25,7 @@ const StyledTypography = styled(Typography)`
   padding: 10px;
 `
 
-const Template: ComponentStory<typeof Typography> = args => {
+const Template: ComponentStory<typeof Typography> = (args) => {
   return (
     <>
       <StyledTypography variant="h1">

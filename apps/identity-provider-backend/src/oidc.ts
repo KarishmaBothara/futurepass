@@ -95,7 +95,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
               client: config.redis,
               prefix: 'session:',
             }),
-    })
+    }),
   )
 
   const oidcProviderConfiguration: Configuration = {
@@ -260,7 +260,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
     `allow wildcard=${C.ALLOW_WILDCARDS ? 'true' : 'false'}`,
     {
       methodName: `${createOIDCRoutes.name}`,
-    }
+    },
   )
 
   if (C.ALLOW_WILDCARDS) {
@@ -275,14 +275,14 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
               if (href.split('*').length !== 2) {
                 // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call -- see comments above
                 throw new errors.InvalidClientMetadata(
-                  'redirect_uris with a wildcard may only contain a single one'
+                  'redirect_uris with a wildcard may only contain a single one',
                 )
               }
 
               if (!hostname.includes('*')) {
                 // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call -- see comments above
                 throw new errors.InvalidClientMetadata(
-                  'redirect_uris may only have a wildcard in the hostname'
+                  'redirect_uris may only have a wildcard in the hostname',
                 )
               }
 
@@ -290,7 +290,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
               if (!wildcard(hostname, test)) {
                 // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call -- see comments above
                 throw new errors.InvalidClientMetadata(
-                  'redirect_uris with a wildcard must only match the whole subdomain'
+                  'redirect_uris with a wildcard must only match the whole subdomain',
                 )
               }
             }
@@ -414,7 +414,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
           return false
         } else {
           return wildcardUris.some((wildcardUri) =>
-            wildcardMatches(redirectUri, wildcardUri)
+            wildcardMatches(redirectUri, wildcardUri),
           )
         }
       }

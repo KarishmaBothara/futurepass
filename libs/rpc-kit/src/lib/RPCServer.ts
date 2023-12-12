@@ -20,17 +20,17 @@ type AnyResponseCodec = ResponseCodecOf<any>
 
 export type HandlerEvent<
   API extends APIBuilder,
-  T extends TagOf<API>
+  T extends TagOf<API>,
 > = EventOf<API, TagToKey<API, T>>
 
 export type HandlerPayload<
   API extends APIBuilder,
-  T extends TagOf<API>
+  T extends TagOf<API>,
 > = RequestPayloadOf<API, TagToKey<API, T>>
 
 export type HandlerReturn<
   API extends APIBuilder,
-  T extends TagOf<API>
+  T extends TagOf<API>,
 > = E.Either<
   Extract<ErrorOf<API, TagToKey<API, T>>, { tag: 'runError' }>['error'],
   ResponsePayloadOf<API, TagToKey<API, T>>
@@ -55,7 +55,7 @@ export type RPCDelegate<API extends APIBuilder, Connection = unknown> = {
   [P in keyof API as `::${API[P]['tag']}`]: (
     payload: RequestPayloadOf<API, P>,
     emit: (event: EventOf<API, P>) => void,
-    info: Info<Connection>
+    info: Info<Connection>,
   ) => [
     Promise<
       E.Either<
@@ -63,20 +63,23 @@ export type RPCDelegate<API extends APIBuilder, Connection = unknown> = {
         ResponsePayloadOf<API, P>
       >
     >,
-    CancelFn
+    CancelFn,
   ]
 }
 
 export abstract class BaseRPCServer<
   API extends APIBuilder,
-  Connection = unknown
+  Connection = unknown,
 > {
   private readonly requestCodec: RequestCodecOf<API>
   private readonly responseCodec: ResponseCodecOf<API>
   private uniqueId = 0 // server-side unique id
   private readonly cancellers: Record<string, CancelFn> = {}
 
-  constructor(api: API, private readonly delegate?: RPCDelegate<API>) {
+  constructor(
+    api: API,
+    private readonly delegate?: RPCDelegate<API>,
+  ) {
     this.requestCodec = AnyRequestOf(api)
     this.responseCodec = AnyResponseOf(api)
   }
@@ -126,10 +129,10 @@ export abstract class BaseRPCServer<
               tag: 'event',
               event, // eslint-disable-line @typescript-eslint/no-unsafe-assignment
             },
-          })
+          }),
         )
       },
-      { connection, message: msg }
+      { connection, message: msg },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ) as [Promise<E.Either<any, any>>, CancelFn]
 
@@ -157,7 +160,7 @@ export abstract class BaseRPCServer<
                 error: 'An internal error occurred',
               },
             },
-          })
+          }),
         )
         return
       } finally {
@@ -175,7 +178,7 @@ export abstract class BaseRPCServer<
                 error: result.left,
               },
             },
-          })
+          }),
         )
         return
       }
@@ -187,7 +190,7 @@ export abstract class BaseRPCServer<
             tag: 'response',
             response: result.right,
           },
-        })
+        }),
       )
     })()
 
@@ -198,12 +201,12 @@ export abstract class BaseRPCServer<
     fn: (
       payload: HandlerPayload<API, T>,
       emit: (event: HandlerEvent<API, T>) => void,
-      info: { connection?: Connection; message: unknown }
-    ) => [Promise<HandlerReturn<API, T>>, CancelFn]
+      info: { connection?: Connection; message: unknown },
+    ) => [Promise<HandlerReturn<API, T>>, CancelFn],
   ): (
     payload: HandlerPayload<API, T>,
     emit: (event: HandlerEvent<API, T>) => void,
-    info: { connection?: Connection; message: unknown }
+    info: { connection?: Connection; message: unknown },
   ) => [Promise<HandlerReturn<API, T>>, CancelFn] {
     return fn
   }
@@ -212,12 +215,12 @@ export abstract class BaseRPCServer<
     fn: (
       payload: HandlerPayload<API, T>,
       emit: (event: HandlerEvent<API, T>) => void,
-      info: { connection?: Connection; message: unknown }
-    ) => Promise<HandlerReturn<API, T>>
+      info: { connection?: Connection; message: unknown },
+    ) => Promise<HandlerReturn<API, T>>,
   ): (
     payload: HandlerPayload<API, T>,
     emit: (event: HandlerEvent<API, T>) => void,
-    info: { connection?: Connection; message: unknown }
+    info: { connection?: Connection; message: unknown },
   ) => [Promise<HandlerReturn<API, T>>, CancelFn] {
     return (p, e, m) => [
       fn(p, e, m),

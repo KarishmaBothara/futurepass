@@ -99,7 +99,7 @@ export class TnlBoxerCutAndStyleQuest implements IChallenge {
           'Content-Type': 'application/json',
           api_key: `${C.ASSET_REGISTRY_QUEST_EVENT_APIKEY}`,
         },
-      }
+      },
     )
 
     if (response.status !== 200) {
@@ -107,7 +107,7 @@ export class TnlBoxerCutAndStyleQuest implements IChallenge {
     }
 
     const assetRegistryQueestEventResponse = hush(
-      AssetRegistryQueestEventResponse.decode(await response.json())
+      AssetRegistryQueestEventResponse.decode(await response.json()),
     )
 
     if (assetRegistryQueestEventResponse == null) {

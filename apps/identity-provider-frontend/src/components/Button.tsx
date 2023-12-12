@@ -1,35 +1,35 @@
-import { config, styled } from '../styles';
-import Icon, { IconType } from './Icon';
+import { config, styled } from '../styles'
+import Icon, { IconType } from './Icon'
 
 type Props = {
-  text: string;
-  color?: keyof typeof config.theme.colors;
-  backgroundColor?: keyof typeof config.theme.colors;
-  iconBackgroundColor?: keyof typeof config.theme.colors;
-  fontSize?: number;
-  icon?: IconType;
-  iconPosition?: 'right' | 'left';
+  text: string
+  color?: keyof typeof config.theme.colors
+  backgroundColor?: keyof typeof config.theme.colors
+  iconBackgroundColor?: keyof typeof config.theme.colors
+  fontSize?: number
+  icon?: IconType
+  iconPosition?: 'right' | 'left'
   buttonType?:
     | 'roundPrimary'
     | 'roundSecondary'
     | 'inputFieldButton'
     | 'walletButton'
     | 'textPrimary'
-    | 'roundPrimaryWallet';
+    | 'roundPrimaryWallet'
 
-  iconSize?: number;
-  disabled?: boolean;
-  iconBackgroundSize?: number;
-  width?: number;
-  height?: number;
-  gap?: number;
-  comingSoon?: boolean;
+  iconSize?: number
+  disabled?: boolean
+  iconBackgroundSize?: number
+  width?: number
+  height?: number
+  gap?: number
+  comingSoon?: boolean
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any --  TODO: This should be updated with defined type ASAP
-  onClick?: (event: any) => void;
-  hideBorder?: boolean;
-  useHoverColor?: 'colorPrimary' | 'colorSecondary';
-};
+  onClick?: (event: any) => void
+  hideBorder?: boolean
+  useHoverColor?: 'colorPrimary' | 'colorSecondary'
+}
 
 const colorCss = {
   colorPrimary: {
@@ -57,7 +57,7 @@ const colorCss = {
       fill: '$colorQuaternary',
     },
   },
-};
+}
 
 const Button = ({
   color,
@@ -79,16 +79,16 @@ const Button = ({
   hideBorder = false,
   comingSoon,
 }: Props): JSX.Element => {
-  const addCss = useHoverColor ? colorCss[useHoverColor] : undefined;
+  const addCss = useHoverColor ? colorCss[useHoverColor] : undefined
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any --  TODO: This should be updated with defined type ASAP
   const conditionalOnClick = (e: any) => {
     if (comingSoon) {
-      return null;
+      return null
     }
-    onClick?.(e);
-    return undefined;
-  };
+    onClick?.(e)
+    return undefined
+  }
 
   return (
     <StyledButton
@@ -132,8 +132,8 @@ const Button = ({
         </span>
       </StyledContents>
     </StyledButton>
-  );
-};
+  )
+}
 
 const StyledButton = styled('button', {
   display: 'flex',
@@ -232,7 +232,7 @@ const StyledButton = styled('button', {
       },
     },
   },
-});
+})
 
 const StyledContents = styled('div', {
   display: 'flex',
@@ -249,6 +249,6 @@ const StyledContents = styled('div', {
       },
     },
   },
-});
+})
 
-export default Button;
+export default Button

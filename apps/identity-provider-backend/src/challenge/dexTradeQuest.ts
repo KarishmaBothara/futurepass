@@ -1,35 +1,35 @@
-import { config as C } from '../serverConfig';
-import { ChallengeResult } from './challengeInterface';
-import { FSChallenge } from './FSChallenge';
+import { config as C } from '../serverConfig'
+import { ChallengeResult } from './challengeInterface'
+import { FSChallenge } from './FSChallenge'
 
 export class DexTradeQuest extends FSChallenge {
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async run(): Promise<boolean> {
-    return false;
+    return false
   }
 
   async check(): Promise<number> {
     return await this.checkChallengeCompletionOnFS(
       C.ORIGIN.includes('futureverse.app')
         ? '7668:root:dex.swap:DEX_SWAP_QUEST'
-        : '7672:root:dex.swap:DEX_SWAP_QUEST_DEV'
-    );
+        : '7672:root:dex.swap:DEX_SWAP_QUEST_DEV',
+    )
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async getRewards(): Promise<number | undefined> {
     // we don't know the reward since it is calculated by futurescore service
-    return undefined;
+    return undefined
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async getChallengeResult(): Promise<ChallengeResult[]> {
     // we don't need this as this is managed by futurescore service.
-    return [];
+    return []
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async getChallengeData(): Promise<unknown> {
-    return undefined;
+    return undefined
   }
 }

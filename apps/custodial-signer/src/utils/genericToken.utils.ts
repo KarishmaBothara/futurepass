@@ -39,7 +39,7 @@ export async function getGenericToken(chainLocation: sdk.ChainLocation) {
       }),
     }),
     {
-      200: raw => {
+      200: (raw) => {
         const r = sdk.io.fromJSONString(GenericTokenMetadata, raw)
         const out: E.Either<
           string,
@@ -52,7 +52,7 @@ export async function getGenericToken(chainLocation: sdk.ChainLocation) {
         })()
         return out
       },
-    }
+    },
   )
   if (E.isLeft(response)) {
     throw new Error(response.left)

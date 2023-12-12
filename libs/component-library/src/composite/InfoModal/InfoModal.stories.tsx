@@ -11,7 +11,7 @@ export default {
   },
 }
 
-const Template: ComponentStory<typeof InfoModal> = commonArgs => {
+const Template: ComponentStory<typeof InfoModal> = (commonArgs) => {
   return <InfoModal {...commonArgs} />
 }
 

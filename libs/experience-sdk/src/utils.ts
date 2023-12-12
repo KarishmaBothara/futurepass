@@ -8,7 +8,7 @@ export function renderCryptoAmount(
   config?: {
     withSymbol?: boolean
     hideDecimals?: boolean
-  }
+  },
 ): string {
   const amountToShow = ethersUtils.formatUnits(amount.value, amount.decimals)
 
@@ -51,7 +51,7 @@ export function chainIdToName(chainId: number) {
 
 // TODO: we should remove this func and use the codec instead
 export function isEthereumAddress(
-  rawAddress: string
+  rawAddress: string,
 ): rawAddress is Wagmi.Address {
   return ethersUtils.isAddress(rawAddress)
 }
@@ -59,14 +59,14 @@ export function isEthereumAddress(
 // TODO: Should be Address
 export function addressEquals(
   firstAddress: string,
-  secondAddress: string
+  secondAddress: string,
 ): boolean {
   return firstAddress.toLowerCase() === secondAddress.toLowerCase()
 }
 
 export function assetIdEquals(
   firstAssetId: string,
-  secondAssetId: string
+  secondAssetId: string,
 ): boolean {
   return firstAssetId.toLowerCase() === secondAssetId.toLowerCase()
 }
@@ -109,7 +109,7 @@ export function noOp() {
 export function deepFreeze<T extends object>(x: T): T {
   Object.freeze(x)
   Object.values(x)
-    .filter(x => !Object.isFrozen(x))
+    .filter((x) => !Object.isFrozen(x))
     .forEach(deepFreeze)
   return x
 }

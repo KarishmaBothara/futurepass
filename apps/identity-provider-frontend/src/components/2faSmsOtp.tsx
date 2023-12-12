@@ -126,7 +126,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
             eoa,
             nonce,
           }),
-        }
+        },
       )
 
       if (res.status === 200) {
@@ -203,7 +203,9 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
   }, [phoneNumber, retryRemainingTime])
 
   if (isInfoVisible) {
-    return <FuturePassInfo onClick={() => setIsInfoVisible(state => !state)} />
+    return (
+      <FuturePassInfo onClick={() => setIsInfoVisible((state) => !state)} />
+    )
   }
 
   if (isLoading) {
@@ -246,7 +248,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
               color="info"
               helperText="Please include your country code eg. +112345678"
               label="Phone number"
-              onChange={e => {
+              onChange={(e) => {
                 setPhoneNumber(e.target.value)
               }}
             />

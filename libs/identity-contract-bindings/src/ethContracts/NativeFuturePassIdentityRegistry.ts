@@ -34,21 +34,21 @@ export interface NativeFuturePassIdentityRegistryInterface
   }
 
   getFunction(
-    nameOrSignatureOrTopic: 'futurepassOf' | 'create'
+    nameOrSignatureOrTopic: 'futurepassOf' | 'create',
   ): FunctionFragment
 
   encodeFunctionData(
     functionFragment: 'futurepassOf',
-    values: [PromiseOrValue<string>]
+    values: [PromiseOrValue<string>],
   ): string
   encodeFunctionData(
     functionFragment: 'create',
-    values: [PromiseOrValue<string>]
+    values: [PromiseOrValue<string>],
   ): string
 
   decodeFunctionResult(
     functionFragment: 'futurepassOf',
-    data: BytesLike
+    data: BytesLike,
   ): Result
   decodeFunctionResult(functionFragment: 'create', data: BytesLike): Result
 
@@ -81,15 +81,15 @@ export interface NativeFuturePassIdentityRegistry extends BaseContract {
   queryFilter<TEvent extends TypedEvent>(
     event: TypedEventFilter<TEvent>,
     fromBlockOrBlockhash?: string | number | undefined,
-    toBlock?: string | number | undefined
+    toBlock?: string | number | undefined,
   ): Promise<Array<TEvent>>
 
   listeners<TEvent extends TypedEvent>(
-    eventFilter?: TypedEventFilter<TEvent>
+    eventFilter?: TypedEventFilter<TEvent>,
   ): Array<TypedListener<TEvent>>
   listeners(eventName?: string): Array<Listener>
   removeAllListeners<TEvent extends TypedEvent>(
-    eventFilter: TypedEventFilter<TEvent>
+    eventFilter: TypedEventFilter<TEvent>,
   ): this
   removeAllListeners(eventName?: string): this
   off: OnEvent<this>
@@ -100,69 +100,69 @@ export interface NativeFuturePassIdentityRegistry extends BaseContract {
   functions: {
     futurepassOf(
       owner: PromiseOrValue<string>,
-      overrides?: CallOverrides
+      overrides?: CallOverrides,
     ): Promise<[string]>
 
     create(
       owner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> }
+      overrides?: Overrides & { from?: PromiseOrValue<string> },
     ): Promise<ContractTransaction>
   }
 
   futurepassOf(
     owner: PromiseOrValue<string>,
-    overrides?: CallOverrides
+    overrides?: CallOverrides,
   ): Promise<string>
 
   create(
     owner: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> }
+    overrides?: Overrides & { from?: PromiseOrValue<string> },
   ): Promise<ContractTransaction>
 
   callStatic: {
     futurepassOf(
       owner: PromiseOrValue<string>,
-      overrides?: CallOverrides
+      overrides?: CallOverrides,
     ): Promise<string>
 
     create(
       owner: PromiseOrValue<string>,
-      overrides?: CallOverrides
+      overrides?: CallOverrides,
     ): Promise<string>
   }
 
   filters: {
     'FuturepassCreated(address,address)'(
       futurepass?: PromiseOrValue<string> | null,
-      owner?: PromiseOrValue<string> | null
+      owner?: PromiseOrValue<string> | null,
     ): FuturepassCreatedEventFilter
     FuturepassCreated(
       futurepass?: PromiseOrValue<string> | null,
-      owner?: PromiseOrValue<string> | null
+      owner?: PromiseOrValue<string> | null,
     ): FuturepassCreatedEventFilter
   }
 
   estimateGas: {
     futurepassOf(
       owner: PromiseOrValue<string>,
-      overrides?: CallOverrides
+      overrides?: CallOverrides,
     ): Promise<BigNumber>
 
     create(
       owner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> }
+      overrides?: Overrides & { from?: PromiseOrValue<string> },
     ): Promise<BigNumber>
   }
 
   populateTransaction: {
     futurepassOf(
       owner: PromiseOrValue<string>,
-      overrides?: CallOverrides
+      overrides?: CallOverrides,
     ): Promise<PopulatedTransaction>
 
     create(
       owner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> }
+      overrides?: Overrides & { from?: PromiseOrValue<string> },
     ): Promise<PopulatedTransaction>
   }
 }

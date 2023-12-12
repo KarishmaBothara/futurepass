@@ -18,7 +18,7 @@ const selectItems = [
 
 export default argTypes
 
-const Template: ComponentStory<typeof Select> = args => {
+const Template: ComponentStory<typeof Select> = (args) => {
   return (
     <Box width="200px">
       <Select {...args} />

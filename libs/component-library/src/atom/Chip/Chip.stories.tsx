@@ -6,7 +6,7 @@ export default {
   component: Chip,
 }
 
-const Template: ComponentStory<typeof Chip> = commonArgs => {
+const Template: ComponentStory<typeof Chip> = (commonArgs) => {
   return <Chip {...commonArgs} />
 }
 

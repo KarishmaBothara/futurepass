@@ -29,7 +29,7 @@ export const Modal: FC<PropsWithChildren<ModalProps & CardProps>> = ({
         color: 'primary.main',
         backgroundColor: 'primary.dark',
       }}
-      onClick={e => {
+      onClick={(e) => {
         e.stopPropagation()
       }}
       {...props}

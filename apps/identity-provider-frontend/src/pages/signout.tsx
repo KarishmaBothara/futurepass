@@ -6,7 +6,7 @@ export default function Signout() {
     window.location.replace(
       document.referrer === window.location.href
         ? window.location.origin
-        : document.referrer
+        : document.referrer,
     )
   }, [])
 

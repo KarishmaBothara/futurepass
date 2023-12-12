@@ -34,7 +34,7 @@ const AlertTestComp = () => {
             Undo
           </Button>
         </>,
-        type
+        type,
       )
     } else {
       openAlert(message, type)

@@ -41,15 +41,16 @@ const commonArgs = {
 export const Display = (args: { close: () => void; logout: () => void }) => (
   <Box display="flex" flexDirection="row" alignItems="center" gap={2}>
     <WalletProfileModal
-      ethExplorerUrl={''} 
-      rootExplorerUrl={''} 
+      ethExplorerUrl={''}
+      rootExplorerUrl={''}
       currentNetworkName={'Root'}
       handleClose={args.close}
       handleLogout={args.logout}
-      {...commonArgs}    />
+      {...commonArgs}
+    />
     <ReverseColorModeProvider>
       <WalletProfileModal
-        ethExplorerUrl={''} 
+        ethExplorerUrl={''}
         rootExplorerUrl={''}
         currentNetworkName={'Root'}
         handleClose={args.close}

@@ -61,8 +61,8 @@ During **development**, we offer a staging environment at
 To get started with the Futureverse SDK for react, simply wrap your react application with `<FutureverseProvider />`, filling in the necessary configuration as per below example:
 
 ```tsx
-import { FutureverseProvider, FutureverseAuthClient } from '@futureverse/react';
-import * as sdk from '@futureverse/experience-sdk';
+import { FutureverseProvider, FutureverseAuthClient } from '@futureverse/react'
+import * as sdk from '@futureverse/experience-sdk'
 
 function MyAppShell() {
   const authClient = useMemo(() => {
@@ -71,21 +71,21 @@ function MyAppShell() {
       idpURL: 'YOUR IDENTITY PROVIDER URL',
       signerURL: 'YOUR SIGNER URL',
       chain: 'YOUR TRN CHAIN (mainnet | porcini)',
-    };
+    }
     const client = new FutureverseAuthClient({
       clientId: 'YOUR CLIENT ID',
       environment,
       redirectUri: 'YOUR REDIRECT URI',
-    });
+    })
     // add any user state listeners here
-    return client;
-  }, []);
+    return client
+  }, [])
 
   return (
     <FutureverseProvider stage={'<development | production>'} authClient={authClient} Web3Provider={'wagmi | web3React'} walletConnectProjectId={'<YOUR PROJECT ID>'} requiredChains={['ETHEREUM', 'TRN']}>
       <MyApp />
     </FutureverseProvider>
-  );
+  )
 }
 ```
 
@@ -122,27 +122,27 @@ mounting a callback handler.
 
    ```tsx
    function MyLoginRedirectHandler() {
-     const { handleCallback, login } = useFutureverse();
+     const { handleCallback, login } = useFutureverse()
 
      useEffect(() => {
        handleCallback().then((result) => {
          // some kind of error happened that prevented login from succeeding.
          // perhaps show your users some kind of message here.
          if (result == null) {
-           return;
+           return
          }
 
          // this happens if a silent login was attempted. In this example we'll
          // simply retry logging in, but this time invoking a prompt.
          if (result === 'login_required') {
-           login();
-           return;
+           login()
+           return
          }
 
          // finally, redirect the user somewhere...
-         router.replace('/somewhere');
-       });
-     }, [handleCallback, login, router]);
+         router.replace('/somewhere')
+       })
+     }, [handleCallback, login, router])
    }
    ```
 
@@ -156,16 +156,16 @@ their behalf.
 
 ```tsx
 function MyApp() {
-  const { login } = useFutureverse();
+  const { login } = useFutureverse()
   return (
     <button
       onClick={() => {
-        login();
+        login()
       }}
     >
       Login!
     </button>
-  );
+  )
 }
 ```
 
@@ -176,9 +176,9 @@ will be available as long as the user is logged in.
 
 ```tsx
 function MyApp() {
-  const { user } = useFutureverse();
-  if (user) return <>You are logged in!</>;
-  return <>Not logged in</>;
+  const { user } = useFutureverse()
+  if (user) return <>You are logged in!</>
+  return <>Not logged in</>
 }
 ```
 

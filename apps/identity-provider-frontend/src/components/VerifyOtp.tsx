@@ -25,7 +25,7 @@ const VerifyOTP = ({
   onClick,
 }: Props): JSX.Element => {
   const isButtonDisabled = React.useMemo(() => {
-    return code.filter(x => x.trim() !== '').length < CODE_MAX_LENGTH
+    return code.filter((x) => x.trim() !== '').length < CODE_MAX_LENGTH
   }, [code])
 
   const onChange = React.useCallback(
@@ -48,7 +48,7 @@ const VerifyOTP = ({
         ;(event.target.nextElementSibling as HTMLInputElement | null)?.focus()
       }
     },
-    [code, setCode]
+    [code, setCode],
   )
 
   const onKeyDown = React.useCallback(
@@ -64,7 +64,7 @@ const VerifyOTP = ({
         previousInput?.focus()
       }
     },
-    [code, setCode]
+    [code, setCode],
   )
 
   return (

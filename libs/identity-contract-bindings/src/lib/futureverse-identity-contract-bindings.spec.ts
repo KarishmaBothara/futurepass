@@ -3,7 +3,7 @@
 describe('futureverseIdentityContractBindings', () => {
   it('should work', () => {
     expect('futureverse-identity-contract-bindings').toEqual(
-      'futureverse-identity-contract-bindings'
-    );
-  });
-});
+      'futureverse-identity-contract-bindings',
+    )
+  })
+})

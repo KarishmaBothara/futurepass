@@ -42,7 +42,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
   private async interactionGetSub(
     req: Request,
     res: Response,
-    clientIp: string | null
+    clientIp: string | null,
   ): Promise<FVSub> {
     let interaction: Interaction | null | undefined = null
     try {
@@ -50,12 +50,12 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `[POST /login/accept_terms][E] returning 404 interaction error: ${JSON.stringify(
-          e
+          e,
         )}`,
         4005101,
         {
           methodName: `${this.interactionGetSub.name}`,
-        }
+        },
       )
 
       throw new ApiError('Interaction not found', 404)
@@ -67,12 +67,12 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
     if (typeof subRaw !== 'string') {
       identityProviderBackendLogger.error(
         `[POST /login/accept_terms][E] returning 400 subRaw is not string ${JSON.stringify(
-          subRaw
+          subRaw,
         )}; ip=${clientIp ?? 'undefined'}; aborting`,
         4005102,
         {
           methodName: `${this.interactionGetSub.name}`,
-        }
+        },
       )
 
       throw new ApiError('bad interaction result (1)', 400)
@@ -84,7 +84,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       }`,
       {
         methodName: `${this.interactionGetSub.name}`,
-      }
+      },
     )
 
     const subR = FVSub.decode(subRaw)
@@ -97,7 +97,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         4005001,
         {
           methodName: `${this.interactionGetSub.name}`,
-        }
+        },
       )
 
       throw new ApiError('bad interaction result (2)', 400)
@@ -108,7 +108,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       `[POST /login/accept_terms][D] sub=${JSON.stringify(sub)}`,
       {
         methodName: `${this.interactionGetSub.name}`,
-      }
+      },
     )
     return sub
   }
@@ -117,7 +117,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
     req: Request,
     res: Response,
     clientIp: string | null,
-    token: string
+    token: string,
   ) {
     if (clientIp == null) {
       identityProviderBackendLogger.error(
@@ -125,7 +125,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         2005001,
         {
           methodName: `${this.verifyHCaptcha.name}`,
-        }
+        },
       )
 
       throw new ApiError('internal error', 400)
@@ -135,11 +135,11 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
 
     identityProviderBackendLogger.debug(
       `[POST /login/accept_terms] verifying captcha ${JSON.stringify(
-        clientIp
+        clientIp,
       )}`,
       {
         methodName: `${this.verifyHCaptcha.name}`,
-      }
+      },
     )
     const dataR = await sdk.io.fetchDecoded(
       () =>
@@ -160,12 +160,12 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
             if (E.isLeft(r)) {
               identityProviderBackendLogger.warn(
                 `failed to decode hCaptcha response; raw=${JSON.stringify(
-                  raw
+                  raw,
                 )}`,
                 {
                   code: 4004700,
                   methodName: `${this.verifyHCaptcha.name}`,
-                }
+                },
               )
               return E.left(PathReporter.report(r).join(', '))
             }
@@ -173,21 +173,21 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           })()
           return out
         },
-      }
+      },
     )
 
     const failureCount = await this.config.redis?.get(
-      `recaptcha_failures:ip:${clientIp}` // TODO: Left recaptcha here, should be renamed to hCaptcha with time
+      `recaptcha_failures:ip:${clientIp}`, // TODO: Left recaptcha here, should be renamed to hCaptcha with time
     )
     if (failureCount != null && parseInt(failureCount) > 5) {
       identityProviderBackendLogger.error(
         `[POST /login/accept_terms][E] returning 400 hCaptcha verification failed multiple times ${JSON.stringify(
-          dataR
+          dataR,
         )}`,
         2001102,
         {
           methodName: `${this.verifyHCaptcha.name}`,
-        }
+        },
       )
 
       throw new ApiError('hCaptcha verification failed multiple times', 400)
@@ -196,12 +196,12 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
     if (E.isLeft(dataR) || !dataR.right.success) {
       identityProviderBackendLogger.error(
         `[POST /login/accept_terms][E] returning 400 hCaptcha verification failed; ip=${clientIp}, ${JSON.stringify(
-          dataR
+          dataR,
         )}`,
         2001101,
         {
           methodName: `${this.verifyHCaptcha.name}`,
-        }
+        },
       )
       await this.config.redis?.incr(`recaptcha_failures:ip:${clientIp}`) // TODO: Left recaptcha here, should be renamed to hCaptcha with time
 
@@ -213,14 +213,14 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       `hCaptcha token: ${JSON.stringify(dataR.right)}`,
       {
         methodName: `${this.verifyHCaptcha.name}`,
-      }
+      },
     )
   }
 
   private async verifyClientIp(
     req: Request,
     res: Response,
-    clientIp: string | null
+    clientIp: string | null,
   ) {
     if (rateLimiter == null || clientIp == null) {
       identityProviderBackendLogger.error(
@@ -228,17 +228,17 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           {
             rateLimiter,
             clientIp,
-          }
+          },
         )}`,
         2005001,
         {
           methodName: `${this.verifyClientIp.name}`,
-        }
+        },
       )
 
       throw new ApiError(
         'internal error: failed to create user or update user data',
-        400
+        400,
       )
     }
 
@@ -249,12 +249,12 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         2005002,
         {
           methodName: `${this.verifyClientIp.name}`,
-        }
+        },
       )
 
       throw new ApiError(
         'internal error: failed to create user or update user data',
-        400
+        400,
       )
     }
 
@@ -265,12 +265,12 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         2005003,
         {
           methodName: `${this.verifyClientIp.name}`,
-        }
+        },
       )
 
       throw new ApiError(
         'internal error: failed to create user or update user data',
-        400
+        400,
       )
     } else {
       // we need this to analyse the attacker's user behaviour
@@ -280,7 +280,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         } at ${new Date().toISOString()}`,
         {
           methodName: `${this.verifyClientIp.name}`,
-        }
+        },
       )
     }
   }
@@ -290,7 +290,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
     res: Response,
     requestId: string,
     clientIp: string | null,
-    sub: FVSub
+    sub: FVSub,
   ): Promise<FVUser> {
     const user: FVUser = await (async () => {
       // const eoa =
@@ -302,30 +302,30 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         if (sub.type === 'eoa') return sub.eoa
         identityProviderBackendLogger.debug(
           `[POST /login/accept_terms][D] finding or creating custodial account for sub=${JSON.stringify(
-            sub
+            sub,
           )}; ip=${clientIp ?? 'undefined'}`,
           {
             methodName: `${this.findOrCreateUser.name}`,
-          }
+          },
         )
         return await this.config.fv.findOrCreateCustodialAccount(sub)
       })()
 
       identityProviderBackendLogger.debug(
         `[POST /login/accept_terms][D] resolved eoa=${eoa}; sub=${JSON.stringify(
-          sub
+          sub,
         )}; ip=${clientIp ?? 'undefined'}`,
         {
           methodName: `${this.findOrCreateUser.name}`,
-        }
+        },
       )
       identityProviderBackendLogger.debug(
         `[POST /login/accept_terms][D] creating smart account for eoa=${eoa}; sub=${JSON.stringify(
-          sub
+          sub,
         )}; ip=${clientIp ?? 'undefined'}`,
         {
           methodName: `${this.findOrCreateUser.name}`,
-        }
+        },
       )
 
       // IMPORTANT: this MUST happen prior to storing the user's acceptance
@@ -338,7 +338,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         `[POST /login/accept_terms][E][${requestId}] Action start: create fp starts at: ${actionStart}`,
         {
           methodName: `${this.findOrCreateUser.name}`,
-        }
+        },
       )
       await this.config.fv.findOrCreateSmartAccount(requestId, eoa)
       const actionEnd = Date.now()
@@ -348,7 +348,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         } milliseconds`,
         {
           methodName: `${this.findOrCreateUser.name}`,
-        }
+        },
       )
       return {
         sub,
@@ -389,7 +389,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       `[POST /login/accept_terms][E][${requestId}] Action start: verify h-captcha token starts at: ${actionStart}`,
       {
         methodName: `${this.acceptTerms.name}`,
-      }
+      },
     )
     await this.verifyHCaptcha(req, res, clientIp, acceptTermsRequest.token)
 
@@ -400,7 +400,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       } milliseconds`,
       {
         methodName: `${this.acceptTerms.name}`,
-      }
+      },
     )
     /** VERIFYING THE H-CAPTCHA OVER */
 
@@ -414,7 +414,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         `[POST /login/accept_terms][E][${requestId}] Action start: verify rate limit starts at: ${actionStart}`,
         {
           methodName: `${this.acceptTerms.name}`,
-        }
+        },
       )
       await this.verifyClientIp(req, res, clientIp)
       actionEnd = Date.now()
@@ -424,7 +424,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         } milliseconds`,
         {
           methodName: `${this.acceptTerms.name}`,
-        }
+        },
       )
     }
     /** VERIFYING THE CLIENT IP AND RATE LIMIT OVER */
@@ -434,7 +434,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       res,
       requestId,
       clientIp,
-      sub
+      sub,
     )
 
     const accountId = FVSub.encode(user.sub)
@@ -442,7 +442,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       `[POST /login/accept_terms][D] completing interaction; accountId= ${accountId}`,
       {
         methodName: `${this.acceptTerms.name}`,
-      }
+      },
     )
     return await this.provider.interactionResult(req, res, {
       login: {

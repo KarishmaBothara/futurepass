@@ -61,7 +61,7 @@ export interface IChallenge {
 
 export const createChallenge = (
   challengeId: string,
-  rewardsPerUnit = 100
+  rewardsPerUnit = 100,
 ): IChallenge | undefined => {
   if (CHALLENGE_MAP.has(challengeId)) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- safe to use any here since we know a quest class is returned
@@ -78,7 +78,7 @@ export const createChallenge = (
 export const checkQuestCompletionStatus = async (
   eoa: sdk.Address,
   futurepass: sdk.Address,
-  redisClient: Redis
+  redisClient: Redis,
 ) => {
   const questCompletionStatus: Record<string, boolean | number> = {}
   for (const key of CHALLENGE_MAP.keys()) {
@@ -86,7 +86,7 @@ export const checkQuestCompletionStatus = async (
       key,
       eoa,
       futurepass,
-      redisClient
+      redisClient,
     )
 
     if (challengeCompleted != null) {
@@ -101,7 +101,7 @@ const getQuestCompletionStatus = async (
   questId: string,
   eoa: sdk.Address,
   futurepass: sdk.Address,
-  redisClient: Redis
+  redisClient: Redis,
 ) => {
   // check if eoa has rewards first
   const challenge: IChallenge | undefined = createChallenge(questId)

@@ -1,2 +1,2 @@
-export * from './cn';
-export * from './constant';
+export * from './cn'
+export * from './constant'

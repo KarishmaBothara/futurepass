@@ -39,7 +39,7 @@ export abstract class AssetRegistryChallenge implements IChallenge {
 
   abstract run(parameter?: ChallengeCheckParams): Promise<boolean>
   abstract check(
-    parameter?: ChallengeCheckParams
+    parameter?: ChallengeCheckParams,
   ): Promise<boolean | number | undefined>
   abstract getRewards(): Promise<number | undefined>
   abstract getChallengeResult(): Promise<ChallengeResult[]>
@@ -48,11 +48,11 @@ export abstract class AssetRegistryChallenge implements IChallenge {
   async checkChallengeCompletionOnAssetRegistry(
     questId: string,
     startTime: number,
-    endTime: number
+    endTime: number,
   ): Promise<number> {
     if (this._futurepass != null && this._eoa != null) {
       const url = new URL(
-        `${C.ASSET_REGISTRY_QUEST_EVENT_ENDPOINT}${ASSET_REGISTRY_CHECK_CHALLENGE_COMPLETION_URL}`
+        `${C.ASSET_REGISTRY_QUEST_EVENT_ENDPOINT}${ASSET_REGISTRY_CHECK_CHALLENGE_COMPLETION_URL}`,
       )
       url.searchParams.append('questId', questId)
       url.searchParams.append('futurepass', this._futurepass)
@@ -67,13 +67,13 @@ export abstract class AssetRegistryChallenge implements IChallenge {
 
       const completionResponseE =
         CheckChallengeCompletionFromAssetRegistryResponse.decode(
-          await response.json()
+          await response.json(),
         )
 
       if (E.isLeft(completionResponseE)) {
         console.log(
           `Invalid CheckChallengeCompletionFromAssetRegistryResponse : `,
-          completionResponseE.left
+          completionResponseE.left,
         )
         return 0
       }

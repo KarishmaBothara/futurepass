@@ -7,7 +7,7 @@ type Props = {
   value: string
 }
 
-const DataItem: React.FC<Props> = props => {
+const DataItem: React.FC<Props> = (props) => {
   const { title, value } = props
   return (
     <div className={styles['dataItemContainer']}>

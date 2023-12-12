@@ -28,7 +28,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     'email' | 'social' | undefined
   >(undefined)
   const [targetSSO, setTargetSSO] = React.useState<'google' | undefined>(
-    undefined
+    undefined,
   )
 
   const [URLSearchParams] = useSearchParams()
@@ -78,7 +78,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         case 'google': {
           // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that GoogleLoginForm exists
           const googleLoginForm = document.getElementById(
-            'GoogleLoginForm'
+            'GoogleLoginForm',
           ) as HTMLFormElement | null
           if (googleLoginForm) {
             googleLoginForm.submit()
@@ -96,7 +96,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     window.location.replace(
       document.referrer === window.location.href
         ? window.location.origin
-        : document.referrer
+        : document.referrer,
     )
   }
 
@@ -187,7 +187,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   })
 
   if (showInfo) {
-    return <FuturePassInfo onClick={() => setShowInfo(state => !state)} />
+    return <FuturePassInfo onClick={() => setShowInfo((state) => !state)} />
   }
 
   if (loading || isRedirectingToSSO) {
@@ -262,11 +262,11 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         />
         {/* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isOTPSent could be true */}
         {(isOTPSent || isMobile) && (
-          <FutureverseLogo onClick={() => setShowInfo(state => !state)} />
+          <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
         )}
         {/* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isOTPSent could be true */}
         {!isOTPSent && !isMobile && (
-          <FutureverseLogo onClick={() => setShowInfo(state => !state)} />
+          <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
         )}
       </StyledContainer>
     </div>

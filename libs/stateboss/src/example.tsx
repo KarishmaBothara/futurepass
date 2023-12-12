@@ -15,11 +15,11 @@ function useCounterImpl(logger: ILogger): {
   const [counter, setCounter] = React.useState(0)
   const increment = React.useCallback(() => {
     logger.d('incrementing!')
-    setCounter(x => x + 1)
+    setCounter((x) => x + 1)
   }, [])
   const decrement = React.useCallback(() => {
     logger.d('decrementing!')
-    setCounter(x => x - 1)
+    setCounter((x) => x - 1)
   }, [])
   return {
     counter,

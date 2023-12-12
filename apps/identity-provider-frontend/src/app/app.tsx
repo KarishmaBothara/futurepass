@@ -1,7 +1,7 @@
 // App.js
 
-import { FutureverseThemeProvider } from '@futureverse/component-library';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { FutureverseThemeProvider } from '@futureverse/component-library'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 // import {
 //   configureChains,
@@ -19,21 +19,21 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 // import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
 // import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
 
-import { Layout } from '../components';
-import { environment } from '../environments/environment';
-import Index from '../pages';
+import { Layout } from '../components'
+import { environment } from '../environments/environment'
+import Index from '../pages'
 
 // import FVLogin from '../pages/login'
-import TwoFactorAuthSms from '../pages/login/auth/sms';
-import Custodial from '../pages/login/custodial';
-import Terms from '../pages/login/terms';
-import ManageClients from '../pages/manageclients';
-import Signout from '../pages/signout';
-import { globalStyles } from '../styles';
+import TwoFactorAuthSms from '../pages/login/auth/sms'
+import Custodial from '../pages/login/custodial'
+import Terms from '../pages/login/terms'
+import ManageClients from '../pages/manageclients'
+import Signout from '../pages/signout'
+import { globalStyles } from '../styles'
 
-const hcaptchaSiteKey = environment.NX_PUBLIC_HCAPTCHA_SITE_KEY;
-const identityProviderBackendUrl = environment.IDENTITY_PROVIDER_BACKEND_URL;
-const enableCustodialSupport = environment.NX_PUBLIC_ENABLE_CUSTODIAL_SUPPORT;
+const hcaptchaSiteKey = environment.NX_PUBLIC_HCAPTCHA_SITE_KEY
+const identityProviderBackendUrl = environment.IDENTITY_PROVIDER_BACKEND_URL
+const enableCustodialSupport = environment.NX_PUBLIC_ENABLE_CUSTODIAL_SUPPORT
 
 // TODO: is this still used? Do we need to refine the chains here? If so how?
 // const { chains, provider, webSocketProvider } = configureChains(
@@ -68,7 +68,7 @@ const enableCustodialSupport = environment.NX_PUBLIC_ENABLE_CUSTODIAL_SUPPORT;
 // })
 
 function App() {
-  globalStyles();
+  globalStyles()
 
   const router = createBrowserRouter([
     {
@@ -108,7 +108,7 @@ function App() {
       path: '/manageclients',
       element: <ManageClients />,
     },
-  ]);
+  ])
 
   return (
     <>
@@ -128,7 +128,7 @@ function App() {
         {/* </LoggerProvider> */}
       </main>
     </>
-  );
+  )
 }
 
-export default App;
+export default App

@@ -16,7 +16,7 @@ export const SwitchIconButton: React.FC<SwitchIconButtonProps> = ({
   return (
     <IconButton
       style={{ minWidth: 24, height: 24 }}
-      onClick={e => {
+      onClick={(e) => {
         e.stopPropagation()
         onSwitch(!selected)
       }}

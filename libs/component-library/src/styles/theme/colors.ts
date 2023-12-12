@@ -137,7 +137,7 @@ const LightColors = {
 }
 
 export const createPalette = (
-  colorMode: PaletteMode = 'dark'
+  colorMode: PaletteMode = 'dark',
 ): PaletteOptions => ({
   mode: colorMode,
   ...(colorMode === 'dark' ? DarkColors : LightColors),

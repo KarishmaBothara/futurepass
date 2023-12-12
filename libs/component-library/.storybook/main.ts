@@ -1,5 +1,5 @@
-import path from 'path';
-import type { StorybookConfig } from '@storybook/react-webpack5';
+import path from 'path'
+import type { StorybookConfig } from '@storybook/react-webpack5'
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(js|jsx|ts|tsx|mdx)'],
@@ -14,16 +14,16 @@ const config: StorybookConfig = {
   },
   webpackFinal: async (config, { configType }) => {
     if (config.resolve?.alias) {
-      const alias = config.resolve.alias as any;
-      alias['src'] = path.resolve(__dirname, '../src');
+      const alias = config.resolve.alias as any
+      alias['src'] = path.resolve(__dirname, '../src')
     }
 
     if (config.module?.rules) {
       const fileLoaderRule = config.module.rules.find(
-        (rule: any) => rule.test && rule.test.test('.svg')
-      );
+        (rule: any) => rule.test && rule.test.test('.svg'),
+      )
 
-      (fileLoaderRule as any).exclude = /svg$/;
+      ;(fileLoaderRule as any).exclude = /svg$/
 
       // From react webpack config
       config.module.rules.push({
@@ -42,14 +42,14 @@ const config: StorybookConfig = {
             },
           },
         ],
-      });
+      })
     }
     // Return the altered config
-    return config;
+    return config
   },
-};
+}
 
-export default config;
+export default config
 
 // To customize your webpack configuration you can use the webpackFinal field.
 // Check https://storybook.js.org/docs/react/builders/webpack#extending-storybooks-webpack-config

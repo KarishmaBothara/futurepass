@@ -9,7 +9,7 @@ type VariantStyles = {
 export const generateButtonVariant = (
   theme: Theme,
   variant: 'contained' | 'outlined' | 'text' | 'disabled',
-  color: ColorKey
+  color: ColorKey,
 ) => {
   const styles: VariantStyles = ButtonColors(theme)
   const variantStyles = styles[variant]

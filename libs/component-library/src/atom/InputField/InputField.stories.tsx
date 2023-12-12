@@ -41,7 +41,7 @@ const argTypes = {
 
 export default argTypes
 
-const Template: ComponentStory<typeof InputField> = args => (
+const Template: ComponentStory<typeof InputField> = (args) => (
   <InputField {...args} />
 )
 

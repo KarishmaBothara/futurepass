@@ -1,108 +1,108 @@
-import * as sdk from '@futureverse/experience-sdk';
-import { ApiPromise, WsProvider } from '@polkadot/api';
-import { ethers } from 'ethers';
-import * as t from 'io-ts';
+import * as sdk from '@futureverse/experience-sdk'
+import { ApiPromise, WsProvider } from '@polkadot/api'
+import { ethers } from 'ethers'
+import * as t from 'io-ts'
 
-import { Redis } from 'ioredis';
-import { FuturePassLinkedAccounts } from '../../src/types';
-import { hush } from '../common';
-import { config as C } from '../serverConfig';
+import { Redis } from 'ioredis'
+import { FuturePassLinkedAccounts } from '../../src/types'
+import { hush } from '../common'
+import { config as C } from '../serverConfig'
 
-import { ChallengeResult, IChallenge } from './challengeInterface';
+import { ChallengeResult, IChallenge } from './challengeInterface'
 
 // const TRN_RPCURL_WEBSOCKET = 'wss://root.rootnet.live/ws'
 // const TRN_RPCURL_WEBSOCKET = 'wss://porcini.rootnet.app/ws'
 
 export class StakingQuest implements IChallenge {
-  _challengeId: string;
-  _rewardPerUnit: number;
+  _challengeId: string
+  _rewardPerUnit: number
 
-  _eoa: sdk.Address | null | undefined;
-  _futurepass: sdk.Address | null | undefined;
-  _redis: Redis | null | undefined;
+  _eoa: sdk.Address | null | undefined
+  _futurepass: sdk.Address | null | undefined
+  _redis: Redis | null | undefined
 
   constructor(_challengeId: string, _rewardPerUnit: number) {
-    this._challengeId = _challengeId;
-    this._rewardPerUnit = _rewardPerUnit;
+    this._challengeId = _challengeId
+    this._rewardPerUnit = _rewardPerUnit
   }
 
   setEOA(eoa: sdk.Address): IChallenge {
-    this._eoa = eoa;
-    return this;
+    this._eoa = eoa
+    return this
   }
   setFuturePass(futurepass: sdk.Address | null): IChallenge {
-    this._futurepass = futurepass;
-    return this;
+    this._futurepass = futurepass
+    return this
   }
   setRedis(redis: Redis | null | undefined): IChallenge {
-    this._redis = redis;
-    return this;
+    this._redis = redis
+    return this
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async run(): Promise<boolean> {
     // we don't run this quest through the oidc server
-    return false;
+    return false
   }
 
   async check(): Promise<boolean | undefined> {
     if (this._futurepass == null) {
-      return false;
+      return false
     }
 
-    const linkedAccounts = await this.getLinkedAccounts(this._futurepass);
+    const linkedAccounts = await this.getLinkedAccounts(this._futurepass)
     if (linkedAccounts == null) {
-      return false;
+      return false
     }
 
-    const trnApi = await this.createApiForNetwork();
-    const stakedAccounts: string[] = [];
+    const trnApi = await this.createApiForNetwork()
+    const stakedAccounts: string[] = []
     for (const chainLocation of linkedAccounts.allLinkedAccounts) {
-      const [, chainType, chainAddress] = chainLocation.split(':');
+      const [, chainType, chainAddress] = chainLocation.split(':')
 
       if (chainAddress == '' || chainType == '') {
-        continue;
+        continue
       }
 
-      const isEVMAddress = chainType === 'evm';
+      const isEVMAddress = chainType === 'evm'
       if (isEVMAddress) {
-        continue;
+        continue
       }
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- trnApi.query['staking'] could be undefined at runtime
       const trnApiQueryResult = await trnApi.query['staking']?.['bonded']?.(
-        ethers.utils.getAddress(chainAddress)
-      );
+        ethers.utils.getAddress(chainAddress),
+      )
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the query result could be undefined at runtime
-      const bonded = trnApiQueryResult?.toJSON();
+      const bonded = trnApiQueryResult?.toJSON()
 
       if (hush(t.union([t.string, t.null]).decode(bonded)) != null) {
-        stakedAccounts.push(chainAddress);
+        stakedAccounts.push(chainAddress)
       }
     }
 
-    await trnApi.disconnect();
-    return stakedAccounts.length > 0;
+    await trnApi.disconnect()
+    return stakedAccounts.length > 0
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async getRewards(): Promise<number | undefined> {
     // we cannot dynamically calulate the reward
     // the reward will be calculated after 90 days stake period
-    return undefined;
+    return undefined
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async getChallengeResult(): Promise<ChallengeResult[]> {
     // we don't need this
-    return [];
+    return []
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compitable with the interface
   async getChallengeData(): Promise<unknown> {
     // we don't need this
-    return null;
+    return null
   }
 
   async createApiForNetwork() {
@@ -132,18 +132,18 @@ export class StakingQuest implements IChallenge {
         },
       },
       noInitWarn: true,
-    });
+    })
   }
 
   async getLinkedAccounts(futurepass: sdk.Address) {
     const response = await fetch(
-      `${C.ACCOUNT_LINKER_API}/api/v1/linked-accounts?futurepass=${C.ETH_CHAIN_ID}:root:${futurepass}`
-    );
+      `${C.ACCOUNT_LINKER_API}/api/v1/linked-accounts?futurepass=${C.ETH_CHAIN_ID}:root:${futurepass}`,
+    )
 
     if (response.status !== 200) {
-      return null;
+      return null
     }
 
-    return hush(FuturePassLinkedAccounts.decode(await response.json()));
+    return hush(FuturePassLinkedAccounts.decode(await response.json()))
   }
 }

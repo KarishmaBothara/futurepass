@@ -15,11 +15,11 @@ const StyledBox = styled(Box)`
   align-items: 'center';
 `
 
-const NetworkSelect: React.FC<SelectProps> = props => {
+const NetworkSelect: React.FC<SelectProps> = (props) => {
   return (
     <Select
       {...props}
-      renderValue={value => {
+      renderValue={(value) => {
         return (
           <StyledBox>
             <IconFactory name={value as NetworkName} />

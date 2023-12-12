@@ -15,7 +15,7 @@ const StyledContainer = styled(Box)(
     &:hover {
       color: ${theme.palette.text.secondary};
     }
-  `
+  `,
 )
 
 const StyledIconFont = styled(IconFont)`

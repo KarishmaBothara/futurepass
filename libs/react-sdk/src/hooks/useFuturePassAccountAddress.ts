@@ -31,7 +31,7 @@ export function useFuturePassAccountAddress(): {
 
     const contract = NativeFuturePassIdentityRegistry__factory.connect(
       CONSTANTS.CONTRACTS.TRN.FUTUREPASS_REGISTRAR,
-      provider
+      provider,
     )
 
     return contract
@@ -46,10 +46,10 @@ export function useFuturePassAccountAddress(): {
     const linkedFuturepassR = await sdk.io.fetchDecoded(
       () => fetch(linkedFuturepassUrl),
       {
-        200: raw => {
+        200: (raw) => {
           const r = sdk.io.fromJSONString(
             DelegatedAccountLinkedFuturepassResponse,
-            raw
+            raw,
           )
           const out: E.Either<
             string,
@@ -62,7 +62,7 @@ export function useFuturePassAccountAddress(): {
           })()
           return out
         },
-      }
+      },
     )
 
     if (E.isLeft(linkedFuturepassR)) {
@@ -101,7 +101,7 @@ export function useFuturePassAccountAddress(): {
         setIsLoading(false)
       }
     },
-    [identityContract]
+    [identityContract],
   )
 
   React.useEffect(() => {

@@ -17,7 +17,7 @@ function getResponsiveBreakpoints(): {
 
   if (isNaN(sm) || isNaN(md) || isNaN(lg) || isNaN(xl)) {
     throw new Error(
-      'Invariant violation; responsive breakpoints are not numbers'
+      'Invariant violation; responsive breakpoints are not numbers',
     )
   }
 
@@ -30,7 +30,7 @@ function getResponsiveBreakpoints(): {
 }
 
 const getMedia = (
-  width: number
+  width: number,
 ): 'mobile' | 'tabletPortrait' | 'tabletLandscape' | 'desktop' => {
   const { sm, md, lg } = getResponsiveBreakpoints()
   if (width <= sm) {

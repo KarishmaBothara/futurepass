@@ -12,7 +12,7 @@ const NormalColorValueReg = /^#[a-zA-Z0-9]{3,6}$/
 
 export const getThemeColor = (
   paletteOptions: Palette,
-  color: string
+  color: string,
 ): string => {
   if (NormalColorValueReg.test(color)) {
     return color

@@ -24,7 +24,7 @@ export async function createAuthToken(opts: {
 
 export async function getOrCreateKey(
   baseURL: string,
-  authToken: string
+  authToken: string,
 ): Promise<{ publicKey: string }> {
   const r = await createKey(baseURL, authToken)
   if (r === 'exists') {
@@ -41,12 +41,12 @@ const KeyInfo = t.type(
   {
     publicKey: t.string,
   },
-  'KeyInfo'
+  'KeyInfo',
 )
 
 export async function createKey(
   baseURL: string,
-  authToken: string
+  authToken: string,
 ): Promise<'exists' | { publicKey: string }> {
   const response = await fetch(baseURL, {
     method: 'POST',
@@ -64,7 +64,8 @@ export async function createKey(
   const outR = KeyInfo.decode(await response.json())
   if (E.isLeft(outR)) {
     throw new Error(
-      'Failed to decode response; error=' + PathReporter.report(outR).join(', ')
+      'Failed to decode response; error=' +
+        PathReporter.report(outR).join(', '),
     )
   }
 
@@ -73,7 +74,7 @@ export async function createKey(
 
 export async function keyInfo(
   baseURL: string,
-  authToken: string
+  authToken: string,
 ): Promise<null | { publicKey: string }> {
   const response = await fetch(baseURL, {
     method: 'GET',
@@ -88,7 +89,8 @@ export async function keyInfo(
   const outR = KeyInfo.decode(await response.json())
   if (E.isLeft(outR)) {
     throw new Error(
-      'Failed to decode response; error=' + PathReporter.report(outR).join(', ')
+      'Failed to decode response; error=' +
+        PathReporter.report(outR).join(', '),
     )
   }
 

@@ -5,10 +5,10 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return -- it is rollup config */
 /* eslint-disable no-undef -- it is rollup config */
 
-const nrwlConfig = require('@nx/react/plugins/bundle-rollup');
+const nrwlConfig = require('@nx/react/plugins/bundle-rollup')
 
 module.exports = (config) => {
-  const nxConfig = nrwlConfig(config);
+  const nxConfig = nrwlConfig(config)
   // console.log(nxConfig.plugins);
   // console.log({
   //   ...nxConfig,
@@ -34,19 +34,19 @@ module.exports = (config) => {
       ...nxConfig.output,
       entryFileNames: (() => {
         if (nxConfig.output.format === 'cjs') {
-          return `[name].c.cjs`;
+          return `[name].c.cjs`
         }
         if (nxConfig.output.format === 'esm') {
-          return `[name].e.js`;
+          return `[name].e.js`
         }
 
-        throw new Error('invalid format');
+        throw new Error('invalid format')
       })(),
       preserveModules: true,
       preserveModulesRoot: 'libs/react-sdk',
     },
-  };
-};
+  }
+}
 
 /* eslint-enable @typescript-eslint/no-unsafe-call -- it is rollup config */
 /* eslint-enable @typescript-eslint/no-unsafe-assignment -- it is rollup config */

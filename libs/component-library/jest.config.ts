@@ -14,4 +14,4 @@ export default {
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
   coverageDirectory: '../../coverage/libs/component-library',
   extensionsToTreatAsEsm: ['.ts'],
-};
+}

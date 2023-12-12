@@ -1,12 +1,12 @@
-import { Theme } from '@mui/material';
-import { objektivMk1FontFamily } from './fonts';
+import { Theme } from '@mui/material'
+import { objektivMk1FontFamily } from './fonts'
 import {
   fontWeightThin,
   fontWeightBold,
   fontWeightLight,
   fontWeightMedium,
   fontWeightRegular,
-} from './utils';
+} from './utils'
 
 export const createTypography = (theme: Theme): any => ({
   h1: {
@@ -136,4 +136,4 @@ export const createTypography = (theme: Theme): any => ({
     fontSize: theme.typography.pxToRem(10),
     lineHeight: theme.typography.pxToRem(12),
   },
-});
+})

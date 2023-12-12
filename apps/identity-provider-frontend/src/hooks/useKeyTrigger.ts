@@ -13,7 +13,7 @@ export const useKeyTrigger = ({ key, onKeyDown }: UseKeyTriggerOptions) => {
         onKeyDown(event)
       }
     },
-    [key, onKeyDown]
+    [key, onKeyDown],
   )
 
   React.useEffect(() => {

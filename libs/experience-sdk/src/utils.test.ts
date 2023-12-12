@@ -26,7 +26,7 @@ describe('Sdk utils unit tests', () => {
         expect(
           renderCryptoAmount(simpleAmount, {
             withSymbol: true,
-          })
+          }),
         ).toEqual('1.0 ETH')
       })
       it('Correctly handles an amount in the thousands', () => {
@@ -62,7 +62,7 @@ describe('Sdk utils unit tests', () => {
         expect(
           renderCryptoAmount(thousandsAmount, {
             hideDecimals: true,
-          })
+          }),
         ).toEqual('1')
       })
     })
@@ -84,7 +84,7 @@ describe('Sdk utils unit tests', () => {
     describe('truncateAddress', () => {
       it('truncates a string', () => {
         expect(
-          truncateAddress('0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187')
+          truncateAddress('0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187'),
         ).toEqual('0x61C5...d187')
       })
       it('handles undefined', () => {
@@ -95,12 +95,12 @@ describe('Sdk utils unit tests', () => {
       // Note this uses ethers isAddress under the hood so should be safe
       it('Returns true for a valid address', () => {
         expect(
-          isEthereumAddress('0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187')
+          isEthereumAddress('0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187'),
         ).toEqual(true)
       })
       it('Returns false for an invalid address', () => {
         expect(
-          isEthereumAddress('adhvoi6q9847r1t94hj1t4093qgu40q3p4jtg903q74ttjqw')
+          isEthereumAddress('adhvoi6q9847r1t94hj1t4093qgu40q3p4jtg903q74ttjqw'),
         ).toEqual(false)
       })
     })
@@ -109,24 +109,24 @@ describe('Sdk utils unit tests', () => {
         expect(
           addressEquals(
             '0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187',
-            '0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187'
-          )
+            '0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187',
+          ),
         ).toEqual(true)
       })
       it('Returns true for strings with the same characters, ignoring casing', () => {
         expect(
           addressEquals(
             '0x61C5ed58CeC4605D8d8f9CB8e0a906298095d187',
-            '0x61c5ed58cec4605d8d8f9cb8e0a906298095d187'
-          )
+            '0x61c5ed58cec4605d8d8f9cb8e0a906298095d187',
+          ),
         ).toEqual(true)
       })
       it('Returns false for different strings', () => {
         expect(
           addressEquals(
             '0x61c5ed58cec4605d8d8f9cb8e0a906298095d187',
-            '0x6F2F81EbccfdBa82220AA9552646bFe0d2636F5F'
-          )
+            '0x6F2F81EbccfdBa82220AA9552646bFe0d2636F5F',
+          ),
         ).toEqual(false)
       })
     })

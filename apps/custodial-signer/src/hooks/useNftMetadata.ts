@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 export const useNftMetadata = (
   chainId: number,
   contractAddress: string,
-  tokenId: string
+  tokenId: string,
 ) => {
   const chainLocation = toChainLocation(chainId, contractAddress)
   const nftQuery = useQuery({

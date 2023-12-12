@@ -12,4 +12,4 @@ export default {
   moduleFileExtensions: ['ts', 'js', 'html'],
   testEnvironment: 'node',
   coverageDirectory: '../../coverage/libs/rpc-kit',
-};
+}

@@ -6,4 +6,4 @@ export default {
   },
   testEnvironment: 'node',
   coverageDirectory: '../../coverage/libs/identity-contract-bindings',
-};
+}

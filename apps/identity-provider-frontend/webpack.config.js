@@ -3,8 +3,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access -- webpack config file*/
 
 module.exports = (config) => {
-  if (!config.module) config.module = { rules: [] };
-  if (!config.module.rules) config.module.rules = [];
+  if (!config.module) config.module = { rules: [] }
+  if (!config.module.rules) config.module.rules = []
 
   config.module.rules.push({
     test: /\.(woff(2)?|ttf|eot|webp)(\?v=\d+\.\d+\.\d+)?$/,
@@ -16,7 +16,7 @@ module.exports = (config) => {
         },
       },
     ],
-  });
+  })
 
   config.module.rules.push({
     test: /\.svg$/,
@@ -34,10 +34,10 @@ module.exports = (config) => {
         },
       },
     ],
-  });
+  })
 
-  return config;
-};
+  return config
+}
 /* eslint-enable @typescript-eslint/no-unsafe-call -- webpack config file*/
 /* eslint-enable @typescript-eslint/no-unsafe-return -- webpack config file*/
 /* eslint-enable @typescript-eslint/no-unsafe-member-access -- webpack config file*/

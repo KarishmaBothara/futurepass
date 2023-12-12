@@ -5,7 +5,7 @@ import { PathReporter } from 'io-ts/PathReporter'
 export async function sign(
   baseURL: string,
   authToken: string,
-  digest: string
+  digest: string,
 ): Promise<string /* signature in hex */ | null> {
   const response = await fetch(`${baseURL}/sign`, {
     method: 'POST',
@@ -25,7 +25,8 @@ export async function sign(
   const outR = t.type({ signature: t.string }, 'Response').decode(value)
   if (E.isLeft(outR)) {
     throw new Error(
-      'Failed to decode response; error=' + PathReporter.report(outR).join(', ')
+      'Failed to decode response; error=' +
+        PathReporter.report(outR).join(', '),
     )
   }
 

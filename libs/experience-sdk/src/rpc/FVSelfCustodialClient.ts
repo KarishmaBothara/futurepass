@@ -80,7 +80,7 @@ export class FVSelfCustodialClient
   connect: Connect = this.#interactive(this.req0, 'connect')
   sendTransaction: SendTransaction = this.#interactive(
     this.req1,
-    'sendTransaction'
+    'sendTransaction',
   )
   signMessage = this.#interactive(this.req1, 'signMessage')
   getChainId = this.#interactive(this.req0, 'getChainId')
@@ -120,12 +120,12 @@ export class FVSelfCustodialClient
           if (ev.data !== 'FV_IDWORKER_READY') return
           loaded = true
           console.log(
-            `rpc(client): iframe ready; sending ${pendingMessages.length} pending messages...`
+            `rpc(client): iframe ready; sending ${pendingMessages.length} pending messages...`,
           )
           while (pendingMessages.length) {
             this.#iframe?.contentWindow?.postMessage(
               pendingMessages.shift(),
-              '*'
+              '*',
             )
           }
           window.removeEventListener('message', listener)

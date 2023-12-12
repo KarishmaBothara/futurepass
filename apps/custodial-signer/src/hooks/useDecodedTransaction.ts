@@ -6,7 +6,7 @@ import { TransactionDecoder, TransactionRequest } from '../decoder'
 const transactionDecoder = new TransactionDecoder()
 
 export function useDecodedTransaction(
-  request: TransactionRequest | null // Allow null to avoid conditional hooks
+  request: TransactionRequest | null, // Allow null to avoid conditional hooks
 ): {
   data: Transfer | null
   isLoading: boolean
@@ -24,7 +24,7 @@ export function useDecodedTransaction(
       setDecodedTransaction(transaction)
       setIsLoading(false)
     },
-    []
+    [],
   )
 
   React.useEffect(() => {

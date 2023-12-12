@@ -23,7 +23,7 @@ export type NFTMetadata = t.TypeOf<typeof NFTMetadata>
 
 export async function getNFT(
   chainLocation: sdk.ChainLocation,
-  tokenId: string
+  tokenId: string,
 ) {
   const response = await sdk.io.fetchDecoded(
     fetch(config.public.graphQLUrl, {
@@ -46,7 +46,7 @@ export async function getNFT(
       }),
     }),
     {
-      200: raw => {
+      200: (raw) => {
         const r = sdk.io.fromJSONString(NFTMetadata, raw)
         const out: E.Either<string, t.TypeOf<typeof NFTMetadata>> = (() => {
           if (E.isLeft(r)) {
@@ -56,7 +56,7 @@ export async function getNFT(
         })()
         return out
       },
-    }
+    },
   )
   if (E.isLeft(response)) {
     throw new Error(response.left)

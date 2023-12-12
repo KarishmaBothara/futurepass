@@ -14,7 +14,7 @@ const AccessToken = t.type(
     scope: t.string,
     token_type: t.string,
   },
-  'AccessToken'
+  'AccessToken',
 )
 
 export type UserInfo = t.TypeOf<typeof UserInfo>
@@ -22,7 +22,7 @@ const UserInfo = t.type(
   {
     sub: t.string,
   },
-  'UserInfo'
+  'UserInfo',
 )
 
 export type OpaqueToken = string
@@ -35,7 +35,7 @@ export type OIDCConfig = {
 
 export async function userInfo(
   token: OpaqueToken,
-  config: { baseURL: string }
+  config: { baseURL: string },
 ): Promise<
   E.Either<
     | {
@@ -68,7 +68,7 @@ export async function userInfo(
 
 export async function introspectAccessToken(
   token: OpaqueToken,
-  config: OIDCConfig
+  config: OIDCConfig,
 ): Promise<
   E.Either<
     | {
@@ -87,7 +87,7 @@ export async function introspectAccessToken(
       authorization:
         'basic ' +
         Buffer.from(config.clientId + ':' + config.clientSecret).toString(
-          'base64'
+          'base64',
         ),
     },
     body: new URLSearchParams({
@@ -134,7 +134,7 @@ export async function introspectAccessToken(
 
 export async function getAccessTokenFromRefreshToken(
   refreshToken: string,
-  config: OIDCConfig
+  config: OIDCConfig,
 ): Promise<{ access_token: string; refresh_token: string }> {
   const res = await fetch(`${config.oidcHost}/token`, {
     method: 'POST',
@@ -151,7 +151,7 @@ export async function getAccessTokenFromRefreshToken(
   if (res.status !== 200) {
     throw new Error(
       'Failed to get access token from refreshToken; bad status; status=' +
-        res.status
+        res.status,
     )
   }
   const resR = t
@@ -160,14 +160,14 @@ export async function getAccessTokenFromRefreshToken(
         access_token: t.string,
         refresh_token: t.string,
       },
-      'AccessTokenResponse'
+      'AccessTokenResponse',
     )
     .decode(await res.json())
 
   if (E.isLeft(resR)) {
     throw new Error(
       'Failed to get access token from refreshToken error=' +
-        reporter.report(resR).join(', ')
+        reporter.report(resR).join(', '),
     )
   }
   return resR.right

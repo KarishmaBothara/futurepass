@@ -75,7 +75,7 @@ const NetworkTokens: Record<EthereumNetworkNames | RootNetworkNames, Token[]> =
 
 export function findToken(
   contract: string,
-  network: TransactionNetwork
+  network: TransactionNetwork,
 ): Token | null {
   const tokenIdToFind = contract.toLowerCase()
 
@@ -83,7 +83,7 @@ export function findToken(
 
   return (
     tokensToSearch.find(
-      builtInToken => builtInToken.id.toLowerCase() === tokenIdToFind
+      (builtInToken) => builtInToken.id.toLowerCase() === tokenIdToFind,
     ) ?? null
   )
 }
@@ -101,7 +101,7 @@ export function getDefaultNetworkAsset(network: TransactionNetwork): Token {
 }
 
 export function getDefaultNetworkAssetAddress(
-  network: TransactionNetwork
+  network: TransactionNetwork,
 ): string {
   if (isRootNetwork(network)) {
     return XRP_ADDRESS

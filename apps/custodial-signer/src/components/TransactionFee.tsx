@@ -10,7 +10,7 @@ type Props = {
   feeToken: Token
 }
 
-const TransactionFee: React.FC<Props> = props => {
+const TransactionFee: React.FC<Props> = (props) => {
   const { fee, feeToken } = props
 
   return (

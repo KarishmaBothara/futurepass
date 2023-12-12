@@ -11,7 +11,7 @@ type Props = {
   token: Token | null
 }
 
-const TokenAmount: React.FC<Props> = props => {
+const TokenAmount: React.FC<Props> = (props) => {
   const { amount, token } = props
 
   return (

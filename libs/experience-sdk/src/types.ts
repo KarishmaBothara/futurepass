@@ -4,7 +4,7 @@ import * as t from 'io-ts'
 
 export const Custodian = t.union(
   [t.literal('fv'), t.literal('self')],
-  'Custody'
+  'Custody',
 )
 export type Custodian = t.TypeOf<typeof Custodian>
 
@@ -14,7 +14,7 @@ export const User = t.type(
     chainId: t.number,
     custodian: Custodian,
   },
-  'User'
+  'User',
 )
 export type User = t.TypeOf<typeof User>
 
@@ -36,7 +36,7 @@ export const BigNumberC = new t.Type<BigNumber, string, unknown>(
     }
     return t.failure(i, c, 'Expected a valid input number or string')
   },
-  a => a.toString()
+  (a) => a.toString(),
 )
 
 export type BigNumberC = t.TypeOf<typeof BigNumberC>
@@ -63,7 +63,7 @@ export const Url = t.brand(
       return false
     }
   },
-  'Url'
+  'Url',
 )
 
 export type Url = t.TypeOf<typeof Url>
@@ -76,7 +76,7 @@ export const Stage = t.union(
     t.literal('preview'),
     t.literal('production'),
   ],
-  'stage'
+  'stage',
 )
 
 export type Stage = t.TypeOf<typeof Stage>
@@ -104,7 +104,7 @@ export const Address = new t.Type<
     }
     return t.failure(i, c, 'Expected a valid Ethereum-style address')
   },
-  x => x
+  (x) => x,
 )
 export type Address = t.TypeOf<typeof Address>
 
@@ -129,7 +129,7 @@ export const AssetId = new t.Type<AssetIdImpl, number, unknown>(
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- cast to distinguish from a standard number
     return t.success(assetId as AssetIdImpl)
   },
-  x => x
+  (x) => x,
 )
 
 export type AssetId = t.TypeOf<typeof AssetId>
@@ -157,7 +157,7 @@ export const TxHash = new t.Type<
     }
     return t.failure(i, c, 'Expected a valid Ethereum transaction hash')
   },
-  x => x
+  (x) => x,
 )
 
 export type TxHash = t.TypeOf<typeof TxHash>
@@ -201,7 +201,7 @@ export const ChainLocationString = new t.Type<Address, string, unknown>(
 
     return t.failure(i, c, 'Expected a valid ChainLocation value')
   },
-  x => x
+  (x) => x,
 )
 export type ChainLocationString = t.TypeOf<typeof ChainLocationString>
 
@@ -211,6 +211,6 @@ export const FuturePassForEoaResponse = t.type(
     ownedFuturepass: t.union([t.null, ChainLocationString]),
     linkedFuturepass: t.union([t.null, ChainLocationString]),
   },
-  'EoaFuturePassAccountResponse'
+  'EoaFuturePassAccountResponse',
 )
 export type FuturePassForEoaResponse = t.TypeOf<typeof FuturePassForEoaResponse>
