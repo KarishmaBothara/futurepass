@@ -148,10 +148,10 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
           },
-          body: `secret=${C.HCAPTCHA_SECRET_KEY}&response=${token}&sitekey=${C.HCAPTCHA_SITE_KEY}`,
+          body: `secret=${C.HCAPTCHA_SECRET_KEY}&response=${token}&sitekey=${C.HCAPTCHA_SITE_KEY}&host=${C.CAPTCHA_DOMAIN_NAME}`,
         }),
       {
-        200: raw => {
+        200: (raw) => {
           const r = sdk.io.fromJSONString(HCaptchaResponse, raw)
           const out: E.Either<
             string,
@@ -193,7 +193,6 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       throw new ApiError('hCaptcha verification failed multiple times', 400)
     }
 
-    // it is also possible to verify the "data.action" and "data.hostname"
     if (E.isLeft(dataR) || !dataR.right.success) {
       identityProviderBackendLogger.error(
         `[POST /login/accept_terms][E] returning 400 hCaptcha verification failed; ip=${clientIp}, ${JSON.stringify(
@@ -216,25 +215,6 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
         methodName: `${this.verifyHCaptcha.name}`,
       }
     )
-    // TODO: add support for staging and local envs
-    if (dataR.right.hostname !== C.CAPTCHA_DOMAIN_NAME) {
-      identityProviderBackendLogger.error(
-        `[POST /login/accept_terms][E] returning 400 invalid hCaptcha token hostname: ${JSON.stringify(
-          dataR
-        )}`,
-        2001101,
-        {
-          methodName: `${this.verifyHCaptcha.name}`,
-        }
-      )
-
-      throw new ApiError(
-        `[POST /login/accept_terms][E] returning 400 invalid hCaptcha token hostname: ${JSON.stringify(
-          dataR
-        )}`,
-        400
-      )
-    }
   }
 
   private async verifyClientIp(
