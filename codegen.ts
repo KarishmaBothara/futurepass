@@ -1,6 +1,6 @@
 import { CodegenConfig } from '@graphql-codegen/cli'
 // import * as sdk from './libs/experience-sdk'
-console.log(123)
+
 require('dotenv').config()
 
 const config: CodegenConfig = {
