@@ -13,7 +13,6 @@ import { ApiError } from '../routeApiError'
 import LoginRouterService from './loginRouterService'
 import type { Interaction } from '../../oidc-types'
 
-const LOCALHOST_IP = '127.0.0.1'
 const rateLimiter: RateLimiter | null = C.rateLimiter
 
 /**
@@ -203,6 +202,10 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           methodName: `${this.verifyHCaptcha.name}`,
         },
       )
+      identityProviderBackendLogger.stream(
+        `failed to verify hCaptcha, ${JSON.stringify(dataR)}`,
+        2001101
+      )
       await this.config.redis?.incr(`recaptcha_failures:ip:${clientIp}`) // TODO: Left recaptcha here, should be renamed to hCaptcha with time
 
       // captcha verification failed
@@ -373,8 +376,8 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
     }
 
     const clientIp = C.isDevelopment
-      ? LOCALHOST_IP
-      : getClientIp(req) ?? LOCALHOST_IP
+      ? C.LOCALHOST_IP
+      : getClientIp(req) ?? C.LOCALHOST_IP
     // clientIp in the format “client IP, proxy 1 IP, proxy 2 IP.”
 
     /** INTERACTION TO GET THE SUB START ****************************************************************************************/

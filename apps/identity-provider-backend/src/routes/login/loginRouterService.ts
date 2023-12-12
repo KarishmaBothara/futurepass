@@ -26,7 +26,7 @@ export default class LoginRouterService extends RouterService {
 
   public async getLoginRedirectUri(
     req: Request,
-    res: Response,
+    res: Response
   ): Promise<string> {
     const details = await this.provider.interactionDetails(req, res)
     if (details.prompt.name === 'login') {
@@ -73,7 +73,7 @@ export default class LoginRouterService extends RouterService {
               eoa: siwe.address,
             },
             req,
-            res,
+            res
           )
         } else {
           const loginHint = login_hint.split(':')
@@ -90,7 +90,7 @@ export default class LoginRouterService extends RouterService {
                 email: '',
               },
               req,
-              res,
+              res
             )
           }
 
@@ -102,7 +102,7 @@ export default class LoginRouterService extends RouterService {
                 sub: '',
               },
               req,
-              res,
+              res
             )
           }
         }
@@ -118,7 +118,7 @@ export default class LoginRouterService extends RouterService {
   public async checkUserAndRedirect(
     sub: FVSub,
     req: Request,
-    res: Response,
+    res: Response
   ): Promise<string> {
     // find user by their id
     const user = await this.config.fv.findUserBySub(sub)
@@ -126,7 +126,7 @@ export default class LoginRouterService extends RouterService {
       `checkUserAndRedirect, find user by sub, ${JSON.stringify(user)}`,
       {
         methodName: `${this.checkUserAndRedirect.name}`,
-      },
+      }
     )
     // if user does not exist or has not accepted terms, redirect to terms page
     if (user == null || !user.hasAcceptedTerms) {
@@ -136,6 +136,10 @@ export default class LoginRouterService extends RouterService {
 
       // let nonce: string | undefined
       if (sub.type === 'eoa') {
+        identityProviderBackendLogger.stream(
+          `Non-custodial account registration with account: ${sub.eoa}`,
+          4001001
+        )
         const eoa = CO.hush(sdk.Address.decode(sub.eoa))
         if (eoa == null) {
           return '/error'
@@ -150,7 +154,7 @@ export default class LoginRouterService extends RouterService {
           }`,
           {
             methodName: `${this.checkUserAndRedirect.name}`,
-          },
+          }
         )
         if (is2faRequired && !is2faVerified) {
           return this.redirectToLoginPage(`/login/auth/sms?eoa=${eoa}`, sub)
@@ -159,6 +163,10 @@ export default class LoginRouterService extends RouterService {
 
       if (sub.type === 'email') {
         if (sub.email.length === 0) {
+          identityProviderBackendLogger.stream(
+            `Custodial account registration with email`,
+            4001002
+          )
           return this.redirectToLoginPage(`/login/email?hint=email`, sub)
         }
       }
@@ -166,10 +174,14 @@ export default class LoginRouterService extends RouterService {
       if (sub.type === 'idp') {
         if (sub.sub.length === 0) {
           if (sub.idp == 'google') {
+            identityProviderBackendLogger.stream(
+              `Custodial account registration with google account`,
+              4001002
+            )
             // we only support idp:google for now
             return this.redirectToLoginPage(
               `/login/social?hint=social&target=google`,
-              sub,
+              sub
             )
           }
 
@@ -189,6 +201,12 @@ export default class LoginRouterService extends RouterService {
   }
 
   private async redirectToLoginPage(redirectUri: string, sub: FVSub) {
+    // If user is redirected to the frontend login page, it means that multi-factor authentication is required
+    identityProviderBackendLogger.stream(
+      `multi-factor authentication is required, redirect user to the frontend. sub type is ${sub.type}`,
+      2001003
+    )
+
     const nonce: string | undefined = snowflake.getUniqueID().toString()
 
     const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
@@ -204,7 +222,7 @@ export default class LoginRouterService extends RouterService {
         }
         const signedToken = await njose.JWS.createSign(
           { format: 'compact' },
-          keystore.all(),
+          keystore.all()
         )
           .update(JSON.stringify(payload), 'utf8')
           .final()
@@ -230,7 +248,7 @@ export default class LoginRouterService extends RouterService {
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
-        keystore.all(),
+        keystore.all()
       )
         .update(JSON.stringify(payload), 'utf8')
         .final()
@@ -254,7 +272,7 @@ export default class LoginRouterService extends RouterService {
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
-        keystore.all(),
+        keystore.all()
       )
         .update(JSON.stringify(payload), 'utf8')
         .final()
@@ -284,7 +302,7 @@ export default class LoginRouterService extends RouterService {
 
     const signedToken = await njose.JWS.createSign(
       { format: 'compact' },
-      keystore.all(),
+      keystore.all()
     )
       .update(JSON.stringify(payload), 'utf8')
       .final()
@@ -305,15 +323,15 @@ export default class LoginRouterService extends RouterService {
 
     // check if balanc is 0
     const provider = new ethers.providers.JsonRpcProvider(
-      `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`,
+      `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`
     )
     const balance = await provider.getBalance(eoa)
 
     identityProviderBackendLogger.debug(
       `isTwoFactorAuthRequired eoa=${eoa.toLowerCase()}; ethBalance=${ethers.utils.formatEther(
-        balance,
+        balance
       )}`,
-      { methodName: `${this.isTwoFactorAuthRequired.name}` },
+      { methodName: `${this.isTwoFactorAuthRequired.name}` }
     )
     return balance.eq(0)
   }

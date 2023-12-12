@@ -26,6 +26,7 @@ import { EmailOtpService } from './services/otp/EmailOtpService'
 import { KeyStore } from './types'
 
 export const config = (() => {
+  const LOCALHOST_IP = '127.0.0.1'
   // used to create redis client
   const REDIS_URL = sdk.io.fromEnv('REDIS_URL', null)
 
@@ -89,6 +90,9 @@ export const config = (() => {
 
   // the following configurations are exposed
   return {
+    get LOCALHOST_IP() {
+      return LOCALHOST_IP
+    },
     // Basic settings
     get isDevelopment() {
       return sdk.io.fromEnv('NODE_ENV') !== 'production'

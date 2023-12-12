@@ -6,6 +6,7 @@ import { Redis } from 'ioredis'
 
 import wildcard from 'wildcard'
 import { IOTPStorage } from '../src/services/otp/IOtpStorage'
+import { startEventListening } from './eventListener'
 import { identityProviderBackendLogger } from './logger'
 import LoginRouterController from './routes/login/loginRouterController'
 import LogoutRouterController from './routes/logout/logoutRouterController'
@@ -307,82 +308,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
   }
 
   const provider = new OIDCProvider(config.issuer, oidcProviderConfiguration)
-
-  // TODO: Find out a way to do this after we move the code to the new repo
-  // provider.on('authorization.error', (ctx, err) => {
-  //   console.log('authorization.error ctx', ctx)
-  //   console.log('authorization.error err', err)
-  // })
-
-  // provider.on('backchannel.error', (ctx, err) => {
-  //   console.log('backchannel.error ctx', ctx)
-  //   console.log('backchannel.error err', err)
-  // })
-
-  // provider.on('jwks.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('grant.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('server_error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('userinfo.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('discovery.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('revocation.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('end_session.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('introspection.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('registration_read.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('registration_create.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('registration_delete.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('registration_update.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
-
-  // provider.on('pushed_authorization_request.error', (ctx, err) => {
-  //   console.log('error ctx', ctx)
-  //   console.log('error err', err)
-  // })
+  startEventListening(provider)
 
   if (C.ALLOW_WILDCARDS) {
     // redirectUriAllowed on a client prototype checks whether a redirect_uri is allowed or not

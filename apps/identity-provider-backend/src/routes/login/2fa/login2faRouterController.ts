@@ -128,6 +128,10 @@ export default class Login2faRouterController extends RouterController {
           methodName: `${this.otpSmsCallback.name}`,
         },
       )
+      identityProviderBackendLogger.stream(
+        `failed to verify OTP with twilio, ${JSON.stringify(e)}`,
+        4004104
+      )
       res.status(500).json({})
       return
     }

@@ -11,7 +11,7 @@ import * as C from './serverConfig'
  * The code system helps us quickly check the log and identify the issue
  *
  * Length   : 8
- * Format   : (L|R)ABCDEFG
+ * Format   : (L|R|S)ABCDEFG
  *
  * Explain  :
  *  L|R|S   : Indicate what is the code used for, it must be either L or R but cannot both
@@ -19,20 +19,20 @@ import * as C from './serverConfig'
  *      R   : The code is for api response only
  *      S   : The code is for metering and the log is streamed to AWS OpenSearch
  *
- *  AB      : Digital value pissibaly from 02 to 99. ( 01 is reserved )
+ *  AB      : Digital value possibly from 02 to 99. ( 01 is reserved )
  *            It defines the main categories which are pre-defined including SECURITY, PERFORMANCE and FUNCTIONALITY
  *
- *  CD      : Digital value pissibaly from 01 to 99.
+ *  CD      : Digital value possibly from 01 to 99.
  *            It defines the sub-categories which are pre-defined according to the notion doc
  *            https://www.notion.so/futureverse/FuturePass-OIDC-Tech-Debt-Design-Doc-6a3c34ec725d40d0b561ad732bd8319b?pvs=4#a9399f6ccebe4964b2960a15801bd3ba
  *
- *  EFG     : Digital value pissibaly from 001 to 999.
- *            It defines the sepcific event under a certain sub-category
+ *  EFG     : Digital value possibly from 001 to 999.
+ *            It defines the specific event under a certain sub-category
  */
 
 const GENERAL_LOG_CODE = 1000000
 
-type CodeType = 'Log' | 'Respose' | 'Streaming'
+type CodeType = 'Log' | 'Response' | 'Streaming'
 
 enum MainCategory {
   SECURITY = '20',
@@ -70,12 +70,15 @@ const categoryMap: { [key in MainCategory]?: string[] } = {
 
 // TODO: create an api to easily search the code ?
 const CodeDescriptions: Record<string, string> = {
-  2001001: 'Successful authentications',
+  2001001: 'Successful authentication',
   2001002: 'Failed authentication',
   2001003: 'Multi-factor authentication was used',
 
   2001101: 'Failed to validate hCaptcha',
   2001102: 'Failed to validate hCaptcha multiple times',
+
+  2002001: 'Successful authorization',
+  2002002: 'Failed authorization',
 
   2003001: 'Successfully login',
   2003200: 'Failed to login ( unknown internal server error )',
@@ -91,8 +94,13 @@ const CodeDescriptions: Record<string, string> = {
   2005001: 'No ip address found',
   2005002: 'Client IP is blacklisted',
   2005003: 'Client IP is ratelimited',
+  2005004: 'Interaction started for ip',
 
   2005101: 'Failed to verify SIWE message',
+
+  4001001: 'Non-custodial account registration',
+  4001002: 'Custodial account registration',
+  4003001: 'User Agent',
 
   4004101: 'Invalid Account Linker (linked-futurepass) api response',
   4004102: 'Invalid Account Linker (linked-eoa) api response',
@@ -100,7 +108,8 @@ const CodeDescriptions: Record<string, string> = {
   4004104: 'Failed to verify the otp with twilio service',
 
   4004700: 'Failed to decode the API response',
-  4004800: 'Failed to redirect to identiy privider frontend request to backend',
+  4004800:
+    'Failed to redirect to identity provider frontend request to backend',
 
   4005001: 'Failed to decode the data',
   4005003: 'Failed to generate nonce for siwe',
@@ -221,7 +230,7 @@ class IdentityProviderBackendLogger {
   }
 
   public info(message: string, logDataInputOption?: unknown) {
-    // use this when you want to metering somthing
+    // use this when you want to metering something
     this.logger.info(this.createLogData(message, logDataInputOption))
   }
 
@@ -232,7 +241,7 @@ class IdentityProviderBackendLogger {
   }
 
   public stream(message: string, code: number) {
-    // use this when you want to metering somthing
+    // use this when you want to metering something
     this.logger.info(this.createStreamData(message, code))
   }
 
@@ -242,7 +251,7 @@ class IdentityProviderBackendLogger {
     logDataInputOption?: unknown,
   ) {
     // use this when something fails the service
-    // e.g. catched errors
+    // e.g. try-catch errors
     const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
     this.logger.error(
       this.createLogData(
@@ -280,7 +289,7 @@ class IdentityProviderBackendLogger {
 
   private createStreamData = (message: string, code: number): LogData => {
     // We don't want to stream all the info to AWS OpenSearch since it costs too much and it is just for metering
-    // We care about the code and message only here but can be exrtended later
+    // We care about the code and message only here but can be extended later
     return {
       msg: message,
 

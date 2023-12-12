@@ -14,6 +14,7 @@ import donenvExpand from 'dotenv-expand'
 import * as ethers from 'ethers'
 import express from 'express'
 
+import useragent from 'express-useragent'
 import { either as E } from 'fp-ts'
 import helmet from 'helmet'
 
@@ -72,6 +73,7 @@ async function main() {
   server.use(bodyParser.json())
   server.use(bodyParser.urlencoded({ extended: true }))
   server.use(cookieParser())
+  server.use(useragent.express())
 
   // select first key from JWKS for signing foundation api tokens
   const foundationAPISigningKey = (() => {
@@ -653,7 +655,7 @@ async function main() {
     }
 
     return res.status(500).send({
-      code: CodeSystem.getCode(4004800, 'Respose'),
+      code: CodeSystem.getCode(4004800, 'Response'),
       error: 'Invalid credentials',
     })
   })
