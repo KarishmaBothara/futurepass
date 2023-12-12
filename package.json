@@ -12,7 +12,8 @@
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
     "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "publish:identity-provider-backend": "pnpm exec nx container identity-provider-backend --prod && apps/identity-provider-backend/ecr_push.sh",
-    "howto:build:identity-provider-frontend": "echo 'Usage: pnpm build:identity-provider-frontend --configuration=[preview|staging|production|audit]'"
+    "howto:build:identity-provider-frontend": "echo 'Usage: pnpm build:identity-provider-frontend --configuration=[preview|staging|production|audit]'",
+    "codegen-compile": "graphql-codegen"
   },
   "private": true,
   "devDependencies": {

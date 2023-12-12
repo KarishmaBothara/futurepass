@@ -39,13 +39,11 @@ export const GET_NFTS = gql(/* GraphQL */ `
             }
           }
           ... on NFT1155 {
-            balanceOf {
-              id
+            balancesOf(addresses: $addresses) {
+              balance
               owner {
-                id
                 address
               }
-              balance
             }
           }
         }
