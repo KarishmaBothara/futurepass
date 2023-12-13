@@ -1,6 +1,6 @@
 {
   "name": "@futureverse/experience-sdk",
-  "version": "0.9.12",
+  "version": "0.9.16",
   "license": "MIT",
   "sideEffects": false,
   "type": "module",
@@ -40,6 +40,7 @@
   },
   "peerDependencies": {
     "@web3-react/eip1193": "^8.0.27-beta.0",
-    "wagmi": "^0.12.16"
+    "wagmi": "^0.12.16",
+    "ethers": "5.7.2"
   }
 }

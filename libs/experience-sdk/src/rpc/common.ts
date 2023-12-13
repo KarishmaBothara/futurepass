@@ -1,5 +1,5 @@
 import * as t from '@sylo/io-ts'
-import { BigNumber as BigNumberImpl } from '@ethersproject/bignumber'
+import { BigNumber as BigNumberImpl } from 'ethers'
 
 export const BigNumber = new t.Type<BigNumberImpl, string, unknown>(
   'BigNumber',
