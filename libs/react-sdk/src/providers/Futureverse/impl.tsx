@@ -1,13 +1,5 @@
-import {
-  InMemoryCache,
-  ApolloClient,
-  InMemoryCache,
-  ApolloClient,
-} from '@apollo/client'
-import {
-  InMemoryCacheConfig,
-  InMemoryCacheConfig,
-} from '@apollo/client/cache/inmemory/types'
+import { InMemoryCache, ApolloClient } from '@apollo/client'
+import { InMemoryCacheConfig } from '@apollo/client/cache/inmemory/types'
 import {
   FutureverseThemeProvider,
   NoMetamaskInstalledModal,

@@ -12,6 +12,7 @@ export class PartyBearSwapQuest extends AssetRegistryChallenge {
     : 1700791832000
   private questEndTimeMS = 1704319200000 // 2024-01-04T11:00:00.000+13:00
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compilable with the interface
   async run(): Promise<boolean> {
     return false
   }
@@ -20,10 +21,11 @@ export class PartyBearSwapQuest extends AssetRegistryChallenge {
     return await this.checkChallengeCompletionOnAssetRegistry(
       this.pbSwapQuestId,
       this.questStartTimeMS,
-      this.questEndTimeMS,
+      this.questEndTimeMS
     )
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compilable with the interface
   async getRewards(): Promise<number | undefined> {
     // we don't know the reward since it is calculated by futurescore service
     return undefined
@@ -38,7 +40,7 @@ export class PartyBearSwapQuest extends AssetRegistryChallenge {
         amount: await this.checkChallengeCompletionOnAssetRegistry(
           this.pbSwapQuestId,
           this.questStartTimeMS,
-          this.questEndTimeMS,
+          this.questEndTimeMS
         ),
         futurepass: this._futurepass,
         walletAddress: this._eoa,
@@ -46,6 +48,7 @@ export class PartyBearSwapQuest extends AssetRegistryChallenge {
     ]
   }
 
+  // eslint-disable-next-line @typescript-eslint/require-await -- async make the function compilable with the interface
   async getChallengeData(): Promise<unknown> {
     return undefined
   }
