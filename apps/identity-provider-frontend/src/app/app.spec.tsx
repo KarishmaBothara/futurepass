@@ -1,7 +1,6 @@
 /* eslint-disable react/jsx-no-useless-fragment -- unit tests */
 /* eslint-disable @typescript-eslint/no-unsafe-call  -- unit tests */
 import { render } from '@testing-library/react'
-import { render } from '@testing-library/react'
 
 // import App from './app';
 
