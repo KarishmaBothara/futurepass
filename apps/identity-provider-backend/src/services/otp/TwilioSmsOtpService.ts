@@ -8,6 +8,7 @@ import * as t from 'io-ts'
 import TwilioSDK from 'twilio'
 
 import { hush } from '../../common'
+import { identityProviderBackendLogger } from '../../logger'
 import { SendOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
 
@@ -27,7 +28,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     otpStorage: IOTPStorage,
     twilioAccountId: string,
     twilioAuthToken: string,
-    twilioSmsServiceId: string,
+    twilioSmsServiceId: string
   ) {
     super(RATELIMITER_NAMESPACE, RATELIMITER_MAX_RETRY, RATELIMITER_DURATION)
     this._otpStorage = otpStorage
@@ -50,10 +51,23 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
 
     if (now >= nextRetryTime) {
       // https://www.twilio.com/docs/verify/api/verification
+      const requestStartTime = identityProviderBackendLogger.streamApiData(
+        `Calling Twilio API to send otp`,
+        4004503,
+        'POST'
+      )
       const smsVerificationResponse = await this._twilioClient.verify.v2
         .services(this._twilioSmsServiceId)
         .verifications.create({ to: validPhoneNumber, channel: 'sms' })
 
+      identityProviderBackendLogger.streamApiData(
+        `Calling Twilio API to send otp`,
+        4004503,
+        'GET',
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- we know that smsVerificationResponse.valid is a string
+        smsVerificationResponse.status,
+        requestStartTime
+      )
       if (smsVerificationResponse.status !== 'pending') {
         return {
           isOtpGenerated: false,
@@ -63,8 +77,9 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
 
       return {
         isOtpGenerated: true,
-        retryRemainingTime:
-          await this.getNextRetryRemainingTime(validPhoneNumber),
+        retryRemainingTime: await this.getNextRetryRemainingTime(
+          validPhoneNumber
+        ),
       }
     }
 
@@ -77,7 +92,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
   async verifyOtp(
     phoneNumber: string,
     code: string,
-    options?: unknown,
+    options?: unknown
   ): Promise<string | null> {
     const validPhoneNumber = await this.lookupPhoneNumber(phoneNumber)
 
@@ -85,9 +100,23 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
       return null
     }
 
+    const requestStartTime = identityProviderBackendLogger.streamApiData(
+      `Calling Twilio API to verify otp`,
+      4004504,
+      'GET'
+    )
     const smsVerificationCheckResponse = await this._twilioClient.verify.v2
       .services(this._twilioSmsServiceId)
       .verificationChecks.create({ to: validPhoneNumber, code })
+
+    identityProviderBackendLogger.streamApiData(
+      `Calling Twilio API to verify otp`,
+      4004504,
+      'GET',
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- we know that lookupResponse.valid is a string
+      smsVerificationCheckResponse.status,
+      requestStartTime
+    )
 
     if (smsVerificationCheckResponse.status !== 'approved') {
       return null
@@ -101,7 +130,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
         verifyOtpOption.eoa.toLowerCase(),
         JSON.stringify({
           verifiedSmsOTPSid: smsVerificationCheckResponse.sid,
-        }),
+        })
       )
     }
 
@@ -114,7 +143,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     if (verifyOtpOption != null) {
       const verifiedOtp = await this._otpStorage.getVerifiedOtp(
         STORAGE_KEY,
-        verifyOtpOption.eoa.toLowerCase(),
+        verifyOtpOption.eoa.toLowerCase()
       )
 
       return verifiedOtp != null
@@ -126,15 +155,30 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
   private async lookupPhoneNumber(phoneNumber: string): Promise<string | null> {
     // check if it is a valid phone number user twilio lookup v2 api
     // https://www.twilio.com/docs/lookup/v2-api
-    const loopupResponse = await this._twilioClient.lookups.v2
+    const requestStartTime = identityProviderBackendLogger.streamApiData(
+      `Calling Twilio API to lookup phone number`,
+      4004505,
+      'GET'
+    )
+
+    const lookupResponse = await this._twilioClient.lookups.v2
       .phoneNumbers(phoneNumber)
       .fetch()
 
-    if (!loopupResponse.valid) {
+    identityProviderBackendLogger.streamApiData(
+      `Calling Twilio API to lookup phone number`,
+      4004505,
+      'GET',
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- we know that lookupResponse.valid is a boolean
+      lookupResponse.valid ? 'valid' : 'invalid',
+      requestStartTime
+    )
+
+    if (!lookupResponse.valid) {
       return null
     }
 
-    return loopupResponse.phoneNumber
+    return lookupResponse.phoneNumber
   }
 }
 
@@ -142,7 +186,7 @@ export const VerifyOtpOptions = t.type(
   {
     eoa: Address,
   },
-  'VerifyOtpOptions',
+  'VerifyOtpOptions'
 )
 export type VerifyOtpOptions = t.TypeOf<typeof VerifyOtpOptions>
 

@@ -2,6 +2,7 @@ import * as E from 'fp-ts/lib/Either'
 import * as t from 'io-ts'
 import { PathReporter } from 'io-ts/PathReporter'
 import * as jose from 'jose'
+import { identityProviderBackendLogger } from './logger'
 
 export async function createAuthToken(opts: {
   issuer: string
@@ -24,7 +25,7 @@ export async function createAuthToken(opts: {
 
 export async function getOrCreateKey(
   baseURL: string,
-  authToken: string,
+  authToken: string
 ): Promise<{ publicKey: string }> {
   const r = await createKey(baseURL, authToken)
   if (r === 'exists') {
@@ -41,19 +42,33 @@ const KeyInfo = t.type(
   {
     publicKey: t.string,
   },
-  'KeyInfo',
+  'KeyInfo'
 )
 
 export async function createKey(
   baseURL: string,
-  authToken: string,
+  authToken: string
 ): Promise<'exists' | { publicKey: string }> {
+  const requestStartTime = identityProviderBackendLogger.streamApiData(
+    `Calling Foundation API to create a key`,
+    4004501,
+    'POST'
+  )
   const response = await fetch(baseURL, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${authToken}`,
     },
   })
+
+  identityProviderBackendLogger.streamApiData(
+    `Calling Foundation API to create a key`,
+    4004501,
+    'POST',
+    response.status.toString(),
+    requestStartTime
+  )
+
   if (response.status === 409) {
     return 'exists'
   }
@@ -64,8 +79,7 @@ export async function createKey(
   const outR = KeyInfo.decode(await response.json())
   if (E.isLeft(outR)) {
     throw new Error(
-      'Failed to decode response; error=' +
-        PathReporter.report(outR).join(', '),
+      'Failed to decode response; error=' + PathReporter.report(outR).join(', ')
     )
   }
 
@@ -74,14 +88,27 @@ export async function createKey(
 
 export async function keyInfo(
   baseURL: string,
-  authToken: string,
+  authToken: string
 ): Promise<null | { publicKey: string }> {
+  const requestStartTime = identityProviderBackendLogger.streamApiData(
+    `Calling Foundation API to get a key`,
+    4004502,
+    'GET'
+  )
   const response = await fetch(baseURL, {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${authToken}`,
     },
   })
+
+  identityProviderBackendLogger.streamApiData(
+    `Calling Foundation API to get a key`,
+    4004502,
+    'GET',
+    response.status.toString(),
+    requestStartTime
+  )
   if (response.status !== 200) {
     return null
   }
@@ -89,8 +116,7 @@ export async function keyInfo(
   const outR = KeyInfo.decode(await response.json())
   if (E.isLeft(outR)) {
     throw new Error(
-      'Failed to decode response; error=' +
-        PathReporter.report(outR).join(', '),
+      'Failed to decode response; error=' + PathReporter.report(outR).join(', ')
     )
   }
 

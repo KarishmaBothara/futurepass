@@ -40,9 +40,23 @@ export default class LoginEmailRouterController extends RouterController {
           })
         }
 
+        const requestStartTime = identityProviderBackendLogger.streamApiData(
+          `Calling Mailer API to send email`,
+          4004506,
+          'POST'
+        )
+
         await this.config.mailer.sendEmail(
           otpCallbackRequest.email,
           sendOtpResponse.otp
+        )
+
+        identityProviderBackendLogger.streamApiData(
+          `Calling Mailer API to send email`,
+          4004506,
+          'POST',
+          '200',
+          requestStartTime
         )
 
         return res.status(200).json({

@@ -107,6 +107,13 @@ const CodeDescriptions: Record<string, string> = {
   4004103: 'Failed to send otp with twilio service',
   4004104: 'Failed to verify the otp with twilio service',
 
+  4004501: 'Foundation API -- Create key',
+  4004502: 'Foundation API -- Get key',
+  4004503: 'Twilio API -- Send otp',
+  4004504: 'Twilio API -- Verify otp',
+  4004505: 'Twilio API -- Lookup phone number',
+  4004506: 'Mailer API -- Send email',
+
   4004700: 'Failed to decode the API response',
   4004800:
     'Failed to redirect to identity provider frontend request to backend',
@@ -145,14 +152,14 @@ export class CodeSystem {
 
     identityProviderBackendLogger.error(
       `Invalid event code used: ${eventCode}`,
-      4005888,
+      4005888
     )
     return GENERAL_LOG_CODE
   }
 
   static getCode(eventCode: number, codeType: CodeType): string {
     return `${codeType.charAt(0)}${CodeSystem.getVerifyEventCode(
-      eventCode.toString(),
+      eventCode.toString()
     )}`
   }
 
@@ -245,10 +252,32 @@ class IdentityProviderBackendLogger {
     this.logger.info(this.createStreamData(message, code))
   }
 
+  public streamApiData(
+    message: string,
+    code: number,
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    responseCode?: string,
+    startTime?: number
+  ) {
+    // use this when you want to metering api calls
+    const currentTime = Date.now()
+    const requestStartTime = startTime ?? currentTime
+    const duration = currentTime - requestStartTime
+
+    const type = startTime == null ? 'Request' : 'Response'
+
+    const apiMessage = responseCode
+      ? `[${method}][${type}][responseCode:${responseCode}][duration:${duration}]${message}`
+      : `[${method}][${type}]${message}`
+    this.logger.info(this.createStreamData(apiMessage, code))
+
+    return currentTime
+  }
+
   public error(
     message: string,
     errorCode: number,
-    logDataInputOption?: unknown,
+    logDataInputOption?: unknown
   ) {
     // use this when something fails the service
     // e.g. try-catch errors
@@ -256,8 +285,8 @@ class IdentityProviderBackendLogger {
     this.logger.error(
       this.createLogData(
         message,
-        logDataInput != null ? { ...logDataInput, errorCode } : { errorCode },
-      ),
+        logDataInput != null ? { ...logDataInput, errorCode } : { errorCode }
+      )
     )
 
     // all the error must be streamed
@@ -270,7 +299,7 @@ class IdentityProviderBackendLogger {
 
   private createLogData = (
     message: string,
-    logDataInputOption?: unknown,
+    logDataInputOption?: unknown
   ): LogData => {
     const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
 
@@ -292,7 +321,6 @@ class IdentityProviderBackendLogger {
     // We care about the code and message only here but can be extended later
     return {
       msg: message,
-
       serviceName: 'IdentityProviderBackend',
       appName: '',
       methodName: '',
