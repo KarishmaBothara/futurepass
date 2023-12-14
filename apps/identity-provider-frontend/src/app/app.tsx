@@ -45,7 +45,7 @@ const { chains, provider, webSocketProvider } = configureChains(
         return { http }
       },
     }),
-  ]
+  ],
 )
 
 const client = createClient({

@@ -26,7 +26,7 @@ export default class LoginRouterService extends RouterService {
 
   public async getLoginRedirectUri(
     req: Request,
-    res: Response
+    res: Response,
   ): Promise<string> {
     const details = await this.provider.interactionDetails(req, res)
     if (details.prompt.name === 'login') {
@@ -73,7 +73,7 @@ export default class LoginRouterService extends RouterService {
               eoa: siwe.address,
             },
             req,
-            res
+            res,
           )
         } else {
           const loginHint = login_hint.split(':')
@@ -90,7 +90,7 @@ export default class LoginRouterService extends RouterService {
                 email: '',
               },
               req,
-              res
+              res,
             )
           }
 
@@ -102,7 +102,7 @@ export default class LoginRouterService extends RouterService {
                 sub: '',
               },
               req,
-              res
+              res,
             )
           }
         }
@@ -118,7 +118,7 @@ export default class LoginRouterService extends RouterService {
   public async checkUserAndRedirect(
     sub: FVSub,
     req: Request,
-    res: Response
+    res: Response,
   ): Promise<string> {
     // find user by their id
     const user = await this.config.fv.findUserBySub(sub)
@@ -126,7 +126,7 @@ export default class LoginRouterService extends RouterService {
       `checkUserAndRedirect, find user by sub, ${JSON.stringify(user)}`,
       {
         methodName: `${this.checkUserAndRedirect.name}`,
-      }
+      },
     )
     // if user does not exist or has not accepted terms, redirect to terms page
     if (user == null || !user.hasAcceptedTerms) {
@@ -150,7 +150,7 @@ export default class LoginRouterService extends RouterService {
           }`,
           {
             methodName: `${this.checkUserAndRedirect.name}`,
-          }
+          },
         )
         if (is2faRequired && !is2faVerified) {
           return this.redirectToLoginPage(`/login/auth/sms?eoa=${eoa}`, sub)
@@ -169,7 +169,7 @@ export default class LoginRouterService extends RouterService {
             // we only support idp:google for now
             return this.redirectToLoginPage(
               `/login/social?hint=social&target=google`,
-              sub
+              sub,
             )
           }
 
@@ -202,7 +202,7 @@ export default class LoginRouterService extends RouterService {
         }
         const signedToken = await njose.JWS.createSign(
           { format: 'compact' },
-          keystore.all()
+          keystore.all(),
         )
           .update(JSON.stringify(payload), 'utf8')
           .final()
@@ -227,7 +227,7 @@ export default class LoginRouterService extends RouterService {
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
-        keystore.all()
+        keystore.all(),
       )
         .update(JSON.stringify(payload), 'utf8')
         .final()
@@ -250,7 +250,7 @@ export default class LoginRouterService extends RouterService {
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
-        keystore.all()
+        keystore.all(),
       )
         .update(JSON.stringify(payload), 'utf8')
         .final()
@@ -280,7 +280,7 @@ export default class LoginRouterService extends RouterService {
 
     const signedToken = await njose.JWS.createSign(
       { format: 'compact' },
-      keystore.all()
+      keystore.all(),
     )
       .update(JSON.stringify(payload), 'utf8')
       .final()
@@ -301,15 +301,15 @@ export default class LoginRouterService extends RouterService {
 
     // check if balanc is 0
     const provider = new ethers.providers.JsonRpcProvider(
-      `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`
+      `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`,
     )
     const balance = await provider.getBalance(eoa)
 
     identityProviderBackendLogger.debug(
       `isTwoFactorAuthRequired eoa=${eoa.toLowerCase()}; ethBalance=${ethers.utils.formatEther(
-        balance
+        balance,
       )}`,
-      { methodName: `${this.isTwoFactorAuthRequired.name}` }
+      { methodName: `${this.isTwoFactorAuthRequired.name}` },
     )
     return balance.eq(0)
   }

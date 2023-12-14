@@ -21,7 +21,7 @@ export class PartyBearSwapQuest extends AssetRegistryChallenge {
     return await this.checkChallengeCompletionOnAssetRegistry(
       this.pbSwapQuestId,
       this.questStartTimeMS,
-      this.questEndTimeMS
+      this.questEndTimeMS,
     )
   }
 
@@ -40,7 +40,7 @@ export class PartyBearSwapQuest extends AssetRegistryChallenge {
         amount: await this.checkChallengeCompletionOnAssetRegistry(
           this.pbSwapQuestId,
           this.questStartTimeMS,
-          this.questEndTimeMS
+          this.questEndTimeMS,
         ),
         futurepass: this._futurepass,
         walletAddress: this._eoa,

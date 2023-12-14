@@ -85,7 +85,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
   React.useEffect(() => {
     const userStateChange = (
       userState: UserState,
-      userSession: UserSession | null
+      userSession: UserSession | null,
     ) => {
       setUserSession(userSession)
     }
@@ -99,7 +99,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
       await authClient.logout(opts)
     },
-    [authClient]
+    [authClient],
   )
 
   const loginImpl = React.useCallback(
@@ -120,7 +120,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
         const signature = await adapter.signMessage(
           method.connector,
-          msg.toMessage()
+          msg.toMessage(),
         )
 
         // capture all params the server needs to reconstruct this SIWE message.
@@ -148,15 +148,15 @@ export const FutureverseProvider = (props: ProviderProps) => {
           method.type === 'silent'
             ? 'none'
             : method.type === 'eoa'
-            ? 'login' // REQUIRED for login_hint to work
-            : '',
+              ? 'login' // REQUIRED for login_hint to work
+              : '',
         nonce,
         login_hint:
           method.type === 'silent' ? method.targetEOA ?? '' : login_hint ?? '',
         scope: 'openid',
       })
     },
-    [environment.chain.id, environment.idpURL, authClient]
+    [environment.chain.id, environment.idpURL, authClient],
   )
 
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
@@ -203,7 +203,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         },
       })
     },
-    [loginImpl]
+    [loginImpl],
   )
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
