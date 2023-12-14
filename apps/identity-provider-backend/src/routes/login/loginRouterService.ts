@@ -212,7 +212,7 @@ export default class LoginRouterService extends RouterService {
         // TODO: nonce is valid in 15 mins ?
         await this.config.redis?.expire(nonce, 1000 * 60 * 15)
 
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here since we know signed token can be converted to string
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here because we use JSON.stringify(payload) to ensure the token is converted to string
         const tokenQuery = `token=${signedToken}`
         return redirectUri.includes('?')
           ? redirectUri.concat(`&${tokenQuery}`)
@@ -236,7 +236,7 @@ export default class LoginRouterService extends RouterService {
       // TODO: nonce is valid in 15 mins ?
       await this.config.redis?.expire(nonce, 1000 * 60 * 15)
 
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here since we know signed token can be converted to string
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here because we use JSON.stringify(payload) to ensure the token is converted to string
       const tokenQuery = `token=${signedToken}`
       return redirectUri.includes('?')
         ? redirectUri.concat(`&${tokenQuery}`)
@@ -259,7 +259,7 @@ export default class LoginRouterService extends RouterService {
       // TODO: nonce is valid in 15 mins ?
       await this.config.redis?.expire(nonce, 1000 * 60 * 15)
 
-      // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here since we know signed token can be converted to string
+      // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here because we use JSON.stringify(payload) to ensure the token is converted to string
       const tokenQuery = `token=${signedToken}`
       return redirectUri.includes('?')
         ? redirectUri.concat(`&${tokenQuery}`)
@@ -290,7 +290,7 @@ export default class LoginRouterService extends RouterService {
     // TODO: nonce is valid in 15 mins ?
     await this.config.redis?.expire(nonce, 1000 * 60 * 15)
 
-    // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here since we know signed token can be converted to string
+    // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here because we use JSON.stringify(payload) to ensure the token is converted to string
     return `/fvlogin?token=${signedToken}`
   }
 
