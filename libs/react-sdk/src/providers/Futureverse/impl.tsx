@@ -127,7 +127,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         const params = new URLSearchParams({
           nonce: msg.nonce,
           address: msg.address,
-          issuedAt: msg.issuedAt ?? new Date().toISOString(),
+          issuedAt: msg.issuedAt,
           domain: msg.domain, // TODO this should be inferred by client id instead (shortcut!)
           signature,
         })
