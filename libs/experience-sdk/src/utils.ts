@@ -8,25 +8,31 @@ export function renderCryptoAmount(
   config?: {
     withSymbol?: boolean
     hideDecimals?: boolean
-  },
+    decimalPlaces?: number
+    showFullAmount?: boolean
+  }
 ): string {
   const amountToShow = ethersUtils.formatUnits(amount.value, amount.decimals)
 
   const amountParts = amountToShow.split('.')
 
-  const decimals =
-    amountParts[1] != null
-      ? amountParts[1]?.length > 5
-        ? amountParts[1]?.slice(0, 5)
-        : amountParts[1]
-      : '0'
-  const ints =
-    amountParts[0] != null
-      ? amountParts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-      : '0'
+  const decimalPlaces = config?.decimalPlaces ?? 6
+
+  const decimals = amountParts[1]
+    ? amountParts[1]?.length > decimalPlaces
+      ? amountParts[1]?.slice(0, decimalPlaces)
+      : amountParts[1]
+    : '0'
+  const ints = amountParts[0]
+    ? amountParts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+    : '0'
 
   if (config?.hideDecimals) {
     return `${ints}${config.withSymbol ? ` ${amount.symbol}` : ''}`
+  }
+
+  if (config?.showFullAmount) {
+    return `${amountToShow}${config.withSymbol ? ` ${amount.symbol}` : ''}`
   }
 
   return `${ints}.${decimals}${config?.withSymbol ? ` ${amount.symbol}` : ''}`
@@ -51,7 +57,7 @@ export function chainIdToName(chainId: number) {
 
 // TODO: we should remove this func and use the codec instead
 export function isEthereumAddress(
-  rawAddress: string,
+  rawAddress: string
 ): rawAddress is Wagmi.Address {
   return ethersUtils.isAddress(rawAddress)
 }
@@ -59,14 +65,14 @@ export function isEthereumAddress(
 // TODO: Should be Address
 export function addressEquals(
   firstAddress: string,
-  secondAddress: string,
+  secondAddress: string
 ): boolean {
   return firstAddress.toLowerCase() === secondAddress.toLowerCase()
 }
 
 export function assetIdEquals(
   firstAssetId: string,
-  secondAssetId: string,
+  secondAssetId: string
 ): boolean {
   return firstAssetId.toLowerCase() === secondAssetId.toLowerCase()
 }
