@@ -51,7 +51,9 @@ export class TnlBoxerCutAndStyleQuest implements IChallenge {
           TableName: this._questCompletionTableName,
           Key: {
             questId: this._questId,
-            futurepass: this._futurepass?.toLowerCase(),
+            futurepass: `${
+              C.ETH_CHAIN_ID
+            }:root:${this._futurepass?.toLowerCase()}`,
           },
         })
         .promise()
@@ -99,7 +101,7 @@ export class TnlBoxerCutAndStyleQuest implements IChallenge {
           'Content-Type': 'application/json',
           api_key: `${C.ASSET_REGISTRY_QUEST_EVENT_APIKEY}`,
         },
-      },
+      }
     )
 
     if (response.status !== 200) {
@@ -107,7 +109,7 @@ export class TnlBoxerCutAndStyleQuest implements IChallenge {
     }
 
     const assetRegistryQueestEventResponse = hush(
-      AssetRegistryQueestEventResponse.decode(await response.json()),
+      AssetRegistryQueestEventResponse.decode(await response.json())
     )
 
     if (assetRegistryQueestEventResponse == null) {
