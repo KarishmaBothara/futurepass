@@ -33,6 +33,18 @@ pnpm install
 
 The applications within the project rely on the functionalities and resources provided by the libraries section.
 
+## Publishing
+
+`lerna publish` will update all the libraries at once, keeping the versioning consistent.
+
+**NOTE:** We're not using the above until the repo is stable. For now, follow the below steps for each of the libraries:
+
+- Run `build:affected` to see all the affected libs
+- Manually update the version number in `package.json` files for all the affected libs
+- run `build:all` to build all the libs
+- Go to lib built folder (under `/dist`), check if the version number is updated
+- Under each lib folder (e.g `/dist/react-sdk`), run `npm publish`
+
 ## Contact and Maintainer
 
 - Chris Czurylo [chris.czurylo@futureverse.com](mailto:chris.czurylo@futureverse.com)
