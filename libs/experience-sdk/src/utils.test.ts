@@ -96,7 +96,7 @@ describe('Sdk utils unit tests', () => {
     describe('chainIdToName', () => {
       it('Returns correct name for Ethereum chains', () => {
         expect(chainIdToName(1)).toEqual('Ethereum')
-        expect(chainIdToName(5)).toEqual('Ethereum')
+        expect(chainIdToName(11_155_111)).toEqual('Ethereum')
       })
       it('Returns correct name for Root chains', () => {
         expect(chainIdToName(7668)).toEqual('Root')

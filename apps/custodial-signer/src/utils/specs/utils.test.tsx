@@ -1,5 +1,5 @@
-import React from 'react'
 import * as utils from '..'
+
 const testAddress = '0xa4593663bD1c96dc04799b4f21f2F8ef6834f874'
 
 describe('Utils', () => {
@@ -9,8 +9,8 @@ describe('Utils', () => {
       chainType: 'evm',
       chainAddress: testAddress,
     })
-    expect(utils.toChainLocation(5, testAddress)).toEqual({
-      chainId: '5',
+    expect(utils.toChainLocation(11_155_111, testAddress)).toEqual({
+      chainId: '11155111',
       chainType: 'evm',
       chainAddress: testAddress,
     })

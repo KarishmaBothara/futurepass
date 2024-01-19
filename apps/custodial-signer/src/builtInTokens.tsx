@@ -1,17 +1,17 @@
+import { IconFactory } from '@futureverse/component-library'
 import {
+  EthereumNetworkNames,
+  RootNetworkNames,
   Token,
   TransactionNetwork,
-  RootNetworkNames,
-  EthereumNetworkNames,
 } from './interfaces/interfaces'
 import { isRootNetwork } from './utils'
-import { IconFactory } from '@futureverse/component-library'
 
 const ETH_ADDRESS = '0x0000000000000000000000000000000000000000'
 const XRP_ADDRESS = '2'
 const ROOT_ADDRESS = '1'
 
-export const BuilInMainnetEthereumTokens = {
+const BuiltInMainnetEthereumTokens = {
   eth: {
     id: ETH_ADDRESS,
     symbol: 'ETH',
@@ -21,7 +21,7 @@ export const BuilInMainnetEthereumTokens = {
   },
 } as const
 
-export const BuilInGoerliEthereumTokens = {
+const BuiltInGoerliEthereumTokens = {
   eth: {
     id: ETH_ADDRESS,
     symbol: 'ETH',
@@ -31,7 +31,17 @@ export const BuilInGoerliEthereumTokens = {
   },
 } as const
 
-export const BuiltInMainnetRootTokens = {
+const BuiltInSepoliaEthereumTokens = {
+  eth: {
+    id: ETH_ADDRESS,
+    symbol: 'SEP',
+    chainId: 11_155_111,
+    chainType: 'evm',
+    decimals: 18,
+  },
+} as const
+
+const BuiltInMainnetRootTokens = {
   xrp: {
     id: XRP_ADDRESS,
     symbol: 'XRP',
@@ -48,7 +58,7 @@ export const BuiltInMainnetRootTokens = {
   },
 } as const
 
-export const BuiltInPorciniRootTokens = {
+const BuiltInPorciniRootTokens = {
   xrp: {
     id: XRP_ADDRESS,
     symbol: 'XRP',
@@ -67,15 +77,16 @@ export const BuiltInPorciniRootTokens = {
 
 const NetworkTokens: Record<EthereumNetworkNames | RootNetworkNames, Token[]> =
   {
-    eth_mainnet: Object.values(BuilInMainnetEthereumTokens),
-    eth_goerli: Object.values(BuilInGoerliEthereumTokens),
+    eth_mainnet: Object.values(BuiltInMainnetEthereumTokens),
+    eth_goerli: Object.values(BuiltInGoerliEthereumTokens),
+    eth_sepolia: Object.values(BuiltInSepoliaEthereumTokens),
     root_mainnet: Object.values(BuiltInMainnetRootTokens),
     root_porcini: Object.values(BuiltInPorciniRootTokens),
   }
 
 export function findToken(
   contract: string,
-  network: TransactionNetwork,
+  network: TransactionNetwork
 ): Token | null {
   const tokenIdToFind = contract.toLowerCase()
 
@@ -83,7 +94,7 @@ export function findToken(
 
   return (
     tokensToSearch.find(
-      (builtInToken) => builtInToken.id.toLowerCase() === tokenIdToFind,
+      (builtInToken) => builtInToken.id.toLowerCase() === tokenIdToFind
     ) ?? null
   )
 }
@@ -96,12 +107,12 @@ export function getDefaultNetworkAsset(network: TransactionNetwork): Token {
   }
 
   return network.chainId === 1
-    ? BuilInMainnetEthereumTokens.eth
-    : BuilInGoerliEthereumTokens.eth
+    ? BuiltInMainnetEthereumTokens.eth
+    : BuiltInSepoliaEthereumTokens.eth
 }
 
 export function getDefaultNetworkAssetAddress(
-  network: TransactionNetwork,
+  network: TransactionNetwork
 ): string {
   if (isRootNetwork(network)) {
     return XRP_ADDRESS

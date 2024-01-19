@@ -9,8 +9,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import {
   configureChains,
   createClient,
-  goerli,
   mainnet,
+  sepolia,
   WagmiConfig,
 } from 'wagmi'
 
@@ -37,7 +37,7 @@ const enableCustodialSupport = environment.NX_PUBLIC_ENABLE_CUSTODIAL_SUPPORT
 
 // TODO: is this still used? Do we need to refine the chains here? If so how?
 const { chains, provider, webSocketProvider } = configureChains(
-  [sdk.CHAINS.TRN.PORCINI, sdk.CHAINS.TRN.MAINNET, goerli, mainnet],
+  [sdk.CHAINS.TRN.PORCINI, sdk.CHAINS.TRN.MAINNET, sepolia, mainnet],
   [
     jsonRpcProvider({
       rpc: (chain) => {
@@ -45,7 +45,7 @@ const { chains, provider, webSocketProvider } = configureChains(
         return { http }
       },
     }),
-  ],
+  ]
 )
 
 const client = createClient({

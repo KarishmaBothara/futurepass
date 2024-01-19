@@ -64,7 +64,7 @@ interface XrplChain {
 export const CHAINS: {
   ETHEREUM: {
     HOMESTEAD: Chain
-    GOERLI: Chain
+    SEPOLIA: Chain
   }
   TRN: {
     PORCINI: Chain
@@ -117,44 +117,45 @@ export const CHAINS: {
         },
       },
     },
-    GOERLI: {
-      id: 5,
-      network: 'goerli',
-      name: 'Goerli test network',
-      nativeCurrency: { name: 'Goerli Ether', symbol: 'ETH', decimals: 18 },
+    SEPOLIA: {
+      id: 11_155_111,
+      network: 'sepolia',
+      name: 'Sepolia test network',
+      nativeCurrency: { name: 'Sepolia Ether', symbol: 'SEP', decimals: 18 },
       rpcUrls: {
         alchemy: {
-          http: ['https://eth-goerli.g.alchemy.com/v2'],
-          webSocket: ['wss://eth-goerli.g.alchemy.com/v2'],
+          http: ['https://eth-sepolia.g.alchemy.com/v2/demo'],
         },
         infura: {
-          http: ['https://goerli.infura.io/v3'],
-          webSocket: ['wss://goerli.infura.io/ws/v3'],
+          http: ['https://sepolia.infura.io/v3'],
+          webSocket: ['wss://sepolia.infura.io/ws/v3'],
         },
         default: {
-          http: [resolveSupportedChainRpcHttpUrl(5)],
+          http: [resolveSupportedChainRpcHttpUrl(11_155_111)],
         },
         public: {
-          http: [resolveSupportedChainRpcHttpUrl(5)],
+          http: [resolveSupportedChainRpcHttpUrl(11_155_111)],
         },
       },
       blockExplorers: {
         etherscan: {
           name: 'Etherscan',
-          url: 'https://goerli.etherscan.io',
+          url: 'https://sepolia.etherscan.io',
         },
         default: {
           name: 'Etherscan',
-          url: 'https://goerli.etherscan.io',
+          url: 'https://sepolia.etherscan.io',
         },
       },
       contracts: {
-        ensRegistry: {
-          address: '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e',
-        },
         multicall3: {
           address: '0xca11bde05977b3631167028862be2a173976ca11',
-          blockCreated: 6507670,
+          blockCreated: 751_532,
+        },
+        ensRegistry: { address: '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e' },
+        ensUniversalResolver: {
+          address: '0xBaBC7678D7A63104f1658c11D6AE9A21cdA09725',
+          blockCreated: 5_043_334,
         },
       },
       testnet: true,
@@ -243,8 +244,8 @@ export const CHAINS: {
 export function resolveSupportedChainRpcHttpUrl(chainId: number): string {
   if (chainId === 1) {
     return 'https://cloudflare-eth.com'
-  } else if (chainId === 5) {
-    return 'https://rpc.ankr.com/eth_goerli'
+  } else if (chainId === 11_155_111) {
+    return 'https://rpc.sepolia.org'
   } else if (chainId === 7668) {
     return 'https://root.rootnet.live/'
   } else if (chainId === 7672) {
@@ -332,187 +333,190 @@ const TOKEN_IDENTIFIERS = deepFreeze({
   ETHEREUM: {
     HOMESTEAD: {
       ASTO: decodedOrThrow(
-        Address.decode('0x823556202e86763853b40e9cDE725f412e294689'),
+        Address.decode('0x823556202e86763853b40e9cDE725f412e294689')
       ),
       ROOT: decodedOrThrow(
-        Address.decode('0xa3d4BEe77B05d4a0C943877558Ce21A763C4fa29'),
+        Address.decode('0xa3d4BEe77B05d4a0C943877558Ce21A763C4fa29')
       ),
       USDC: decodedOrThrow(
-        Address.decode('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48'),
+        Address.decode('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
       ),
       USDT: decodedOrThrow(
-        Address.decode('0xdAC17F958D2ee523a2206206994597C13D831ec7'),
+        Address.decode('0xdAC17F958D2ee523a2206206994597C13D831ec7')
       ),
       IMX: decodedOrThrow(
-        Address.decode('0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF'),
+        Address.decode('0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF')
       ),
       WBTC: decodedOrThrow(
-        Address.decode('0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599'),
+        Address.decode('0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599')
       ),
       DAI: decodedOrThrow(
-        Address.decode('0x6B175474E89094C44Da98b954EedeAC495271d0F'),
+        Address.decode('0x6B175474E89094C44Da98b954EedeAC495271d0F')
       ),
       PRIME: decodedOrThrow(
-        Address.decode('0xb23d80f5FefcDDaa212212F028021B41DEd428CF'),
+        Address.decode('0xb23d80f5FefcDDaa212212F028021B41DEd428CF')
       ),
       PEPE: decodedOrThrow(
-        Address.decode('0x6982508145454Ce325dDbE47a25d4ec3d2311933'),
+        Address.decode('0x6982508145454Ce325dDbE47a25d4ec3d2311933')
       ),
       WSTETH: decodedOrThrow(
-        Address.decode('0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0'),
+        Address.decode('0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0')
       ),
       DYTX: decodedOrThrow(
-        Address.decode('0x92D6C1e31e14520e676a687F0a93788B716BEff5'),
+        Address.decode('0x92D6C1e31e14520e676a687F0a93788B716BEff5')
       ),
       LINK: decodedOrThrow(
-        Address.decode('0x514910771AF9Ca656af840dff83E8264EcF986CA'),
+        Address.decode('0x514910771AF9Ca656af840dff83E8264EcF986CA')
       ),
       HEX: decodedOrThrow(
-        Address.decode('0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'),
+        Address.decode('0x2b591e99afe9f32eaa6214f7b7629768c40eeb39')
       ),
       LDO: decodedOrThrow(
-        Address.decode('0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32'),
+        Address.decode('0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32')
       ),
       BLUR: decodedOrThrow(
-        Address.decode('0x5283D291DBCF85356A21bA090E6db59121208b44'),
+        Address.decode('0x5283D291DBCF85356A21bA090E6db59121208b44')
       ),
       CBETH: decodedOrThrow(
-        Address.decode('0xBe9895146f7AF43049ca1c1AE358B0541Ea49704'),
+        Address.decode('0xBe9895146f7AF43049ca1c1AE358B0541Ea49704')
       ),
       UNI: decodedOrThrow(
-        Address.decode('0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984'),
+        Address.decode('0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984')
       ),
       FRAX: decodedOrThrow(
-        Address.decode('0x853d955aCEf822Db058eb8505911ED77F175b99e'),
+        Address.decode('0x853d955aCEf822Db058eb8505911ED77F175b99e')
       ),
       MATIC: decodedOrThrow(
-        Address.decode('0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0'),
+        Address.decode('0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0')
       ),
       RLB: decodedOrThrow(
-        Address.decode('0x046eee2cc3188071c02bfc1745a6b17c656e3f3d'),
+        Address.decode('0x046eee2cc3188071c02bfc1745a6b17c656e3f3d')
       ),
       PNDC: decodedOrThrow(
-        Address.decode('0x423f4e6138E475D85CF7Ea071AC92097Ed631eea'),
+        Address.decode('0x423f4e6138E475D85CF7Ea071AC92097Ed631eea')
       ),
       FET: decodedOrThrow(
-        Address.decode('0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85'),
+        Address.decode('0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85')
       ),
       LUSD: decodedOrThrow(
-        Address.decode('0x5f98805A4E8be255a32880FDeC7F6728C6568bA0'),
+        Address.decode('0x5f98805A4E8be255a32880FDeC7F6728C6568bA0')
       ),
       BITCOIN: decodedOrThrow(
-        Address.decode('0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9'),
+        Address.decode('0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9')
       ),
       RETH: decodedOrThrow(
-        Address.decode('0xae78736Cd615f374D3085123A210448E74Fc6393'),
+        Address.decode('0xae78736Cd615f374D3085123A210448E74Fc6393')
       ),
       AGEUR: decodedOrThrow(
-        Address.decode('0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8'),
+        Address.decode('0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8')
       ),
       RPL: decodedOrThrow(
-        Address.decode('0xD33526068D116cE69F19A9ee46F0bd304F21A51f'),
+        Address.decode('0xD33526068D116cE69F19A9ee46F0bd304F21A51f')
       ),
       SHIB: decodedOrThrow(
-        Address.decode('0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE'),
+        Address.decode('0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE')
       ),
       BONE: decodedOrThrow(
-        Address.decode('0x9813037ee2218799597d83D4a5B6F3b6778218d9'),
+        Address.decode('0x9813037ee2218799597d83D4a5B6F3b6778218d9')
       ),
       FUN: decodedOrThrow(
-        Address.decode('0x419D0d8BdD9aF5e606Ae2232ed285Aff190E711b'),
+        Address.decode('0x419D0d8BdD9aF5e606Ae2232ed285Aff190E711b')
       ),
     },
-    GOERLI: {
-      ASTO: decodedOrThrow(
-        Address.decode('0xBdc58b286D0e7d433bBcC84a2b7c35f43212EC6C'),
-      ),
+    SEPOLIA: {
       ROOT: decodedOrThrow(
-        Address.decode('0x0Bf14298882cCE87a774DB1d0cD1D0B6db2d02b8'),
+        Address.decode('0x2E3B1351F37C8E5a97706297302E287A93ff4986')
       ),
-      // TODO: Remove or update these contract addresses. They are mainnet addresses.
+
+      // TODO:
+      // TODO:
+      // TODO: THESE ARE ALL MAINNET ADDRESSES BECAUSE WE DONT HAVE THE SEPOLIA ONES
+      ASTO: decodedOrThrow(
+        Address.decode('0x823556202e86763853b40e9cDE725f412e294689')
+      ),
       USDC: decodedOrThrow(
-        Address.decode('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48'),
+        Address.decode('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
       ),
       USDT: decodedOrThrow(
-        Address.decode('0xdAC17F958D2ee523a2206206994597C13D831ec7'),
+        Address.decode('0xdAC17F958D2ee523a2206206994597C13D831ec7')
       ),
       IMX: decodedOrThrow(
-        Address.decode('0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF'),
+        Address.decode('0xF57e7e7C23978C3cAEC3C3548E3D615c346e79fF')
       ),
       WBTC: decodedOrThrow(
-        Address.decode('0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599'),
+        Address.decode('0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599')
       ),
       DAI: decodedOrThrow(
-        Address.decode('0x6B175474E89094C44Da98b954EedeAC495271d0F'),
+        Address.decode('0x6B175474E89094C44Da98b954EedeAC495271d0F')
       ),
       PRIME: decodedOrThrow(
-        Address.decode('0xb23d80f5FefcDDaa212212F028021B41DEd428CF'),
+        Address.decode('0xb23d80f5FefcDDaa212212F028021B41DEd428CF')
       ),
       PEPE: decodedOrThrow(
-        Address.decode('0x6982508145454Ce325dDbE47a25d4ec3d2311933'),
+        Address.decode('0x6982508145454Ce325dDbE47a25d4ec3d2311933')
       ),
       WSTETH: decodedOrThrow(
-        Address.decode('0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0'),
+        Address.decode('0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0')
       ),
       DYTX: decodedOrThrow(
-        Address.decode('0x92D6C1e31e14520e676a687F0a93788B716BEff5'),
+        Address.decode('0x92D6C1e31e14520e676a687F0a93788B716BEff5')
       ),
       LINK: decodedOrThrow(
-        Address.decode('0x514910771AF9Ca656af840dff83E8264EcF986CA'),
+        Address.decode('0x514910771AF9Ca656af840dff83E8264EcF986CA')
       ),
       HEX: decodedOrThrow(
-        Address.decode('0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'),
+        Address.decode('0x2b591e99afe9f32eaa6214f7b7629768c40eeb39')
       ),
       LDO: decodedOrThrow(
-        Address.decode('0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32'),
+        Address.decode('0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32')
       ),
       BLUR: decodedOrThrow(
-        Address.decode('0x5283D291DBCF85356A21bA090E6db59121208b44'),
+        Address.decode('0x5283D291DBCF85356A21bA090E6db59121208b44')
       ),
       CBETH: decodedOrThrow(
-        Address.decode('0xBe9895146f7AF43049ca1c1AE358B0541Ea49704'),
+        Address.decode('0xBe9895146f7AF43049ca1c1AE358B0541Ea49704')
       ),
       UNI: decodedOrThrow(
-        Address.decode('0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984'),
+        Address.decode('0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984')
       ),
       FRAX: decodedOrThrow(
-        Address.decode('0x853d955aCEf822Db058eb8505911ED77F175b99e'),
+        Address.decode('0x853d955aCEf822Db058eb8505911ED77F175b99e')
       ),
       MATIC: decodedOrThrow(
-        Address.decode('0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0'),
+        Address.decode('0x7D1AfA7B718fb893dB30A3aBc0Cfc608AaCfeBB0')
       ),
       RLB: decodedOrThrow(
-        Address.decode('0x046eee2cc3188071c02bfc1745a6b17c656e3f3d'),
+        Address.decode('0x046eee2cc3188071c02bfc1745a6b17c656e3f3d')
       ),
       PNDC: decodedOrThrow(
-        Address.decode('0x423f4e6138E475D85CF7Ea071AC92097Ed631eea'),
+        Address.decode('0x423f4e6138E475D85CF7Ea071AC92097Ed631eea')
       ),
       FET: decodedOrThrow(
-        Address.decode('0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85'),
+        Address.decode('0xaea46A60368A7bD060eec7DF8CBa43b7EF41Ad85')
       ),
       LUSD: decodedOrThrow(
-        Address.decode('0x5f98805A4E8be255a32880FDeC7F6728C6568bA0'),
+        Address.decode('0x5f98805A4E8be255a32880FDeC7F6728C6568bA0')
       ),
       BITCOIN: decodedOrThrow(
-        Address.decode('0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9'),
+        Address.decode('0x72e4f9F808C49A2a61dE9C5896298920Dc4EEEa9')
       ),
       RETH: decodedOrThrow(
-        Address.decode('0xae78736Cd615f374D3085123A210448E74Fc6393'),
+        Address.decode('0xae78736Cd615f374D3085123A210448E74Fc6393')
       ),
       AGEUR: decodedOrThrow(
-        Address.decode('0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8'),
+        Address.decode('0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8')
       ),
       RPL: decodedOrThrow(
-        Address.decode('0xD33526068D116cE69F19A9ee46F0bd304F21A51f'),
+        Address.decode('0xD33526068D116cE69F19A9ee46F0bd304F21A51f')
       ),
       SHIB: decodedOrThrow(
-        Address.decode('0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE'),
+        Address.decode('0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE')
       ),
       BONE: decodedOrThrow(
-        Address.decode('0x9813037ee2218799597d83D4a5B6F3b6778218d9'),
+        Address.decode('0x9813037ee2218799597d83D4a5B6F3b6778218d9')
       ),
       FUN: decodedOrThrow(
-        Address.decode('0x419D0d8BdD9aF5e606Ae2232ed285Aff190E711b'),
+        Address.decode('0x419D0d8BdD9aF5e606Ae2232ed285Aff190E711b')
       ),
     },
   },
@@ -599,12 +603,11 @@ const CONTRACTS = deepFreeze({
       ERC721_PEG: '0xc90Eda4C3aF49717dfCeb4CB237A05ee4DfE3C4d',
       ROOT_PEG: '0x7556085E8e6A1Dabbc528fbcA2C7699fA5Ee6e11',
     },
-
-    GOERLI: {
-      BRIDGE: '0xc48cc24cd6A119bDF677876e06D2E3a1946FEB1d',
-      ERC20_PEG: '0xB40Cf258CAd4c337dB4e52b57eDc333c3E2720A3',
-      ERC721_PEG: '0xBcA77De20128DCb54560F4607d799d1FD4968d61',
-      ROOT_PEG: '0xc863d1F57e601F23836148022fc6bA21644C7c32',
+    SEPOLIA: {
+      BRIDGE: '0x3F27C938507874829B33Db354D40d32DB8756b01',
+      ERC20_PEG: '0x881339EeFd1DC8D60CEFBfE93294D0eeC24Fb8Cc',
+      ERC721_PEG: '0x476ECf2ffDDad5F9beb2Ae44C8D420a90AAefAF8',
+      ROOT_PEG: '0x5C752e9D3ECC8DB4B4B5A84052399f3618C332BF',
     },
   },
 
@@ -667,27 +670,27 @@ const MISC = deepFreeze({
 } as const)
 
 export function getConstantsForStage(
-  stage: 'development' | 'production',
+  stage: 'development' | 'production'
 ): Constants {
   switch (stage) {
     case 'development': {
       return deepFreeze({
         // TODO: Uncomment and use once the testnet assets are present
         // ASSETS: {
-        //   ETHEREUM: ASSETS.ETHEREUM.GOERLI,
+        //   ETHEREUM: ASSETS.ETHEREUM.SEPOLIA,
         //   TRN: ASSETS.TRN.PORCINI,
         // },
         CHAINS: {
-          ETHEREUM: CHAINS.ETHEREUM.GOERLI,
+          ETHEREUM: CHAINS.ETHEREUM.SEPOLIA,
           TRN: CHAINS.TRN.PORCINI,
           XRPL: CHAINS.XRPL.TESTNET,
         },
         TOKEN_IDENTIFIERS: {
-          ETHEREUM: TOKEN_IDENTIFIERS.ETHEREUM.GOERLI,
+          ETHEREUM: TOKEN_IDENTIFIERS.ETHEREUM.SEPOLIA,
           TRN: TOKEN_IDENTIFIERS.TRN.PORCINI,
         },
         CONTRACTS: {
-          ETHEREUM: CONTRACTS.ETHEREUM.GOERLI,
+          ETHEREUM: CONTRACTS.ETHEREUM.SEPOLIA,
           TRN: CONTRACTS.TRN.PORCINI,
         },
         ENDPOINTS: ENDPOINTS.DEVELOPMENT,
@@ -821,7 +824,7 @@ export function getConstantsForStage(
 //         LOCATION: '0x1afef6b252cc35ec061efe6a9676c90915a73f18',
 //       }),
 //     }),
-//     GOERLI: Object.freeze({
+//     SEPOLIA: Object.freeze({
 //       ASM_GEN_II_BRAINS: Object.freeze({
 //         NAME: 'ASM Gen II Brains',
 //         LOCATION: '0xAB742b8e60BFb10C5ce7d580eA9128Ec754B2E75',

@@ -16,7 +16,7 @@
     "@therootnetwork/api": "^1.0.5",
     "@therootnetwork/api-types": "^1.0.0",
     "@futureverse/component-library": "~0.1.0",
-    "@futureverse/experience-sdk": "~0.9.0",
+    "@futureverse/experience-sdk": "0.9.19",
     "@futureverse/identity-contract-bindings": "~0.1.0",
     "@futureverse/rpc-kit": "~0.1.0"
   },

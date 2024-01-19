@@ -15,8 +15,8 @@ import {
   LoginAdapter,
   LoginFn,
   LogoutFn,
-  useFutureverse,
   Web3ProviderProps,
+  useFutureverse,
 } from './context'
 
 export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
@@ -27,7 +27,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
   const wagmiClient = useMemo(() => {
     const wagmiConfig = Wagmi.configureChains(
       [
-        sdk.CHAINS.ETHEREUM.GOERLI,
+        sdk.CHAINS.ETHEREUM.SEPOLIA,
         sdk.CHAINS.ETHEREUM.HOMESTEAD,
         sdk.CHAINS.TRN.PORCINI,
         sdk.CHAINS.TRN.MAINNET,
@@ -51,7 +51,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
         //   apiKey: '',
         //   priority: 2,
         // }),
-      ],
+      ]
     )
 
     // WalletConnectV2 implements session restrictions based on chain requirements so we have a separate config for it.
@@ -70,7 +70,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
           }),
           priority: 0,
         }),
-      ],
+      ]
     )
     return Wagmi.createClient({
       autoConnect: true,
@@ -124,12 +124,12 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
                               if (chain.id === chainId) return chain
                             }
                             throw new Error(
-                              'Chain not supported; id=' + config.chainId,
+                              'Chain not supported; id=' + config.chainId
                             )
                           })()
                     return new JsonRpcProvider(
                       sdk.resolveSupportedChainRpcHttpUrl(chain.id) ??
-                        chain.rpcUrls.default.http[0],
+                        chain.rpcUrls.default.http[0]
                     )
                   },
                 },
@@ -178,7 +178,7 @@ const connectorLookup: Record<
 
 function findConnector(
   client: Wagmi.Client,
-  connectorId: ConnectorId,
+  connectorId: ConnectorId
 ): InternalWagmiConnector | null {
   for (const c of client.connectors ?? []) {
     if (connectorLookup[connectorId](c)) return c
@@ -200,7 +200,7 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
           throw new Error(
             `Connector not found; selectedConnectorId=${selectedConnectorId}; have=${client.connectors
               .map((x) => x.id)
-              .join(',')}`,
+              .join(',')}`
           )
         }
         try {
@@ -253,7 +253,7 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
           throw new Error(
             `Connector not found; selectedConnectorId=${selectedConnectorId}; have=${client.connectors
               .map((x) => x.id)
-              .join(',')}`,
+              .join(',')}`
           )
         }
         const signer = await connector.getSigner()
@@ -282,7 +282,7 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
     (opts) => {
       parentLoginFn({ ...opts, adapter: loginAdapter })
     },
-    [parentLoginFn, loginAdapter],
+    [parentLoginFn, loginAdapter]
   )
 
   return (

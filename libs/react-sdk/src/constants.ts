@@ -1,6 +1,7 @@
 import { ethers } from 'ethers'
 
 export const tokenConfig = {
+  // Ethereum Homestead
   '1:USDT': {
     chainId: 1,
     chainType: 'evm',
@@ -141,18 +142,8 @@ export const tokenConfig = {
     chainType: 'evm',
     location: '0x823556202e86763853b40e9cDE725f412e294689',
   },
-  '5:ASTO': {
-    chainId: 5,
-    chainType: 'evm',
-    location: '0xBdc58b286D0e7d433bBcC84a2b7c35f43212EC6C',
-  },
   '1:ETH': {
     chainId: 1,
-    chainType: 'evm',
-    location: ethers.constants.AddressZero,
-  },
-  '5:ETH': {
-    chainId: 5,
     chainType: 'evm',
     location: ethers.constants.AddressZero,
   },
@@ -166,62 +157,66 @@ export const tokenConfig = {
     chainType: 'evm',
     location: '0xf293d23BF2CDc05411Ca0edDD588eb1977e8dcd4',
   },
-  '5:SYLO': {
-    chainId: 5,
-    chainType: 'evm',
-    // location: '0x522aC784C68eCdEce2a84225488b2438162D2619',
-    location: '0x147dE5ddE61c38A5289a398B7bC096DF88E6251F', // This is the contract the erc20 bridge uses
-  },
   '1:ROOT': {
     chainId: 1,
     chainType: 'evm',
     location: '0xa3d4BEe77B05d4a0C943877558Ce21A763C4fa29',
   },
-  '5:ROOT': {
-    chainId: 5,
+
+  // Ethereum Sepolia
+  '11155111:ETH': {
+    chainId: 11_155_111,
     chainType: 'evm',
-    location: '0x0Bf14298882cCE87a774DB1d0cD1D0B6db2d02b8',
+    location: ethers.constants.AddressZero,
+  },
+  '11155111:ROOT': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x2E3B1351F37C8E5a97706297302E287A93ff4986',
   },
 
-  '7668:ROOT': {
-    chainId: 7668,
-    chainType: 'root',
-    location: '0',
-  },
+  // TRN Porcini
   '7672:ROOT': {
     chainId: 7672,
     chainType: 'root',
     location: '0',
-  },
-  '7668:XRP': {
-    chainId: 7668,
-    chainType: 'root',
-    location: '2',
   },
   '7672:XRP': {
     chainId: 7672,
     chainType: 'root',
     location: '2',
   },
-  '7668:VTX': {
-    chainId: 7668,
-    chainType: 'root',
-    location: '3',
-  },
   '7672:VTX': {
     chainId: 7672,
     chainType: 'root',
     location: '3',
   },
+  '7672:ETH': {
+    chainId: 7672,
+    chainType: 'root',
+    location: '1124',
+  },
+
+  // TRN Mainnet
   '7668:ETH': {
     chainId: 7668,
     chainType: 'root',
     location: '1124',
   },
-  '7672:ETH': {
-    chainId: 7672,
+  '7668:VTX': {
+    chainId: 7668,
     chainType: 'root',
-    location: '1124',
+    location: '3',
+  },
+  '7668:XRP': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '2',
+  },
+  '7668:ROOT': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '0',
   },
   '7668:SYLO': {
     chainId: 7668,
@@ -392,6 +387,7 @@ export const tokenConfig = {
 } as const
 
 export const collectionConfig = {
+  // Ethereum Homestead
   '1:AIFA Allstars': {
     chainId: 1,
     chainType: 'evm',
@@ -562,6 +558,15 @@ export const collectionConfig = {
     chainType: 'evm',
     location: '0x1a92f7381b9f03921564a437210bb9396471050c',
   },
+
+  // Ethereum Sepolia
+  '11155111:Party Bears': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x85225575aAE6e8275e3D2Be9e86268F916F3e2Be',
+  },
+
+  // TRN Mainnet
   '7668:The Next Legends Boxers': {
     chainId: 7668,
     chainType: 'root',

@@ -1,8 +1,7 @@
 import { SignRequest } from '@futureverse/experience-sdk'
-import { BigNumber, Transaction } from 'ethers'
-import { TransactionDescription } from 'ethers/lib/utils'
 import * as t from '@sylo/io-ts'
-import { providers } from 'ethers'
+import { BigNumber, Transaction, providers } from 'ethers'
+import { TransactionDescription } from 'ethers/lib/utils'
 
 export type InteractiveSignRequest = {
   type: 'sign'
@@ -18,11 +17,11 @@ export type AppHost = {
   appImage?: string
 }
 
-export type EthereumNetworkNames = 'eth_mainnet' | 'eth_goerli'
+export type EthereumNetworkNames = 'eth_mainnet' | 'eth_goerli' | 'eth_sepolia'
 
 export type EthereumNetwork = {
   name: EthereumNetworkNames
-  chainId: 1 | 5
+  chainId: 1 | 5 | 11_155_111
 }
 
 export type RootNetworkNames = 'root_mainnet' | 'root_porcini'
@@ -130,7 +129,7 @@ export const EtherscanContractAbiResponse = t.type(
   {
     result: t.string,
   },
-  'EtherscanContractAbiResponse',
+  'EtherscanContractAbiResponse'
 )
 export type EtherscanContractAbiResponse = t.TypeOf<
   typeof EtherscanContractAbiResponse

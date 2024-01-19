@@ -1,5 +1,5 @@
-import { mock, instance, when, anything, verify, spy } from 'ts-mockito'
 import * as ethers from 'ethers'
+import { anything, instance, mock, verify, when } from 'ts-mockito'
 import { TransactionDecoder } from '..'
 
 const mockedTransactionObject: ethers.Transaction = {
@@ -31,7 +31,7 @@ describe('estimateFee', () => {
 
     const result = await decoder.estimateFee(
       instance(mockProvider),
-      mockedTransactionObject,
+      mockedTransactionObject
     )
 
     expect(result).toEqual(ethers.BigNumber.from('0x4170facecf00'))
@@ -49,7 +49,7 @@ describe('estimateFee', () => {
 
     const result = await decoder.estimateFee(
       instance(mockProvider),
-      mockedTransactionObject,
+      mockedTransactionObject
     )
 
     expect(result).toBeNull()

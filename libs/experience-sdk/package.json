@@ -1,6 +1,6 @@
 {
   "name": "@futureverse/experience-sdk",
-  "version": "0.9.18",
+  "version": "0.9.19",
   "license": "MIT",
   "sideEffects": false,
   "type": "module",

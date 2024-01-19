@@ -1,16 +1,17 @@
-import { TransactionDescription, Interface } from 'ethers/lib/utils.js'
-import { isRootNetwork } from '../utils'
-import { EthereumNetwork, TransactionNetwork } from '../interfaces/interfaces'
-import { getDefaultProvider, providers, Transaction } from 'ethers'
 import * as sdk from '@futureverse/experience-sdk'
+import { getDefaultProvider, providers } from 'ethers'
+import { Interface, TransactionDescription } from 'ethers/lib/utils.js'
 import { either as E } from 'fp-ts'
 import { PathReporter } from 'io-ts/lib/PathReporter'
-import {
-  EtherscanContractAbiResponse,
-  EvmProvider,
-} from '../interfaces/interfaces'
 import { config } from '../../config'
 import * as CONSTANTS from '../constants'
+import {
+  EthereumNetwork,
+  EtherscanContractAbiResponse,
+  EvmProvider,
+  TransactionNetwork,
+} from '../interfaces/interfaces'
+import { isRootNetwork } from '../utils'
 
 /**
  * Constants for checking if the transaction method is one we handle with unique UI.
@@ -29,23 +30,23 @@ export const KNOWN_CONTRACT_METHOD_SIGNATURES = {
 
 export function isKnownContractMethod(
   signatureType: keyof typeof KNOWN_CONTRACT_METHOD_SIGNATURES,
-  transactionDescription: TransactionDescription,
+  transactionDescription: TransactionDescription
 ): boolean {
   return (
     KNOWN_CONTRACT_METHOD_SIGNATURES[signatureType].find(
-      (sig) => sig === transactionDescription.signature,
+      (sig) => sig === transactionDescription.signature
     ) != null
   )
 }
 
 export async function getEthereumContractAbi(
   contractAddress: string,
-  network: EthereumNetwork,
+  network: EthereumNetwork
 ): Promise<Interface | null> {
   const apiEndpoint =
     network.chainId === 1
       ? CONSTANTS.ETHERSCAN_MAINNET_URL
-      : CONSTANTS.ETHERSCAN_GOERLI_URL
+      : CONSTANTS.ETHERSCAN_SEPOLIA_URL
 
   const params: { [key: string]: string } = {
     action: 'getabi',
@@ -72,7 +73,7 @@ export async function getEthereumContractAbi(
           const out: E.Either<string, EtherscanContractAbiResponse> = (() => {
             if (E.isLeft(r)) {
               console.warn(
-                'failed to decode etherscan contract abi response; raw=' + raw,
+                'failed to decode etherscan contract abi response; raw=' + raw
               )
               return E.left(PathReporter.report(r).join(', '))
             }
@@ -80,7 +81,7 @@ export async function getEthereumContractAbi(
           })()
           return out
         },
-      },
+      }
     )
 
     if (E.isLeft(dataR)) {
@@ -102,7 +103,7 @@ export async function getEthereumContractAbi(
 }
 
 export function createProvider(
-  network: TransactionNetwork,
+  network: TransactionNetwork
 ): EvmProvider | null {
   try {
     if (isRootNetwork(network)) {
@@ -117,7 +118,7 @@ export function createProvider(
   } catch (e) {
     console.warn(
       `Failed to create provider for chainId=${network.chainId}: `,
-      e,
+      e
     )
     return null
   }
@@ -133,6 +134,11 @@ export function chainIdToNetwork(chainId: number): TransactionNetwork | null {
     case 5:
       return {
         name: 'eth_goerli',
+        chainId: 5,
+      }
+    case 11_155_111:
+      return {
+        name: 'eth_sepolia',
         chainId,
       }
     case 7672:
@@ -151,7 +157,7 @@ export function chainIdToNetwork(chainId: number): TransactionNetwork | null {
 }
 
 export function toChainLocation(chainId: number, contractAddress: string) {
-  const chainType = chainId === 1 || chainId === 5 ? 'evm' : 'root'
+  const chainType = chainId === 1 || chainId === 11_155_111 ? 'evm' : 'root'
   const chainLocationE = sdk.ChainLocation.decode({
     chainId: chainId.toString(),
     chainType,

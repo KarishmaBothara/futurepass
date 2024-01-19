@@ -41,7 +41,7 @@ export function renderCryptoAmount(
 export function chainIdToName(chainId: number) {
   switch (chainId) {
     case 1:
-    case 5:
+    case 11_155_111:
       return 'Ethereum'
     case 7668:
     case 7672:
