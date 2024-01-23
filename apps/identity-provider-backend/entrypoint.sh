@@ -5,7 +5,7 @@ set -eo
 # node-oidc-provider requires these redirect_uris be 'https' only without an
 # option to disable this behaviour, hence we reach for drastic measures.
 case "$OIDC_HOSTNAME" in
-https://login.futureverse.cloud | https://login.futureverse.dev)
+https://login.futureverse.cloud | https://login.futureverse.dev | https://login.futureverse.kiwi)
   (
     cd node_modules/oidc-provider/lib/helpers
     awk '
