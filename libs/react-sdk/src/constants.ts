@@ -174,6 +174,11 @@ export const tokenConfig = {
     chainType: 'evm',
     location: '0x2E3B1351F37C8E5a97706297302E287A93ff4986',
   },
+  '11155111:SYLO': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x632E69b0533b6bb9F18095b53e8055aDcbEE5a88',
+  },
 
   // TRN Porcini
   '7672:ROOT': {
@@ -564,6 +569,31 @@ export const collectionConfig = {
     chainId: 11_155_111,
     chainType: 'evm',
     location: '0x85225575aAE6e8275e3D2Be9e86268F916F3e2Be',
+  },
+  '11155111:The Next Legends Boxers': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0xc2614d07bbfd3ee59f02a9153a58ffa23875e629',
+  },
+  '11155111:Seekers': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x262EA359Ee8E01f03c9022f1Ae0889665f6a8EF2',
+  },
+  '11155111:The Next Legends Bags': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0xeEf3179F7294E93Abc9D82941572382cdA92A29C',
+  },
+  '111155111:ATEM Car Club Membership Cards': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x4dd1D1B9BF47e53DBC7f1Db6e788C2E3ca225699',
+  },
+  '111155111:ASM Brains': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x2638241a338cF7F72D363371AdC774960DbB60C0',
   },
 
   // TRN Mainnet
