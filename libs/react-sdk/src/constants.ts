@@ -179,6 +179,16 @@ export const tokenConfig = {
     chainType: 'evm',
     location: '0x632E69b0533b6bb9F18095b53e8055aDcbEE5a88',
   },
+  '11155111:ASTO': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x212b2f30e6fb204e504e6a4e1ba4e21b49468ada',
+  },
+  '11155111:USDC': {
+    chainId: 11_155_111,
+    chainType: 'evm',
+    location: '0x8267cf9254734c6eb452a7bb9aaf97b392258b21',
+  },
 
   // TRN Porcini
   '7672:ROOT': {
