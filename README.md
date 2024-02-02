@@ -33,6 +33,22 @@ pnpm install
 
 The applications within the project rely on the functionalities and resources provided by the libraries section.
 
+## Local Development of libraries
+
+The easiest and most reliable way is to use [yalc](https://github.com/wclr/yalc).
+
+Install it with `npm i yalc -g`, then follow the steps:
+
+1. Make changes to the library
+2. Build the library
+3. `cd` into the library's `dist` folder (e.g. `/dist/libs/react-sdk`)
+4. Run `yalc publish`
+5. Go to the project where you want to use this library
+6. Run `yalc add [library-name]`, (e.g. `yalc add @futureverse/react`)
+7. Done!
+
+Later on, after further changes to the library's code, all you need to do is run `yalc push` in the library's `dist` folder and the target project will be automatically updated with those changes.
+
 ## Publishing
 
 `lerna publish` will update all the libraries at once, keeping the versioning consistent.
