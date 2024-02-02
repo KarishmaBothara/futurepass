@@ -1,6 +1,6 @@
 import { ApolloClient, NormalizedCacheObject } from '@apollo/client'
 import { CHAINS, Constants, Environment } from '@futureverse/experience-sdk'
-import { createContext, PropsWithChildren, useContext } from 'react'
+import { PropsWithChildren, createContext, useContext } from 'react'
 import { UserSession } from '../../interfaces'
 import { FutureverseAuthClient } from './FutureverseAuthClient'
 import { LoginMethod } from './impl'
@@ -43,6 +43,8 @@ export type LoginModal = {
 export type LoginFn = (opts?: {
   adapter?: LoginAdapter
   loginMethod?: LoginMethod
+  /** Any state data provided by the client in the Authorization request. It will be returned unchanged to the client. */
+  customClientState?: unknown
 }) => void
 
 export type LogoutFn = (opts?: {
@@ -75,7 +77,7 @@ export function CustomizeContext(
   props: PropsWithChildren<{
     login: LoginFn
     logout: LogoutFn
-  }>,
+  }>
 ) {
   const parentContext = useFutureverse()
   const value: ProviderContext = {

@@ -1,4 +1,4 @@
-import { InMemoryCache, ApolloClient } from '@apollo/client'
+import { ApolloClient, InMemoryCache } from '@apollo/client'
 import { InMemoryCacheConfig } from '@apollo/client/cache/inmemory/types'
 import {
   FutureverseThemeProvider,
@@ -18,8 +18,8 @@ import {
   LoginFn,
   LoginModal,
   LogoutFn,
-  RequiredChains,
   ProviderApiKeys,
+  RequiredChains,
   Web3ProviderProps,
 } from './context'
 import { FutureverseAuthClient, UserState } from './FutureverseAuthClient'
@@ -84,10 +84,10 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
   React.useEffect(() => {
     const userStateChange = (
-      userState: UserState,
-      userSession: UserSession | null,
+      _: UserState,
+      userSessionArg: UserSession | null
     ) => {
-      setUserSession(userSession)
+      setUserSession(userSessionArg)
     }
     authClient.addUserStateListener(userStateChange)
     return () => {
@@ -99,11 +99,15 @@ export const FutureverseProvider = (props: ProviderProps) => {
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
       await authClient.logout(opts)
     },
-    [authClient],
+    [authClient]
   )
 
   const loginImpl = React.useCallback(
-    async (adapter: LoginAdapter, method: LoginMethod) => {
+    async (
+      adapter: LoginAdapter,
+      method: LoginMethod,
+      customClientState?: unknown
+    ) => {
       const nonce = generateNonce()
 
       let login_hint: string | undefined
@@ -120,7 +124,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
         const signature = await adapter.signMessage(
           method.connector,
-          msg.toMessage(),
+          msg.toMessage()
         )
 
         // capture all params the server needs to reconstruct this SIWE message.
@@ -148,15 +152,16 @@ export const FutureverseProvider = (props: ProviderProps) => {
           method.type === 'silent'
             ? 'none'
             : method.type === 'eoa'
-              ? 'login' // REQUIRED for login_hint to work
-              : '',
+            ? 'login' // REQUIRED for login_hint to work
+            : '',
         nonce,
         login_hint:
           method.type === 'silent' ? method.targetEOA ?? '' : login_hint ?? '',
         scope: 'openid',
+        state: customClientState,
       })
     },
-    [environment.chain.id, environment.idpURL, authClient],
+    [environment.chain.id, environment.idpURL, authClient]
   )
 
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
@@ -170,23 +175,31 @@ export const FutureverseProvider = (props: ProviderProps) => {
       const loginMethod = opts?.loginMethod
 
       if (loginMethod?.type === 'silent') {
-        await loginImpl(adapter, {
-          type: 'silent',
-          targetEOA: loginMethod.targetEOA,
-        })
+        await loginImpl(
+          adapter,
+          {
+            type: 'silent',
+            targetEOA: loginMethod.targetEOA,
+          },
+          opts?.customClientState
+        )
         return
       }
 
       if (loginMethod?.type === 'email') {
-        await loginImpl(adapter, { type: 'email' })
+        await loginImpl(adapter, { type: 'email' }, opts?.customClientState)
         return
       }
 
       if (loginMethod?.type === 'social') {
-        await loginImpl(adapter, {
-          type: 'social',
-          targetSSO: loginMethod.targetSSO,
-        })
+        await loginImpl(
+          adapter,
+          {
+            type: 'social',
+            targetSSO: loginMethod.targetSSO,
+          },
+          opts?.customClientState
+        )
         return
       }
 
@@ -195,15 +208,19 @@ export const FutureverseProvider = (props: ProviderProps) => {
         connect: async (connectorId) => {
           // TODO error handling here!
           const address = await adapter.connect(connectorId)
-          await loginImpl(adapter, {
-            type: 'eoa',
-            address,
-            connector: connectorId,
-          })
+          await loginImpl(
+            adapter,
+            {
+              type: 'eoa',
+              address,
+              connector: connectorId,
+            },
+            opts?.customClientState
+          )
         },
       })
     },
-    [loginImpl],
+    [loginImpl]
   )
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
