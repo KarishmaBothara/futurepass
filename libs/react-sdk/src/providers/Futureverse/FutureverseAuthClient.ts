@@ -1,5 +1,6 @@
 import { Environment, ENVIRONMENTS } from '@futureverse/experience-sdk'
 import { CookieStorage } from 'cookie-storage'
+import { jwtDecode } from 'jwt-decode'
 import {
   AsyncStorage,
   ErrorResponse,
@@ -40,6 +41,8 @@ export class FutureverseAuthClient {
   environment: Environment
   userState: UserState = UserState.SignedOut
   userSession: UserSession | null
+
+  private idTokenRenewTimer: NodeJS.Timeout | null = null
 
   constructor(config: AuthClientConfig) {
     this.environment = config.environment ?? ENVIRONMENTS.production
@@ -156,12 +159,71 @@ export class FutureverseAuthClient {
   }
 
   private _updateUserSession(userState: UserState, user: User | null) {
+    if (user) {
+      this.startIdTokenRenewTimer(user)
+    } else {
+      this.stopIdTokenRenewTimer()
+    }
+
     this.userSession = this._sessionFromUser(user)
     this.userState = userState
 
     this._userStateHandler.forEach((handler) => {
       handler(this.userState, this.userSession)
     })
+
     return this.userSession
+  }
+
+  private startIdTokenRenewTimer(user: User) {
+    const existingIdToken = this.userSession?.user?.id_token
+    const newIdToken = user.id_token
+
+    if (
+      existingIdToken != null &&
+      newIdToken != null &&
+      existingIdToken == newIdToken &&
+      this.idTokenRenewTimer != null
+    ) {
+      return
+    }
+    const idToken = user.id_token
+    if (idToken == null) {
+      return
+    }
+    const jwt = jwtDecode(idToken)
+    const exp = (jwt.exp ?? 0) * 1000
+    const now = Date.now()
+    const expired = now > exp
+
+    const renewThresholdMS = 30 * 1000
+    const invokeIn = expired ? 0 : exp - now - renewThresholdMS
+
+    if (this.idTokenRenewTimer != null) {
+      clearTimeout(this.idTokenRenewTimer)
+    }
+    this.idTokenRenewTimer = setTimeout(async () => {
+      try {
+        // attempt to login, i.e. renew IdToken
+        await this.silentLogin()
+      } catch (error) {
+        if (error instanceof ErrorResponse) {
+          try {
+            // grant is expired, idToken cannot be renewed, signing out now
+            await this._userManager.signoutSilent()
+          } catch (e) {
+            // ignore
+          } finally {
+            this._updateUserSession(UserState.SignedOut, null)
+          }
+        }
+      }
+    }, invokeIn)
+  }
+
+  private stopIdTokenRenewTimer() {
+    if (this.idTokenRenewTimer) {
+      clearTimeout(this.idTokenRenewTimer)
+    }
   }
 }
