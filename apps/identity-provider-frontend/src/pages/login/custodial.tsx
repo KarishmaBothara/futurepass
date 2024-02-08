@@ -28,7 +28,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     'email' | 'social' | undefined
   >(undefined)
   const [targetSSO, setTargetSSO] = React.useState<'google' | undefined>(
-    undefined,
+    undefined
   )
 
   const [URLSearchParams] = useSearchParams()
@@ -78,7 +78,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         case 'google': {
           // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that GoogleLoginForm exists
           const googleLoginForm = document.getElementById(
-            'GoogleLoginForm',
+            'GoogleLoginForm'
           ) as HTMLFormElement | null
           if (googleLoginForm) {
             googleLoginForm.submit()
@@ -96,7 +96,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     window.location.replace(
       document.referrer === window.location.href
         ? window.location.origin
-        : document.referrer,
+        : document.referrer
     )
   }
 
@@ -120,9 +120,24 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         body: JSON.stringify({ email }),
       })
       if (res.status === 200) {
-        setEmail(email)
-        setOtpSent(true)
+        const emailOtpResponse = t
+          .type({ isOtpGenerated: t.boolean, retryRemainingTime: t.number })
+          .decode(await res.json())
+        if (E.isRight(emailOtpResponse)) {
+          if (emailOtpResponse.right.isOtpGenerated) {
+            setEmail(email)
+            setOtpSent(true)
+          } else {
+            setErrorMessage(
+              `Fail to send the code, please retry in ${emailOtpResponse.right.retryRemainingTime} seconds`
+            )
+            return
+          }
+        }
       }
+
+      setErrorMessage(`Fail to send the code, please try again`)
+      return
     } catch (e) {
       // TODO: show error
     } finally {

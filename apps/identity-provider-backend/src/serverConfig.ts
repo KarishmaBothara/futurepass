@@ -22,6 +22,7 @@ import {
   NonceManager,
   RedisNonceStore,
 } from './services/nonceManager/NonceManager'
+import { EmailOtpService } from './services/otp/EmailOtpService'
 import { KeyStore } from './types'
 
 export const config = (() => {
@@ -37,19 +38,19 @@ export const config = (() => {
   const CAPTCHA_IP_RATE_LIMIT_THRESHOLD = sdk.io.fromEnv(
     'CAPTCHA_IP_RATE_LIMIT_THRESHOLD',
     undefined,
-    (i) => t.number.decode(JSON.parse(i)),
+    (i) => t.number.decode(JSON.parse(i))
   )
   const CATPCHA_IP_RATE_LIMIT_DURATION = sdk.io.fromEnv(
     'CATPCHA_IP_RATE_LIMIT_DURATION',
     undefined,
-    (i) => t.number.decode(JSON.parse(i)),
+    (i) => t.number.decode(JSON.parse(i))
   )
 
   // used to create twilio service
   const TWILIO_ACCCOUNT_SID = sdk.io.fromEnv('TWILIO_ACCCOUNT_SID')
   const TWILIO_AUTH_TOKEN = sdk.io.fromEnv('TWILIO_AUTH_TOKEN')
   const TWILIO_SMS_VERIFICATION_SERVICE_ID = sdk.io.fromEnv(
-    'TWILIO_SMS_VERIFICATION_SERVICE_ID',
+    'TWILIO_SMS_VERIFICATION_SERVICE_ID'
   )
 
   // used to create mailer
@@ -69,21 +70,21 @@ export const config = (() => {
   const DEMO_REACT_CLIENT_ID = sdk.io.fromEnv('DEMO_REACT_CLIENT_ID', null)
   const DEMO_REACT_REDIRECT_URI = sdk.io.fromEnv(
     'DEMO_REACT_REDIRECT_URI',
-    null,
+    null
   )
 
   // wellknown client - Identity Dashboard
   const IDENTITY_DASHBOARD_CLIENT_ID = sdk.io.fromEnv(
     'IDENTITY_DASHBOARD_CLIENT_ID',
-    null,
+    null
   )
   const IDENTITY_DASHBOARD_CLIENT_SECRET = sdk.io.fromEnv(
     'IDENTITY_DASHBOARD_CLIENT_SECRET',
-    null,
+    null
   )
   const IDENTITY_DASHBOARD_REDIRECT_URI = sdk.io.fromEnv(
     'IDENTITY_DASHBOARD_REDIRECT_URI',
-    null,
+    null
   )
 
   // the following configurations are exposed
@@ -97,7 +98,7 @@ export const config = (() => {
     },
     get ORIGIN() {
       const { origin: ORIGIN } = new URL(
-        sdk.io.fromEnv('OIDC_HOSTNAME', 'http://localhost'),
+        sdk.io.fromEnv('OIDC_HOSTNAME', 'http://localhost')
       )
       return ORIGIN
     },
@@ -106,7 +107,7 @@ export const config = (() => {
     },
     get KEYSTORE() {
       return sdk.io.fromEnv('KEYSTORE', undefined, (i) =>
-        KeyStore.decode(JSON.parse(i)),
+        KeyStore.decode(JSON.parse(i))
       )
     },
     get CSRF_SECRET() {
@@ -117,7 +118,7 @@ export const config = (() => {
     },
     get ALLOW_WILDCARDS() {
       return sdk.io.fromEnv<boolean>('ALLOW_WILDCARDS', false, (i: string) =>
-        BooleanFromString.decode(i),
+        BooleanFromString.decode(i)
       )
     },
     get IDENTITY_DASHBOARD_HOSTNAME() {
@@ -169,12 +170,12 @@ export const config = (() => {
     // todo: ETH_CHAIN_ID rename to EVM_CHAIN_ID; EVM_CHAIN_ID to ROOT_CHAIN_ID
     get ETH_CHAIN_ID() {
       return sdk.io.fromEnv('ETH_CHAIN_ID', undefined, (i) =>
-        t.number.decode(JSON.parse(i)),
+        t.number.decode(JSON.parse(i))
       )
     },
     get EVM_CHAIN_ID() {
       return sdk.io.fromEnv('EVM_CHAIN_ID', undefined, (i) =>
-        t.number.decode(JSON.parse(i)),
+        t.number.decode(JSON.parse(i))
       )
     },
 
@@ -254,7 +255,7 @@ export const config = (() => {
               client_id: IDENTITY_DASHBOARD_CLIENT_ID,
               client_secret: IDENTITY_DASHBOARD_CLIENT_SECRET,
               redirect_uris: parseClientRedirectUrls(
-                IDENTITY_DASHBOARD_REDIRECT_URI,
+                IDENTITY_DASHBOARD_REDIRECT_URI
               ),
               response_types,
               grant_types,
@@ -284,7 +285,7 @@ export const config = (() => {
 
       const ethersProvider = new ethers.providers.JsonRpcProvider(
         ETH_CHAIN_URL,
-        network,
+        network
       )
 
       return new ethers.Wallet(ETH_WALLET_KEY, ethersProvider)
@@ -315,11 +316,19 @@ export const config = (() => {
           otpStorage,
           TWILIO_ACCCOUNT_SID,
           TWILIO_AUTH_TOKEN,
-          TWILIO_SMS_VERIFICATION_SERVICE_ID,
+          TWILIO_SMS_VERIFICATION_SERVICE_ID
         )
       }
 
       return twilioSmsOtpService
+    },
+    get emailOtpService() {
+      const otpStorage =
+        this.redisClient == null
+          ? new MemoryOTPStorage()
+          : new RedisOTPStorage(this.redisClient)
+
+      return new EmailOtpService(otpStorage)
     },
     get mailer() {
       return createMailer({
@@ -333,7 +342,7 @@ export const config = (() => {
         this.wallet,
         this.redisClient != null
           ? new RedisNonceStore(this.redisClient)
-          : new MemoryNonceStore(),
+          : new MemoryNonceStore()
       )
     },
   }
@@ -355,7 +364,7 @@ const BooleanFromString = new t.Type<boolean, string>(
 
     return t.failure(i, context)
   },
-  (output: boolean): string => output.toString(),
+  (output: boolean): string => output.toString()
 )
 
 /* eslint-enable @typescript-eslint/no-unnecessary-condition -- enable the rest */

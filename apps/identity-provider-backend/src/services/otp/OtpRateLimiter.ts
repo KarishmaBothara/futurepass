@@ -3,7 +3,7 @@ import { createHash } from 'crypto'
 import RateLimiter from 'async-ratelimiter'
 import { Redis } from 'ioredis'
 import { config as C } from '../../serverConfig'
-import { IOtp, SendOtpResponse } from './IOtp'
+import { GenerateOtpResponse, IOtp, SendOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
 
 // set the default try timeout settings, but this can be overridden if needed in the future
@@ -38,7 +38,7 @@ export abstract class OtpRateLimiter implements IOtp {
   }
 
   protected async getNextRetryRemainingTime(
-    identifier: string,
+    identifier: string
   ): Promise<number> {
     if (this._rateLimiter == null) {
       // this should only happens on local development
@@ -57,17 +57,17 @@ export abstract class OtpRateLimiter implements IOtp {
     if (remainingRetries > 0) {
       remainingTimeForNextRetry = this.getRemainingTime(
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe here since we are responsible for calculating the remainingRetries
-        (limit.total - remainingRetries + 1) as RetryTimeoutKey,
+        (limit.total - remainingRetries + 1) as RetryTimeoutKey
       )
     } else {
       // no more retry
       const maxRetryTimeoutKey = parseInt(
-        Object.keys(DEFAULT_RETRY_TIMEOUTS).sort().slice(-1).at(0) ?? '',
+        Object.keys(DEFAULT_RETRY_TIMEOUTS).sort().slice(-1).at(0) ?? ''
       )
 
       remainingTimeForNextRetry = this.getRemainingTime(
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe here since we are responsible for calculating the maxRetryTimeoutKey
-        maxRetryTimeoutKey as RetryTimeoutKey,
+        maxRetryTimeoutKey as RetryTimeoutKey
       )
     }
 
@@ -81,14 +81,14 @@ export abstract class OtpRateLimiter implements IOtp {
 
   private async setNextRetryTime(
     identifier: string,
-    remainingTimeForNextRetry: number,
+    remainingTimeForNextRetry: number
   ): Promise<void> {
     if (this._redisClient != null) {
       const nextRetryTime = Date.now() + remainingTimeForNextRetry * 1000
       await this._redisClient.hset(
         NEXT_RETRY_TIME_KEY,
         this.hashIdentifier(identifier),
-        nextRetryTime,
+        nextRetryTime
       )
     }
   }
@@ -102,8 +102,8 @@ export abstract class OtpRateLimiter implements IOtp {
     const nextRetryTime = parseInt(
       (await this._redisClient.hget(
         NEXT_RETRY_TIME_KEY,
-        this.hashIdentifier(identifier),
-      )) ?? '0',
+        this.hashIdentifier(identifier)
+      )) ?? '0'
     )
 
     return isNaN(nextRetryTime) ? 0 : nextRetryTime
@@ -113,11 +113,13 @@ export abstract class OtpRateLimiter implements IOtp {
     return createHash('sha256').update(identifier).digest('hex')
   }
 
-  abstract sendOtp(sendOtpTo: string): Promise<SendOtpResponse>
+  abstract sendOtp(
+    sendOtpTo: string
+  ): Promise<SendOtpResponse | GenerateOtpResponse>
   abstract verifyOtp(
     sendOtpTo: string,
     otp: string,
-    options?: unknown,
+    options?: unknown
   ): Promise<string | null>
   abstract isOtpVerified(options?: unknown): Promise<boolean>
 }

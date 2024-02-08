@@ -3,11 +3,11 @@ import { IOTPStorage } from './IOtpStorage'
 
 export interface IOtp {
   _otpStorage: IOTPStorage
-  sendOtp(sendOtpTo: string): Promise<SendOtpResponse>
+  sendOtp(sendOtpTo: string): Promise<SendOtpResponse | GenerateOtpResponse>
   verifyOtp(
     sendOtpTo: string,
     otp: string,
-    options?: unknown,
+    options?: unknown
   ): Promise<string | null>
   isOtpVerified(options?: unknown): Promise<boolean>
 }
@@ -17,6 +17,15 @@ export const SendOtpResponse = t.type(
     isOtpGenerated: t.boolean,
     retryRemainingTime: t.number,
   },
-  'SendOtpResponse',
+  'SendOtpResponse'
 )
 export type SendOtpResponse = t.TypeOf<typeof SendOtpResponse>
+
+export const GenerateOtpResponse = t.type(
+  {
+    otp: t.union([t.string, t.null]),
+    retryRemainingTime: t.number,
+  },
+  'GenerateOtpResponse'
+)
+export type GenerateOtpResponse = t.TypeOf<typeof GenerateOtpResponse>
