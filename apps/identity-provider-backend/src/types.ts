@@ -211,6 +211,7 @@ export const RedirectionPayload = t.type(
   {
     nonce: t.string,
     account: t.string,
+    exp: t.number
   },
   'RedirectionPayload',
 )

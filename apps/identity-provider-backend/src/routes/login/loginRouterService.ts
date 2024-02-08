@@ -192,6 +192,7 @@ export default class LoginRouterService extends RouterService {
     const nonce: string | undefined = snowflake.getUniqueID().toString()
 
     const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
+    const exp = Math.floor(Date.now() / 1000) + 3600 // token valid for 1h
 
     if (sub.type === 'eoa') {
       const eoa = CO.hush(sdk.Address.decode(sub.eoa))
@@ -199,6 +200,7 @@ export default class LoginRouterService extends RouterService {
         const payload = {
           account: eoa,
           nonce,
+          exp,
         }
         const signedToken = await njose.JWS.createSign(
           { format: 'compact' },
@@ -224,6 +226,7 @@ export default class LoginRouterService extends RouterService {
       const payload = {
         account: sub.sub,
         nonce,
+        exp,
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
@@ -247,6 +250,7 @@ export default class LoginRouterService extends RouterService {
       const payload = {
         account: sub.email,
         nonce,
+        exp,
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
