@@ -67,4 +67,57 @@ export class EmailOtpService extends OtpRateLimiter {
   async isOtpVerified(): Promise<boolean> {
     return Promise.resolve(true)
   }
+
+  /**
+   *
+   * @param key
+   *
+   * Increment the retry count; if no key is found, initialize it as zero.
+   *
+   */
+  incrementRetryCount(
+    key: string,
+  ): Promise<void> {
+    return this._otpStorage.incrementRetryCount(key)
+  }
+  
+  /**
+   *
+   * @param key
+   *
+   * Retrieves the retry count for the given key
+   *
+   */
+  getRetryCount(
+    key: string,
+  ): Promise<number> {
+    return this._otpStorage.getRetryCount(key)
+  }
+  
+   /**
+   *
+   * @param key
+   * @param expire
+   *
+   * Set the expire date for a given key
+   *
+   */
+  setExpire(
+    key: string,
+    expire: number,
+  ): Promise<void> {
+    return this._otpStorage.setExpire(key, expire)
+  }
+  
+  /**
+   *
+   * @param key
+   * @param expire
+   *
+   * Deletes the OTP
+   *
+   */
+  removeOtp(email: string,): Promise<void> {
+    return this._otpStorage.removeOTP(email)
+  }
 }
