@@ -427,16 +427,16 @@ const TOKEN_IDENTIFIERS = deepFreeze({
       ROOT: decodedOrThrow(
         Address.decode('0x2E3B1351F37C8E5a97706297302E287A93ff4986')
       ),
+      ASTO: decodedOrThrow(
+        Address.decode('0x212b2f30e6fb204e504e6a4e1ba4e21b49468ada')
+      ),
+      USDC: decodedOrThrow(
+        Address.decode('0x8267cf9254734c6eb452a7bb9aaf97b392258b21')
+      ),
 
       // TODO:
       // TODO:
       // TODO: THESE ARE ALL MAINNET ADDRESSES BECAUSE WE DONT HAVE THE SEPOLIA ONES
-      ASTO: decodedOrThrow(
-        Address.decode('0x823556202e86763853b40e9cDE725f412e294689')
-      ),
-      USDC: decodedOrThrow(
-        Address.decode('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
-      ),
       USDT: decodedOrThrow(
         Address.decode('0xdAC17F958D2ee523a2206206994597C13D831ec7')
       ),
