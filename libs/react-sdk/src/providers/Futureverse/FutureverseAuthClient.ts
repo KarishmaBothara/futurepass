@@ -13,6 +13,8 @@ import {
 import { UserSession } from '../../interfaces'
 import { getUserFromToken } from '../../util/token'
 
+const ID_TOKEN_RENEW_THRESHOLD_MS = 30 * 1000
+
 interface AuthClientConfig {
   clientId: string
   redirectUri: string
@@ -53,7 +55,7 @@ export class FutureverseAuthClient {
       response_type: config.responseType,
       authority: `${this.environment.idpURL}`,
       scope: 'openid',
-      automaticSilentRenew: true,
+      automaticSilentRenew: false,
       userStore: new WebStorageStateStore({
         store:
           config.userStore ??
@@ -113,10 +115,6 @@ export class FutureverseAuthClient {
         }
         return this._updateUserSession(UserState.SignedOut, null)
       }
-
-      if (user) {
-        this._userManager.startSilentRenew()
-      }
     }
     return this._updateUserSession(
       user ? UserState.SignedIn : UserState.SignedOut,
@@ -175,6 +173,14 @@ export class FutureverseAuthClient {
     return this.userSession
   }
 
+  /**
+   * Starts a timer that would refresh the ID-Token in future.
+   * If it fails to re-new the ID-Token then it would force the application to sign out.
+   *
+   * @private
+   * @param {User} user - The user object containing the ID token and expiration details.
+   * @returns {void}
+   */
   private startIdTokenRenewTimer(user: User) {
     const existingIdToken = this.userSession?.user?.id_token
     const newIdToken = user.id_token
@@ -196,8 +202,7 @@ export class FutureverseAuthClient {
     const now = Date.now()
     const expired = now > exp
 
-    const renewThresholdMS = 30 * 1000
-    const invokeIn = expired ? 0 : exp - now - renewThresholdMS
+    const invokeIn = expired ? 0 : exp - now - ID_TOKEN_RENEW_THRESHOLD_MS
 
     if (this.idTokenRenewTimer != null) {
       clearTimeout(this.idTokenRenewTimer)
@@ -221,6 +226,12 @@ export class FutureverseAuthClient {
     }, invokeIn)
   }
 
+  /**
+   * Stops the timer responsible for renewing the ID token.
+   *
+   * @private
+   * @returns {void}
+   */
   private stopIdTokenRenewTimer() {
     if (this.idTokenRenewTimer) {
       clearTimeout(this.idTokenRenewTimer)
