@@ -162,21 +162,33 @@ export const TxHash = new t.Type<
 
 export type TxHash = t.TypeOf<typeof TxHash>
 
-export const ChainLocation = t.type({
-  chainId: t.union([
-    t.literal('1'),
-    t.literal('11155111'),
-    t.literal('7668'),
-    t.literal('7672'),
-  ]),
-  chainType: t.union([t.literal('evm'), t.literal('root')]),
-  chainAddress: Address,
-})
+// export const ChainLocation = t.type({
+//   chainId: t.union([
+//     t.literal('1'),
+//     t.literal('11155111'),
+//     t.literal('7668'),
+//     t.literal('7672'),
+//   ]),
+//   chainType: t.union([t.literal('evm'), t.literal('root')]),
+//   chainAddress: Address,
+// })
 
-export type ChainLocation = t.TypeOf<typeof ChainLocation>
+// export type ChainLocation = t.TypeOf<typeof ChainLocation>
+
+const ChainId = t.union([
+  t.literal('1'),
+  t.literal('11155111'), // Sepolia
+  t.literal('5'),
+  t.literal('7668'),
+  t.literal('7672'),
+])
+type ChainId = t.TypeOf<typeof ChainId>
+
+const ChainType = t.union([t.literal('evm'), t.literal('root')])
+type ChainType = t.TypeOf<typeof ChainType>
 
 export const ChainLocationString = new t.Type<Address, string, unknown>(
-  'ChainLocationAddress',
+  'ChainLocationString',
   (s: unknown): s is Address => typeof s === 'string',
   (i, c) => {
     if (typeof i !== 'string') {
@@ -204,6 +216,118 @@ export const ChainLocationString = new t.Type<Address, string, unknown>(
   (x) => x
 )
 export type ChainLocationString = t.TypeOf<typeof ChainLocationString>
+
+const ChainLocationImpl = t.type({
+  chainId: ChainId,
+  chainType: ChainType,
+  chainAddress: Address,
+})
+type ChainLocationImpl = t.TypeOf<typeof ChainLocationImpl>
+
+export interface ChainLocationAddressBrand {
+  readonly ChainLocationAddress: unique symbol
+}
+
+const ChainLocationAddress = new t.Type<
+  `${ChainId}:${ChainType}:${Address}` & ChainLocationAddressBrand,
+  `${ChainId}:${ChainType}:${Address}`,
+  unknown
+>(
+  'ChainLocationAddress',
+  (
+    s: unknown
+  ): s is `${ChainId}:${ChainType}:${Address}` & ChainLocationAddressBrand => {
+    if (typeof s !== 'string') {
+      return false
+    }
+    const chainLocationData = s.split(':')
+
+    if (chainLocationData.length !== 3) {
+      return false
+    }
+
+    const chainLocationR = ChainLocationImpl.decode({
+      chainId: chainLocationData[0],
+      chainType: chainLocationData[1],
+      chainAddress: chainLocationData[2],
+    })
+    return E.isRight(chainLocationR)
+  },
+  (i, c) => {
+    if (typeof i !== 'string') {
+      return t.failure(i, c, 'Expected a valid ChainLocationAddress')
+    }
+
+    const chainLocationData = i.split(':')
+
+    if (chainLocationData.length !== 3) {
+      return t.failure(i, c, 'Expected a valid ChainLocationAddress')
+    }
+
+    const chainLocationR = ChainLocationImpl.decode({
+      chainId: chainLocationData[0],
+      chainType: chainLocationData[1],
+      chainAddress: chainLocationData[2],
+    })
+
+    if (E.isRight(chainLocationR)) {
+      return t.success(
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- cast is safe as we know the values and format
+        `${chainLocationR.right.chainId}:${chainLocationR.right.chainType}:${chainLocationR.right.chainAddress}` as `${ChainId}:${ChainType}:${Address}` &
+          ChainLocationAddressBrand
+      )
+    }
+
+    return t.failure(i, c, 'Expected a valid ChainLocationAddress')
+  },
+  (x) => x
+)
+type ChainLocationAddress = t.TypeOf<typeof ChainLocationAddress>
+
+export const ChainLocation = new t.Type<
+  ChainLocationImpl,
+  ChainLocationAddress,
+  unknown
+>(
+  'ChainLocation',
+  (s: unknown): s is ChainLocationImpl => {
+    return ChainLocationImpl.is(s)
+  },
+  (i, c) => {
+    if (typeof i === 'string') {
+      const chainLocationData = i.split(':')
+
+      if (chainLocationData.length !== 3) {
+        return t.failure(i, c, 'Expected a valid ChainLocation value')
+      }
+
+      const chainLocationR = ChainLocationImpl.decode({
+        chainId: chainLocationData[0],
+        chainType: chainLocationData[1],
+        chainAddress: chainLocationData[2],
+      })
+
+      if (E.isRight(chainLocationR)) {
+        return t.success(chainLocationR.right)
+      }
+    }
+
+    if (typeof i === 'object') {
+      const chainLocationR = ChainLocationImpl.decode(i)
+
+      if (E.isRight(chainLocationR)) {
+        return t.success(chainLocationR.right)
+      }
+    }
+
+    return t.failure(i, c, 'Expected a valid ChainLocation value')
+  },
+  (x) => {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- cast is safe as we know the values and format
+    return `${x.chainId}:${x.chainType}:${x.chainAddress}` as ChainLocationAddress
+  }
+)
+export type ChainLocation = t.TypeOf<typeof ChainLocation>
 
 export const FuturePassForEoaResponse = t.type(
   {
