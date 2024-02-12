@@ -33,20 +33,20 @@ export default class LoginEmailRouterController extends RouterController {
           otpCallbackRequest.email
         )
 
-        if (sendOtpResponse.otp != null) {
-          await this.config.mailer.sendEmail(
-            otpCallbackRequest.email,
-            sendOtpResponse.otp
-          )
-
+        if (sendOtpResponse.otp == null) {
           return res.status(200).json({
-            isOtpGenerated: true,
+            isOtpGenerated: false,
             retryRemainingTime: sendOtpResponse.retryRemainingTime,
           })
         }
 
+        await this.config.mailer.sendEmail(
+          otpCallbackRequest.email,
+          sendOtpResponse.otp
+        )
+
         return res.status(200).json({
-          isOtpGenerated: false,
+          isOtpGenerated: true,
           retryRemainingTime: sendOtpResponse.retryRemainingTime,
         })
       }
