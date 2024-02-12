@@ -129,14 +129,14 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
             setOtpSent(true)
           } else {
             setErrorMessage(
-              `Fail to send the code, please retry in ${emailOtpResponse.right.retryRemainingTime} seconds`
+              `Fail to send the one-time password, please retry in ${emailOtpResponse.right.retryRemainingTime} seconds`
             )
             return
           }
         }
       }
 
-      setErrorMessage(`Fail to send the code, please try again`)
+      setErrorMessage(`Fail to send the one-time password, please try again`)
       return
     } catch (e) {
       // TODO: show error

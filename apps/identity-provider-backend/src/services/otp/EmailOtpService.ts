@@ -2,18 +2,32 @@ import { GenerateOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
 import { OtpRateLimiter } from './OtpRateLimiter'
 
-const RATELIMITER_NAMESPACE = 'email:otp'
-const RATELIMITER_MAX_RETRY = 5
-const RATELIMITER_DURATION = 1000 * 60 * 60 * 24
+const RATE_LIMITER_NAMESPACE = 'email:otp'
+const RATE_LIMITER_MAX_RETRY = 5
+const RATE_LIMITER_DURATION = 1000 * 60 * 60 * 24
 
 export class EmailOtpService extends OtpRateLimiter {
   _otpStorage: IOTPStorage
 
   constructor(otpStorage: IOTPStorage) {
-    super(RATELIMITER_NAMESPACE, RATELIMITER_MAX_RETRY, RATELIMITER_DURATION)
+    super(RATE_LIMITER_NAMESPACE, RATE_LIMITER_MAX_RETRY, RATE_LIMITER_DURATION)
     this._otpStorage = otpStorage
   }
 
+  /**
+   *
+   * @param email
+   * @returns otp
+   * @returns retryRemainingTime
+   *
+   * This method generates the otp only but doesn't actually send the otp to user
+   * There 2 reasons why we keep using this function name
+   * 1, EmailOtpService extends OtpRateLimiter. OtpRateLimiter is an interface defines all the name of abstract methods. If we want to change the name here, we change everything
+   * 2, EmailOtpService is migrated from a legacy implementation otp.ts. We want to follow the legacy naming convention
+   *
+   * The actual send otp operation happens in LoginEmailRouterController.ts
+   *
+   */
   async sendOtp(email: string): Promise<GenerateOtpResponse> {
     const now = Date.now()
     const nextRetryTime = await this.getNextRetryTime(email)
@@ -44,11 +58,13 @@ export class EmailOtpService extends OtpRateLimiter {
       await this._otpStorage.removeOTP(email)
       return 'code valid'
     }
-    return 'Incorrect code entered'
+    return 'Incorrect one-time password entered'
   }
 
+  /**
+   *  this function is not used at this moment
+   */
   async isOtpVerified(): Promise<boolean> {
-    // this function is not used at this moment
     return Promise.resolve(true)
   }
 }
