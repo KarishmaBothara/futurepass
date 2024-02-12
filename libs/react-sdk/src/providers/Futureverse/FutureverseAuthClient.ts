@@ -13,7 +13,8 @@ import {
 import { UserSession } from '../../interfaces'
 import { getUserFromToken } from '../../util/token'
 
-const ID_TOKEN_RENEW_THRESHOLD_MS = 30 * 1000
+const AUTO_ID_TOKEN_RENEW_THRESHOLD_MS = 30 * 1000 // 30 seconds
+const MANUAL_ID_TOKEN_RENEW_THRESHOLD_MS = 60 * 60 * 1000 // 1 hour
 
 interface AuthClientConfig {
   clientId: string
@@ -43,6 +44,7 @@ export class FutureverseAuthClient {
   environment: Environment
   userState: UserState = UserState.SignedOut
   userSession: UserSession | null
+  renewingIdToken: boolean = false
 
   private idTokenRenewTimer: NodeJS.Timeout | null = null
 
@@ -174,6 +176,84 @@ export class FutureverseAuthClient {
   }
 
   /**
+   * Asynchronously renews the ID token.
+   *
+   * @returns {Promise<string | null>} A Promise that resolves to the renewed ID token or null if the token renewal is ignored or unsuccessful.
+   */
+  private async renewIdToken(): Promise<string | null> {
+    if (this.renewingIdToken) {
+      // already renewing token, ignore.
+      return null
+    }
+    try {
+      this.renewingIdToken = true
+      // attempt to login, i.e. renew IdToken
+      const user = await this.silentLogin()
+      const newIdToken = user?.id_token
+      if (newIdToken == null) {
+        throw new Error('cannot renew idToken')
+      }
+      return newIdToken
+    } catch (error) {
+      try {
+        // grant is expired, idToken cannot be renewed, signing out now
+        await this._userManager.signoutSilent()
+      } catch (e) {
+        // ignore
+      } finally {
+        this._updateUserSession(UserState.SignedOut, null)
+      }
+    } finally {
+      this.renewingIdToken = false
+    }
+    return null
+  }
+
+  /**
+   * Asynchronously renews the ID token if required, based on the expiration time.
+   *
+   * @returns {Promise<string | null>} A Promise that resolves to the renewed ID token or the existing token if renewal is not required or unsuccessful.
+   */
+  public async renewIdTokenIfRequired() {
+    const idToken = this.userSession?.user?.id_token
+    if (idToken == null) {
+      return null
+    }
+    const renewIn = this.getRenewInMS(idToken, 'manual')
+    if (renewIn === 0) {
+      return await this.renewIdToken()
+    } else {
+      return idToken
+    }
+  }
+
+  /**
+   * Calculates the time, in milliseconds, until the ID token should be renewed.
+   *
+   * @param {string} idToken - The ID token for which to calculate the renewal time.
+   * @param {'auto' | 'manual'} type - The type of renew threshold to use. default: `auto`
+   * @returns {number} The time, in milliseconds, until the ID token should be renewed. Returns 0 if the token is expired.
+   */
+  private getRenewInMS(
+    idToken: string,
+    type: 'auto' | 'manual' = 'auto'
+  ): number {
+    const jwt = jwtDecode(idToken)
+    const exp = (jwt.exp ?? 0) * 1000
+    const now = Date.now()
+    const expired = now > exp
+
+    const invokeInMS = expired
+      ? 0
+      : exp -
+        now -
+        (type === 'auto'
+          ? AUTO_ID_TOKEN_RENEW_THRESHOLD_MS
+          : MANUAL_ID_TOKEN_RENEW_THRESHOLD_MS)
+    return Math.max(invokeInMS, 0)
+  }
+
+  /**
    * Starts a timer that would refresh the ID-Token in future.
    * If it fails to re-new the ID-Token then it would force the application to sign out.
    *
@@ -197,32 +277,13 @@ export class FutureverseAuthClient {
     if (idToken == null) {
       return
     }
-    const jwt = jwtDecode(idToken)
-    const exp = (jwt.exp ?? 0) * 1000
-    const now = Date.now()
-    const expired = now > exp
-
-    const invokeIn = expired ? 0 : exp - now - ID_TOKEN_RENEW_THRESHOLD_MS
+    const invokeIn = this.getRenewInMS(idToken, 'auto')
 
     if (this.idTokenRenewTimer != null) {
       clearTimeout(this.idTokenRenewTimer)
     }
     this.idTokenRenewTimer = setTimeout(async () => {
-      try {
-        // attempt to login, i.e. renew IdToken
-        await this.silentLogin()
-      } catch (error) {
-        if (error instanceof ErrorResponse) {
-          try {
-            // grant is expired, idToken cannot be renewed, signing out now
-            await this._userManager.signoutSilent()
-          } catch (e) {
-            // ignore
-          } finally {
-            this._updateUserSession(UserState.SignedOut, null)
-          }
-        }
-      }
+      await this.renewIdToken()
     }, invokeIn)
   }
 
