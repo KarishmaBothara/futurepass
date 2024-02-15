@@ -4,7 +4,8 @@
 
 ### OTP Rate Limiting
 
-- **How does the Rate Limiting work ?** User can send up to 5 requests a day to Twilio SMS service ( using a valid phone number ) and Email OTP service ( using a valid email address ). During each request, there is blocking time window preventing users from sending the same request. The retry timeout is set as follows
+- **How does the Rate Limiting work ?** User is allowed to retry sending the request 5 times with a short period of timeout to Twilio SMS service ( using a valid phone number ) and Email OTP service ( using a valid email address ). During each request, there is blocking time window preventing users from sending the same request. If user keeps send requests more than 5 time, the timeout window is going up to an hour, this mean after 5 times retry, user has to wait another hour to use the service again.
+  The retry timeout is set as follows
 
 ```
 const DEFAULT_RETRY_TIMEOUTS = Object.freeze({
