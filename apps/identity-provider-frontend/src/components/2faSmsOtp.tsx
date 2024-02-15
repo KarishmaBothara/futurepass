@@ -126,7 +126,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
             eoa,
             nonce,
           }),
-        },
+        }
       )
 
       if (res.status === 200) {
@@ -279,7 +279,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
           onClick={isStarted ? onPhoneNumberSubmit : () => setIsStarted(true)}
         />
       </StyledInputButtonContainer>
-      <FutureverseLogo isNoUnderline />
+      <FutureverseLogo />
     </StyledContainer>
   )
 }

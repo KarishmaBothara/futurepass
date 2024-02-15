@@ -27,7 +27,7 @@ const NoMetamaskInstalledModal = ({ handleGoBack }: Props): JSX.Element => {
           }}
         >
           <IconFont name="warning" fontSize={24} />
-          <Typography variant="body1">Metamask not installed</Typography>
+          <Typography variant="body1">MetaMask not installed</Typography>
         </div>
       }
     >
@@ -45,7 +45,7 @@ const NoMetamaskInstalledModal = ({ handleGoBack }: Props): JSX.Element => {
         }}
       >
         <Typography variant="body2" color="text.secondary">
-          You need to install Metamask to continue. Please install Metamask then
+          You need to install MetaMask to continue. Please install MetaMask then
           refresh the page.{' '}
         </Typography>
         <Box
@@ -79,7 +79,7 @@ const NoMetamaskInstalledModal = ({ handleGoBack }: Props): JSX.Element => {
               href="https://metamask.io/download/"
               rel="noreferrer"
             >
-              Install Metamask
+              Install MetaMask
             </a>
           </Button>
         </Box>

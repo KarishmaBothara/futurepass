@@ -61,7 +61,7 @@ const ConnectWalletModal = ({
         setConnecting(false)
       }
     },
-    [handleConnect],
+    [handleConnect]
   )
 
   const handleCustodialLogin = React.useCallback(
@@ -80,12 +80,12 @@ const ConnectWalletModal = ({
         type === 'email'
           ? { type: 'email' }
           : type === 'social' && targetSSO != null
-            ? { type: 'social', targetSSO }
-            : undefined
+          ? { type: 'social', targetSSO }
+          : undefined
 
       handleLogin({ adapter, loginMethod })
     },
-    [handleLogin],
+    [handleLogin]
   )
 
   const renderAlternativeWalletOption = () => (
@@ -153,7 +153,7 @@ const ConnectWalletModal = ({
         startIcon={<IconFactory name="WalletConnect" />}
         onClick={() => handleConnectWallet('WalletConnect')}
       >
-        Wallet Connect
+        WalletConnect
       </WalletButton>
       <WalletButton
         variant="outlined"

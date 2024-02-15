@@ -56,7 +56,7 @@ const Verify2faOtp = ({
         ;(event.target.nextElementSibling as HTMLInputElement | null)?.focus()
       }
     },
-    [otp, setOtp],
+    [otp, setOtp]
   )
 
   const onKeyDown = React.useCallback(
@@ -94,7 +94,7 @@ const Verify2faOtp = ({
       // Prevent the default action (input of the character)
       event.preventDefault()
     },
-    [otp, setOtp],
+    [otp, setOtp]
   )
 
   return (
@@ -153,7 +153,7 @@ const Verify2faOtp = ({
           disabled={isButtonDisabled}
         />
       </StyledInputButtonContainer>
-      <FutureverseLogo isNoUnderline />
+      <FutureverseLogo />
     </StyledContainer>
   )
 }

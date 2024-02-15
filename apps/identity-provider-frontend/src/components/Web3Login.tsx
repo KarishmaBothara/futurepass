@@ -50,7 +50,7 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
   const connectWallet = React.useCallback(
     async (connectorType: ConnectorType, customNetworksConfirmed?: boolean) => {
       const connector = connectors.find(
-        (wallet) => wallet.id.toLowerCase() === connectorType,
+        (wallet) => wallet.id.toLowerCase() === connectorType
       )
 
       if (connector == null) return
@@ -69,7 +69,7 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
         }
       }
     },
-    [connectAsync, setShowInstallConnector, connectors],
+    [connectAsync, setShowInstallConnector, connectors]
   )
 
   const getCsrfToken = React.useCallback(async () => {
@@ -131,7 +131,7 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
         setError(true)
       }
     },
-    [getCsrfToken, signMessageAsync],
+    [getCsrfToken, signMessageAsync]
   )
 
   const onNetworkWarningClick = React.useCallback(
@@ -141,7 +141,7 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
         void connectWallet('walletconnect', false)
       }
     },
-    [connectWallet],
+    [connectWallet]
   )
 
   const { address } = useAccount({
@@ -266,7 +266,7 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
       <StyledWalletButtonGroup>
         {!isMobile && (
           <Button
-            text="Metamask"
+            text="MetaMask"
             icon="MetamaskColor"
             gap={8}
             fontSize={14}
@@ -278,7 +278,7 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
         )}
 
         <Button
-          text="Wallet Connect"
+          text="WalletConnect"
           icon="WalletconnectBlue"
           gap={8}
           fontSize={14}
