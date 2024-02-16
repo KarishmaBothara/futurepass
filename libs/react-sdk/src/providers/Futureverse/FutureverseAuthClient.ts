@@ -57,7 +57,7 @@ export class FutureverseAuthClient {
       response_type: config.responseType,
       authority: `${this.environment.idpURL}`,
       scope: 'openid',
-      automaticSilentRenew: false,
+      automaticSilentRenew: true,
       userStore: new WebStorageStateStore({
         store:
           config.userStore ??
@@ -118,6 +118,11 @@ export class FutureverseAuthClient {
         return this._updateUserSession(UserState.SignedOut, null)
       }
     }
+
+    if (user) {
+      this._userManager.startSilentRenew()
+    }
+
     return this._updateUserSession(
       user ? UserState.SignedIn : UserState.SignedOut,
       user
