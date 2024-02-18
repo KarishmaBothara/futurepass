@@ -216,6 +216,8 @@ export class FutureverseAuthClient {
 
   /**
    * Asynchronously renews the ID token if required, based on the expiration time.
+   * Renew iD Token if expiry <= 1 hour.
+   * Return existing token if expiry is > 1 hour.
    *
    * @returns {Promise<string | null>} A Promise that resolves to the renewed ID token or the existing token if renewal is not required or unsuccessful.
    */
@@ -226,8 +228,10 @@ export class FutureverseAuthClient {
     }
     const renewIn = this.getRenewInMS(idToken, 'manual')
     if (renewIn === 0) {
+      // renew if expiry <= 1 hour.
       return await this.renewIdToken()
     } else {
+      // return existing token as expiry > 1 hour.
       return idToken
     }
   }
