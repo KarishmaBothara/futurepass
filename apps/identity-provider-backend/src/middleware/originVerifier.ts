@@ -40,7 +40,7 @@ export async function originVerifier(
         JSON.parse(verifiedToken.payload.toString())
       )
     )
-    console.log(JSON.parse(verifiedToken.payload.toString()), verifiedPayload)
+
     // Check expiration (exp) claim
     if (verifiedPayload?.exp && Date.now() >= verifiedPayload.exp * 1000) {
       return res.status(401).send({ error: 'Token has expired' })

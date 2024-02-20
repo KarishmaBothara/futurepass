@@ -444,7 +444,6 @@ async function main() {
           secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
         })
       )
-      console.log('findOrCreateCustodialAccount', publicKey)
       return ethers.utils.computeAddress(publicKey)
     },
   }
