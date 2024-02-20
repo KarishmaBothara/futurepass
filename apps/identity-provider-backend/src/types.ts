@@ -13,7 +13,7 @@ export type FVAdapter = {
   findOrCreateCustodialAccount(sub: FVSub): Promise<FVCustodialAccount>
   findOrCreateSmartAccount(
     requestid: string,
-    eoa: ETHAddress,
+    eoa: ETHAddress
   ): Promise<FVSmartAccount>
   findUserBySub(sub: FVSub): Promise<FVUser | null>
   updateUserData(user: FVUser): Promise<void>
@@ -75,7 +75,7 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
     if (v.type === 'eoa') return `eoa:${v.eoa}`
     return unreachable(v)
-  },
+  }
 )
 
 export type FVSubImpl = t.TypeOf<typeof FVSubImpl>
@@ -103,7 +103,7 @@ export const FVUserData = t.type(
     sub: FVSubImpl,
     hasAcceptedTerms: t.boolean,
   },
-  'FVUserData',
+  'FVUserData'
 )
 export type FVUserData = t.TypeOf<typeof FVUserData>
 
@@ -116,7 +116,7 @@ export const HCaptchaResponse = t.type(
     success: t.boolean,
     hostname: t.string,
   },
-  'HCaptchaResponse',
+  'HCaptchaResponse'
 )
 export type HCaptchaResponse = t.TypeOf<typeof HCaptchaResponse>
 
@@ -124,7 +124,7 @@ const Nft = t.type(
   {
     tokenId: t.string,
   },
-  'Nft',
+  'Nft'
 )
 
 const Nfts = t.type(
@@ -134,17 +134,17 @@ const Nfts = t.type(
         node: t.type({
           ...Nft.props,
         }),
-      }),
+      })
     ),
   },
-  'Nfts',
+  'Nfts'
 )
 
 export const GraphQLNFTSResponse = t.type(
   {
     nfts: Nfts,
   },
-  'GraphQLNFTSResponse',
+  'GraphQLNFTSResponse'
 )
 
 export type GraphQLNFTSResponse = t.TypeOf<typeof GraphQLNFTSResponse>
@@ -164,7 +164,7 @@ export const FuturePassForEoaResponse = t.type(
     ownedFuturepass: t.union([t.null, sdk.ChainLocationString]),
     linkedFuturepass: t.union([t.null, sdk.ChainLocationString]),
   },
-  'FuturePassForEoaResponse',
+  'FuturePassForEoaResponse'
 )
 
 export type FuturePassForEoaResponse = t.TypeOf<typeof FuturePassForEoaResponse>
@@ -177,10 +177,10 @@ export const FuturePassAccount = t.type(
       t.type({
         eoa: sdk.ChainLocationString,
         proxyType: t.number,
-      }),
+      })
     ),
   },
-  'FuturePassAccount',
+  'FuturePassAccount'
 )
 
 export type FuturePassAccount = t.TypeOf<typeof FuturePassAccount>
@@ -202,7 +202,7 @@ export const E164PhoneNumber = t.brand(
   t.string,
   (s: string): s is t.Branded<string, E164PhoneNumberBrand> =>
     E164PhoneNumberRegExp.test(s),
-  'E164PhoneNumber',
+  'E164PhoneNumber'
 )
 
 export type E164PhoneNumber = t.TypeOf<typeof E164PhoneNumber>
@@ -211,11 +211,20 @@ export const RedirectionPayload = t.type(
   {
     nonce: t.string,
     account: t.string,
-    exp: t.number
   },
-  'RedirectionPayload',
+  'RedirectionPayload'
 )
 export type RedirectionPayload = t.TypeOf<typeof RedirectionPayload>
+
+export const JwsVerifiedTokenPayload = t.type(
+  {
+    nonce: t.string,
+    account: t.string,
+    exp: t.number,
+  },
+  'JwsVerifiedTokenPayload'
+)
+export type JwsVerifiedTokenPayload = t.TypeOf<typeof JwsVerifiedTokenPayload>
 
 export const SignInHeaders = t.type({ 'x-csrf-token': t.string })
 

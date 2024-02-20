@@ -4,7 +4,7 @@ import * as njose from 'node-jose'
 import * as CO from '../common'
 import { identityProviderBackendLogger } from '../logger'
 import { config as C } from '../serverConfig'
-import { RedirectionPayload } from '../types'
+import { JwsVerifiedTokenPayload } from '../types'
 import { isJwtFormat } from '../utils'
 
 export async function originVerifier(
@@ -36,8 +36,11 @@ export async function originVerifier(
     const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
     const verifiedToken = await njose.JWS.createVerify(keystore).verify(token)
     const verifiedPayload = CO.hush(
-      RedirectionPayload.decode(JSON.parse(verifiedToken.payload.toString()))
+      JwsVerifiedTokenPayload.decode(
+        JSON.parse(verifiedToken.payload.toString())
+      )
     )
+    console.log(JSON.parse(verifiedToken.payload.toString()), verifiedPayload)
     // Check expiration (exp) claim
     if (verifiedPayload?.exp && Date.now() >= verifiedPayload.exp * 1000) {
       return res.status(401).send({ error: 'Token has expired' })

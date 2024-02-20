@@ -1,5 +1,5 @@
-import * as sdk from '@futureverse/experience-sdk'
 import * as path from 'path'
+import * as sdk from '@futureverse/experience-sdk'
 
 import {
   NativeFuturePassIdentityRegistry,
@@ -46,6 +46,7 @@ import {
   FVSmartAccount,
   FVSub,
   FVUser,
+  JwsVerifiedTokenPayload,
   RedirectionPayload,
 } from './types'
 import { isJwtFormat } from './utils'
@@ -443,6 +444,7 @@ async function main() {
           secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
         })
       )
+      console.log('findOrCreateCustodialAccount', publicKey)
       return ethers.utils.computeAddress(publicKey)
     },
   }
@@ -552,7 +554,9 @@ async function main() {
       }
 
       const verifiedPayload = CO.hush(
-        RedirectionPayload.decode(JSON.parse(verifiedToken.payload.toString()))
+        JwsVerifiedTokenPayload.decode(
+          JSON.parse(verifiedToken.payload.toString())
+        )
       )
 
       // Check expiration (exp) claim
@@ -599,6 +603,7 @@ async function main() {
       const payload = {
         account: verifiedCookies.account,
         nonce: verifiedCookies.nonce,
+        exp: new Date(new Date().getTime() + 3 * 60000).getTime(),
       }
       const signedToken = await njose.JWS.createSign(
         { format: 'compact' },
