@@ -33,6 +33,17 @@ pnpm install
 
 The applications within the project rely on the functionalities and resources provided by the libraries section.
 
+## Identity Provider Deployment
+
+When deploying the Identity Provider Backend the currently-built Identity Provider Frontend is bundled up with is.
+
+1. `pnpm buld:all`
+2. (optional if you want to build Frontend with a specific configuration) `pnpm exec nx build identity-provider-frontend --configuration=[preview | staging | audit | prod]`
+3. `aws-vault exec fv-identity-[dev | staging | audit | production] -- pnpm publish:identity-provider-backend`
+4. `cd apps/identity-provider-backend/terraform/[preview | staging | audit | production]/us-west-2`
+5. (only if it's your first deployment) `aws-vault exec fv-identity-audit -- terraform init`
+6. `aws-vault exec fv-identity-audit -- terraform apply`
+
 ## Local Development of libraries
 
 The easiest and most reliable way is to use [yalc](https://github.com/wclr/yalc).
@@ -55,11 +66,11 @@ Later on, after further changes to the library's code, all you need to do is run
 
 **NOTE:** We're not using the above until the repo is stable. For now, follow the below steps for each of the libraries:
 
-- Run `build:affected` to see all the affected libs
-- Manually update the version number in `package.json` files for all the affected libs
-- run `build:all` to build all the libs
-- Go to lib built folder (under `/dist`), check if the version number is updated
-- Under each lib folder (e.g `/dist/react-sdk`), run `npm publish`
+1. Run `build:affected` to see all the affected libs
+2. Manually update the version number in `package.json` files for all the affected libs
+3. run `build:all` to build all the libs
+4. Go to lib built folder (under `/dist`), check if the version number is updated
+5. Under each lib folder (e.g `/dist/react-sdk`), run `npm publish`
 
 ## Contact and Maintainer
 
