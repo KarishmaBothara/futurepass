@@ -12,8 +12,6 @@ import { RouterController } from '../../routerController'
 import LoginEmailRouterService from './loginEmailRouterService'
 
 const emailOtpService: EmailOtpService = C.emailOtpService
-const RETRY_LIMIT = 5;
-const RETRY_EXPIRY_TIME = 86400; // 24hrs
 
 export default class LoginEmailRouterController extends RouterController {
   private readonly loginEmailRouter: Router = express.Router()
@@ -74,63 +72,46 @@ export default class LoginEmailRouterController extends RouterController {
 
       const loginEmailRouterService = new LoginEmailRouterService(
         this.provider,
-        this.config,
+        this.config
+      )
+
+      const verifyCallbackRequest = CO.hush(
+        VerifyCallbackRequest.decode(req.body)
+      )
+
+      if (!verifyCallbackRequest) {
+        return res.status(401).json({ error: 'invalid request' })
+      }
+
+      const verifyOTPResult = await emailOtpService.verifyOtp(
+        verifyCallbackRequest.email,
+        verifyCallbackRequest.otp
+      )
+
+      if (!verifyOTPResult.isVerified) {
+        return res.status(401).json({ error: verifyOTPResult.message })
+      }
+
+      const redirectTo = await loginEmailRouterService.checkUserAndRedirect(
+        {
+          type: 'email',
+          email: verifyCallbackRequest.email,
+        },
+        req,
+        res
+      )
+
+      if (!redirectTo.startsWith('/')) {
+        // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
+        identityProviderBackendLogger.stream(
+          `Successfully Email login ${redirectTo}`,
+          2003001
         )
-        
-        const verifyCallbackRequest = CO.hush(
-          VerifyCallbackRequest.decode(req.body),
-          )
+      }
 
-        if (!verifyCallbackRequest) {
-          return res.status(401).json({ error: 'invalid request' })
-        }
-        const retryCountKey = `OTP:${verifyCallbackRequest.email}:retryCount`
-        
-        const retryCount = await emailOtpService.getRetryCount(retryCountKey)
-        // count starts with 0
-        if (retryCount + 1 >= RETRY_LIMIT) {
-          identityProviderBackendLogger.info(`Retry limit exceeded, user - ${verifyCallbackRequest.email} `)
-
-          await emailOtpService.removeOtp(verifyCallbackRequest.email)
-          return res.status(401).json({ error: 'Retry limit exceeded. Please try again in 24 hours' })
-        }
-
-        const verifyOTPResult = await emailOtpService.verifyOtp(
-          verifyCallbackRequest.email,
-          verifyCallbackRequest.otp
-        )
-        
-        if (verifyOTPResult == 'Incorrect one-time password entered') {
-          await emailOtpService.incrementRetryCount(retryCountKey)
-          await emailOtpService.setExpire(retryCountKey, RETRY_EXPIRY_TIME)
-        }
-
-        if (verifyOTPResult !== 'code valid') {
-          return res.status(401).json({ error: verifyOTPResult })
-        }
-
-
-        const redirectTo = await loginEmailRouterService.checkUserAndRedirect(
-          {
-            type: 'email',
-            email: verifyCallbackRequest.email,
-          },
-          req,
-          res,
-        )
-
-        if (!redirectTo.startsWith('/')) {
-          // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
-          identityProviderBackendLogger.stream(
-            `Successfully Email login ${redirectTo}`,
-            2003001,
-          )
-        }
-
-        return res.status(200).json({
-          redirectTo,
-        })
-
+      return res.status(200).json({
+        redirectTo,
+      })
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Email, failed to verify otp ${JSON.stringify(e)}`,

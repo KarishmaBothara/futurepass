@@ -8,7 +8,7 @@ export interface IOtp {
     sendOtpTo: string,
     otp: string,
     options?: unknown
-  ): Promise<string | null>
+  ): Promise<string | null | VerifyOtpResponse>
   isOtpVerified(options?: unknown): Promise<boolean>
 }
 
@@ -29,3 +29,12 @@ export const GenerateOtpResponse = t.type(
   'GenerateOtpResponse'
 )
 export type GenerateOtpResponse = t.TypeOf<typeof GenerateOtpResponse>
+
+export const VerifyOtpResponse = t.type(
+  {
+    isVerified: t.boolean,
+    message: t.string,
+  },
+  'VerifyOtpResponse'
+)
+export type VerifyOtpResponse = t.TypeOf<typeof VerifyOtpResponse>

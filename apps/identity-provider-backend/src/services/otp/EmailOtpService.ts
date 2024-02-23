@@ -1,4 +1,4 @@
-import { GenerateOtpResponse } from './IOtp'
+import { GenerateOtpResponse, VerifyOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
 import { OtpRateLimiter } from './OtpRateLimiter'
 
@@ -6,6 +6,8 @@ const RATE_LIMITER_NAMESPACE = 'email:otp'
 const RATE_LIMITER_MAX_RETRY = 5
 const RATE_LIMITER_DURATION = 1000 * 60 * 60 * 24
 
+const RATE_LIMITER_SEND_OTP_ACTION = 'sendOtp'
+const RATE_LIMITER_VERIFY_OTP_ACTION = 'verifyOtp'
 export class EmailOtpService extends OtpRateLimiter {
   _otpStorage: IOTPStorage
 
@@ -29,10 +31,14 @@ export class EmailOtpService extends OtpRateLimiter {
    *
    */
   async sendOtp(email: string): Promise<GenerateOtpResponse> {
-    const now = Date.now()
-    const nextRetryTime = await this.getNextRetryTime(email)
+    const identifierActionNextRetryTime = await this.getNextRetryTime(
+      email,
+      RATE_LIMITER_SEND_OTP_ACTION
+    )
+    const identifierNextRetryTime = await this.getIdentifierNextRetryTime(email)
 
-    if (now >= nextRetryTime) {
+    if (identifierActionNextRetryTime === 0 && identifierNextRetryTime === 0) {
+      // user is allowed to send otp immediately
       const otp = Math.floor(Math.random() * 1000000)
         .toString()
         .padStart(6, '0')
@@ -40,25 +46,86 @@ export class EmailOtpService extends OtpRateLimiter {
 
       return {
         otp,
-        retryRemainingTime: await this.getNextRetryRemainingTime(email),
+        retryRemainingTime: await this.getNextRetryRemainingTime(
+          email,
+          RATE_LIMITER_SEND_OTP_ACTION
+        ),
       }
     }
 
     return {
       otp: null,
-      retryRemainingTime: Math.ceil((nextRetryTime - now) / 1000),
+      retryRemainingTime:
+        identifierNextRetryTime > 0
+          ? Math.ceil((identifierNextRetryTime - Date.now()) / 1000)
+          : Math.ceil((identifierActionNextRetryTime - Date.now()) / 1000),
     }
   }
 
-  async verifyOtp(email: string, otp: string): Promise<string | null> {
-    if (otp.length !== 6) return 'Incorrect code entered'
-    const savedOTP = await this._otpStorage.getOTP(email)
-    if (savedOTP == null) return 'Password is no longer valid'
-    if (savedOTP === otp) {
-      await this._otpStorage.removeOTP(email)
-      return 'code valid'
+  async verifyOtp(email: string, otp: string): Promise<VerifyOtpResponse> {
+    const identifierActionNextRetryTime = await this.getNextRetryTime(
+      email,
+      RATE_LIMITER_VERIFY_OTP_ACTION
+    )
+
+    if (identifierActionNextRetryTime === 0) {
+      // user is allowed to verify otp immediately
+      const savedOTP = await this._otpStorage.getOTP(email)
+      if (savedOTP === otp) {
+        await this._otpStorage.removeOTP(email)
+        return {
+          isVerified: true,
+          message: 'code valid',
+        }
+      }
+
+      const retryRemainingTime = await this.getNextRetryRemainingTime(
+        email,
+        RATE_LIMITER_VERIFY_OTP_ACTION
+      )
+
+      let message = ''
+      if (otp.length !== 6) message = 'Incorrect code entered'
+      if (savedOTP == null) message = 'Password is no longer valid'
+      if (savedOTP !== otp) message = 'Incorrect one-time password entered'
+
+      if (message.length > 0) {
+        return {
+          isVerified: false,
+          message: `${message}. ${this.createRetryMessage(
+            retryRemainingTime
+          )} `,
+        }
+      }
     }
-    return 'Incorrect one-time password entered'
+
+    return {
+      isVerified: false,
+      message: this.createRetryMessage(
+        Math.ceil((identifierActionNextRetryTime - Date.now()) / 1000)
+      ),
+    }
+  }
+
+  private createRetryMessage(retryRemainingTime: number): string {
+    return `Please retry in ${this.formatTimeSimplified(retryRemainingTime)}`
+  }
+
+  private formatTimeSimplified(seconds: number) {
+    const hours = Math.floor(seconds / 3600)
+    seconds %= 3600
+    const minutes = Math.floor(seconds / 60)
+    const remainingSeconds = seconds % 60
+
+    if (hours > 0) {
+      return hours + (hours === 1 ? ' hour' : ' hours')
+    }
+
+    if (minutes > 0) {
+      return minutes + (minutes === 1 ? ' minute' : ' minutes')
+    }
+
+    return remainingSeconds + (remainingSeconds === 1 ? ' second' : ' seconds')
   }
 
   /**
@@ -66,58 +133,5 @@ export class EmailOtpService extends OtpRateLimiter {
    */
   async isOtpVerified(): Promise<boolean> {
     return Promise.resolve(true)
-  }
-
-  /**
-   *
-   * @param key
-   *
-   * Increment the retry count; if no key is found, initialize it as zero.
-   *
-   */
-  incrementRetryCount(
-    key: string,
-  ): Promise<void> {
-    return this._otpStorage.incrementRetryCount(key)
-  }
-  
-  /**
-   *
-   * @param key
-   *
-   * Retrieves the retry count for the given key
-   *
-   */
-  getRetryCount(
-    key: string,
-  ): Promise<number> {
-    return this._otpStorage.getRetryCount(key)
-  }
-  
-   /**
-   *
-   * @param key
-   * @param expire
-   *
-   * Set the expire date for a given key
-   *
-   */
-  setExpire(
-    key: string,
-    expire: number,
-  ): Promise<void> {
-    return this._otpStorage.setExpire(key, expire)
-  }
-  
-  /**
-   *
-   * @param key
-   * @param expire
-   *
-   * Deletes the OTP
-   *
-   */
-  removeOtp(email: string,): Promise<void> {
-    return this._otpStorage.removeOTP(email)
   }
 }
