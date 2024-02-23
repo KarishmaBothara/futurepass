@@ -5,11 +5,8 @@ export type Email = string
 
 export interface IOTPStorage {
   setOTP(email: Email, otp: OTP): Promise<void>
-  incrementRetryCount(key: string): Promise<void>
-  getRetryCount(key: string): Promise<number>
   getOTP(email: Email): Promise<OTP | null>
   removeOTP(email: Email): Promise<void>
-  setExpire(key: string, expire: number): Promise<void>
   setVerifiedOtp(key: string, field: string, otp: OTP): Promise<void>
   getVerifiedOtp(key: string, field: string): Promise<OTP | null>
 }
@@ -24,20 +21,11 @@ export class RedisOTPStorage implements IOTPStorage {
   private key(email: Email) {
     return `OTP:${email}`
   }
-  public async setExpire(key: string, expire: number) {
-    await this.redisClient.expire(key, expire)
-  }
+
   public async setOTP(email: Email, otp: OTP) {
     await this.redisClient.set(this.key(email), otp, 'EX', EXPIRE_IN)
   }
 
-  public async incrementRetryCount(key: string) {
-    await this.redisClient.incr(key)
-  }
-  public async getRetryCount(key: string): Promise<number> {
-    const count = await this.redisClient.get(key)
-    return count ? parseInt(count) : 0
-  }
   public async getOTP(email: Email): Promise<OTP | null> {
     return (await this.redisClient.get(this.key(email))) ?? null
   }
@@ -48,7 +36,7 @@ export class RedisOTPStorage implements IOTPStorage {
   public async setVerifiedOtp(
     key: string,
     field: string,
-    value: string,
+    value: string
   ): Promise<void> {
     await this.redisClient.set(`${key}:${field}`, value, 'EX', EXPIRE_IN)
   }
@@ -75,26 +63,6 @@ export class MemoryOTPStorage implements IOTPStorage {
     }
   }
 
-  public async incrementRetryCount(key: string) {
-    const promise = new Promise((resolve) => {
-      if (!this.retryStorage[key]) {
-        this.retryStorage[key] = 0;
-      } else {
-        this.retryStorage[key] += 1;
-      }
-      resolve(true)
-    })
-    await promise;
-  }
-  
-  public async setExpire(_: string) {
-    await Promise.resolve(true)
-  }
-
-  public async getRetryCount(key: string): Promise<number> {
-    return Promise.resolve(this.retryStorage[key])
-  }
-
   // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
   public async getOTP(email: Email): Promise<OTP | null> {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[email] could be undefined at runtime
@@ -111,7 +79,7 @@ export class MemoryOTPStorage implements IOTPStorage {
   public async setVerifiedOtp(
     key: string,
     field: string,
-    value: string,
+    value: string
   ): Promise<void> {
     const storeKey = `${key}:${field}`
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[storeKey] could be undefined at runtime
