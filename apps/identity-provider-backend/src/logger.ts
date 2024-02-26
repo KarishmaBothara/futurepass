@@ -77,6 +77,7 @@ const CodeDescriptions: Record<string, string> = {
 
   2001101: 'Failed to validate hCaptcha',
   2001102: 'Failed to validate hCaptcha multiple times',
+  2001103: 'Suspicious activity detected',
 
   2002001: 'Successful authorization',
   2002002: 'Failed authorization',
