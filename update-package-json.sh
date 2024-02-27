@@ -11,7 +11,7 @@
 
 # So we need to customize the entry file names and chunk file names
 # for commonjs module, we use the name patter [file name].c.cjs
-# for esm module, we use the name patter [file name].m.js
+# for esm module, we use the name patter [file name].e.js
 
 # However, the @nx/rollup hardcoded the entry file names and put them into the generated package.json
 # So, we need to this script to update the entry file names in generated package.json
@@ -41,6 +41,6 @@ if [ ! -f "$FILE" ]; then
 fi
 
 # update "main" and "module" fields using jq
-jq '.main = "./index.c.cjs" | .module = "./index.m.js"' $FILE > temp.json && mv temp.json $FILE
+jq '.main = "./index.c.cjs" | .module = "./index.e.js"' $FILE > temp.json && mv temp.json $FILE
 
 echo "$FILE has been updated."
