@@ -15,12 +15,12 @@ import {
 } from './context'
 
 export const Web3ReactWeb3Provider = (
-  props: Web3ProviderProps,
+  props: Web3ProviderProps
 ): JSX.Element => {
   const { CONSTANTS } = useFutureverse()
   const metaMask = useMemo(
     () => initializeConnector((actions) => new Web3React_MetaMask({ actions })),
-    [],
+    []
   )
   const coinbase = useMemo(
     () =>
@@ -33,13 +33,13 @@ export const Web3ReactWeb3Provider = (
               url: 'https://root.au.rootnet.live/',
               appName: 'Futureverse',
             },
-          }),
+          })
       ),
-    [],
+    []
   )
   const walletConnect = useMemo(() => {
     const supportedChains = props.requiredChains.map(
-      (reqChain) => CONSTANTS.CHAINS[reqChain],
+      (reqChain) => CONSTANTS.CHAINS[reqChain]
     )
 
     return initializeConnector(
@@ -57,12 +57,12 @@ export const Web3ReactWeb3Provider = (
             chains: supportedChains.map((chain) => chain.id),
             showQrModal: true,
           },
-        }),
+        })
     )
   }, [props.requiredChains, props.walletConnectProjectId, CONSTANTS.CHAINS])
   const connectors = useMemo(
     () => [metaMask, coinbase, walletConnect],
-    [metaMask, coinbase, walletConnect],
+    [metaMask, coinbase, walletConnect]
   )
   const loginAdapter: LoginAdapter = useMemo(
     () =>
@@ -71,12 +71,12 @@ export const Web3ReactWeb3Provider = (
         coinbase: coinbase[0],
         walletConnect: walletConnect[0],
       }),
-    [coinbase, metaMask, walletConnect],
+    [coinbase, metaMask, walletConnect]
   )
 
   const value = useFutureverse()
   const parentLogoutFn = value.logout
-  const logout: LogoutFn = useCallback(() => {
+  const logout: LogoutFn = useCallback(async () => {
     parentLogoutFn({
       async onBeforeRedirect() {
         console.info('[web3react] disconnecting due to logout')
@@ -90,7 +90,7 @@ export const Web3ReactWeb3Provider = (
     (opts) => {
       parentLoginFn({ ...opts, adapter: loginAdapter })
     },
-    [parentLoginFn, loginAdapter],
+    [parentLoginFn, loginAdapter]
   )
 
   return (
