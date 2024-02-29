@@ -139,6 +139,9 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
       userinfo: {
         enabled: true,
       },
+      revocation: {
+        enabled: true,
+      },
       introspection: {
         enabled: true,
         allowedPolicy: (ctx, client, token) =>

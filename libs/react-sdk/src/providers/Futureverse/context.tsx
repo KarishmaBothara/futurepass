@@ -49,7 +49,7 @@ export type LoginFn = (opts?: {
 
 export type LogoutFn = (opts?: {
   onBeforeRedirect?: () => Promise<void>
-}) => void
+}) => Promise<void>
 
 export type ProviderContext = {
   userSession: UserSession | null
