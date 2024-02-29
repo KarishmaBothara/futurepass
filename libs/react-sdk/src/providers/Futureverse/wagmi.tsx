@@ -266,7 +266,7 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
   const value = useFutureverse()
 
   const parentLogoutFn = value.logout
-  const logout: LogoutFn = useCallback(() => {
+  const logout: LogoutFn = useCallback(async () => {
     parentLogoutFn({
       async onBeforeRedirect() {
         console.info('[wagmi] disconnecting due to logout')
