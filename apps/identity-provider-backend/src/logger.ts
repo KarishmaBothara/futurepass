@@ -258,7 +258,7 @@ class IdentityProviderBackendLogger {
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     responseCode?: string,
     startTime?: number
-  ) {
+  ): number {
     // use this when you want to metering api calls
     const currentTime = Date.now()
     const requestStartTime = startTime ?? currentTime

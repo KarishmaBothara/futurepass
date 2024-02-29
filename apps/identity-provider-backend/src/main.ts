@@ -542,7 +542,7 @@ async function main() {
       // the frontend pages are only vilid through redirection
       const { token = '' } = req.query
 
-      let verifiedToken
+      let verifiedToken: njose.JWS.VerificationResult
       try {
         if (typeof token !== 'string' || !isJwtFormat(token)) {
           throw new Error()
