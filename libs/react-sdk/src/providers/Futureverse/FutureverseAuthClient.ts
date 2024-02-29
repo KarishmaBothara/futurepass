@@ -95,20 +95,12 @@ export class FutureverseAuthClient {
       await this._userManager.revokeTokens(['access_token'])
     } catch (e) {
       // ignore
-    }
-
-    // why do we need 2 try-catch block here ?
-    // There is an incompatibility issue which always throws an exception when calling revokeTokens
-    // If we use one try-catch block, then the user will never signout and be removed
-    try {
-      await this._userManager.signoutSilent()
-    } catch (e) {
-      // TODO: we might need to figure it out why the sigoutSilent call is always timeout
     } finally {
       await this._userManager.removeUser()
     }
 
     this.clearWagmiStorage()
+    window.location.href = `${this.environment.idpURL}/logout`
   }
 
   private clearWagmiStorage() {
