@@ -10,7 +10,7 @@ const nextConfig = {
   nx: {
     // Set this to true if you would like to to use SVGR
     // See: https://github.com/gregberge/svgr
-    svgr: false,
+    svgr: true,
   },
   webpack(config) {
     config.module.rules.push({
@@ -31,7 +31,11 @@ const nextConfig = {
       },
     }
   },
-  transpilePackages: ['@futureverse/experience-sdk', '@lapo/asn1js'],
+  transpilePackages: [
+    '@futureverse/experience-sdk',
+    '@lapo/asn1js',
+    '@futureverse/component-library',
+  ],
 }
 
 const plugins = [
