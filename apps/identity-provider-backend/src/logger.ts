@@ -129,7 +129,19 @@ const CodeDescriptions: Record<string, string> = {
   4005888: 'Invalid error code used',
   4005999: 'Unknown system error',
 
-  4006010: 'Event for back channel error',
+  4006010: 'Event for backchannel.error',
+  4006011: 'Event for jwks.error',
+  4006012: 'Event for server_error',
+  4006013: 'Event for userinfo.error',
+  4006014: 'Event for discovery.error',
+  4006015: 'Event for revocation.error',
+  4006017: 'Event for introspection.error',
+  4006018: 'Event for pushed_authorization_request.error',
+
+  4006020: 'Event for registration_read.error',
+  4006021: 'Event for registration_create.error',
+  4006022: 'Event for registration_delete.error',
+  4006023: 'Event for registration_update.error',
 
   // ... (Other code descriptions)
 }
