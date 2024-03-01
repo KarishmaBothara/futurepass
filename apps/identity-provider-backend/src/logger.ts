@@ -60,6 +60,7 @@ enum FunctionalitySubCategory {
   DEVICE = '03',
   API = '04',
   INTERNAL = '05', // this is not in the doc but can be used for utils, codec, ......
+  OPENID_EVENT = '06',
 }
 
 const categoryMap: { [key in MainCategory]?: string[] } = {
@@ -127,6 +128,8 @@ const CodeDescriptions: Record<string, string> = {
 
   4005888: 'Invalid error code used',
   4005999: 'Unknown system error',
+
+  4006010: 'Event for back channel error',
 
   // ... (Other code descriptions)
 }

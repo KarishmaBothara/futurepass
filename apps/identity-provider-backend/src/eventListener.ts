@@ -46,10 +46,13 @@ export const startEventListening = (provider: Provider) => {
     )
   })
 
-  // provider.on('backchannel.error', (ctx, err) => {
-  //   console.log('backchannel.error ctx', ctx)
-  //   console.log('backchannel.error err', err)
-  // })
+  provider.on('backchannel.error', (ctx, err) => {
+    identityProviderBackendLogger.error(
+      `backchannel.error err: ${err.message}`,
+      4006010,
+      JSON.stringify(ctx)
+    )
+  })
 
   // provider.on('jwks.error', (ctx, err) => {
   //   console.log('error ctx', ctx)
