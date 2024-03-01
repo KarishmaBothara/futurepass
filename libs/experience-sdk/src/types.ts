@@ -162,19 +162,6 @@ export const TxHash = new t.Type<
 
 export type TxHash = t.TypeOf<typeof TxHash>
 
-// export const ChainLocation = t.type({
-//   chainId: t.union([
-//     t.literal('1'),
-//     t.literal('11155111'),
-//     t.literal('7668'),
-//     t.literal('7672'),
-//   ]),
-//   chainType: t.union([t.literal('evm'), t.literal('root')]),
-//   chainAddress: Address,
-// })
-
-// export type ChainLocation = t.TypeOf<typeof ChainLocation>
-
 const ChainId = t.union([
   t.literal('1'),
   t.literal('11155111'), // Sepolia
