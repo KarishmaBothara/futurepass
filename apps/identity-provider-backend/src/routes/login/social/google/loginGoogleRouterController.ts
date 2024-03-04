@@ -23,7 +23,7 @@ export default class LoginGoogleRouterController extends RouterController {
     try {
       const loginGoogleRouterService = new LoginGoogleRouterService(
         this.provider,
-        this.config,
+        this.config
       )
 
       return loginGoogleRouterService.googleAuthenticate(req, res)
@@ -31,7 +31,7 @@ export default class LoginGoogleRouterController extends RouterController {
       identityProviderBackendLogger.error(
         `Failed to login with Google ${JSON.stringify(e)}`,
         2003230,
-        { methodName: `${this.googleLogin.name}` },
+        { methodName: `${this.googleLogin.name}` }
       )
       return res.status(500).redirect('/error')
     }
@@ -41,7 +41,7 @@ export default class LoginGoogleRouterController extends RouterController {
     try {
       const loginGoogleRouterService = new LoginGoogleRouterService(
         this.provider,
-        this.config,
+        this.config
       )
 
       // we store the sub as req.user to defer account creation until after
@@ -54,14 +54,14 @@ export default class LoginGoogleRouterController extends RouterController {
       const redirectTo = await loginGoogleRouterService.checkUserAndRedirect(
         sub,
         req,
-        res,
+        res
       )
 
       if (!redirectTo.startsWith('/')) {
         // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
         identityProviderBackendLogger.stream(
           `Successfully Google login ${redirectTo}`,
-          2003001,
+          2003001
         )
       }
 
@@ -70,7 +70,7 @@ export default class LoginGoogleRouterController extends RouterController {
       identityProviderBackendLogger.error(
         `Failed to login with Google Callback ${JSON.stringify(e)}`,
         2003231,
-        { methodName: `${this.googleCallback.name}` },
+        { methodName: `${this.googleCallback.name}` }
       )
       return res.status(500).redirect('/error')
     }
@@ -90,7 +90,7 @@ export default class LoginGoogleRouterController extends RouterController {
         failureRedirect: '/login', // TODO hook this up properly
       }),
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-      this.googleCallback.bind(this),
+      this.googleCallback.bind(this)
     )
 
     return this.loginGoogleRouter

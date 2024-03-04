@@ -19,7 +19,7 @@ const nullAddress = '0x0000000000000000000000000000000000000000'
 
 const identityRegistry = NativeFuturePassIdentityRegistry__factory.connect(
   sdk.FUTUREPASS_REGISTRAR,
-  C.wallet,
+  C.wallet
 )
 
 async function safeIdentityOf(eoa: string): Promise<string | null> {
@@ -57,16 +57,29 @@ passport.use(
       req: Request,
       _accessToken: string,
       _refreshToken: string,
-      profile: { id: string },
-      cb: (e: Error | null, user?: FVSub) => void,
+      profile: {
+        id: string
+        emails?: Array<{ value: string; verified: 'true' | 'false' }>
+      },
+      cb: (e: Error | null, user?: FVSub) => void
     ) => {
       cb(null, {
         type: 'idp',
         idp: 'google',
-        sub: profile.id,
+        sub: (() => {
+          if (profile.emails != null) {
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this is necessary since `typeof email.verified` is a boolean not a 'true' | 'false' string
+            const verifiedEmail = profile.emails.find((email) => email.verified)
+
+            if (verifiedEmail != null) {
+              return verifiedEmail.value
+            }
+          }
+          return profile.id
+        })(),
       })
-    },
-  ),
+    }
+  )
 )
 
 // Uncomment following when we need to support instagram login TAG:IG_SUPPORT
@@ -101,7 +114,7 @@ abstract class RouterService {
       if (delegatedAccount != null) {
         const delegatedAccountlinkedFuturepassResponse =
           await RouterService.getDelegatedAccountLinkedFuturepassResponse(
-            delegatedAccount,
+            delegatedAccount
           )
 
         if (
@@ -112,7 +125,7 @@ abstract class RouterService {
           // found linked futurepass, we need to get the owner eoa as well
           const delegatedAccountLinkedEoasResponse =
             await RouterService.getDelegatedAccountLinkedEoasResponse(
-              delegatedAccountlinkedFuturepassResponse.linkedFuturepass,
+              delegatedAccountlinkedFuturepassResponse.linkedFuturepass
             )
 
           if (delegatedAccountLinkedEoasResponse != null) {
@@ -129,7 +142,7 @@ abstract class RouterService {
   }
 
   private static getDelegatedAccountLinkedFuturepassResponse = async (
-    eoa: sdk.Address,
+    eoa: sdk.Address
   ): Promise<FuturePassForEoaResponse | null> => {
     const linkedFuturepassUrl = `${C.DELEGATED_ACCOUNT_INDEXER_API_BASE_URL}/api/v1/linked-futurepass?eoa=${C.EVM_CHAIN_ID}:evm:${eoa}`
 
@@ -149,7 +162,7 @@ abstract class RouterService {
                 {
                   methodName: `${this.getDelegatedAccountLinkedFuturepassResponse.name}`,
                   code: 4004700,
-                },
+                }
               )
               return E.left(PathReporter.report(r).join(', '))
             }
@@ -157,7 +170,7 @@ abstract class RouterService {
           })()
           return out
         },
-      },
+      }
     )
 
     if (E.isLeft(linkedFuturepassR)) {
@@ -167,7 +180,7 @@ abstract class RouterService {
         {
           methodName: `${this.getDelegatedAccountLinkedFuturepassResponse.name}`,
           code: 4004101,
-        },
+        }
       )
 
       return null
@@ -177,7 +190,7 @@ abstract class RouterService {
   }
 
   private static getDelegatedAccountLinkedEoasResponse = async (
-    futurepass: sdk.Address,
+    futurepass: sdk.Address
   ): Promise<FuturePassAccount | null> => {
     const linkedEoaUrl = `${C.DELEGATED_ACCOUNT_INDEXER_API_BASE_URL}/api/v1/linked-eoa?futurepass=${C.ETH_CHAIN_ID}:root:${futurepass}`
 
@@ -196,7 +209,7 @@ abstract class RouterService {
                 {
                   methodName: `${this.getDelegatedAccountLinkedEoasResponse.name}`,
                   code: 4004700,
-                },
+                }
               )
               return E.left(PathReporter.report(r).join(', '))
             }
@@ -204,7 +217,7 @@ abstract class RouterService {
           })()
           return out
         },
-      },
+      }
     )
 
     if (E.isLeft(delegatedAccountLinkedEoasR)) {
@@ -214,7 +227,7 @@ abstract class RouterService {
         {
           methodName: `${this.getDelegatedAccountLinkedEoasResponse.name}`,
           code: 4004102,
-        },
+        }
       )
 
       return null
