@@ -1,4 +1,4 @@
-# Futureverse
+# FuturePass
 
 ## Introduction
 
@@ -33,6 +33,35 @@ pnpm install
 
 The applications within the project rely on the functionalities and resources provided by the libraries section.
 
+## Contributing
+
+### Commits
+
+The FuturePass monorepo follows conventional commits and improperly described commits will not be accepted. The same goes for unsigned commits.
+
+To automate the process use either the `Conventional Commits` VS Code plugin or `pnpm commit` to do the same from the console.
+
+There should be no JIRA ticket number references in the commits. The scope field of each commit should represent the sub-part of the monorepo that was affected, in a shortened version following the mapping below:
+
+- `identity-provider-backend` -> `idp-b`
+- `identity-provider-frontend` -> `idp-f`
+- `custodial-signer` -> `cs`
+- `experience-sdk` -> `e-sdk`
+- `react-sdk` -> `r-sdk`
+- `identity-contract-bindings` -> `icb`
+- `rpc-kit` -> `rpc-k`
+- `stateboss` -> `sb`
+- `oidc-client` -> `oidc-c`
+- `nx-tools` -> `nx-t`
+
+Additionally, a special scope of `fp` can be used when changes are made at the top-level of the monorepo (e.g. changes to this README file or the configuration of NX). It should be used sporadically.
+
+If a commit would need to include multiple scopes, it must be divided into smaller commits.
+
+### Branches
+
+The branch names should be copied from the `Create Branch` field of Jira tickets.
+
 ## Identity Provider Deployment
 
 When deploying the Identity Provider Backend the currently-built Identity Provider Frontend is bundled up with is.
@@ -44,7 +73,7 @@ When deploying the Identity Provider Backend the currently-built Identity Provid
 5. (only if it's your first deployment) `aws-vault exec fv-identity-audit -- terraform init`
 6. `aws-vault exec fv-identity-audit -- terraform apply`
 
-## Local Development of libraries
+## Local Development of Libraries
 
 The easiest and most reliable way is to use [yalc](https://github.com/wclr/yalc).
 
