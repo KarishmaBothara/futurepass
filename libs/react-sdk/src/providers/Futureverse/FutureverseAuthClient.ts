@@ -95,6 +95,24 @@ export class FutureverseAuthClient {
       await this._userManager.revokeTokens(['access_token'])
     } catch (e) {
       // ignore
+    }
+
+    /**
+     * Q: Why dd we need two try-catch blocks here ?
+     *
+     * A: Calling revokeTokens(['access_token']) must throws an exception because of an incompatibility
+     *    issue between node-oidc-provider ( the server ) and oidc-client-ts ( the client).
+     *
+     *    This means if doing  revokeTokens(['access_token', 'refresh_token']), the refresh token will
+     *    never be revoked, ( refers to https://github.com/authts/oidc-client-ts/blob/fc1d31c1186f26abb4b54198f9fe65f5c55c00c0/src/UserManager.ts#L708)
+     *
+     *    What we need to do is ignore the revoke the access token exception and try to revoke the refresh token
+     *    in another step before removing the user
+     */
+    try {
+      await this._userManager.revokeTokens(['refresh_token'])
+    } catch (e) {
+      // ignore
     } finally {
       await this._userManager.removeUser()
     }
