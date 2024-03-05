@@ -68,7 +68,21 @@ passport.use(
         idp: 'google',
         sub: (() => {
           if (profile.emails != null) {
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this is necessary since `typeof email.verified` is a boolean not a 'true' | 'false' string
+            /**
+             *
+             * The a union of 'true' | 'false' is the interface defined in the GoogleStrategy lib which we cannot change.
+             * BUT when calling the callback, the profile.email.verified doesn't comply with the interface definition,
+             * instead of the union string, this field is converted to a boolean type.
+             *
+             * This could be the reason that the GoogleStrategy lib is not properly maintained
+             *
+             * And because of this, we cannot use the interface definition to check, instead of doing
+             * `profile.emails.find((email) => email.verified)`
+             * which triggers an lint warning
+             *
+             */
+
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- see the comment above
             const verifiedEmail = profile.emails.find((email) => email.verified)
 
             if (verifiedEmail != null) {
