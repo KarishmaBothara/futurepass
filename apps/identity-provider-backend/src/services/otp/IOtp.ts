@@ -3,7 +3,10 @@ import { IOTPStorage } from './IOtpStorage'
 
 export interface IOtp {
   _otpStorage: IOTPStorage
-  sendOtp(sendOtpTo: string): Promise<SendOtpResponse | GenerateOtpResponse>
+  sendOtp(
+    sendOtpTo: string,
+    clientIp: string | null
+  ): Promise<SendOtpResponse | GenerateOtpResponse>
   verifyOtp(
     sendOtpTo: string,
     otp: string,

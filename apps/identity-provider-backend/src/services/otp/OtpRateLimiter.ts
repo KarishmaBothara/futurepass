@@ -177,7 +177,8 @@ export abstract class OtpRateLimiter implements IOtp {
   }
 
   abstract sendOtp(
-    sendOtpTo: string
+    sendOtpTo: string,
+    clientIp: string | null
   ): Promise<SendOtpResponse | GenerateOtpResponse>
   abstract verifyOtp(
     sendOtpTo: string,

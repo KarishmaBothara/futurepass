@@ -64,7 +64,7 @@ module "futureverse-oidc" {
   captcha_ip_rate_limit_duration  = 43200000 // 1000 * 60 * 60 * 12
 
   # twilio
-  twilio_sms_verification_service_id = "VA6d9740eca9aa507ee03b52d49785109e"
+  twilio_sms_verification_service_id = "VA9f4f58bd82d67f5244da70edbe949137"
 
   trn_rpc_url_websocket = "wss://porcini.rootnet.app/ws"
   account_linker_api    = "https://jo098ctpr0.execute-api.us-west-2.amazonaws.com"

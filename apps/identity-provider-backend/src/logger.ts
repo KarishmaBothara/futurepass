@@ -115,6 +115,7 @@ const CodeDescriptions: Record<string, string> = {
   4004504: 'Twilio API -- Verify otp',
   4004505: 'Twilio API -- Lookup phone number',
   4004506: 'Mailer API -- Send email',
+  4004507: 'Twilio -- failed to init rate limit',
 
   4004700: 'Failed to decode the API response',
   4004800:

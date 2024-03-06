@@ -13,6 +13,7 @@ import { config as C } from '../../../serverConfig'
 
 import { RouterController } from '../../routerController'
 import Login2faRouterService from './login2faRouterService'
+import { getClientIp } from 'request-ip'
 
 const twilioSmsOtpService: TwilioSmsOtpService | null = C.twilioService
 
@@ -29,7 +30,7 @@ export default class Login2faRouterController extends RouterController {
 
   private async otpSmsCallback(req: Request, res: Response) {
     const otpSmsCallbackRequest = CO.hush(
-      OtpSmsCallbackRequest.decode(req.body),
+      OtpSmsCallbackRequest.decode(req.body)
     )
 
     if (
@@ -39,6 +40,7 @@ export default class Login2faRouterController extends RouterController {
       try {
         const sendOtpResponse = await twilioSmsOtpService.sendOtp(
           otpSmsCallbackRequest.phoneNumber,
+          C.isDevelopment ? '127.0.0.1' : getClientIp(req)
         )
         return res.status(200).json(sendOtpResponse)
       } catch (e: unknown) {
@@ -62,7 +64,7 @@ export default class Login2faRouterController extends RouterController {
           4004103,
           {
             methodName: `${this.otpSmsCallback.name}`,
-          },
+          }
         )
       }
     }
@@ -75,11 +77,11 @@ export default class Login2faRouterController extends RouterController {
     try {
       const login2faRouterService = new Login2faRouterService(
         this.provider,
-        this.config,
+        this.config
       )
 
       const otpSmsVerifyCallbackRequest = CO.hush(
-        OtpSmsVerifyCallbackRequest.decode(req.body),
+        OtpSmsVerifyCallbackRequest.decode(req.body)
       )
 
       if (twilioSmsOtpService != null && otpSmsVerifyCallbackRequest != null) {
@@ -88,7 +90,7 @@ export default class Login2faRouterController extends RouterController {
           otpSmsVerifyCallbackRequest.otp,
           {
             eoa: otpSmsVerifyCallbackRequest.eoa,
-          },
+          }
         )
         if (verifySmsOTPSid != null) {
           return res.status(200).json({
@@ -98,7 +100,7 @@ export default class Login2faRouterController extends RouterController {
                 eoa: otpSmsVerifyCallbackRequest.eoa,
               },
               req,
-              res,
+              res
             ),
           })
         }
@@ -126,7 +128,7 @@ export default class Login2faRouterController extends RouterController {
         4004104,
         {
           methodName: `${this.otpSmsCallback.name}`,
-        },
+        }
       )
       identityProviderBackendLogger.stream(
         `failed to verify OTP with twilio, ${JSON.stringify(e)}`,
@@ -147,7 +149,7 @@ export default class Login2faRouterController extends RouterController {
     this.login2faRouter.post(
       '/otp/sms/verify',
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-      this.otpSmsVerifyCallback.bind(this),
+      this.otpSmsVerifyCallback.bind(this)
     )
 
     return this.login2faRouter
