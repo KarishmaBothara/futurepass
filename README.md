@@ -85,9 +85,10 @@ Install it with `npm i yalc -g`, then follow the steps:
 4. Run `yalc publish`
 5. Go to the project where you want to use this library
 6. Run `yalc add [library-name]`, (e.g. `yalc add @futureverse/react`)
-7. Done!
+7. Before rerunning the target project, it's best to `rm -rf node_modules/.cache`, otherwise the previous version of the library is cached.
+8. Done!
 
-Later on, after further changes to the library's code, all you need to do is run `yalc push` in the library's `dist` folder and the target project will be automatically updated with those changes.
+Later on, after further changes to the library's code, all you need to do is build it again and run `yalc push` in the library's `dist` folder. The target project will be automatically updated with those changes. Note that after rebuilding you may be in an invalid directory state and see the `ENOENT: no such file or directory` error. Simply `cd ../..` and back to the folder.
 
 ## Publishing
 
