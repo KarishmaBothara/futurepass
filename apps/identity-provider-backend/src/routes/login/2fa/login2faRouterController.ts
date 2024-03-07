@@ -40,7 +40,7 @@ export default class Login2faRouterController extends RouterController {
       try {
         const sendOtpResponse = await twilioSmsOtpService.sendOtp(
           otpSmsCallbackRequest.phoneNumber,
-          C.isDevelopment ? '127.0.0.1' : getClientIp(req)
+          C.isDevelopment ? C.LOCALHOST_IP : getClientIp(req)
         )
         return res.status(200).json(sendOtpResponse)
       } catch (e: unknown) {

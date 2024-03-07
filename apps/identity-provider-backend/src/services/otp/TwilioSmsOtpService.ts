@@ -40,7 +40,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     this._otpStorage = otpStorage
     this._twilioClient = TwilioSDK(twilioAccountId, twilioAuthToken)
     this._twilioSmsServiceId = twilioSmsServiceId
-    this.initRateLimit()
+    void this.initRateLimit()
   }
 
   // Create/Update rate limit for the verification service
