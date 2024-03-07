@@ -11,6 +11,7 @@ import { hush } from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { SendOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
+import { createHash } from 'crypto'
 
 import { OtpRateLimiter } from './OtpRateLimiter'
 
@@ -19,7 +20,7 @@ const RATELIMITER_NAMESPACE = '2af:sms:phonenumber'
 const RATELIMITER_MAX_RETRY = 5
 const RATELIMITER_DURATION = 1000 * 60 * 60 * 24
 
-const TWILIO_RATE_LIMIT_UNIQUE_NAME = 'user_ip_address'
+const TWILIO_RATE_LIMIT_UNIQUE_NAME = 'user_ip_address_and_ph_number_hash'
 const TWILIO_RATE_LIMIT_INTERVAL_SECONDS = 24 * 60 * 60
 const TWILIO_RATE_LIMIT_MAX_PER_INTERVAL = 20
 
@@ -148,7 +149,13 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
           channel: 'sms',
           rateLimits:
             this._twilioRateLimitSid != null
-              ? { [TWILIO_RATE_LIMIT_UNIQUE_NAME]: clientIp }
+              ? {
+                  [TWILIO_RATE_LIMIT_UNIQUE_NAME]: `${clientIp}:${createHash(
+                    'sha256'
+                  )
+                    .update(validPhoneNumber)
+                    .digest('hex')}`,
+                }
               : undefined,
         })
 
