@@ -7,5 +7,18 @@
     "pino",
     "ratelimited",
     "SIWE"
+  ],
+  "conventionalCommits.scopes": [
+    "idp-b",
+    "idp-f",
+    "cs",
+    "e-sdk",
+    "r-sdk",
+    "icb",
+    "rpc-k",
+    "sb",
+    "oidc-c",
+    "nx-t",
+    "fp"
   ]
 }
