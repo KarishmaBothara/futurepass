@@ -10,11 +10,11 @@ import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
 import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
 import {
-  ConnectorId,
   CustomizeContext,
   LoginAdapter,
   LoginFn,
   LogoutFn,
+  WagmiConnectorId,
   Web3ProviderProps,
   useFutureverse,
 } from './context'
@@ -162,7 +162,7 @@ type InternalWagmiConnector = Wagmi.Connector<
 >
 
 const connectorLookup: Record<
-  ConnectorId,
+  WagmiConnectorId,
   (c: Wagmi.Connector) => c is InternalWagmiConnector
 > = {
   // type guard function sigs are not inferred
@@ -178,9 +178,9 @@ const connectorLookup: Record<
 
 function findConnector(
   client: Wagmi.Client,
-  connectorId: ConnectorId
+  connectorId: WagmiConnectorId
 ): InternalWagmiConnector | null {
-  for (const c of client.connectors ?? []) {
+  for (const c of client.connectors) {
     if (connectorLookup[connectorId](c)) return c
   }
   return null
@@ -193,7 +193,7 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
 
   const loginAdapter = useMemo(() => {
     const adapter: LoginAdapter = {
-      async connect(selectedConnectorId: ConnectorId) {
+      async connect(selectedConnectorId: WagmiConnectorId) {
         if (client == null) throw new Error('Wagmi client not found')
         const connector = findConnector(client, selectedConnectorId)
         if (connector == null) {
@@ -216,7 +216,10 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
         const signer = await connector.getSigner()
         return signer.getAddress()
       },
-      async signMessage(selectedConnectorId: ConnectorId, message: string) {
+      async signMessage(
+        selectedConnectorId: WagmiConnectorId,
+        message: string
+      ) {
         let connector: InternalWagmiConnector | null = null
         if (client == null) throw new Error('Wagmi client not found')
         for (const c of client.connectors ?? []) {

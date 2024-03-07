@@ -11,6 +11,7 @@ import {
   LoginFn,
   LogoutFn,
   useFutureverse,
+  WagmiConnectorId,
   Web3ProviderProps,
 } from './context'
 
@@ -108,7 +109,7 @@ function createWeb3ReactLoginAdapter(opts: {
   coinbase: Web3React_CoinbaseWallet
 }): LoginAdapter {
   return {
-    async signMessage(type, msg) {
+    async signMessage(type: WagmiConnectorId, msg) {
       // TODO this code could be DRY-ied up ...
       if (type === 'MetaMask') {
         if (!opts.metaMask.provider) {
@@ -137,7 +138,7 @@ function createWeb3ReactLoginAdapter(opts: {
       }
       return unreachable(type)
     },
-    async connect(type) {
+    async connect(type: WagmiConnectorId) {
       // TODO this code could be DRY-ied up ...
       if (type === 'MetaMask') {
         await opts.metaMask.activate()

@@ -5,11 +5,15 @@ import { UserSession } from '../../interfaces'
 import { FutureverseAuthClient } from './FutureverseAuthClient'
 import { LoginMethod } from './impl'
 
-export type ConnectorId =
+export type WagmiConnectorId =
   | 'MetaMask'
   | 'WalletConnect'
   | 'Coinbase'
   | 'FutureverseConnector'
+
+export type XamanConnectorId = 'Xaman'
+
+export type ConnectorId = WagmiConnectorId | XamanConnectorId
 
 // export type SupportedChains = keyof typeof CHAINS;
 // we have XRPL supported and added into sdk which needs to be removed here
