@@ -150,6 +150,16 @@ const ConnectWalletModal = ({
       <WalletButton
         variant="outlined"
         size="large"
+        startIcon={<IconFactory name="Seekers" />}
+        onClick={() => {
+          return handleConnectWallet('Xaman')
+        }}
+      >
+        Xaman
+      </WalletButton>
+      <WalletButton
+        variant="outlined"
+        size="large"
         startIcon={<IconFactory name="WalletConnect" />}
         onClick={() => handleConnectWallet('WalletConnect')}
       >

@@ -23,6 +23,7 @@ import {
   Web3ProviderProps,
 } from './context'
 import { FutureverseAuthClient, UserState } from './FutureverseAuthClient'
+import { XamanWeb3Provider } from './XamanProvider'
 
 export type LoginMethod =
   | {
@@ -65,11 +66,10 @@ export const FutureverseProvider = (props: ProviderProps) => {
     ethereumProviderApiKeys,
     isCustodialLoginEnabled,
   } = props
-  const CONSTANTS = sdk.getConstantsForStage(stage)
-
-  const environment = authClient.environment
-
+  const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
+
+  const CONSTANTS = sdk.getConstantsForStage(stage)
 
   const apolloClient = React.useMemo(() => {
     return new ApolloClient({
@@ -117,9 +117,9 @@ export const FutureverseProvider = (props: ProviderProps) => {
           nonce: generateNonce(),
           issuedAt: new Date().toISOString(),
           address: method.address,
-          uri: environment.idpURL,
+          uri: authClient.environment.idpURL,
           domain: typeof window === 'undefined' ? '' : window.location.host,
-          chainId: environment.chain.id,
+          chainId: authClient.environment.chain.id,
         })
 
         const signature = await adapter.signMessage(
@@ -161,10 +161,9 @@ export const FutureverseProvider = (props: ProviderProps) => {
         state: customClientState,
       })
     },
-    [environment.chain.id, environment.idpURL, authClient]
+    [authClient]
   )
 
-  const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const login: LoginFn = React.useCallback(
     async (opts) => {
       const adapter = opts?.adapter
@@ -208,6 +207,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         connect: async (connectorId) => {
           // TODO error handling here!
           const address = await adapter.connect(connectorId)
+
           await loginImpl(
             adapter,
             {
@@ -300,22 +300,24 @@ export const FutureverseProvider = (props: ProviderProps) => {
         </Dialog>
       </FutureverseThemeProvider>
 
-      {/* wait for it to load */}
-      {Web3Provider == null ? null : (
-        <Web3Provider
-          userSession={userSession}
-          environment={environment}
-          requiredChains={
-            requiredChains == null || requiredChains.length === 0
-              ? ['ETHEREUM']
-              : requiredChains
-          }
-          walletConnectProjectId={walletConnectProjectId}
-          ethereumProviderApiKeys={ethereumProviderApiKeys}
-        >
-          {props.children}
-        </Web3Provider>
-      )}
+      <XamanWeb3Provider>
+        {/* wait for it to load */}
+        {Web3Provider == null ? null : (
+          <Web3Provider
+            userSession={userSession}
+            environment={authClient.environment}
+            requiredChains={
+              requiredChains == null || requiredChains.length === 0
+                ? ['ETHEREUM']
+                : requiredChains
+            }
+            walletConnectProjectId={walletConnectProjectId}
+            ethereumProviderApiKeys={ethereumProviderApiKeys}
+          >
+            {props.children}
+          </Web3Provider>
+        )}
+      </XamanWeb3Provider>
     </context.Provider>
   )
 }
