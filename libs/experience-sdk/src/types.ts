@@ -325,3 +325,37 @@ export const FuturePassForEoaResponse = t.type(
   'FuturePassForEoaResponse'
 )
 export type FuturePassForEoaResponse = t.TypeOf<typeof FuturePassForEoaResponse>
+
+export interface PublicKeyBrand {
+  readonly PublicKey: unique symbol
+}
+
+export const PublicKey = new t.Type<
+  `0x${string}` & PublicKeyBrand,
+  `0x${string}`,
+  unknown
+>(
+  'PublicKey',
+  (s: unknown): s is `0x${string}` & PublicKeyBrand =>
+    typeof s === 'string' && ethers.utils.isHexString(s),
+  (i, c) => {
+    if (typeof i === 'string') {
+      let hexInput = i
+
+      if (!ethers.utils.isHexString(hexInput)) {
+        hexInput = '0x' + i
+      }
+
+      try {
+        const publicKey: string = ethers.utils.computePublicKey(hexInput, true)
+        return t.success(publicKey as `0x${string}` & PublicKeyBrand)
+      } catch {
+        return t.failure(i, c, 'Expected a valid Public Key')
+      }
+    }
+    return t.failure(i, c, 'Expected a valid Public Key')
+  },
+  (x) => x
+)
+
+export type PublicKey = t.TypeOf<typeof PublicKey>
