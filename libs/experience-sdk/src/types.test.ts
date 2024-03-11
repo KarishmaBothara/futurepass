@@ -94,6 +94,16 @@ describe('Public Key', () => {
     expect(publicKey).toStrictEqual(PUBLIC_KEY)
   })
 
+  it('it should successfully encode a valid public key', () => {
+    const PUBLIC_KEY =
+      '0x03c4a95bada4f0dc262bab0d3960587f392d574e6f2ba72fe5e60acaae0bc9f391'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    if (publicKey) {
+      expect(PublicKey.encode(publicKey)).toBe(PUBLIC_KEY)
+    }
+  })
+
   it('it should fail to decode a invalid public key', () => {
     const PUBLIC_KEY = 'invalid public key'
     const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
@@ -109,5 +119,15 @@ describe('Public Key', () => {
     expect(publicKey).not.toBeNull()
     expect(publicKey?.substring(0, 2)).toStrictEqual('0x')
     expect(publicKey?.substring(2)).toStrictEqual(PUBLIC_KEY)
+  })
+
+  it('it should successfully encode a valid public key without starting from 0x', () => {
+    const PUBLIC_KEY =
+      '03c4a95bada4f0dc262bab0d3960587f392d574e6f2ba72fe5e60acaae0bc9f391'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    if (publicKey) {
+      expect(PublicKey.encode(publicKey)).toBe(`0x${PUBLIC_KEY}`)
+    }
   })
 })
