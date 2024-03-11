@@ -75,6 +75,25 @@ export default class LoginRouterService extends RouterService {
             req,
             res
           )
+        } else if (login_hint.startsWith('xrp:')) {
+          const hintParts = login_hint.split(':')
+          if (hintParts.length !== 4) {
+            return '/error'
+          }
+          const rAddress = hintParts[1]
+          const eoa = hintParts[3]
+          if (eoa == null) {
+            return '/error'
+          }
+          // TODO: use a special xrp type if possible.
+          return await this.checkUserAndRedirect(
+            {
+              type: 'eoa',
+              eoa: eoa,
+            },
+            req,
+            res
+          )
         } else {
           const loginHint = login_hint.split(':')
 
