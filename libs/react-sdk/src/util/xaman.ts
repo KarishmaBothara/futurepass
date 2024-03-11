@@ -4,7 +4,7 @@ import { deriveAddress } from 'ripple-keypairs'
 
 export const deriveAddressFromPublicKey = (
   publicKey: string,
-  isXrplAddress?: boolean
+  targetAddressType: 'xrpl' | 'ethereum'
 ): string => {
   const validPublicKey = hush(PublicKey.decode(publicKey))
 
@@ -12,7 +12,7 @@ export const deriveAddressFromPublicKey = (
     throw new Error('Invalid public key format.')
   }
 
-  if (isXrplAddress) {
+  if (targetAddressType === 'xrpl') {
     // we know that form the codec the validPublicKey must start with 0x
     // ripple-keypairs expect an hex string without starting '0x'
     return deriveAddress(validPublicKey.substring(2))

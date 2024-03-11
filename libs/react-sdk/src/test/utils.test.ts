@@ -10,18 +10,20 @@ const KNOWN_XRPL_ADDRESS = 'r9mj4efk4symWrppQSXJCdJ2BzjZLwtE98'
 
 describe('Derive Address from Public Key', () => {
   it('Should derive XRPL Address', () => {
-    expect(deriveAddressFromPublicKey(PUBLIC_KEY, true)).toBe(
+    expect(deriveAddressFromPublicKey(PUBLIC_KEY, 'xrpl')).toBe(
       KNOWN_XRPL_ADDRESS
     )
   })
 
   it('Should derive Ethereum Address', () => {
-    expect(deriveAddressFromPublicKey(PUBLIC_KEY)).toBe(KNOWN_ETHEREUM_ADDRESS)
+    expect(deriveAddressFromPublicKey(PUBLIC_KEY, 'ethereum')).toBe(
+      KNOWN_ETHEREUM_ADDRESS
+    )
   })
 
   it('Throw an error for invalid public key', () => {
     try {
-      deriveAddressFromPublicKey('invalid public key')
+      deriveAddressFromPublicKey('invalid public key', 'xrpl')
     } catch (e) {
       const error = e as Error
       expect(error.message).toBe('Invalid public key format.')
