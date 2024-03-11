@@ -262,6 +262,11 @@ function WagmiWeb3ProviderInner(props: PropsWithChildren) {
         const signer = await connector.getSigner()
         return signer.signMessage(message)
       },
+      async getEOA() {
+        const signer = await client?.connector?.getSigner()
+        const address = await signer?.getAddress()
+        return address
+      },
     }
     return adapter
   }, [client, connectAsync])

@@ -74,6 +74,9 @@ const ConnectWalletModal = ({
         async signMessage() {
           throw new Error('Not implemented: signMessage')
         },
+        async getEOA() {
+          throw new Error('Not implemented: getEOA')
+        },
       }
 
       const loginMethod: LoginMethod | undefined =

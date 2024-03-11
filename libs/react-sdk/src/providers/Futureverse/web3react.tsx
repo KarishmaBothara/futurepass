@@ -178,5 +178,8 @@ function createWeb3ReactLoginAdapter(opts: {
 
       return unreachable(type)
     },
+    async getEOA() {
+      throw new Error('Not supported')
+    },
   }
 }

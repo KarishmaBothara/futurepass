@@ -37,6 +37,7 @@ export type Web3ProviderProps = React.PropsWithChildren<{
 export type LoginAdapter = {
   connect(connector: ConnectorId): Promise<string /* address */>
   signMessage(connector: ConnectorId, message: string): Promise<string>
+  getEOA(): Promise<string>
 }
 
 export type LoginModal = {

@@ -34,6 +34,7 @@ export type LoginMethod =
   | { type: 'silent'; targetEOA: string | null }
   | { type: 'email' }
   | { type: 'social'; targetSSO: 'google' | 'instagram' }
+  | { type: 'xaman'; rAddress?: string; eoa?: string }
 
 type ProviderProps = React.PropsWithChildren<{
   stage: 'development' | 'production'
@@ -147,11 +148,16 @@ export const FutureverseProvider = (props: ProviderProps) => {
         login_hint = `social:${method.targetSSO}`
       }
 
+      if (method.type === 'xaman') {
+        const eoa = await adapter.getEOA()
+        login_hint = `xrp:${method.rAddress}:eoa:${eoa}`
+      }
+
       await authClient.login({
         prompt:
           method.type === 'silent'
             ? 'none'
-            : method.type === 'eoa'
+            : method.type === 'eoa' || method.type === 'xaman'
             ? 'login' // REQUIRED for login_hint to work
             : '',
         nonce,
@@ -172,6 +178,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
       }
 
       const loginMethod = opts?.loginMethod
+      console.log('XXX: login loginMethod', loginMethod)
 
       if (loginMethod?.type === 'silent') {
         await loginImpl(
@@ -202,23 +209,42 @@ export const FutureverseProvider = (props: ProviderProps) => {
         return
       }
 
+      // if (loginMethod?.type === 'xaman') {
       setLoginModal({
         adapter,
         connect: async (connectorId) => {
-          // TODO error handling here!
-          const address = await adapter.connect(connectorId)
+          const rAddress = await adapter.connect(connectorId)
 
           await loginImpl(
             adapter,
             {
-              type: 'eoa',
-              address,
-              connector: connectorId,
+              type: 'xaman',
+              rAddress,
             },
             opts?.customClientState
           )
         },
       })
+      // }
+
+      // TODO: re-enable eoa signing
+      // setLoginModal({
+      //   adapter,
+      //   connect: async (connectorId) => {
+      //     // TODO error handling here!
+      //     const address = await adapter.connect(connectorId)
+
+      //     await loginImpl(
+      //       adapter,
+      //       {
+      //         type: 'eoa',
+      //         address,
+      //         connector: connectorId,
+      //       },
+      //       opts?.customClientState
+      //     )
+      //   },
+      // })
     },
     [loginImpl]
   )

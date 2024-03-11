@@ -8,6 +8,17 @@ import {
   XamanConnectorId,
   useFutureverse,
 } from './context'
+import { decode } from 'xrpl-binary-codec-prerelease'
+import * as t from '@sylo/io-ts'
+import * as E from 'fp-ts/Either'
+import * as ethers from 'ethers'
+
+const SignTx = t.type({
+  AccountTxnID: t.string,
+  SigningPubKey: t.string,
+  TxnSignature: t.string,
+  Account: t.string,
+})
 
 export function XamanWeb3Provider(props: {
   children: React.ReactNode
@@ -17,35 +28,73 @@ export function XamanWeb3Provider(props: {
   const [account, setAccount] = React.useState<string | undefined>()
 
   const xamanClient = React.useMemo(
-    () => new Xumm('09aa7919-2210-4559-b6e1-de8672c88d65'),
+    () => new Xumm('5376fa18-f6d8-45d6-98df-cfdbc6b3b62b'),
     []
   ) // TODO: Hide the API Key
 
-  xamanClient.on('ready', () =>
-    console.log('Ready (e.g. hide loading state of page)')
-  )
+  React.useEffect(() => {
+    xamanClient.on('ready', () =>
+      console.log('Ready (e.g. hide loading state of page)')
+    )
 
-  xamanClient.on('success', async () => {
-    xamanClient.user.account.then((account) => {
-      setAccount(account)
+    xamanClient.on('success', async () => {
+      xamanClient.user.account.then((account) => {
+        setAccount(account)
+      })
     })
-  })
 
-  xamanClient.on('logout', async () => {
-    setAccount(undefined)
-  })
+    xamanClient.on('logout', async () => {
+      setAccount(undefined)
+    })
 
-  console.log('acc?', account)
+    console.log('acc?', account)
+  }, [xamanClient])
 
   const loginAdapter = React.useMemo(() => {
+    const _signMessage = async (message: string) => {
+      if (xamanClient.payload == null) {
+        throw new Error('Xaman client not found')
+      }
+      const { resolved: resolvedSubscription } =
+        await xamanClient.payload.createAndSubscribe(
+          {
+            custom_meta: {
+              instruction: message,
+            },
+            txjson: {
+              TransactionType: 'SignIn',
+            },
+          },
+          (eventMessage) => {
+            if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
+              // Update the UI? The payload was opened.
+            }
+            if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
+              // The `signed` property is present, true (signed) / false (rejected)
+              return eventMessage
+            }
+          }
+        )
+
+      // TODO: avoid any here
+      const resolved = (await resolvedSubscription) as any
+
+      const hexTx = resolved.payload.response.hex
+      if (hexTx == null) {
+        throw new Error('hexTx is null')
+      }
+      const decodedTx = decode(hexTx)
+      const decodedTxE = SignTx.decode(decodedTx)
+      if (E.isLeft(decodedTxE)) {
+        throw new Error('Failed to decode transaction')
+      }
+      return decodedTxE.right
+    }
     const adapter: LoginAdapter = {
       // TODO: Do we even need the connectorId here?
       async connect(_: XamanConnectorId) {
         if (xamanClient == null) throw new Error('Xaman client not found')
         try {
-          // const authData = await xamanClient.ping()
-          // console.log('🚀 ~ connect ~ authData:', authData)
-
           await xamanClient.authorize()
 
           // TODO: return here or set state?
@@ -59,33 +108,21 @@ export function XamanWeb3Provider(props: {
           throw e
         }
       },
+      async signMessage(_: XamanConnectorId, message: string) {
+        const signedTx = await _signMessage(message)
+        return `0x${signedTx.TxnSignature}`
+      },
+      async getEOA() {
+        const signedTx = await _signMessage('Sign in')
+        let publicKey = signedTx.SigningPubKey
+        if (publicKey.startsWith('ED')) {
+          // this is an Ed25519 public key we strip the ED prefix to get the secp256k1 public key
+          // https://xrpl.org/docs/concepts/accounts/cryptographic-keys
+          publicKey = publicKey.slice(2)
+        }
 
-      async signMessage(_: XamanConnectorId, __: string) {
-        if (xamanClient.payload == null)
-          throw new Error('Xaman client not found')
-        // TODO: This needs to handle the case when the user visits the website on their phone too!!! See: https://docs.xumm.dev/js-ts-sdk/examples-user-stories/sign-requests-payloads/browser#mobile
-        const { created: createdPayload, resolved: payloadSubscription } =
-          await xamanClient.payload.createAndSubscribe(
-            {
-              TransactionType: 'SignIn',
-            },
-            (eventMessage) => {
-              if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
-                // Update the UI? The payload was opened.
-              }
-              if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
-                // The `signed` property is present, true (signed) / false (rejected)
-                return eventMessage
-              }
-            }
-          )
-
-        console.log('createdPayload', createdPayload)
-        console.log('payloadSubscription', payloadSubscription)
-
-        const payload = await payloadSubscription
-        console.log('payload?', payload)
-        return Promise.resolve(payload as string) // TODO: fix this
+        const eoa = ethers.utils.computeAddress(`0x${publicKey}`)
+        return eoa
       },
     }
     return adapter
@@ -107,7 +144,13 @@ export function XamanWeb3Provider(props: {
 
   const login: LoginFn = React.useCallback(
     (opts) => {
-      parentLogin({ ...opts, adapter: loginAdapter })
+      parentLogin({
+        ...opts,
+        adapter: loginAdapter,
+        loginMethod: {
+          type: 'xaman',
+        },
+      })
     },
     [loginAdapter, parentLogin]
   )
