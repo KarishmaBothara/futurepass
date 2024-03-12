@@ -11,9 +11,9 @@ import {
 import { decode } from 'xrpl-binary-codec-prerelease'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
-import * as ethers from 'ethers'
+import { deriveAddressFromPublicKey } from '../../util'
 
-const SignTx = t.type({
+const SignInTxResponse = t.type({
   AccountTxnID: t.string,
   SigningPubKey: t.string,
   TxnSignature: t.string,
@@ -52,39 +52,43 @@ export function XamanWeb3Provider(props: {
 
   const loginAdapter = React.useMemo(() => {
     const _signMessage = async (message: string) => {
-      if (xamanClient.payload == null) {
-        throw new Error('Xaman client not found')
-      }
-      const { resolved: resolvedSubscription } =
-        await xamanClient.payload.createAndSubscribe(
-          {
-            custom_meta: {
-              instruction: message,
-            },
-            txjson: {
-              TransactionType: 'SignIn',
-            },
-          },
-          (eventMessage) => {
-            if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
-              // Update the UI? The payload was opened.
-            }
-            if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
-              // The `signed` property is present, true (signed) / false (rejected)
-              return eventMessage
-            }
+      const txHex = await new Promise<string | null>(
+        async (resolve, reject) => {
+          if (xamanClient.payload == null) {
+            throw new Error('Xaman client not found')
           }
-        )
+          await xamanClient.payload.createAndSubscribe(
+            {
+              custom_meta: {
+                instruction: message,
+              },
+              txjson: {
+                TransactionType: 'SignIn',
+              },
+            },
+            (eventMessage) => {
+              if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
+                // Update the UI? The payload was opened.
+              }
+              if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
+                // The `signed` property is present, true (signed) / false (rejected)
+                const signed = eventMessage.data.signed
+                if (!signed) {
+                  return reject('Transaction was rejected')
+                }
+                const txHex = eventMessage.payload.response.hex
+                return resolve(txHex)
+              }
+            }
+          )
+        }
+      )
 
-      // TODO: avoid any here
-      const resolved = (await resolvedSubscription) as any
-
-      const hexTx = resolved.payload.response.hex
-      if (hexTx == null) {
+      if (txHex == null) {
         throw new Error('hexTx is null')
       }
-      const decodedTx = decode(hexTx)
-      const decodedTxE = SignTx.decode(decodedTx)
+      const decodedTx = decode(txHex)
+      const decodedTxE = SignInTxResponse.decode(decodedTx)
       if (E.isLeft(decodedTxE)) {
         throw new Error('Failed to decode transaction')
       }
@@ -98,10 +102,11 @@ export function XamanWeb3Provider(props: {
           await xamanClient.authorize()
 
           // TODO: return here or set state?
-          const account = await xamanClient.user.account
+          const rAddress = await xamanClient.user.account
 
-          if (account == null) throw new Error('???') // TODO: when would this be null?
-          return account
+          if (rAddress == null) throw new Error('???') // TODO: when would this be null?
+
+          return rAddress
         } catch (e) {
           // TODO: handle this
           console.log('???')
@@ -121,14 +126,14 @@ export function XamanWeb3Provider(props: {
           publicKey = publicKey.slice(2)
         }
 
-        const eoa = ethers.utils.computeAddress(`0x${publicKey}`)
+        const eoa = deriveAddressFromPublicKey(`0x${publicKey}`, 'ethereum')
         return eoa
       },
     }
     return adapter
   }, [xamanClient])
 
-  const logout: LogoutFn = React.useCallback(() => {
+  const logout: LogoutFn = React.useCallback(async () => {
     if (xamanClient == null) throw new Error('Xaman client not found')
     parentLogout({
       async onBeforeRedirect() {
@@ -147,9 +152,6 @@ export function XamanWeb3Provider(props: {
       parentLogin({
         ...opts,
         adapter: loginAdapter,
-        loginMethod: {
-          type: 'xaman',
-        },
       })
     },
     [loginAdapter, parentLogin]

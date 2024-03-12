@@ -149,8 +149,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
       }
 
       if (method.type === 'xaman') {
-        const eoa = await adapter.getEOA()
-        login_hint = `xrp:${method.rAddress}:eoa:${eoa}`
+        login_hint = `xrp:${method.rAddress}:eoa:${method.eoa}`
       }
 
       await authClient.login({
@@ -208,43 +207,35 @@ export const FutureverseProvider = (props: ProviderProps) => {
         )
         return
       }
-
-      // if (loginMethod?.type === 'xaman') {
       setLoginModal({
         adapter,
         connect: async (connectorId) => {
-          const rAddress = await adapter.connect(connectorId)
-
-          await loginImpl(
-            adapter,
-            {
-              type: 'xaman',
-              rAddress,
-            },
-            opts?.customClientState
-          )
+          if (connectorId === 'Xaman') {
+            const address = await adapter.connect(connectorId)
+            const eoa = await adapter.getEOA()
+            await loginImpl(
+              adapter,
+              {
+                type: 'xaman',
+                rAddress: address,
+                eoa,
+              },
+              opts?.customClientState
+            )
+          } else {
+            const address = await adapter.connect(connectorId)
+            await loginImpl(
+              adapter,
+              {
+                type: 'eoa',
+                address,
+                connector: connectorId,
+              },
+              opts?.customClientState
+            )
+          }
         },
       })
-      // }
-
-      // TODO: re-enable eoa signing
-      // setLoginModal({
-      //   adapter,
-      //   connect: async (connectorId) => {
-      //     // TODO error handling here!
-      //     const address = await adapter.connect(connectorId)
-
-      //     await loginImpl(
-      //       adapter,
-      //       {
-      //         type: 'eoa',
-      //         address,
-      //         connector: connectorId,
-      //       },
-      //       opts?.customClientState
-      //     )
-      //   },
-      // })
     },
     [loginImpl]
   )
