@@ -220,7 +220,7 @@ export const CHAINS: {
       blockExplorers: {
         default: {
           name: 'rootPorcini',
-          url: 'https://explorer.rootnet.cloud',
+          url: 'https://porcini.rootscan.io/',
         },
       },
       contracts: {
