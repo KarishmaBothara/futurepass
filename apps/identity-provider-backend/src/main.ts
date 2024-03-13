@@ -37,6 +37,7 @@ import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
 import { createOIDCRoutes } from './oidc'
 import { config as C } from './serverConfig'
+import LaunchdarklyService from './services/launchdarkly/Launchdarkly'
 import { NonceManager } from './services/nonceManager/NonceManager'
 import {
   ETHAddress,
@@ -703,9 +704,13 @@ async function main() {
   identityProviderBackendLogger.info(`[ ready ] on ${C.ORIGIN}`)
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   identityProviderBackendLogger.error(JSON.stringify(err), 4005999, {
     methodName: `${main.name}`,
   })
+
+  const launchdarklyService = await LaunchdarklyService.getInstance()
+  await launchdarklyService.shutdown()
+
   process.exit(1)
 })

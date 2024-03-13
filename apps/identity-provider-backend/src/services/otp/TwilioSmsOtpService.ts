@@ -3,6 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access -- the lint issue all comes form the twilio api call which we can trust */
 /* eslint-disable @typescript-eslint/no-unsafe-return -- the lint issue all comes form the twilio api call which we can trust */
 
+import { createHash } from 'crypto'
 import { Address } from '@futureverse/experience-sdk'
 import * as t from 'io-ts'
 import TwilioSDK from 'twilio'
@@ -11,7 +12,6 @@ import { hush } from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { SendOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
-import { createHash } from 'crypto'
 
 import { OtpRateLimiter } from './OtpRateLimiter'
 

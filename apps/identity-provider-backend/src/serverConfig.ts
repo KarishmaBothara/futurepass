@@ -194,6 +194,12 @@ export const config = (() => {
       return sdk.io.fromEnv('CAPTCHA_DOMAIN_NAME', '')
     },
 
+    // used for launchdarkly
+    get LAUNCHDARKLY_SDK_KEY() {
+      const LAUNCHDARKLY_SDK_KEY = sdk.io.fromEnv('LAUNCHDARKLY_SDK_KEY')
+      return LAUNCHDARKLY_SDK_KEY
+    },
+
     // used for legacy challenges and quests
     // todo: those variables need to be fulled removed from oidc. They may or may not need to be added to dedicated quest services
     get ACTIVE_CHALLENGE() {

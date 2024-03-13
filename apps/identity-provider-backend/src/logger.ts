@@ -118,6 +118,9 @@ const CodeDescriptions: Record<string, string> = {
   4004506: 'Mailer API -- Send email',
   4004507: 'Twilio -- failed to init rate limit',
 
+  4004510: 'Launchdarkly -- failed to init the service',
+  4004511: 'Launchdarkly -- invalid response',
+
   4004700: 'Failed to decode the API response',
   4004800:
     'Failed to redirect to identity provider frontend request to backend',

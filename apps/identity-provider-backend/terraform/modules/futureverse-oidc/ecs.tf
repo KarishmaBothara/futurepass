@@ -148,6 +148,11 @@ module "fargate" {
       name      = "ASSET_REGISTRY_QUEST_EVENT_APIKEY"
       valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:ASSET_REGISTRY_QUEST_EVENT_APIKEY::"
     },
+    {
+      name      = "LAUNCHDARKLY_SDK_KEY"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:LAUNCHDARKLY_SDK_KEY::"
+    },
+    
   ]
 
   target_groups = [
