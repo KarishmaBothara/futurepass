@@ -4,6 +4,8 @@ import { FutureverseThemeProvider } from '@futureverse/component-library'
 import * as sdk from '@futureverse/experience-sdk'
 import { LoggerProvider } from '@futureverse/stateboss'
 import * as L from '@sylo/logger'
+// import { initialize } from 'launchdarkly-react-client-sdk'
+import * as React from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import {
@@ -19,6 +21,7 @@ import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
 import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
 
+// import { getLaunchdarklyHash } from '../common'
 import { Layout } from '../components'
 import { environment } from '../environments/environment'
 import Index from '../pages'
@@ -103,6 +106,24 @@ function App() {
       element: <ManageClients />,
     },
   ])
+
+  // React.useEffect(() => {
+  //   initialize(
+  //     '6542d4625128a7121b989172',
+  //     {
+  //       kind: 'User',
+  //       key: 'identity-provider-frontend',
+  //       anonymous: true,
+  //     },
+  //     {
+  //       hash: getLaunchdarklyHash(),
+  //     }
+  //   )
+  //   // identification of new contexts
+  //   // client.identify(newContext, hash, function () {
+  //   //   console.log("New context's flags available")
+  //   // })
+  // }, [])
 
   return (
     <>

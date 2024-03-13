@@ -1,4 +1,5 @@
 import * as sdk from '@futureverse/experience-sdk'
+import { CookieStorage } from 'cookie-storage'
 import * as E from 'fp-ts/lib/Either'
 import * as t from 'io-ts'
 
@@ -25,7 +26,7 @@ export const capitalizeFirstLetter = (str: string): string => {
 }
 
 export const getOtpErrorMessage = <T extends OTPErrorObject>(
-  e: E.Left<t.Errors>,
+  e: E.Left<t.Errors>
 ): string => {
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- e.left could be undefined at runtime
   const errorObject = e.left[0]?.context[0]?.actual
@@ -41,7 +42,7 @@ function isErrorObject<T extends OTPErrorObject>(obj: unknown): obj is T {
 }
 
 export const parseClientRedirectUrls = (
-  configuredRedirectUrls: string,
+  configuredRedirectUrls: string
 ): string[] => {
   const urlArray = configuredRedirectUrls.split(',')
 
@@ -56,4 +57,9 @@ export const parseClientRedirectUrls = (
   }
 
   return validURLs
+}
+
+export const getLaunchdarklyHash = () => {
+  const cookieStorage = new CookieStorage()
+  return cookieStorage.getItem('ld_hash') ?? undefined
 }

@@ -74,7 +74,7 @@ export default function Terms(props: Props) {
         }
       })()
     },
-    [checked, hCaptchaToken],
+    [checked, hCaptchaToken]
   )
 
   if (error) {
