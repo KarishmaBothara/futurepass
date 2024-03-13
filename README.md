@@ -90,7 +90,7 @@ Install it with `npm i yalc -g`, then follow the steps:
 
 Later on, after further changes to the library's code, all you need to do is build it again and run `yalc push` in the library's `dist` folder. The target project will be automatically updated with those changes. Note that after rebuilding you may be in an invalid directory state and see the `ENOENT: no such file or directory` error. Simply `cd ../..` and back to the folder.
 
-# Run fp-dashboard with locally built futurepass libraries
+## Run fp-dashboard with locally built futurepass libraries
 1. make sure `futurepass` and `fv-identity-monorepo` are cloned in a same parent directory.
 2. cd `futurepass`
 3. run `./run-dashboard.sh` this will build all libraries and install them up into dashboard and start the dashboard.
