@@ -565,6 +565,7 @@ async function main() {
         "'self'",
         'https://*.hcaptcha.com',
         'https://accounts.google.com/gsi/',
+        'https://*.launchdarkly.com/',
       ],
       'form-action': ["'self'", 'https://accounts.google.com'],
     },
@@ -615,6 +616,18 @@ async function main() {
           secure: true,
           sameSite: 'strict',
         })
+
+        const launchdarklyService = await LaunchdarklyService.getInstance()
+        res.cookie(
+          'ld_hash',
+          launchdarklyService.generateSecureModeHashForFrontend(),
+          {
+            path: `${req.path}`,
+            httpOnly: false,
+            secure: true,
+            sameSite: 'strict',
+          }
+        )
 
         return res.sendFile(
           path.join(__dirname, '..', 'identity-provider-frontend', 'index.html')

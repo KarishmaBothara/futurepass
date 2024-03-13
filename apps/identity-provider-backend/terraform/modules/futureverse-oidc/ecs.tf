@@ -152,6 +152,11 @@ module "fargate" {
       name      = "LAUNCHDARKLY_SDK_KEY"
       valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:LAUNCHDARKLY_SDK_KEY::"
     },
+
+    {
+      name      = "LAUNCHDARKLY_FRONTEND_SDK_KEY"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:LAUNCHDARKLY_FRONTEND_SDK_KEY::"
+    },
     
   ]
 

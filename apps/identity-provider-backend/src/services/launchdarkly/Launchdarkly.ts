@@ -19,16 +19,22 @@ type LaunchdarklyVariationResponse = t.TypeOf<
 export default class LaunchdarklyService {
   private static launchdarklyService: LaunchdarklyService
   private launchdarklyClient: ld.LDClient
+  private launchdarklyClientForFrontEnd: ld.LDClient
 
-  private constructor(launchdarklyClient: ld.LDClient) {
+  private constructor(
+    launchdarklyClient: ld.LDClient,
+    launchdarklyClientForFrontEnd: ld.LDClient
+  ) {
     this.launchdarklyClient = launchdarklyClient
+    this.launchdarklyClientForFrontEnd = launchdarklyClientForFrontEnd
   }
 
   public static async getInstance() {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- a private static field is not always falsy
     if (!LaunchdarklyService.launchdarklyService) {
       LaunchdarklyService.launchdarklyService = new LaunchdarklyService(
-        ld.init(C.LAUNCHDARKLY_SDK_KEY)
+        ld.init(C.LAUNCHDARKLY_SDK_KEY),
+        ld.init(C.LAUNCHDARKLY_FRONTEND_SDK_KEY)
       )
 
       try {
@@ -74,12 +80,20 @@ export default class LaunchdarklyService {
   public async shutdown() {
     await this.launchdarklyClient.flush()
     this.launchdarklyClient.close()
+    this.launchdarklyClientForFrontEnd.close()
+  }
+
+  public generateSecureModeHashForFrontend() {
+    return this.launchdarklyClientForFrontEnd.secureModeHash(
+      this.createDefaultContext()
+    )
   }
 
   private createDefaultContext(): ld.LDSingleKindContext {
     return {
-      kind: 'identity-provider',
-      key: 'identity-provider-default',
+      kind: 'User',
+      key: 'identity-provider-anonymous',
+      anonymous: true,
     }
   }
 

@@ -196,8 +196,11 @@ export const config = (() => {
 
     // used for launchdarkly
     get LAUNCHDARKLY_SDK_KEY() {
-      const LAUNCHDARKLY_SDK_KEY = sdk.io.fromEnv('LAUNCHDARKLY_SDK_KEY')
-      return LAUNCHDARKLY_SDK_KEY
+      return sdk.io.fromEnv('LAUNCHDARKLY_SDK_KEY')
+    },
+
+    get LAUNCHDARKLY_FRONTEND_SDK_KEY() {
+      return sdk.io.fromEnv('LAUNCHDARKLY_FRONTEND_SDK_KEY')
     },
 
     // used for legacy challenges and quests
