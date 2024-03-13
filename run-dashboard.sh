@@ -56,8 +56,3 @@ yalc add $rpc_k_version
 yalc add $s_b_version
 
 yarn dev:dashboard
-
-
-# Print the captured output (if desired)
-# echo "$yalc_publish_output"
-# cd dist/libs/react-sdk && yalc push && cd .. && cd .. && cd .. && cd .. && cd fv-identity-monorepo && rm -rf apps/futureverse-identity-dashboard/.next && yarn dev:dashboard
