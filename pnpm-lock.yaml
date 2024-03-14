@@ -613,6 +613,9 @@ devDependencies:
   jest-environment-node:
     specifier: ^29.7.0
     version: 29.7.0
+  launchdarkly-api-typescript:
+    specifier: 15.0.0
+    version: 15.0.0
   lerna:
     specifier: ^7.4.2
     version: 7.4.2(@swc-node/register@1.6.8)(@swc/core@1.3.96)
@@ -13600,7 +13603,6 @@ packages:
       follow-redirects: 1.15.3
     transitivePeerDependencies:
       - debug
-    dev: false
 
   /axios@1.6.1:
     resolution: {integrity: sha512-vfBmhDpKafglh0EldBEbVuoe7DyAavGSLWhuSm5ZSEKQnHhBf0xAAwybbNH1IkrJNGnS/VG4I5yxig1pCEXE4g==}
@@ -22178,6 +22180,14 @@ packages:
     dependencies:
       picocolors: 1.0.0
       shell-quote: 1.8.1
+    dev: true
+
+  /launchdarkly-api-typescript@15.0.0:
+    resolution: {integrity: sha512-K0vXsR0oEoAYHZ7Apd+WgKkqbW0iLYupd+gC7Jnw8xedSCltLXsMfpPTUurOzTvsx0+TFsLHqL2UqDWl1P9J/g==}
+    dependencies:
+      axios: 0.26.1
+    transitivePeerDependencies:
+      - debug
     dev: true
 
   /launchdarkly-eventsource@2.0.1:
