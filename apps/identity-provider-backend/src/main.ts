@@ -577,16 +577,18 @@ async function main() {
     next: NextFunction
   ) => {
     const launchdarklyService = await LaunchdarklyService.getInstance()
-    res.cookie(
-      'ld_hash',
-      launchdarklyService.generateSecureModeHashForFrontend(),
-      {
-        path: `${req.path}`,
-        httpOnly: false,
-        secure: true,
-        sameSite: 'strict',
-      }
-    )
+    if (launchdarklyService) {
+      res.cookie(
+        'ld_hash',
+        launchdarklyService.generateSecureModeHashForFrontend(),
+        {
+          path: `${req.path}`,
+          httpOnly: false,
+          secure: true,
+          sameSite: 'strict',
+        }
+      )
+    }
 
     next()
   }
@@ -736,7 +738,9 @@ main().catch(async (err) => {
   })
 
   const launchdarklyService = await LaunchdarklyService.getInstance()
-  await launchdarklyService.shutdown()
+  if (launchdarklyService) {
+    await launchdarklyService.shutdown()
+  }
 
   process.exit(1)
 })

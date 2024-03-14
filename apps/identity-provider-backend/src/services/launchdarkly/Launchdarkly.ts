@@ -32,12 +32,12 @@ export default class LaunchdarklyService {
   public static async getInstance() {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- a private static field is not always falsy
     if (!LaunchdarklyService.launchdarklyService) {
-      LaunchdarklyService.launchdarklyService = new LaunchdarklyService(
-        ld.init(C.LAUNCHDARKLY_SDK_KEY),
-        ld.init(C.LAUNCHDARKLY_FRONTEND_SDK_KEY)
-      )
-
       try {
+        LaunchdarklyService.launchdarklyService = new LaunchdarklyService(
+          ld.init(C.LAUNCHDARKLY_SDK_KEY),
+          ld.init(C.LAUNCHDARKLY_FRONTEND_SDK_KEY)
+        )
+
         // Initialization complete
         await LaunchdarklyService.launchdarklyService.launchdarklyClient.waitForInitialization()
       } catch (err) {
@@ -45,6 +45,8 @@ export default class LaunchdarklyService {
           `Failed to initialize Launchdarkly, error: ${JSON.stringify(err)}`,
           4004510
         )
+
+        return null
       }
     }
 
