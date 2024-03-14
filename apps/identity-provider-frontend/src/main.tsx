@@ -4,6 +4,9 @@ import { StrictMode } from 'react'
 import * as ReactDOM from 'react-dom/client'
 import App from './app/app'
 import { getLaunchdarklyHash } from './common'
+import { environment } from './environments/environment'
+
+const launchdarklyClientSideId = environment.NX_PUBLIC_LAUNCHDARKLY_SIDE_ID
 
 const LAUNCHDARKLY_DEFAULT_CONTEXT = {
   kind: 'User',
@@ -13,7 +16,7 @@ const LAUNCHDARKLY_DEFAULT_CONTEXT = {
 
 ;(async () => {
   const LDProvider = await asyncWithLDProvider({
-    clientSideID: '6542d4625128a7121b989172',
+    clientSideID: launchdarklyClientSideId,
     context: LAUNCHDARKLY_DEFAULT_CONTEXT,
     options: {
       hash: getLaunchdarklyHash(),
