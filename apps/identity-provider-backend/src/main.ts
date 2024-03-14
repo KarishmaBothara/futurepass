@@ -12,7 +12,7 @@ import cookieParser from 'cookie-parser'
 import dotenv from 'dotenv'
 import donenvExpand from 'dotenv-expand'
 import * as ethers from 'ethers'
-import express from 'express'
+import express, { Request, Response, NextFunction } from 'express'
 
 import useragent from 'express-useragent'
 import { either as E } from 'fp-ts'
@@ -571,9 +571,30 @@ async function main() {
     },
   })
 
+  const createLaunchdarklyHash = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
+    const launchdarklyService = await LaunchdarklyService.getInstance()
+    res.cookie(
+      'ld_hash',
+      launchdarklyService.generateSecureModeHashForFrontend(),
+      {
+        path: `${req.path}`,
+        httpOnly: false,
+        secure: true,
+        sameSite: 'strict',
+      }
+    )
+
+    next()
+  }
+
   server.get(
     identityProviderFrontendPrivateRoutes,
     frontendCSP,
+    createLaunchdarklyHash,
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     async (req, res) => {
       // this middleware ensures that no one can access the frontend directly
@@ -617,18 +638,6 @@ async function main() {
           sameSite: 'strict',
         })
 
-        const launchdarklyService = await LaunchdarklyService.getInstance()
-        res.cookie(
-          'ld_hash',
-          launchdarklyService.generateSecureModeHashForFrontend(),
-          {
-            path: `${req.path}`,
-            httpOnly: false,
-            secure: true,
-            sameSite: 'strict',
-          }
-        )
-
         return res.sendFile(
           path.join(__dirname, '..', 'identity-provider-frontend', 'index.html')
         )
@@ -641,11 +650,15 @@ async function main() {
     }
   )
 
-  server.get(identityProviderFrontendPublicRoutes, (req, res) => {
-    return res.sendFile(
-      path.join(__dirname, '..', 'identity-provider-frontend', 'index.html')
-    )
-  })
+  server.get(
+    identityProviderFrontendPublicRoutes,
+    createLaunchdarklyHash,
+    (req, res) => {
+      return res.sendFile(
+        path.join(__dirname, '..', 'identity-provider-frontend', 'index.html')
+      )
+    }
+  )
 
   // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
   server.post(identityProviderFrontendProxiesRoutes, async (req, res) => {
