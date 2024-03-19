@@ -74,11 +74,6 @@ export class XamanAdapter {
     await this.xamanClient.logout()
   }
 
-  async getUserAccount() {
-    const account = await this.xamanClient.user.account
-    return account
-  }
-
   async connect() {
     try {
       await this.xamanClient.authorize()
