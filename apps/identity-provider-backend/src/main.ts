@@ -376,7 +376,9 @@ async function main() {
           }
         }
       }
-      if (sub.type === 'xrp') {
+      // this block is identical to above `eoa` block except the linked accounts case.
+      // we can merge both when linked accounts are required for xaman.
+      if (sub.type === 'xrpl') {
         const eoaR = sdk.Address.decode(sub.eoa)
         if (E.isLeft(eoaR)) {
           identityProviderBackendLogger.warn(

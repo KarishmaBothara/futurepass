@@ -369,7 +369,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
 
       const eoa = await (async () => {
         if (sub.type === 'eoa') return sub.eoa
-        if (sub.type === 'xrp') return sub.eoa
+        if (sub.type === 'xrpl') return sub.eoa
         identityProviderBackendLogger.debug(
           `[POST /login/accept_terms][D] finding or creating custodial account for sub=${JSON.stringify(
             sub

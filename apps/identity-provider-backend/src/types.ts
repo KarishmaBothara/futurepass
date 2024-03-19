@@ -1,6 +1,6 @@
 import * as sdk from '@futureverse/experience-sdk'
+import { isHex } from '@polkadot/util'
 import * as t from '@sylo/io-ts'
-import { isValidClassicAddress } from 'ripple-address-codec'
 
 export type ETHAddress = string
 
@@ -66,13 +66,13 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
         if (eoa === '') return t.failure(u, c, 'eoa is missing')
         return t.success({ type, eoa })
       }
-      case 'xrp': {
-        const [rAddress, _, eoa] = rest
-        if (rAddress === '' && !isValidClassicAddress(rAddress)) {
-          return t.failure(u, c, 'rAddress is missing')
+      case 'xrpl': {
+        const [publicKey, _, eoa] = rest
+        if (publicKey === '' || !isHex(publicKey)) {
+          return t.failure(u, c, 'publicKey is missing')
         }
         if (eoa === '') return t.failure(u, c, 'eoa is missing')
-        return t.success({ type, rAddress, eoa })
+        return t.success({ type, publicKey, eoa })
       }
       default:
         return t.failure(u, c)
@@ -83,7 +83,7 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
     if (v.type === 'idp') return `idp:${v.idp}:${v.sub}`
     if (v.type === 'eoa') return `eoa:${v.eoa}`
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
-    if (v.type === 'xrp') return `xrp:${v.rAddress}:eoa:${v.eoa}`
+    if (v.type === 'xrpl') return `xrpl:${v.publicKey}:eoa:${v.eoa}`
     return unreachable(v)
   }
 )
@@ -106,9 +106,9 @@ export const FVSubImpl = t.union([
     eoa: t.string,
   }),
   t.type({
-    type: t.literal('xrp'),
+    type: t.literal('xrpl'),
     eoa: t.string,
-    rAddress: t.string,
+    publicKey: t.string,
   }),
 ])
 

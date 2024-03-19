@@ -75,18 +75,18 @@ export default class LoginRouterService extends RouterService {
             req,
             res
           )
-        } else if (login_hint.startsWith('xrp:')) {
+        } else if (login_hint.startsWith('xrpl:')) {
           const hintParts = login_hint.split(':')
           if (hintParts.length !== 4) {
             return '/error'
           }
-          const rAddress = hintParts[1]
+          const publicKey = hintParts[1]
           const eoa = hintParts[3]
           return await this.checkUserAndRedirect(
             {
-              type: 'xrp',
+              type: 'xrpl',
               eoa,
-              rAddress,
+              publicKey,
             },
             req,
             res
@@ -177,9 +177,9 @@ export default class LoginRouterService extends RouterService {
         }
       }
 
-      if (sub.type === 'xrp') {
+      if (sub.type === 'xrpl') {
         identityProviderBackendLogger.stream(
-          `Non-custodial account registration with account: ${sub.eoa} ${sub.rAddress}`,
+          `Non-custodial account registration with account: ${sub.eoa} ${sub.publicKey}`,
           4001001
         )
         const eoa = CO.hush(sdk.Address.decode(sub.eoa))
@@ -267,6 +267,35 @@ export default class LoginRouterService extends RouterService {
       }
     }
 
+    if (sub.type === 'xrpl') {
+      const eoa = CO.hush(sdk.Address.decode(sub.eoa))
+      if (eoa != null) {
+        const payload = {
+          account: eoa,
+          publicKey: sub.publicKey,
+          nonce,
+          exp,
+        }
+        const signedToken = await njose.JWS.createSign(
+          { format: 'compact' },
+          keystore.all()
+        )
+          .update(JSON.stringify(payload), 'utf8')
+          .final()
+
+        await this.config.redis?.set(nonce, eoa)
+
+        // TODO: nonce is valid in 15 mins ?
+        await this.config.redis?.expire(nonce, 1000 * 60 * 15)
+
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here because we use JSON.stringify(payload) to ensure the token is converted to string
+        const tokenQuery = `token=${signedToken}`
+        return redirectUri.includes('?')
+          ? redirectUri.concat(`&${tokenQuery}`)
+          : redirectUri.concat(`?${tokenQuery}`)
+      }
+    }
+
     if (sub.type === 'idp') {
       const payload = {
         account: sub.sub,
@@ -313,35 +342,6 @@ export default class LoginRouterService extends RouterService {
       return redirectUri.includes('?')
         ? redirectUri.concat(`&${tokenQuery}`)
         : redirectUri.concat(`?${tokenQuery}`)
-    }
-
-    if (sub.type === 'xrp') {
-      const eoa = CO.hush(sdk.Address.decode(sub.eoa))
-      if (eoa != null) {
-        const payload = {
-          account: eoa,
-          rAddress: sub.rAddress,
-          nonce,
-          exp,
-        }
-        const signedToken = await njose.JWS.createSign(
-          { format: 'compact' },
-          keystore.all()
-        )
-          .update(JSON.stringify(payload), 'utf8')
-          .final()
-
-        await this.config.redis?.set(nonce, eoa)
-
-        // TODO: nonce is valid in 15 mins ?
-        await this.config.redis?.expire(nonce, 1000 * 60 * 15)
-
-        // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here because we use JSON.stringify(payload) to ensure the token is converted to string
-        const tokenQuery = `token=${signedToken}`
-        return redirectUri.includes('?')
-          ? redirectUri.concat(`&${tokenQuery}`)
-          : redirectUri.concat(`?${tokenQuery}`)
-      }
     }
 
     return '/error'
