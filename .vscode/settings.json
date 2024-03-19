@@ -6,7 +6,8 @@
     "oidc",
     "pino",
     "ratelimited",
-    "SIWE"
+    "SIWE",
+    "xaman"
   ],
   "conventionalCommits.scopes": [
     "idp-b",
