@@ -376,25 +376,59 @@ async function main() {
           }
         }
       }
+      if (sub.type === 'xrp') {
+        const eoaR = sdk.Address.decode(sub.eoa)
+        if (E.isLeft(eoaR)) {
+          identityProviderBackendLogger.warn(
+            JSON.stringify(`invalid sub eoa: ${eoaR.left.toString()}`),
+            {
+              methodName: `${fvAdapter.findUserBySub.name}`,
+              code: 4005001,
+            }
+          )
 
-      // TODO we could cache this look up
-      const info = await FoundationAPI.keyInfo(
-        C.FOUNDATION_API_BASE_URL,
-        await FoundationAPI.createAuthToken({
-          issuer: ISSUER_ALT,
-          subject: FVSub.encode(sub),
-          secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
-        })
-      )
+          return null
+        }
 
-      if (info == null) return null // not found
-
-      const eoa = ethers.utils.computeAddress(info.publicKey)
-      return {
-        sub,
-        eoa,
-        hasAcceptedTerms: userData == null ? false : userData.hasAcceptedTerms,
+        return {
+          sub,
+          eoa: eoaR.right,
+          hasAcceptedTerms:
+            userData == null ? false : userData.hasAcceptedTerms,
+        }
       }
+
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
+      if (sub.type === 'email' || sub.type === 'idp') {
+        // TODO we could cache this look up
+        const info = await FoundationAPI.keyInfo(
+          C.FOUNDATION_API_BASE_URL,
+          await FoundationAPI.createAuthToken({
+            issuer: ISSUER_ALT,
+            subject: FVSub.encode(sub),
+            secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
+          })
+        )
+
+        if (info == null) return null // not found
+
+        const eoa = ethers.utils.computeAddress(info.publicKey)
+        return {
+          sub,
+          eoa,
+          hasAcceptedTerms:
+            userData == null ? false : userData.hasAcceptedTerms,
+        }
+      }
+
+      identityProviderBackendLogger.warn(
+        `invalid sub: ${JSON.stringify(sub)}`,
+        {
+          methodName: `findUserBySub`,
+          code: 4004105,
+        }
+      )
+      return null
     },
     async findOrCreateSmartAccount(
       requestId: string,

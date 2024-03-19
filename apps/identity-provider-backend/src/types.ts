@@ -1,5 +1,6 @@
 import * as sdk from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
+import { isValidClassicAddress } from 'ripple-address-codec'
 
 export type ETHAddress = string
 
@@ -65,6 +66,14 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
         if (eoa === '') return t.failure(u, c, 'eoa is missing')
         return t.success({ type, eoa })
       }
+      case 'xrp': {
+        const [rAddress, _, eoa] = rest
+        if (rAddress === '' && !isValidClassicAddress(rAddress)) {
+          return t.failure(u, c, 'rAddress is missing')
+        }
+        if (eoa === '') return t.failure(u, c, 'eoa is missing')
+        return t.success({ type, rAddress, eoa })
+      }
       default:
         return t.failure(u, c)
     }
@@ -72,8 +81,9 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
   (v) => {
     if (v.type === 'email') return `email:${v.email}`
     if (v.type === 'idp') return `idp:${v.idp}:${v.sub}`
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
     if (v.type === 'eoa') return `eoa:${v.eoa}`
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
+    if (v.type === 'xrp') return `xrp:${v.rAddress}:eoa:${v.eoa}`
     return unreachable(v)
   }
 )
@@ -94,6 +104,11 @@ export const FVSubImpl = t.union([
   t.type({
     type: t.literal('eoa'),
     eoa: t.string,
+  }),
+  t.type({
+    type: t.literal('xrp'),
+    eoa: t.string,
+    rAddress: t.string,
   }),
 ])
 

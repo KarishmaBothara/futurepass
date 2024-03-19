@@ -108,6 +108,7 @@ const CodeDescriptions: Record<string, string> = {
   4004102: 'Invalid Account Linker (linked-eoa) api response',
   4004103: 'Failed to send otp with twilio service',
   4004104: 'Failed to verify the otp with twilio service',
+  4004105: 'Invalid sub',
 
   4004501: 'Foundation API -- Create key',
   4004502: 'Foundation API -- Get key',

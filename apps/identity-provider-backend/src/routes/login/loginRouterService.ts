@@ -82,14 +82,11 @@ export default class LoginRouterService extends RouterService {
           }
           const rAddress = hintParts[1]
           const eoa = hintParts[3]
-          if (eoa == null) {
-            return '/error'
-          }
-          // TODO: use a special xrp type if possible.
           return await this.checkUserAndRedirect(
             {
-              type: 'eoa',
-              eoa: eoa,
+              type: 'xrp',
+              eoa,
+              rAddress,
             },
             req,
             res
@@ -177,6 +174,17 @@ export default class LoginRouterService extends RouterService {
         )
         if (is2faRequired && !is2faVerified) {
           return this.redirectToLoginPage(`/login/auth/sms?eoa=${eoa}`, sub)
+        }
+      }
+
+      if (sub.type === 'xrp') {
+        identityProviderBackendLogger.stream(
+          `Non-custodial account registration with account: ${sub.eoa} ${sub.rAddress}`,
+          4001001
+        )
+        const eoa = CO.hush(sdk.Address.decode(sub.eoa))
+        if (eoa == null) {
+          return '/error'
         }
       }
 
@@ -305,6 +313,35 @@ export default class LoginRouterService extends RouterService {
       return redirectUri.includes('?')
         ? redirectUri.concat(`&${tokenQuery}`)
         : redirectUri.concat(`?${tokenQuery}`)
+    }
+
+    if (sub.type === 'xrp') {
+      const eoa = CO.hush(sdk.Address.decode(sub.eoa))
+      if (eoa != null) {
+        const payload = {
+          account: eoa,
+          rAddress: sub.rAddress,
+          nonce,
+          exp,
+        }
+        const signedToken = await njose.JWS.createSign(
+          { format: 'compact' },
+          keystore.all()
+        )
+          .update(JSON.stringify(payload), 'utf8')
+          .final()
+
+        await this.config.redis?.set(nonce, eoa)
+
+        // TODO: nonce is valid in 15 mins ?
+        await this.config.redis?.expire(nonce, 1000 * 60 * 15)
+
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe here because we use JSON.stringify(payload) to ensure the token is converted to string
+        const tokenQuery = `token=${signedToken}`
+        return redirectUri.includes('?')
+          ? redirectUri.concat(`&${tokenQuery}`)
+          : redirectUri.concat(`?${tokenQuery}`)
+      }
     }
 
     return '/error'
