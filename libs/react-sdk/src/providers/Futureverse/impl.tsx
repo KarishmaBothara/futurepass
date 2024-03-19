@@ -8,6 +8,7 @@ import * as sdk from '@futureverse/experience-sdk'
 import { Dialog } from '@mui/material'
 import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
+import { XamanAdapter } from '../../adapter/XamanAdapter'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
 import { UserSession } from '../../interfaces'
 
@@ -23,7 +24,6 @@ import {
   Web3ProviderProps,
 } from './context'
 import { FutureverseAuthClient, UserState } from './FutureverseAuthClient'
-import { XamanWeb3Provider } from './XamanProvider'
 
 export type LoginMethod =
   | {
@@ -70,6 +70,11 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
 
+  const xamanAdapter = React.useMemo(
+    () => new XamanAdapter('5376fa18-f6d8-45d6-98df-cfdbc6b3b62b'),
+    []
+  )
+
   const CONSTANTS = sdk.getConstantsForStage(stage)
 
   const apolloClient = React.useMemo(() => {
@@ -98,9 +103,10 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
   const logout: LogoutFn = React.useCallback(
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
+      await xamanAdapter.logout()
       await authClient.logout(opts)
     },
-    [authClient]
+    [authClient, xamanAdapter]
   )
 
   const loginImpl = React.useCallback(
@@ -177,7 +183,6 @@ export const FutureverseProvider = (props: ProviderProps) => {
       }
 
       const loginMethod = opts?.loginMethod
-      console.log('XXX: login loginMethod', loginMethod)
 
       if (loginMethod?.type === 'silent') {
         await loginImpl(
@@ -207,12 +212,13 @@ export const FutureverseProvider = (props: ProviderProps) => {
         )
         return
       }
+
       setLoginModal({
         adapter,
         connect: async (connectorId) => {
           if (connectorId === 'Xaman') {
-            const address = await adapter.connect(connectorId)
-            const eoa = await adapter.getEOA()
+            const address = await xamanAdapter.connect()
+            const eoa = await xamanAdapter.getEOA()
             await loginImpl(
               adapter,
               {
@@ -237,7 +243,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         },
       })
     },
-    [loginImpl]
+    [loginImpl, xamanAdapter]
   )
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
@@ -303,7 +309,9 @@ export const FutureverseProvider = (props: ProviderProps) => {
         >
           <ConnectWalletModal
             isCustodialLoginEnabled={!!isCustodialLoginEnabled}
-            handleConnect={async (c) => loginModal?.connect(c)}
+            handleConnect={async (c) => {
+              await loginModal?.connect(c)
+            }}
             handleNoMetamaskInstalled={() =>
               setIsNoMetamaskInstalledModalOpen(true)
             }
@@ -317,24 +325,22 @@ export const FutureverseProvider = (props: ProviderProps) => {
         </Dialog>
       </FutureverseThemeProvider>
 
-      <XamanWeb3Provider>
-        {/* wait for it to load */}
-        {Web3Provider == null ? null : (
-          <Web3Provider
-            userSession={userSession}
-            environment={authClient.environment}
-            requiredChains={
-              requiredChains == null || requiredChains.length === 0
-                ? ['ETHEREUM']
-                : requiredChains
-            }
-            walletConnectProjectId={walletConnectProjectId}
-            ethereumProviderApiKeys={ethereumProviderApiKeys}
-          >
-            {props.children}
-          </Web3Provider>
-        )}
-      </XamanWeb3Provider>
+      {/* wait for it to load */}
+      {Web3Provider == null ? null : (
+        <Web3Provider
+          userSession={userSession}
+          environment={authClient.environment}
+          requiredChains={
+            requiredChains == null || requiredChains.length === 0
+              ? ['ETHEREUM']
+              : requiredChains
+          }
+          walletConnectProjectId={walletConnectProjectId}
+          ethereumProviderApiKeys={ethereumProviderApiKeys}
+        >
+          {props.children}
+        </Web3Provider>
+      )}
     </context.Provider>
   )
 }
