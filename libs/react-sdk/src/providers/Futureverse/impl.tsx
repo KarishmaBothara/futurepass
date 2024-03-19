@@ -34,7 +34,7 @@ export type LoginMethod =
   | { type: 'silent'; targetEOA: string | null }
   | { type: 'email' }
   | { type: 'social'; targetSSO: 'google' | 'instagram' }
-  | { type: 'xaman'; rAddress?: string; eoa?: string }
+  | { type: 'xaman'; publicKey?: string; eoa?: string }
 
 type ProviderProps = React.PropsWithChildren<{
   stage: 'development' | 'production'
@@ -71,6 +71,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
 
   const xamanAdapter = React.useMemo(
+    // TODO: hide this API key
     () => new XamanAdapter('5376fa18-f6d8-45d6-98df-cfdbc6b3b62b'),
     []
   )
@@ -155,7 +156,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
       }
 
       if (method.type === 'xaman') {
-        login_hint = `xrp:${method.rAddress}:eoa:${method.eoa}`
+        login_hint = `xrpl:${method.publicKey}:eoa:${method.eoa}`
       }
 
       await authClient.login({
@@ -217,13 +218,13 @@ export const FutureverseProvider = (props: ProviderProps) => {
         adapter,
         connect: async (connectorId) => {
           if (connectorId === 'Xaman') {
-            const address = await xamanAdapter.connect()
-            const eoa = await xamanAdapter.getEOA()
+            await xamanAdapter.connect()
+            const { eoa, publicKey } = await xamanAdapter.getEthAccount()
             await loginImpl(
               adapter,
               {
                 type: 'xaman',
-                rAddress: address,
+                publicKey,
                 eoa,
               },
               opts?.customClientState

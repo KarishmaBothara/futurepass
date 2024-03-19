@@ -74,6 +74,11 @@ export class XamanAdapter {
     await this.xamanClient.logout()
   }
 
+  async getUserAccount() {
+    const account = await this.xamanClient.user.account
+    return account
+  }
+
   async connect() {
     try {
       await this.xamanClient.authorize()
@@ -112,7 +117,7 @@ export class XamanAdapter {
     return signedTx
   }
 
-  async getEOA() {
+  async getEthAccount() {
     const signedTx = await this._signPayload({
       custom_meta: {
         instruction: 'Sign In',
@@ -132,7 +137,7 @@ export class XamanAdapter {
     }
 
     const eoa = deriveAddressFromPublicKey(`0x${publicKey}`, 'ethereum')
-    return eoa
+    return { eoa, publicKey: `0x${publicKey}` }
   }
 
   // would it make sense to have following functions in XamanAdapter ?
