@@ -1,19 +1,9 @@
 import { ApolloClient, NormalizedCacheObject } from '@apollo/client'
 import { CHAINS, Constants, Environment } from '@futureverse/experience-sdk'
 import { PropsWithChildren, createContext, useContext } from 'react'
-import { UserSession } from '../../interfaces'
+import { ConnectorId, ILoginAdapter, UserSession } from '../../interfaces'
 import { FutureverseAuthClient } from './FutureverseAuthClient'
 import { LoginMethod } from './impl'
-
-export type WagmiConnectorId =
-  | 'MetaMask'
-  | 'WalletConnect'
-  | 'Coinbase'
-  | 'FutureverseConnector'
-
-export type XamanConnectorId = 'Xaman'
-
-export type ConnectorId = WagmiConnectorId | XamanConnectorId
 
 // export type SupportedChains = keyof typeof CHAINS;
 // we have XRPL supported and added into sdk which needs to be removed here
@@ -34,19 +24,13 @@ export type Web3ProviderProps = React.PropsWithChildren<{
   ethereumProviderApiKeys?: ProviderApiKeys
 }>
 
-export type LoginAdapter = {
-  connect(connector: ConnectorId): Promise<string /* address */>
-  signMessage(connector: ConnectorId, message: string): Promise<string>
-  getEOA(): Promise<string>
-}
-
 export type LoginModal = {
-  adapter: LoginAdapter
+  adapter: ILoginAdapter
   connect: (connectorId: ConnectorId) => Promise<void>
 }
 
 export type LoginFn = (opts?: {
-  adapter?: LoginAdapter
+  adapter?: ILoginAdapter
   loginMethod?: LoginMethod
   /** Any state data provided by the client in the Authorization request. It will be returned unchanged to the client. */
   customClientState?: unknown

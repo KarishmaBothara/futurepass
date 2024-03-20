@@ -7,12 +7,8 @@ import {
 } from '@futureverse/component-library'
 import { Box, Card, Link, styled } from '@mui/material'
 import * as React from 'react'
-import {
-  ConnectorId,
-  LoginAdapter,
-  LoginFn,
-  LoginMethod,
-} from '../../providers'
+import { ConnectorId, ILoginAdapter } from '../../interfaces'
+import { LoginFn, LoginMethod } from '../../providers'
 import UnsupportedNetwork from './UnsupportedNetwork'
 
 export type Props = {
@@ -67,14 +63,14 @@ const ConnectWalletModal = ({
   const handleCustodialLogin = React.useCallback(
     (type: 'email' | 'social', targetSSO?: 'google' | 'instagram') => {
       // this adapter is never used, but for type checking only
-      const adapter: LoginAdapter = {
+      const adapter: ILoginAdapter = {
         async connect() {
           throw new Error('Not implemented: connect')
         },
         async signMessage() {
           throw new Error('Not implemented: signMessage')
         },
-        async getEOA() {
+        async getEthAccount() {
           throw new Error('Not implemented: getEOA')
         },
       }

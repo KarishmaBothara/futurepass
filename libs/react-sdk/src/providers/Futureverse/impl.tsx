@@ -8,14 +8,12 @@ import * as sdk from '@futureverse/experience-sdk'
 import { Dialog } from '@mui/material'
 import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
-import { XamanAdapter } from '../../adapter/XamanAdapter'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
-import { UserSession } from '../../interfaces'
+import { useXamanLoginAdapter } from '../../hooks/login-adapters/useXamanLoginAdapter'
+import { UserSession, ConnectorId, ILoginAdapter } from '../../interfaces'
 
 import {
-  ConnectorId,
   context,
-  LoginAdapter,
   LoginFn,
   LoginModal,
   LogoutFn,
@@ -70,10 +68,9 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
 
-  const xamanAdapter = React.useMemo(
+  const { xamanClient, adapter: xamanAdapter } = useXamanLoginAdapter(
     // TODO: hide this API key
-    () => new XamanAdapter('5376fa18-f6d8-45d6-98df-cfdbc6b3b62b'),
-    []
+    '5376fa18-f6d8-45d6-98df-cfdbc6b3b62b'
   )
 
   const CONSTANTS = sdk.getConstantsForStage(stage)
@@ -104,22 +101,22 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
   const logout: LogoutFn = React.useCallback(
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
-      await xamanAdapter.logout()
+      await xamanClient.logout()
       await authClient.logout(opts)
     },
-    [authClient, xamanAdapter]
+    [authClient, xamanClient]
   )
 
   const loginImpl = React.useCallback(
     async (
-      adapter: LoginAdapter,
+      adapter: ILoginAdapter,
       method: LoginMethod,
       customClientState?: unknown
     ) => {
       const nonce = generateNonce()
 
       let login_hint: string | undefined
-      if (method.type === 'eoa') {
+      if (method.type === 'eoa' && method.connector !== 'Xaman') {
         const msg = new SiweMessage({
           version: '1',
           nonce: generateNonce(),
@@ -130,10 +127,12 @@ export const FutureverseProvider = (props: ProviderProps) => {
           chainId: authClient.environment.chain.id,
         })
 
-        const signature = await adapter.signMessage(
-          method.connector,
-          msg.toMessage()
-        )
+        const signatureResponse = await adapter.signMessage({
+          connectorId: method.connector,
+          body: {
+            message: msg.toMessage(),
+          },
+        })
 
         // capture all params the server needs to reconstruct this SIWE message.
         const params = new URLSearchParams({
@@ -141,7 +140,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
           address: msg.address,
           issuedAt: msg.issuedAt,
           domain: msg.domain, // TODO this should be inferred by client id instead (shortcut!)
-          signature,
+          signature: signatureResponse.signature,
         })
 
         login_hint = 'eoa:' + params.toString()
@@ -218,8 +217,11 @@ export const FutureverseProvider = (props: ProviderProps) => {
         adapter,
         connect: async (connectorId) => {
           if (connectorId === 'Xaman') {
-            await xamanAdapter.connect()
-            const { eoa, publicKey } = await xamanAdapter.getEthAccount()
+            await xamanAdapter.connect(connectorId)
+            const { eoa, publicKey } = await xamanAdapter.getEthAccount(
+              connectorId
+            )
+            if (publicKey == null) throw new Error('publicKey is null')
             await loginImpl(
               adapter,
               {

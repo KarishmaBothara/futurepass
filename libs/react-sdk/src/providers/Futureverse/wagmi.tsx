@@ -1,7 +1,6 @@
-import { JsonRpcProvider, JsonRpcSigner } from '@ethersproject/providers'
+import { JsonRpcProvider } from '@ethersproject/providers'
 import * as sdk from '@futureverse/experience-sdk'
 import { FutureverseConnector } from '@futureverse/experience-sdk/wagmi'
-import { Signer } from 'ethers'
 import { PropsWithChildren, useCallback, useMemo } from 'react'
 import * as Wagmi from 'wagmi'
 import { WagmiConfig } from 'wagmi'
@@ -9,12 +8,11 @@ import { CoinbaseWalletConnector } from 'wagmi/connectors/coinbaseWallet'
 import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
 import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
+import { useWagmiLoginAdapter } from '../../hooks/login-adapters/useWagmiLoginAdapter'
 import {
   CustomizeContext,
-  LoginAdapter,
   LoginFn,
   LogoutFn,
-  WagmiConnectorId,
   Web3ProviderProps,
   useFutureverse,
 } from './context'
@@ -155,121 +153,9 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
   )
 }
 
-type InternalWagmiConnector = Wagmi.Connector<
-  unknown,
-  unknown,
-  JsonRpcSigner | Signer
->
-
-const connectorLookup: Record<
-  WagmiConnectorId,
-  (c: Wagmi.Connector) => c is InternalWagmiConnector
-> = {
-  // type guard function sigs are not inferred
-  // see https://github.com/microsoft/TypeScript/issues/38390
-  MetaMask: (c): c is MetaMaskConnector => c instanceof MetaMaskConnector,
-  WalletConnect: (c): c is WalletConnectConnector =>
-    c instanceof WalletConnectConnector,
-  Coinbase: (c): c is CoinbaseWalletConnector =>
-    c instanceof CoinbaseWalletConnector,
-  FutureverseConnector: (c): c is FutureverseConnector =>
-    c instanceof FutureverseConnector,
-}
-
-function findConnector(
-  client: Wagmi.Client,
-  connectorId: WagmiConnectorId
-): InternalWagmiConnector | null {
-  for (const c of client.connectors) {
-    if (connectorLookup[connectorId](c)) return c
-  }
-  return null
-}
-
 function WagmiWeb3ProviderInner(props: PropsWithChildren) {
-  const client = Wagmi.useClient()
-  const { connectAsync } = Wagmi.useConnect()
+  const { adapter: loginAdapter } = useWagmiLoginAdapter()
   const { disconnectAsync } = Wagmi.useDisconnect()
-
-  const loginAdapter = useMemo(() => {
-    const adapter: LoginAdapter = {
-      async connect(selectedConnectorId: WagmiConnectorId) {
-        if (client == null) throw new Error('Wagmi client not found')
-        const connector = findConnector(client, selectedConnectorId)
-        if (connector == null) {
-          throw new Error(
-            `Connector not found; selectedConnectorId=${selectedConnectorId}; have=${client.connectors
-              .map((x) => x.id)
-              .join(',')}`
-          )
-        }
-        try {
-          await connectAsync({ connector })
-        } catch (e) {
-          if (e instanceof Wagmi.ConnectorAlreadyConnectedError) {
-            console.warn('[wagmi] already connected!')
-            // ignore!
-          } else {
-            throw e
-          }
-        }
-        const signer = await connector.getSigner()
-        return signer.getAddress()
-      },
-      async signMessage(
-        selectedConnectorId: WagmiConnectorId,
-        message: string
-      ) {
-        let connector: InternalWagmiConnector | null = null
-        if (client == null) throw new Error('Wagmi client not found')
-        for (const c of client.connectors ?? []) {
-          if (
-            selectedConnectorId === 'MetaMask' &&
-            c instanceof MetaMaskConnector
-          ) {
-            connector = c
-            break
-          }
-          if (
-            selectedConnectorId === 'WalletConnect' &&
-            c instanceof WalletConnectConnector
-          ) {
-            connector = c
-            break
-          }
-          if (
-            selectedConnectorId === 'Coinbase' &&
-            c instanceof CoinbaseWalletConnector
-          ) {
-            connector = c
-            break
-          }
-          if (
-            selectedConnectorId === 'FutureverseConnector' &&
-            c instanceof FutureverseConnector
-          ) {
-            connector = c
-            break
-          }
-        }
-        if (connector == null) {
-          throw new Error(
-            `Connector not found; selectedConnectorId=${selectedConnectorId}; have=${client.connectors
-              .map((x) => x.id)
-              .join(',')}`
-          )
-        }
-        const signer = await connector.getSigner()
-        return signer.signMessage(message)
-      },
-      async getEOA() {
-        const signer = await client?.connector?.getSigner()
-        const address = await signer?.getAddress()
-        return address
-      },
-    }
-    return adapter
-  }, [client, connectAsync])
 
   const value = useFutureverse()
 
