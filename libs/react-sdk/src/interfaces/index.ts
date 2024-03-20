@@ -54,12 +54,6 @@ export const XamanSignInTxResponse = t.type({
 
 export type XamanSignInTxResponse = t.TypeOf<typeof XamanSignInTxResponse>
 
-export type XamanSignMessageResponse = {
-  signingMessage: string
-  signature: string
-  details: XamanSignInTxResponse | null
-}
-
 export type SignMessageFunction = (
   payload:
     | {
@@ -70,7 +64,11 @@ export type SignMessageFunction = (
         connectorId: XamanConnectorId
         body: XamanSignMessageParams
       }
-) => Promise<XamanSignMessageResponse>
+) => Promise<{
+  signingMessage: string
+  signature: string
+  details: XamanSignInTxResponse | null
+}>
 
 export type GetEthAccount = (
   connectorId: ConnectorId
