@@ -1,13 +1,20 @@
-import { Address, decodedOrThrow } from '@futureverse/experience-sdk'
+import { decodedOrThrow, hush } from '@futureverse/experience-sdk'
 import { HexString } from '@sylo/io-ts'
+import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { decode } from 'xrpl-binary-codec-prerelease'
-import { Xumm } from 'xumm'
+import { Xumm, UniversalSdkEvent } from 'xumm'
+import { XummPkceEvent } from 'xumm-oauth2-pkce'
+import {
+  XummPostPayloadBodyJson,
+  XummPostPayloadBodyBlob,
+  XummJsonTransaction,
+} from 'xumm-sdk/dist/src/types'
+
 import {
   ConnectorId,
   ILoginAdapter,
-  SignMessageResponse,
   XamanSignInTxResponse,
 } from '../../interfaces'
 import { deriveAddressFromPublicKey } from '../../util'
@@ -18,27 +25,78 @@ const stringToHex = (str: string) =>
     .map((c) => c.charCodeAt(0).toString(16))
     .join('')
 
-export function useXamanLoginAdapter(apiKey: string): {
+type UniversalSdkEventKey = keyof UniversalSdkEvent
+type XummPkceEventKey = keyof XummPkceEvent
+type XamanEvents = {
+  universalSdkEvents?: Partial<UniversalSdkEvent>
+  xummPkceEvents?: Partial<XummPkceEvent>
+}
+
+export function useXamanLoginAdapter(
+  apiKey: string,
+  events?: XamanEvents
+): {
   xamanClient: Xumm
   adapter: ILoginAdapter
 } {
-  const xamanClient = React.useMemo(() => new Xumm(apiKey), [apiKey])
+  const xamanClient = React.useMemo(() => {
+    const xaman = new Xumm(apiKey)
+
+    if (events != null) {
+      const { universalSdkEvents, xummPkceEvents } = events
+
+      if (universalSdkEvents) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe to assert here since we have UniversalSdkEventKey defined at line 40
+        for (const [key, eventFunction] of Object.entries(
+          universalSdkEvents
+        ) as [
+          UniversalSdkEventKey,
+          UniversalSdkEvent[UniversalSdkEventKey]
+        ][]) {
+          xaman.on(key, eventFunction)
+        }
+      }
+
+      let hasErrorHandlingEventDefined = false
+      if (xummPkceEvents) {
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe to assert here since we have UniversalSdkEventKey defined at line 41
+        for (const [key, eventFunction] of Object.entries(xummPkceEvents) as [
+          XummPkceEventKey,
+          XummPkceEvent[XummPkceEventKey]
+        ][]) {
+          if (key === 'error') {
+            hasErrorHandlingEventDefined = true
+          }
+
+          xaman.on(key, eventFunction)
+        }
+      }
+
+      if (!hasErrorHandlingEventDefined) {
+        // we must have error handling event registered
+        xaman.on('error', () => null)
+      }
+    }
+
+    return xaman
+  }, [])
 
   const signPayload = React.useCallback(
-    // TODO: can we avoid any here ? xumm does not seems to export the types
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    async (payload: any) => {
+    async (
+      payload:
+        | XummPostPayloadBodyJson
+        | XummPostPayloadBodyBlob
+        | XummJsonTransaction
+    ) => {
       const txHex = await new Promise<string | null>((resolve, reject) => {
         if (xamanClient.payload == null) {
           throw new Error('Xaman client not found')
         }
         void xamanClient.payload.createAndSubscribe(payload, (eventMessage) => {
-          if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
-            // Update the UI? The payload was opened.
-          }
           if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
             // The `signed` property is present, true (signed) / false (rejected)
-            const signed = eventMessage.data.signed
+            const signed = hush(t.boolean.decode(eventMessage.data.signed))
+
             if (!signed) {
               return reject('Transaction was rejected')
             }
@@ -63,23 +121,21 @@ export function useXamanLoginAdapter(apiKey: string): {
   const adapter = React.useMemo(() => {
     const xamanAdapter: ILoginAdapter = {
       connect: async (_) => {
-        try {
-          await xamanClient.authorize()
+        const authorizeResponse = await xamanClient.authorize()
 
-          const rAddress = await xamanClient.user.account
-
-          if (rAddress == null) throw new Error('cannot resolve rAddress') // TODO: when would this be null?
-
-          // At this point, only `rAddress` is available so we return that
-          return rAddress
-        } catch (e) {
-          // TODO: handle this
-          console.log('[xaman] failed to connect: ', e)
-          throw e
+        if (authorizeResponse instanceof Error || authorizeResponse == null) {
+          throw new Error(
+            authorizeResponse?.message ?? 'Xaman Wallet Failed to authorize'
+          )
         }
+        const rAddress = await xamanClient.user.account
+
+        if (rAddress == null) throw new Error('cannot resolve rAddress') // TODO: when would this be null?
+
+        return rAddress
       },
 
-      signMessage: async (payload): Promise<SignMessageResponse> => {
+      signMessage: async (payload) => {
         const { connectorId, body } = payload
         if (connectorId !== 'Xaman') {
           throw new Error(
@@ -143,7 +199,7 @@ export function useXamanLoginAdapter(apiKey: string): {
 
         const eoa = deriveAddressFromPublicKey(`0x${publicKey}`, 'ethereum')
         return {
-          eoa: decodedOrThrow(Address.decode(eoa)),
+          eoa: decodedOrThrow(HexString.decode(eoa)),
           publicKey: decodedOrThrow(HexString.decode(`0x${publicKey}`)),
         }
       },

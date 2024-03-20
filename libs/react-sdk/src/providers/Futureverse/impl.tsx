@@ -10,7 +10,7 @@ import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
 import { useXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
-import { ConnectorId, ILoginAdapter, UserSession } from '../../interfaces'
+import { UserSession, ConnectorId, ILoginAdapter } from '../../interfaces'
 
 import {
   context,
@@ -68,9 +68,24 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
 
-  const { xamanClient, adapter: xamanLoginAdapter } = useXamanLoginAdapter(
-    // TODO: hide this API key
-    '5376fa18-f6d8-45d6-98df-cfdbc6b3b62b'
+  //pass the error to user
+  const [error, setError] = React.useState<Error | null>(null)
+
+  //TODO: we can expose those event handlers to user as well
+  const xamanErrorHandler = React.useCallback(
+    (err: Error) => {
+      setError(err)
+    },
+    [setError]
+  )
+
+  const { xamanClient, adapter: xamanAdapter } = useXamanLoginAdapter(
+    '5376fa18-f6d8-45d6-98df-cfdbc6b3b62b',
+    {
+      xummPkceEvents: {
+        error: xamanErrorHandler,
+      },
+    }
   )
 
   const CONSTANTS = sdk.getConstantsForStage(stage)
@@ -217,8 +232,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
         adapter,
         connect: async (connectorId) => {
           if (connectorId === 'Xaman') {
-            await xamanLoginAdapter.connect(connectorId)
-            const { eoa, publicKey } = await xamanLoginAdapter.getEthAccount(
+            await xamanAdapter.connect(connectorId)
+            const { eoa, publicKey } = await xamanAdapter.getEthAccount(
               connectorId
             )
             if (publicKey == null) throw new Error('publicKey is null')
@@ -246,7 +261,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         },
       })
     },
-    [loginImpl, xamanLoginAdapter]
+    [loginImpl, xamanAdapter]
   )
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
@@ -292,7 +307,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         apolloClient,
         authClient,
         CONSTANTS,
-        xamanLoginAdapter,
+        error,
       }}
     >
       <FutureverseThemeProvider>

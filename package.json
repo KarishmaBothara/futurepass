@@ -250,7 +250,9 @@
     "ts-node": "10.9.1",
     "tsconfig-paths": "^4.2.0",
     "typescript": "~5.2.2",
-    "url-loader": "^4.1.1"
+    "url-loader": "^4.1.1",
+    "xumm-oauth2-pkce": "^2.8.5",
+    "xumm-sdk": "^1.11.1"
   },
   "config": {
     "commitizen": {
