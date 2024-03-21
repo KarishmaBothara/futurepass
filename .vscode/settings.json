@@ -7,7 +7,8 @@
     "pino",
     "ratelimited",
     "SIWE",
-    "xaman"
+    "xaman",
+    "XRPL"
   ],
   "conventionalCommits.scopes": [
     "idp-b",
