@@ -75,6 +75,7 @@ module "fargate" {
     TRN_RPCURL_WEBSOCKET                   = var.trn_rpc_url_websocket
     ACCOUNT_LINKER_API                     = var.account_linker_api
     ASSET_REGISTRY_QUEST_EVENT_ENDPOINT    = var.asset_registry_quest_event_endpoint
+    XRPL_JSON_PRC_URL                      = var.xrpl_json_prc_url
   }
 
   task_container_secrets = [

@@ -169,3 +169,7 @@ variable "asset_registry_quest_event_endpoint" {
 variable "logger_level" {
   type = string
 }
+
+variable "xrpl_json_prc_url"{ 
+  type = string
+}

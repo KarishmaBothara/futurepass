@@ -74,4 +74,5 @@ module "futureverse-oidc" {
 
   asset_registry_quest_event_endpoint = "https://p4m8w2ju3d.execute-api.us-west-2.amazonaws.com"
 
+  xrpl_json_prc_url = "wss://s.devnet.rippletest.net:51233"
 }

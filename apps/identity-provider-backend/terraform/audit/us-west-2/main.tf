@@ -70,4 +70,6 @@ module "futureverse-oidc" {
   account_linker_api    = "https://jo098ctpr0.execute-api.us-west-2.amazonaws.com"
 
   asset_registry_quest_event_endpoint = "https://p4m8w2ju3d.execute-api.us-west-2.amazonaws.com"
+
+  xrpl_json_prc_url = "wss://xrplcluster.com"
 }
