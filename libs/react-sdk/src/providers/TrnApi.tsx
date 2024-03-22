@@ -12,12 +12,12 @@ import { BN, hexToU8a } from '@polkadot/util'
 import { blake2AsHex } from '@polkadot/util-crypto'
 import * as L from '@sylo/logger'
 import { getApiOptions, getPublicProvider } from '@therootnetwork/api'
+import '@therootnetwork/api-types'
 import { Signer } from 'ethers'
 import { arrayify } from 'ethers/lib/utils.js'
 import * as React from 'react'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
-import '@therootnetwork/api-types'
 
 // TODO: Should this be in the SDK?
 function filterExtrinsicEvents(
@@ -55,7 +55,7 @@ function isValidSignature(signature: string): signature is Signature {
 }
 
 export type UseTrnApiImplProps = {
-  provider: ApiOptions['provider']
+  provider?: ApiOptions['provider']
 }
 
 function useTrnApiImpl(
