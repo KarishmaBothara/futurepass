@@ -4,7 +4,9 @@ import { Request, Response } from 'express'
 import * as njose from 'node-jose'
 import { Snowflake } from 'nodejs-snowflake'
 import Provider from 'oidc-provider'
+import { deriveAddress } from 'ripple-keypairs'
 import { SiweMessage } from 'siwe'
+import * as xrpl from 'xrpl'
 
 import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
@@ -161,7 +163,10 @@ export default class LoginRouterService extends RouterService {
           return '/error'
         }
 
-        const is2faRequired = await this.isTwoFactorAuthRequired(eoa)
+        const is2faRequired = await this.isTwoFactorAuthRequired({
+          type: 'ETH',
+          eoa,
+        })
         const is2faVerified = await this.isTwoFactorAuthVerified(eoa)
 
         identityProviderBackendLogger.debug(
@@ -185,6 +190,24 @@ export default class LoginRouterService extends RouterService {
         const eoa = CO.hush(sdk.Address.decode(sub.eoa))
         if (eoa == null) {
           return '/error'
+        }
+
+        const is2faRequired = await this.isTwoFactorAuthRequired({
+          type: 'XRPL',
+          publicKey: sub.publicKey,
+        })
+        const is2faVerified = await this.isTwoFactorAuthVerified(eoa)
+
+        identityProviderBackendLogger.debug(
+          `is2faRequired: ${is2faRequired ? 'true' : 'false'}; is2faVerified: ${
+            is2faVerified ? 'true' : 'false'
+          }`,
+          {
+            methodName: `${this.checkUserAndRedirect.name}`,
+          }
+        )
+        if (is2faRequired && !is2faVerified) {
+          return this.redirectToLoginPage(`/login/auth/sms?eoa=${eoa}`, sub)
         }
       }
 
@@ -372,24 +395,53 @@ export default class LoginRouterService extends RouterService {
     return `/fvlogin?token=${signedToken}`
   }
 
-  private async isTwoFactorAuthRequired(eoa: sdk.Address) {
+  private async isTwoFactorAuthRequired(
+    req: { type: 'ETH'; eoa: sdk.Address } | { type: 'XRPL'; publicKey: string }
+  ) {
     if (C.isDevelopment) {
       return false
     }
 
-    // check if balanc is 0
-    const provider = new ethers.providers.JsonRpcProvider(
-      `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`
-    )
-    const balance = await provider.getBalance(eoa)
+    if (req.type === 'ETH') {
+      // check if eth balance is 0
+      const provider = new ethers.providers.JsonRpcProvider(
+        `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`
+      )
+      const balance = await provider.getBalance(req.eoa)
 
-    identityProviderBackendLogger.debug(
-      `isTwoFactorAuthRequired eoa=${eoa.toLowerCase()}; ethBalance=${ethers.utils.formatEther(
-        balance
-      )}`,
-      { methodName: `${this.isTwoFactorAuthRequired.name}` }
-    )
-    return balance.eq(0)
+      identityProviderBackendLogger.debug(
+        `isTwoFactorAuthRequired eoa=${req.eoa.toLowerCase()}; ethBalance=${ethers.utils.formatEther(
+          balance
+        )}`,
+        { methodName: `${this.isTwoFactorAuthRequired.name}` }
+      )
+      return balance.eq(0)
+    } else {
+      // check if xrpl balance is 0
+      const rAddress = deriveAddress(
+        req.publicKey.toLowerCase().startsWith('0x')
+          ? req.publicKey.slice(2)
+          : req.publicKey
+      )
+      const client = new xrpl.Client(C.XRPL_JSON_PRC_URL)
+      try {
+        await client.connect()
+        const response = await client.request({
+          command: 'account_info',
+          account: rAddress,
+        })
+
+        const balance = ethers.BigNumber.from(
+          response.result.account_data.Balance
+        )
+        return balance.eq(0)
+      } catch (e) {
+        // ignore, as it is not a critical error and caused because of account not found/activated
+      } finally {
+        await client.disconnect()
+      }
+      return true
+    }
   }
 
   private async isTwoFactorAuthVerified(eoa: sdk.Address) {

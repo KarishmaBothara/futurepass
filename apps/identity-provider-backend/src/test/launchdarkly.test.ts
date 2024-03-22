@@ -6,7 +6,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call -- unit test */
 
 import * as t from 'io-ts'
-import LaunchdarklyService from '../services/launchdarkly/LaunchDarkly'
+import LaunchdarklyService from '../services/launchDarkly/LaunchDarkly'
 
 describe('Launchdarkly flag test', () => {
   let launchdarklyService: LaunchdarklyService | null
