@@ -3,8 +3,6 @@ import { ApiPromise, Keyring, WsProvider } from '@polkadot/api'
 import { hexToU8a } from '@polkadot/util'
 import { blake256 } from 'codechain-primitives'
 import { decode } from 'ripple-binary-codec'
-import { verifySignature } from 'verify-xrpl-signature'
-import WebSocket from 'ws'
 import { Xumm } from 'xumm'
 
 const stringToHex = (str: string) =>
@@ -14,7 +12,7 @@ const stringToHex = (str: string) =>
     .join('')
 
 // SDK setup
-const xumm = new Xumm(
+const xamanClient = new Xumm(
   '3a1c0fd4-6f88-402e-8aa9-13183ce9aac2',
   '2d58ef50-17de-42d8-b735-c7d246b5c095'
 )
@@ -56,22 +54,56 @@ const alith = new Keyring({ type: 'ethereum' }).addFromSeed(
   hexToU8a(ALITH_PRIVATE_KEY)
 )
 
+const signMessage = async (payload: any) => {
+  const txHex = await new Promise<string | null>(async (resolve, reject) => {
+    if (xamanClient.payload == null) {
+      throw new Error('Xaman client not found')
+    }
+    const data = await xamanClient.payload.createAndSubscribe(
+      payload,
+      (eventMessage) => {
+        if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
+          // Update the UI? The payload was opened.
+        }
+        if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
+          // The `signed` property is present, true (signed) / false (rejected)
+          const signed = eventMessage.data.signed
+          if (!signed) {
+            return reject('Transaction was rejected')
+          }
+          return resolve(eventMessage.payload.response.hex)
+        }
+      }
+    )
+    console.log(
+      '\nOpen this link and scan from xaman app to login',
+      data.created.refs.qr_png,
+      '\n'
+    )
+  })
+
+  if (txHex == null) {
+    throw new Error('hexTx is null')
+  }
+  const decodedTx = decode(txHex)
+  return { txHex, decodedTx }
+}
+
 const xamanTest = async () => {
   const api = await ApiPromise.create({ provider: wsProvider, types: typedefs })
   const genesisHash = api.genesisHash.toHex().slice(2)
 
-  // NOTE: to get eth address for your xumm wallet you'd need to:
-  // - first send a SignIn tx (doesnt need any memo data)
-  // - decode the message and extract the `SigningPubKey` field
-  // - use ethers library to compute the ethereum address from the public key:
-  //   - `const ethereumAddress = computeAddress("0x" + decoded.SigningPubKey as string);`
-
-  const txBlob =
-    '591710723393912000000000000000000040A979C9FF4044C78FCBC0DA3BC6549A7321021FA5F5075F99C28339E6D6799EF95AECF0ACDDD3B9A832F6239652B17ADD582674473045022100D41CA40793EBD0E6D8067A8CA61540741CC5C9399E84912232FC7EEB692CDA2C02207F6D60140C593F64582328979856650B555A4CA892ADABF59FE8B21E65223A48811464D126525C06F12E9AACC17768485BFD69E57E6F'
-  console.log('txBlob', verifySignature(txBlob))
+  const signedTx = await signMessage({
+    custom_meta: {
+      instruction: 'Sign In',
+    },
+    txjson: {
+      TransactionType: 'SignIn',
+    },
+  })
 
   const ethereumAddress = computeAddress(
-    '0x' + '021FA5F5075F99C28339E6D6799EF95AECF0ACDDD3B9A832F6239652B17ADD5826'
+    `0x${signedTx.decodedTx.SigningPubKey}`
   )
 
   // create a futurepass for user
@@ -110,7 +142,7 @@ const xamanTest = async () => {
     (await api.query.system.account(ethereumAddress)).toJSON() as any
   )?.nonce
 
-  const created = await xumm.payload?.create({
+  const payload = {
     txjson: {
       TransactionType: 'SignIn',
       Memos: [
@@ -127,34 +159,16 @@ const xamanTest = async () => {
     custom_meta: {
       instruction: 'Sign Futurepass balance transfer extrinsic',
     },
-  })
-  console.info(created)
+  }
 
-  const socket = new WebSocket(created!.refs.websocket_status)
-  const uuidV4: string = await new Promise((resolve, reject) => {
-    socket.addEventListener('message', (event: any) => {
-      const data = JSON.parse(event.data)
-      console.log(data)
-      if (data.opened) {
-        console.info('Payload opened in XUMM app')
-      }
-      if (data.payload_uuidv4) {
-        console.info('Payload received UUID:', data.payload_uuidv4)
-        socket.close()
-        resolve(data.payload_uuidv4)
-      }
-    })
-  })
-
-  const res = await xumm.payload?.get(uuidV4)
-  const message = res!.response!.hex!
-  const decoded = decode(message)
+  const sig = await signMessage(payload)
 
   // execute xumm tx extrinsic on-chain - dispatch the signed message with the signature
   const events = await new Promise<any[]>(async (resolve) => {
     await api.tx.xrpl
-      .transact(`0x${message}`, `0x${decoded.TxnSignature}`, extrinsic)
+      .transact(`0x${sig.txHex}`, `0x${sig.decodedTx.TxnSignature}`, extrinsic)
       .send(({ events = [], status }) => {
+        console.log('XXX: status', status.toHuman())
         if (status.isInBlock) resolve(events)
       })
   })
