@@ -59,7 +59,7 @@ export const parseClientRedirectUrls = (
   return validURLs
 }
 
-export const getLaunchdarklyHash = () => {
+export const getLaunchDarklyHash = () => {
   const cookieStorage = new CookieStorage()
   return cookieStorage.getItem('ld_hash') ?? undefined
 }

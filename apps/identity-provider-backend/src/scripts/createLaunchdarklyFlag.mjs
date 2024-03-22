@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-call -- script only */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access -- script only */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment -- script only */
 /* eslint-disable no-console -- script only */
@@ -47,9 +48,6 @@ apiInstance
   .deleteFeatureFlag(projectName, flagKey)
   .then(() => {
     console.log('Flag deleted')
-    apiInstance
-      .postFeatureFlag(projectName, flagBody)
-      .then(successCallback, errorCallback)
   })
   .catch((err) => {
     if (err?.response?.status === 404) {
@@ -57,6 +55,8 @@ apiInstance
     } else {
       errorCallback(err)
     }
+  })
+  .finally(() => {
     apiInstance
       .postFeatureFlag(projectName, flagBody)
       .then(successCallback, errorCallback)
@@ -66,3 +66,4 @@ apiInstance
 /* eslint-enable no-console -- script only */
 /* eslint-enable @typescript-eslint/no-unsafe-member-access -- script only */
 /* eslint-enable @typescript-eslint/no-unsafe-assignment -- script only */
+/* eslint-enable @typescript-eslint/no-unsafe-call -- script only */
