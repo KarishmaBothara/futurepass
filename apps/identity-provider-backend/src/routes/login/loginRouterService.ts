@@ -4,15 +4,14 @@ import { Request, Response } from 'express'
 import * as njose from 'node-jose'
 import { Snowflake } from 'nodejs-snowflake'
 import Provider from 'oidc-provider'
-import { deriveAddress } from 'ripple-keypairs'
 import { SiweMessage } from 'siwe'
 import * as xrpl from 'xrpl'
-
 import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { OIDCRoutesConfig } from '../../oidc'
 import { config as C } from '../../serverConfig'
 import { FVSub } from '../../types'
+import { deriveRAddress } from '../../utils'
 import RouterService from '../routerService'
 
 const snowflake = new Snowflake()
@@ -164,7 +163,7 @@ export default class LoginRouterService extends RouterService {
         }
 
         const is2faRequired = await this.isTwoFactorAuthRequired({
-          type: 'ETH',
+          type: 'Ethereum',
           eoa,
         })
         const is2faVerified = await this.isTwoFactorAuthVerified(eoa)
@@ -396,13 +395,15 @@ export default class LoginRouterService extends RouterService {
   }
 
   private async isTwoFactorAuthRequired(
-    req: { type: 'ETH'; eoa: sdk.Address } | { type: 'XRPL'; publicKey: string }
+    req:
+      | { type: 'Ethereum'; eoa: sdk.Address }
+      | { type: 'XRPL'; publicKey: string }
   ) {
     if (C.isDevelopment) {
       return false
     }
 
-    if (req.type === 'ETH') {
+    if (req.type === 'Ethereum') {
       // check if eth balance is 0
       const provider = new ethers.providers.JsonRpcProvider(
         `${C.ALCHEMY_JSON_PRC_PROVIDER_URL}`
@@ -418,11 +419,7 @@ export default class LoginRouterService extends RouterService {
       return balance.eq(0)
     } else {
       // check if xrpl balance is 0
-      const rAddress = deriveAddress(
-        req.publicKey.toLowerCase().startsWith('0x')
-          ? req.publicKey.slice(2)
-          : req.publicKey
-      )
+      const rAddress = deriveRAddress(req.publicKey)
       const client = new xrpl.Client(C.XRPL_JSON_PRC_URL)
       try {
         await client.connect()
@@ -433,6 +430,10 @@ export default class LoginRouterService extends RouterService {
 
         const balance = ethers.BigNumber.from(
           response.result.account_data.Balance
+        )
+        identityProviderBackendLogger.debug(
+          `isTwoFactorAuthRequired rAddress=${rAddress}; xrplBalance=${balance.toString()}`,
+          { methodName: `${this.isTwoFactorAuthRequired.name}` }
         )
         return balance.eq(0)
       } catch (e) {
