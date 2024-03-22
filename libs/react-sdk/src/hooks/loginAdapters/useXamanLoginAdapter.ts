@@ -25,11 +25,25 @@ const stringToHex = (str: string) =>
     .map((c) => c.charCodeAt(0).toString(16))
     .join('')
 
-type UniversalSdkEventKey = keyof UniversalSdkEvent
-type XummPkceEventKey = keyof XummPkceEvent
+const UniversalSdkEventKey = t.union([
+  t.literal('logout'),
+  t.literal('ready'),
+  t.literal('retrieving'),
+])
+const XummPkceEventKey = t.union([
+  t.literal('retrieved'),
+  t.literal('error'),
+  t.literal('success'),
+  t.literal('loggedout'),
+])
+
 type XamanEvents = {
   universalSdkEvents?: Partial<UniversalSdkEvent>
   xummPkceEvents?: Partial<XummPkceEvent>
+}
+
+interface IXamanLoginAdapter extends ILoginAdapter {
+  logout: () => Promise<void>
 }
 
 export function useXamanLoginAdapter(
@@ -37,7 +51,7 @@ export function useXamanLoginAdapter(
   events?: XamanEvents
 ): {
   xamanClient: Xumm
-  adapter: ILoginAdapter
+  adapter: IXamanLoginAdapter
 } {
   const xamanClient = React.useMemo(() => {
     const xaman = new Xumm(apiKey)
@@ -46,29 +60,25 @@ export function useXamanLoginAdapter(
       const { universalSdkEvents, xummPkceEvents } = events
 
       if (universalSdkEvents) {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe to assert here since we have UniversalSdkEventKey defined at line 40
-        for (const [key, eventFunction] of Object.entries(
-          universalSdkEvents
-        ) as [
-          UniversalSdkEventKey,
-          UniversalSdkEvent[UniversalSdkEventKey]
-        ][]) {
-          xaman.on(key, eventFunction)
+        for (const [key, eventFunction] of Object.entries(universalSdkEvents)) {
+          const universalSdkEventKey = hush(UniversalSdkEventKey.decode(key))
+          if (universalSdkEventKey) {
+            xaman.on(universalSdkEventKey, eventFunction)
+          }
         }
       }
 
       let hasErrorHandlingEventDefined = false
       if (xummPkceEvents) {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe to assert here since we have UniversalSdkEventKey defined at line 41
-        for (const [key, eventFunction] of Object.entries(xummPkceEvents) as [
-          XummPkceEventKey,
-          XummPkceEvent[XummPkceEventKey]
-        ][]) {
-          if (key === 'error') {
-            hasErrorHandlingEventDefined = true
-          }
+        for (const [key, eventFunction] of Object.entries(xummPkceEvents)) {
+          const xummPkceEventKey = hush(XummPkceEventKey.decode(key))
+          if (xummPkceEventKey) {
+            if (key === 'error') {
+              hasErrorHandlingEventDefined = true
+            }
 
-          xaman.on(key, eventFunction)
+            xaman.on(xummPkceEventKey, eventFunction)
+          }
         }
       }
 
@@ -119,7 +129,7 @@ export function useXamanLoginAdapter(
   )
 
   const adapter = React.useMemo(() => {
-    const xamanAdapter: ILoginAdapter = {
+    const xamanAdapter: IXamanLoginAdapter = {
       connect: async (_) => {
         const authorizeResponse = await xamanClient.authorize()
 
@@ -203,9 +213,43 @@ export function useXamanLoginAdapter(
           publicKey: decodedOrThrow(HexString.decode(`0x${publicKey}`)),
         }
       },
+
+      logout: async () => {
+        if (events != null) {
+          const { universalSdkEvents, xummPkceEvents } = events
+
+          if (universalSdkEvents) {
+            for (const [key, _] of Object.entries(universalSdkEvents)) {
+              const universalSdkEventKey = hush(
+                UniversalSdkEventKey.decode(key)
+              )
+              if (universalSdkEventKey) {
+                xamanClient.off(universalSdkEventKey, () => null)
+              }
+            }
+          }
+
+          if (xummPkceEvents) {
+            for (const [key, _] of Object.entries(xummPkceEvents)) {
+              const xummPkceEventKey = hush(XummPkceEventKey.decode(key))
+              if (xummPkceEventKey) {
+                // we will unregister the error events later
+                if (xummPkceEventKey !== 'error') {
+                  xamanClient.off(xummPkceEventKey, () => null)
+                }
+              }
+            }
+          }
+
+          // we know there must be an error handling events and we must have it unregistered
+          xamanClient.off('error', () => null)
+        }
+
+        await xamanClient.logout()
+      },
     }
     return xamanAdapter
-  }, [signPayload, xamanClient])
+  }, [signPayload, xamanClient, events])
 
   return { xamanClient, adapter }
 }
