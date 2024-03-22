@@ -37,7 +37,7 @@ import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
 import { createOIDCRoutes } from './oidc'
 import { config as C } from './serverConfig'
-import LaunchdarklyService from './services/launchdarkly/Launchdarkly'
+import LaunchdarklyService from './services/launchDarkly/LaunchDarkly'
 import { NonceManager } from './services/nonceManager/NonceManager'
 import {
   ETHAddress,

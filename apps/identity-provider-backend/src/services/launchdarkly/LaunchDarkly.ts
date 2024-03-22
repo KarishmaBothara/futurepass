@@ -3,7 +3,7 @@ import * as t from 'io-ts'
 import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { config as C } from '../../serverConfig'
-import { LAUNCHDARKLY_FLAG, LAUNCHDARKLY_FLAG_LIST } from './LaunchdarklyFlags'
+import { LAUNCHDARKLY_FLAG, LAUNCHDARKLY_FLAG_LIST } from './LaunchDarklyFlags'
 
 const LaunchdarklyVariationResponse = t.union([
   t.string,
