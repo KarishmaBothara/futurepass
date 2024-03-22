@@ -3,7 +3,7 @@ import { initializeConnector, Web3ReactProvider } from '@web3-react/core'
 import { MetaMask as Web3React_MetaMask } from '@web3-react/metamask'
 import { WalletConnect as Web3React_WalletConnectV2 } from '@web3-react/walletconnect-v2'
 import { useCallback, useMemo } from 'react'
-import { useWeb3ReactLoginAdapter } from '../../hooks/login-adapters/useWeb3ReactLoginAdapter'
+import { useWeb3ReactLoginAdapter } from '../../hooks/loginAdapters/useWeb3ReactLoginAdapter'
 import {
   CustomizeContext,
   LoginFn,

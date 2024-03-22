@@ -1,12 +1,14 @@
 import { JsonRpcSigner } from '@ethersproject/providers'
+import { decodedOrThrow } from '@futureverse/experience-sdk'
 import { FutureverseConnector } from '@futureverse/experience-sdk/wagmi'
 import { Signer } from 'ethers'
+import * as E from 'fp-ts/Either'
 import { useMemo } from 'react'
 import * as Wagmi from 'wagmi'
 import { CoinbaseWalletConnector } from 'wagmi/connectors/coinbaseWallet'
 import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
-import { WagmiConnectorId, ILoginAdapter } from '../../interfaces'
+import { WagmiConnectorId, ILoginAdapter, HexString } from '../../interfaces'
 
 type InternalWagmiConnector = Wagmi.Connector<
   unknown,
@@ -72,12 +74,17 @@ export function useWagmiLoginAdapter(): {
         return signer.getAddress()
       },
       signMessage: async (payload) => {
-        const { connectorId: selectedConnectorId, body } = payload
-        if (selectedConnectorId === 'Xaman') {
-          throw new Error(
-            'Invalid connectorId passed to WagmiWeb3ProviderInner.signMessage, expected WagmiConnectorId'
-          )
+        if (
+          payload.connectorId !== 'FutureverseConnector' &&
+          payload.connectorId !== 'MetaMask' &&
+          payload.connectorId !== 'WalletConnect' &&
+          payload.connectorId !== 'Coinbase'
+        ) {
+          throw new Error('Connector not supported')
         }
+
+        const { connectorId: selectedConnectorId, body } = payload
+
         let connector: InternalWagmiConnector | null = null
         if (client == null) throw new Error('Wagmi client not found')
         for (const c of client.connectors ?? []) {
@@ -119,22 +126,34 @@ export function useWagmiLoginAdapter(): {
         }
         const signer = await connector.getSigner()
         const signature = await signer.signMessage(body.message)
-        return { signingMessage: body.message, signature, details: null }
+
+        return {
+          signedMessage: body.message,
+          signature: decodedOrThrow(HexString.decode(signature)),
+          details: null,
+        }
       },
       getEthAccount: async (connectorId) => {
         if (client == null) throw new Error('Wagmi client not found')
-        if (connectorId === 'Xaman') {
+
+        const wagmiConnectorId = WagmiConnectorId.decode(connectorId)
+
+        if (E.isLeft(wagmiConnectorId)) {
           throw new Error(
             'Invalid connectorId passed to WagmiWeb3ProviderInner.getEthAccount, expected WagmiConnectorId'
           )
         }
-        const connector = findConnector(client, connectorId)
+        const connector = findConnector(client, wagmiConnectorId.right)
         if (connector == null) {
           throw new Error('No connector found')
         }
         const signer = await connector.getSigner()
         const address = await signer.getAddress()
-        return { eoa: address, publicKey: null }
+
+        return {
+          eoa: decodedOrThrow(HexString.decode(address)),
+          publicKey: null,
+        }
       },
     }
     return adapter

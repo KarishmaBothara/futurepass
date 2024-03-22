@@ -8,7 +8,7 @@ import { CoinbaseWalletConnector } from 'wagmi/connectors/coinbaseWallet'
 import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
 import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
-import { useWagmiLoginAdapter } from '../../hooks/login-adapters/useWagmiLoginAdapter'
+import { useWagmiLoginAdapter } from '../../hooks/loginAdapters/useWagmiLoginAdapter'
 import {
   CustomizeContext,
   LoginFn,

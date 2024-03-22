@@ -1,3 +1,5 @@
+import { decodedOrThrow } from '@futureverse/experience-sdk'
+import { HexString } from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { decode } from 'xrpl-binary-codec-prerelease'
@@ -103,8 +105,12 @@ export function useXamanLoginAdapter(apiKey: string): {
         })
 
         return {
-          signingMessage: signedTx.txHex,
-          signature: `0x${signedTx.decodedTx.TxnSignature}`,
+          signedMessage: decodedOrThrow(
+            HexString.decode(`0x${signedTx.txHex}`)
+          ),
+          signature: decodedOrThrow(
+            HexString.decode(`0x${signedTx.decodedTx.TxnSignature}`)
+          ),
           details: signedTx.decodedTx,
         }
       },
@@ -134,7 +140,10 @@ export function useXamanLoginAdapter(apiKey: string): {
         }
 
         const eoa = deriveAddressFromPublicKey(`0x${publicKey}`, 'ethereum')
-        return { eoa, publicKey: `0x${publicKey}` }
+        return {
+          eoa: decodedOrThrow(HexString.decode(eoa)),
+          publicKey: decodedOrThrow(HexString.decode(`0x${publicKey}`)),
+        }
       },
     }
     return xamanAdapter

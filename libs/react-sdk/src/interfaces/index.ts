@@ -24,14 +24,13 @@ export type TokenRaw = NonNullable<
   GenericTokenBalancesQuery['genericTokenBalances']
 >['edges']
 
-export const WagmiConnectorIds = [
-  'MetaMask',
-  'WalletConnect',
-  'Coinbase',
-  'FutureverseConnector',
-] as const
-
-export type WagmiConnectorId = (typeof WagmiConnectorIds)[number]
+export const WagmiConnectorId = t.union([
+  t.literal('MetaMask'),
+  t.literal('WalletConnect'),
+  t.literal('Coinbase'),
+  t.literal('FutureverseConnector'),
+])
+export type WagmiConnectorId = t.TypeOf<typeof WagmiConnectorId>
 
 export type XamanConnectorId = 'Xaman'
 
@@ -54,25 +53,28 @@ export const XamanSignInTxResponse = t.type({
 
 export type XamanSignInTxResponse = t.TypeOf<typeof XamanSignInTxResponse>
 
+export const HexString = t.HexString
+export type HexString = t.TypeOf<typeof HexString>
+
 export type SignMessageFunction = (
   payload:
     | {
         connectorId: WagmiConnectorId
-        body: { message: string }
+        body: { message: HexString | string }
       }
     | {
         connectorId: XamanConnectorId
         body: XamanSignMessageParams
       }
 ) => Promise<{
-  signingMessage: string
-  signature: string
+  signedMessage: HexString | string
+  signature: HexString
   details: XamanSignInTxResponse | null
 }>
 
 export type GetEthAccount = (
   connectorId: ConnectorId
-) => Promise<{ eoa: string; publicKey: string | null }>
+) => Promise<{ eoa: HexString; publicKey: HexString | null }>
 
 export interface ILoginAdapter {
   connect(connector: ConnectorId): Promise<string /* address */>

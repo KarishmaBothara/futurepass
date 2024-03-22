@@ -9,7 +9,7 @@ import { Dialog } from '@mui/material'
 import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
-import { useXamanLoginAdapter } from '../../hooks/login-adapters/useXamanLoginAdapter'
+import { useXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
 import { UserSession, ConnectorId, ILoginAdapter } from '../../interfaces'
 
 import {
