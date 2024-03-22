@@ -292,6 +292,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         apolloClient,
         authClient,
         CONSTANTS,
+        xamanAdapter,
       }}
     >
       <FutureverseThemeProvider>

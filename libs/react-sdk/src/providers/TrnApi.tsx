@@ -11,9 +11,12 @@ import { BN, hexToU8a } from '@polkadot/util'
 import { blake2AsHex } from '@polkadot/util-crypto'
 import * as L from '@sylo/logger'
 import { getApiOptions, getPublicProvider } from '@therootnetwork/api'
+import { blake256 } from 'codechain-primitives'
 import { Signer } from 'ethers'
 import { arrayify } from 'ethers/lib/utils.js'
 import * as React from 'react'
+import { useFutureverseSubType } from '../hooks/useFutureverseSubType'
+import { ILoginAdapter, XamanSignMessageResponse } from '../interfaces'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
 import '@therootnetwork/api-types'
@@ -82,7 +85,8 @@ function useTrnApiImpl(_logger: L.Logger): {
   const isCreatingTrnApi = React.useRef(false)
   const [trnApi, setTrnApiState] = React.useState<ApiPromise | null>(null)
 
-  const { userSession, CONSTANTS } = useFutureverse()
+  const { userSession, CONSTANTS, xamanAdapter } = useFutureverse()
+  const fvSubType = useFutureverseSubType()
 
   // const createApiForNetwork = React.useCallback(async () => {
   //   isCreatingTrnApi.current = true
@@ -323,6 +327,74 @@ function useTrnApiImpl(_logger: L.Logger): {
   )
 
   /**
+   * Signs the extrinsic as per XRPL pallet requirements.
+   */
+  const signXamanPayload = React.useCallback(
+    async (
+      extrinsic: SubmittableExtrinsic<'promise'>,
+      xamanLoginAdapter: ILoginAdapter
+    ) => {
+      if (trnApi == null) {
+        throw new Error('TRN ApiPromise was null.')
+      }
+
+      const eoa = userSession?.eoa
+      if (eoa == null) {
+        throw new Error('EOA was undefined.')
+      }
+
+      const genesisHash = trnApi.genesisHash.toHex().slice(2)
+      const maxBlockNumber = String(+(await trnApi.query.system.number()) + 20)
+      const hashedExtrinsicWithoutPrefix = blake256(
+        extrinsic.toHex().slice(6)
+      ).toString()
+      const accountNonce = (
+        await trnApi.query.system.account(eoa)
+      ).nonce.toString()
+
+      const signature = await xamanLoginAdapter.signMessage({
+        connectorId: 'Xaman',
+        body: {
+          accountNonce,
+          genesisHash,
+          hashedExtrinsicWithoutPrefix,
+          maxBlockNumber,
+        },
+      })
+
+      return signature
+    },
+    [trnApi, userSession?.eoa]
+  )
+
+  /**
+   * Submit the extrinsic using XRPL pallet.
+   */
+  const sendXamanExtrinsic = React.useCallback(
+    async (
+      extrinsic: SubmittableExtrinsic<'promise'>,
+      signatureAndMessage: XamanSignMessageResponse
+    ) => {
+      if (trnApi == null) {
+        throw new Error('TRN ApiPromise was null.')
+      }
+      const details = signatureAndMessage.details
+      if (details == null) {
+        throw new Error('Xaman signature details were null.')
+      }
+
+      return sendExtrinsic(
+        trnApi.tx.xrpl.transact(
+          signatureAndMessage.signingMessage,
+          signatureAndMessage.signature,
+          extrinsic
+        )
+      )
+    },
+    [sendExtrinsic, trnApi]
+  )
+
+  /**
    * Unsure if we can apply this approach to all transactions. Left the signing and sending as separate
    * functions so we can use them if another approach is needed.
    */
@@ -336,6 +408,18 @@ function useTrnApiImpl(_logger: L.Logger): {
       if (userSession?.eoa == null) {
         throw new Error('EoA was undefined.')
       }
+      if (trnApi == null) {
+        throw new Error('TRN ApiPromise was null.')
+      }
+
+      if (fvSubType === 'xrpl') {
+        const signatureAndMessage = await signXamanPayload(
+          extrinsic,
+          xamanAdapter
+        )
+        return await sendXamanExtrinsic(extrinsic, signatureAndMessage)
+      }
+
       const signature = await signPayload(payload, signer)
       onSignatureSuccess?.()
 
@@ -348,7 +432,16 @@ function useTrnApiImpl(_logger: L.Logger): {
 
       return await sendExtrinsic(signedExtrinsic)
     },
-    [userSession?.eoa, sendExtrinsic, signPayload]
+    [
+      userSession?.eoa,
+      trnApi,
+      fvSubType,
+      signPayload,
+      sendExtrinsic,
+      signXamanPayload,
+      xamanAdapter,
+      sendXamanExtrinsic,
+    ]
   )
 
   return {

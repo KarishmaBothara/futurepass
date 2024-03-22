@@ -63,4 +63,6 @@ yalc add $o_c_version
 yalc add $rpc_k_version
 yalc add $s_b_version
 
+yarn add codechain-primitives
+
 yarn dev:dashboard

@@ -48,6 +48,7 @@ export type ProviderContext = {
   apolloClient: ApolloClient<NormalizedCacheObject>
   authClient: FutureverseAuthClient
   CONSTANTS: Constants
+  xamanAdapter: ILoginAdapter
 }
 
 export const context = createContext<ProviderContext | null>(null)
