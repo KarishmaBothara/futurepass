@@ -50,7 +50,16 @@ notice: feature flags in Launchdarkly cannot be duplicated, this means create a 
 1. Creating a flag either using the Launchdarkly console or the script
 2. Add created flag to LAUNCHDARKLY_FLAG_LIST and set its default value
 3. Create a codec for this feature flag. The codec is used to decode the feature flag variation response, so it should be able to decode the flag default value as well
-4. Get the instance of LaunchdarklyService and call its variation function
+4. Get the instance of LaunchdarklyService and call its variation function, here is an example usage:
+
+```
+  const launchdarklyService = await LaunchdarklyService.getInstance()
+
+  const response = await launchdarklyService.variation(
+    'test-api-create-flag',
+     t.number
+  )
+```
 
 - **How to remove a feature flag ?**
 
