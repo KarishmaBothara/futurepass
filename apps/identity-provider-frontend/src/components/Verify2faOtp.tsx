@@ -5,8 +5,10 @@ import { Button, FutureverseLogo, Icon } from '.'
 export const CODE_MAX_LENGTH = 6
 
 type Props = {
+  type: 'phone' | 'email'
   otp: string[]
-  phoneNumber: string
+  isLoading: boolean
+  connectInfo: string
   otpValidationError: string | null
   retryRemainingTime: number
   isOtpSentBtnDisabled: boolean
@@ -18,8 +20,10 @@ type Props = {
 }
 
 const Verify2faOtp = ({
-  phoneNumber,
+  type,
+  connectInfo,
   otp,
+  isLoading,
   otpValidationError = null,
   retryRemainingTime,
   isOtpSentBtnDisabled,
@@ -97,13 +101,18 @@ const Verify2faOtp = ({
     [otp, setOtp]
   )
 
+  React.useEffect(() => {
+    if (!isButtonDisabled && !isLoading) {
+      onVerifyCode()
+    }
+  }, [isButtonDisabled, isLoading, onVerifyCode])
+
   return (
     <StyledContainer>
-      <h1>SMS verification required</h1>
-      <p>
-        Enter the 6 digit code sent to {phoneNumber} to continue creating your
-        FuturePass.
-      </p>
+      <h3>
+        {type === 'phone' ? 'SMS verification required' : 'Verify your email'}
+      </h3>
+      <p>Enter the 6 digit code sent to {connectInfo}</p>
 
       <div>
         <StyledDigitInputContainer>
@@ -129,7 +138,10 @@ const Verify2faOtp = ({
 
       {!areMaxAttemptsReached && (
         <StyledResendButtonContainer>
-          <p>Did not receive a code ?</p>
+          <p>
+            Did not receive a code ?
+            {type === 'email' && 'Please check junk email'}
+          </p>
           <button onClick={sendNewCode} disabled={isOtpSentBtnDisabled}>
             {retryRemainingTime > 0
               ? `Resend code in ${retryRemainingTime} seconds`
@@ -140,44 +152,38 @@ const Verify2faOtp = ({
 
       <StyledInputButtonContainer>
         <Button
-          buttonType="textPrimary"
+          buttonType="roundPrimary"
           text="Back"
           onClick={
             areMaxAttemptsReached ? () => window.history.back() : onCancel
           }
         />
-        <Button
-          buttonType="roundPrimary"
-          text="Next"
-          onClick={onVerifyCode}
-          disabled={isButtonDisabled}
-        />
       </StyledInputButtonContainer>
-      <FutureverseLogo />
     </StyledContainer>
   )
 }
 
 const StyledContainer = styled('div', {
   flexDirection: 'column',
-  flexContainerJustifyAlign: 'center',
+  display: 'flex',
   fontFamily: '$ObjektivMk1Thin',
   gap: '$extraLarge',
+  border: '1px solid $colorQuaternary',
+  padding: '$extraLarge',
+  borderRadius: '8px',
 
-  '& > h1': {
-    fontSize: '$fontExtraLarge',
-    lineHeight: 1.2,
-
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
+  '& > h3': {
+    fontFamily: '$ObjektivMk1XBold',
   },
 
   '& > p': {
     color: '$colorTertiary',
     lineHeight: 1.48,
-    maxWidth: '450px',
-    textAlign: 'center',
+  },
+
+  '@sm': {
+    paddingInline: 'unset',
+    border: 'none',
   },
 })
 
@@ -244,7 +250,6 @@ const StyledDigitInputContainer = styled('div', {
   '@sm': {
     gap: '8px',
   },
-  justifyContent: 'center',
 })
 
 const StyledResendButtonContainer = styled('div', {
@@ -266,15 +271,9 @@ const StyledResendButtonContainer = styled('div', {
 
 const StyledInputButtonContainer = styled('div', {
   display: 'flex',
-  alignItems: 'center',
-  flexDirection: 'row',
-  paddingInline: '$extraLarge',
-  gap: '$extraLarge',
 
   '@sm': {
     width: '100%',
-    paddingInline: 'unset',
-    flexDirection: 'column-reverse',
   },
 })
 

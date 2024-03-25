@@ -1,110 +1,57 @@
-import { Loader } from '@futureverse/component-library'
 import * as React from 'react'
-import { styled, keyframes } from '../styles'
-import FutureverseLogo from './FutureverseLogo'
-import Icon from './Icon'
+import { styled } from '../styles'
 
 type Props = {
-  state: 'loading' | 'success'
-  title: string
+  title?: string
   text?: string
 }
 
-const ProgressIndicator = ({ title, text, state }: Props): JSX.Element => {
-  const [currentState, setCurrentState] = React.useState<'loading' | 'success'>(
-    state
-  )
-  const [changedstate, setChangedState] = React.useState<boolean>(false)
-
-  React.useEffect(() => {
-    if (currentState !== state) {
-      setCurrentState(state)
-      setChangedState(true)
-    }
-  }, [state, currentState])
-
+const ProgressIndicator = ({ title, text }: Props): JSX.Element => {
   return (
-    <StyledContainer
-      changedstate={changedstate}
-      onAnimationEnd={() => setChangedState(false)}
-    >
-      <StyledTopContents isSuccess={state === 'success'}>
-        {state === 'success' ? (
-          <Icon icon="CheckCircle" size={24} />
-        ) : (
-          <div
-            style={{
-              marginBlockEnd: '1.25rem',
-              verticalAlign: 'middle',
-              justifyContent: 'center',
-            }}
-          >
-            <Loader />
-          </div>
-        )}
-
-        <h1>{title}</h1>
-      </StyledTopContents>
-
+    <StyledContainer hasNoText={title == null && text == null}>
+      {title != null && <h3>{title}</h3>}
       {text != null && <p>{text}</p>}
 
-      <FutureverseLogo />
+      <div className="loader" />
     </StyledContainer>
   )
 }
 
 const StyledContainer = styled('div', {
-  gap: '$extraLarge',
   display: 'flex',
-  flexGrow: 1,
+  width: '375px',
+  height: '393px',
   flexDirection: 'column',
-  alignItems: 'center',
-  justifyContent: 'center',
+  border: '1px solid $colorQuaternary',
+  borderRadius: '4px',
+  fontFamily: '$ObjektivMk1XBold',
+  gap: '$extraLarge',
+
+  '& > h3': {
+    padding: '$extraLarge $extraLarge 0px $extraLarge',
+  },
 
   '& > p': {
+    paddingLeft: '$extraLarge',
     fontFamily: '$ObjektivMk1Thin',
     color: '$colorTertiary',
     fontSize: '$fontMedium',
     lineHeight: 1.48,
   },
 
-  variants: {
-    changedstate: {
-      true: {
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- css only
-        animation: `${keyframes({
-          '0%': { opacity: 0 },
-          '100%': { opacity: 1 },
-        })} 1s ease`,
-      },
-    },
+  '& > div': {
+    alignSelf: 'center',
+    paddingBlock: '48px',
   },
-})
 
-const StyledTopContents = styled('div', {
-  flexContainerJustifyAlign: 'center',
-  flexDirection: 'column',
-  gap: '$normal',
-
-  '& > h1': {
-    fontFamily: '$ObjektivMk1Thin',
-    fontSize: 'fontExtraLarge',
-    lineHeight: 1.2,
-    textAlign: 'center',
-
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
+  '@sm': {
+    border: 'none',
   },
 
   variants: {
-    isSuccess: {
+    hasNoText: {
       true: {
-        gap: '$large',
-        flexDirection: 'row',
-        '@sm': {
-          flexDirection: 'column',
-        },
+        justifyContent: 'center',
       },
     },
   },

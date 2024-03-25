@@ -215,7 +215,6 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
   if (loading) {
     return (
       <ProgressIndicator
-        state="loading"
         title="Waiting for wallet..."
         text="Sign message in your wallet to continue."
       />

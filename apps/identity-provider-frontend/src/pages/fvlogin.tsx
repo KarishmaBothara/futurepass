@@ -1,22 +1,13 @@
 /* eslint-disable react/jsx-no-useless-fragment -- '' */
 import React from 'react'
-import {
-  BraveBrowserPrompt,
-  MetaMaskBrowserPrompt,
-  Web3Login,
-} from '../components'
+import { BraveBrowserPrompt, MetaMaskBrowserPrompt } from '../components'
 import Custodial from './login/custodial'
 
 export default function FVLogin() {
-  const [isEmailLogin, setIsEmailLogin] = React.useState<boolean>(false)
   const [isBraveBrowser, setIsBraveBrowser] = React.useState<boolean>(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-member-access -- ''
     (navigator as any)?.brave?.isBrave?.name === 'isBrave'
   )
-
-  const toggleLoginType = React.useCallback(() => {
-    setIsEmailLogin((state) => !state)
-  }, [setIsEmailLogin])
 
   const skipBraveBrowserPrompt = () => {
     setIsBraveBrowser(false)
@@ -43,19 +34,7 @@ export default function FVLogin() {
           <BraveBrowserPrompt onContinue={skipBraveBrowserPrompt} />
         </div>
       ) : (
-        <>
-          {isEmailLogin ? (
-            // The following part is not used, it is just the code moved form old repo
-            // If want to enalbe it, remove the following Custodial component and redirect user to the /login/email page
-            <Custodial enableCustodialSupport={false} />
-          ) : (
-            <div className="page">
-              <div className="container">
-                <Web3Login onClickEmailButton={toggleLoginType} />
-              </div>
-            </div>
-          )}
-        </>
+        <Custodial enableCustodialSupport={false} />
       )}
     </>
   )

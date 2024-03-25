@@ -1,21 +1,13 @@
 import { InputField } from '@futureverse/component-library'
+import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
-import * as t from 'io-ts'
 import * as React from 'react'
 import { useSearchParams } from 'react-router-dom'
-
-import { E164PhoneNumber, getOtpErrorMessage, hush } from '../common'
+import { getOtpErrorMessage, E164PhoneNumber, hush } from '../common'
 import { useKeyTrigger } from '../hooks'
-
 import { styled } from '../styles'
 import TwoFactorAuthSMSVerifyOTP from './Verify2faOtp'
-import {
-  Button,
-  ProgressIndicator,
-  FuturePassInfo,
-  CODE_MAX_LENGTH,
-  FutureverseLogo,
-} from '.'
+import { Button, ProgressIndicator, FuturePassInfo, CODE_MAX_LENGTH } from '.'
 
 type Props = {
   eoa: string
@@ -25,12 +17,8 @@ const emptyOtpArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
 
 const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
   const [URLSearchParams] = useSearchParams()
-
   const [phoneNumber, setPhoneNumber] = React.useState<string | null>(null)
-
-  const [isStarted, setIsStarted] = React.useState(false)
   const [isOtpSent, setIsOtpSent] = React.useState(false)
-
   const [isLoading, setIsLoading] = React.useState(false)
   const [otp, setOtp] = React.useState<string[]>(emptyOtpArray)
   const [otpValidationError, setOtpValidationError] = React.useState<
@@ -42,6 +30,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
   const [retryRemainingTime, setRetryRemainingTime] = React.useState(0)
   const [areMaxAttemptsReached, setAreMaxAttemptsReached] =
     React.useState(false)
+
   const nonce = React.useMemo(() => {
     return URLSearchParams.get('nonce')
   }, [URLSearchParams])
@@ -53,6 +42,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
 
       setIsOtpSentBtnDisabled(true)
       setIsLoading(true)
+
       const res = await fetch(`${window.location.pathname}`, {
         method: 'POST',
         headers: {
@@ -60,6 +50,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
         },
         body: JSON.stringify({ phoneNumber }),
       })
+
       if (res.status === 200) {
         const smsOtpResponse = t
           .type({ isOtpGenerated: t.boolean, retryRemainingTime: t.number })
@@ -209,18 +200,20 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
   }
 
   if (isLoading) {
-    return <ProgressIndicator state="loading" title="Loading..." />
+    return <ProgressIndicator />
   }
 
   if (isOtpSent && phoneNumber != null) {
     return (
       <TwoFactorAuthSMSVerifyOTP
+        type="phone"
         otp={otp}
-        phoneNumber={phoneNumber}
+        connectInfo={phoneNumber}
         otpValidationError={otpValidationError}
         retryRemainingTime={retryRemainingTime}
         isOtpSentBtnDisabled={isOtpSentBtnDisabled}
         areMaxAttemptsReached={areMaxAttemptsReached}
+        isLoading={isLoading}
         setOtp={setOtp}
         sendNewCode={() => {
           void onPhoneNumberSubmit()
@@ -235,51 +228,55 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
 
   return (
     <StyledContainer>
-      <h1>SMS verification required</h1>
+      <h3>SMS verification required</h3>
       <StyledContents>
-        {isStarted ? (
-          <>
-            <p>Enter your phone number</p>
+        <>
+          <p>
+            We require an extra verification step when an empty web3 address is
+            used to create a FuturePass
+          </p>
+
+          <StyledPhoneInputContainer>
             <InputField
-              sx={{ width: '100%' }}
+              sx={{ flex: 1 }}
               type="text"
               value={phoneNumber ?? ''}
               autoFocus
               color="info"
-              helperText="Please include your country code eg. +112345678"
               label="Phone number"
+              helperText="Please include your country code eg. +112345678"
               onChange={(e) => {
                 setPhoneNumber(e.target.value)
               }}
             />
-            <p>
-              {retryRemainingTime > 0 &&
-                `Resend code in ${retryRemainingTime} seconds`}
-            </p>
-          </>
-        ) : (
+          </StyledPhoneInputContainer>
           <p>
-            We require an extra verification step when an empty Ethereum address
-            is used to create a FuturePass.
+            {retryRemainingTime > 0 &&
+              `Resend code in ${retryRemainingTime} seconds`}
           </p>
-        )}
+        </>
       </StyledContents>
       <StyledInputButtonContainer>
         <Button
-          buttonType="textPrimary"
-          text="Cancel"
+          buttonType="roundPrimary"
+          text="Back"
           onClick={() => {
             window.history.back()
           }}
         />
         <Button
           buttonType="roundPrimary"
-          text={isStarted ? 'Next' : 'Get started'}
-          disabled={isStarted && isOtpSentBtnDisabled}
-          onClick={isStarted ? onPhoneNumberSubmit : () => setIsStarted(true)}
+          text="Next"
+          color={isOtpSentBtnDisabled ? 'colorSecondary' : 'colorBrand'}
+          backgroundColor={
+            isOtpSentBtnDisabled ? 'transparent' : 'colorPrimary'
+          }
+          disabled={isOtpSentBtnDisabled}
+          onClick={() => {
+            void onPhoneNumberSubmit()
+          }}
         />
       </StyledInputButtonContainer>
-      <FutureverseLogo />
     </StyledContainer>
   )
 }
@@ -287,27 +284,21 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
 const StyledContainer = styled('div', {
   display: 'flex',
   justifyContent: 'space-between',
-  alignItems: 'center',
   flexDirection: 'column',
-  textAlign: 'center',
   gap: '$extraLarge',
-  width: '100%',
-  height: '100%',
   paddingInline: '48px',
   fontFamily: '$ObjektivMk1Thin',
+  border: '1px solid $colorQuaternary',
+  borderRadius: '8px',
+  paddingBlock: '$extraLarge',
 
-  '& > h1': {
-    fontSize: '$fontExtraLarge',
-    fontWeight: 250,
-    lineHeight: 1.2,
-
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
+  '& > h3': {
+    fontFamily: '$ObjektivMk1XBold',
   },
 
   '@sm': {
     paddingInline: 'unset',
+    border: 'none',
   },
 })
 
@@ -334,13 +325,22 @@ const StyledInputButtonContainer = styled('div', {
   display: 'flex',
   alignItems: 'center',
   flexDirection: 'row',
-  paddingInline: '$extraLarge',
-  gap: '$extraLarge',
+  justifyContent: 'flex-end',
+  gap: '$small',
 
   '@sm': {
     width: '100%',
-    paddingInline: 'unset',
-    flexDirection: 'column-reverse',
+  },
+})
+
+const StyledPhoneInputContainer = styled('div', {
+  display: 'flex',
+  justifyContent: 'stretch',
+  gap: '$normal',
+  width: '100%',
+
+  '@sm': {
+    flexDirection: 'column',
   },
 })
 

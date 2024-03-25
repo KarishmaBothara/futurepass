@@ -142,10 +142,6 @@ const StyledButton = styled('button', {
   border: '1px solid $colorPrimary',
   borderRadius: '100px',
 
-  '@sm': {
-    width: '100%',
-  },
-
   variants: {
     buttonType: {
       textPrimary: {

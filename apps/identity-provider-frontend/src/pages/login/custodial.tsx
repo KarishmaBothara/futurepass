@@ -1,27 +1,24 @@
-import { Loader } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getOtpErrorMessage, hush } from '../../common'
 import {
-  Button,
-  FutureverseLogo,
-  Icon,
-  Input,
-  SocialLoginButtons,
   FuturePassInfo,
-  VerifyOTP,
   CODE_MAX_LENGTH,
+  ProgressIndicator,
 } from '../../components'
-import { useDimensions, useKeyTrigger } from '../../hooks'
-import { keyframes, styled } from '../../styles'
+import Verify2faOtp from '../../components/Verify2faOtp'
+import { useKeyTrigger } from '../../hooks'
 
 type Props = {
   enableCustodialSupport: boolean
 }
 
 const emptyCodeArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
+
+// TODO: We need to get a valid email from connectWalletModal in the react-sdk
+// and handle OTP based on the new futurePass authentication flow
 
 const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   const [loginHint, setLoginHint] = React.useState<
@@ -31,13 +28,32 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     'google' | 'facebook' | undefined
   >(undefined)
 
+  const navigate = useNavigate()
+
+  const [isOtpSentBtnDisabled, setIsOtpSentBtnDisabled] = React.useState(true)
+  const [retryRemainingTime, setRetryRemainingTime] = React.useState(0)
+  const [areMaxAttemptsReached, setAreMaxAttemptsReached] =
+    React.useState(false)
+  const [email, setEmail] = React.useState('')
+  const [isOTPSent, setOtpSent] = React.useState(false)
+  const [loading, setLoading] = React.useState(false)
+  const [code, setCode] = React.useState<string[]>(emptyCodeArray)
+  const [_, setErrorMessage] = React.useState<string | null>(null)
+  const [codeValidationError, setCodeValidationError] = React.useState<
+    string | null
+  >(null)
+  const [showInfo, setShowInfo] = React.useState<boolean>(false)
   const [URLSearchParams] = useSearchParams()
+
+  const [isRedirectingToSSO, setIsRedirectingToSSO] =
+    React.useState<boolean>(false)
+  const hint = URLSearchParams.get('hint')
+  const target = URLSearchParams.get('target')
+
   React.useEffect(() => {
-    const hint = URLSearchParams.get('hint')
     if (hint === 'social') {
       setLoginHint('social')
 
-      const target = URLSearchParams.get('target')
       if (target === 'google') {
         setTargetSSO('google')
       }
@@ -49,20 +65,24 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     if (hint === 'email') {
       setLoginHint('email')
     }
-  }, [URLSearchParams])
+  }, [hint, target])
 
-  const [email, setEmail] = React.useState('')
-  const [isOTPSent, setOtpSent] = React.useState(false)
-  const [loading, setLoading] = React.useState(false)
-  const [code, setCode] = React.useState<string[]>(emptyCodeArray)
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
-  const [codeValidationError, setCodeValidationError] = React.useState<
-    string | null
-  >(null)
-  const [showInfo, setShowInfo] = React.useState<boolean>(false)
+  React.useEffect(() => {
+    const validEmail = hush(t.Email.decode(email))
 
-  const [isRedirectingToSSO, setIsRedirectingToSSO] =
-    React.useState<boolean>(false)
+    if (retryRemainingTime > 0) {
+      const timer = setTimeout(() => {
+        setRetryRemainingTime(retryRemainingTime - 1)
+      }, 1000)
+
+      return () => {
+        clearTimeout(timer)
+      }
+    } else {
+      setIsOtpSentBtnDisabled(validEmail == null)
+      return
+    }
+  }, [email, retryRemainingTime])
 
   React.useEffect(() => {
     if (loginHint === 'social') {
@@ -89,24 +109,11 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     }
   }, [loginHint, targetSSO])
 
-  const onClickWalletButton = () => {
-    window.location.replace(
-      document.referrer === window.location.href
-        ? window.location.origin
-        : document.referrer
-    )
-  }
-
-  const { isMobile } = useDimensions()
   const onEmailSubmit = React.useCallback(async () => {
     try {
       setCodeValidationError(null)
       setCode(emptyCodeArray)
-      const validEmail = hush(t.Email.decode(email))
-      if (validEmail == null) {
-        setErrorMessage('Please enter a valid email.')
-        return
-      }
+      setIsOtpSentBtnDisabled(true)
 
       setLoading(true)
       const res = await fetch('/login/email', {
@@ -124,11 +131,24 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
           if (emailOtpResponse.right.isOtpGenerated) {
             setEmail(email)
             setOtpSent(true)
+            setRetryRemainingTime(emailOtpResponse.right.retryRemainingTime)
           } else {
             setErrorMessage(
               `Fail to send the one-time password, please retry in ${emailOtpResponse.right.retryRemainingTime} seconds`
             )
             return
+          }
+        }
+      } else if (res.status === 429) {
+        const signInR = t
+          .type({ error: t.string, code: t.union([t.number, t.undefined]) })
+          .decode(await res.json())
+
+        if (E.isRight(signInR)) {
+          setCodeValidationError(signInR.right.error)
+
+          if (signInR.right.code === 60203) {
+            setAreMaxAttemptsReached(true)
           }
         }
       }
@@ -162,19 +182,35 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         body: JSON.stringify({ email, otp }),
       })
 
-      const signInR = t
-        .type({ redirectTo: t.string })
-        .decode(await signInRes.json())
+      if (signInRes.status === 200) {
+        const signInR = t
+          .type({ redirectTo: t.string })
+          .decode(await signInRes.json())
 
-      if (E.isLeft(signInR)) {
-        setLoading(false)
-        setCodeValidationError(getOtpErrorMessage(signInR))
-        return
+        if (E.isLeft(signInR)) {
+          setCodeValidationError(getOtpErrorMessage(signInR))
+          return
+        }
+
+        window.location.href = signInR.right.redirectTo
+      } else if (signInRes.status === 429) {
+        const signInR = t
+          .type({ error: t.string, code: t.union([t.number, t.undefined]) })
+          .decode(await signInRes.json())
+
+        if (E.isRight(signInR)) {
+          setCodeValidationError(signInR.right.error)
+
+          if (signInR.right.code === 60202) {
+            setAreMaxAttemptsReached(true)
+          }
+          return
+        }
       }
-
-      window.location.href = signInR.right.redirectTo
     } catch (e) {
       // TODO: show error
+    } finally {
+      setLoading(false)
     }
   }, [email, code, setLoading, setCodeValidationError])
 
@@ -205,165 +241,36 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   if (loading || isRedirectingToSSO) {
     return (
       <div className="page">
-        <Loader />
-      </div>
-    )
-  }
-
-  if (isOTPSent) {
-    return (
-      <div className="page">
-        <StyledContainer className="container">
-          <VerifyOTP
-            code={code}
-            email={email}
-            isInvalidCode={isInvalidCode}
-            codeValidationError={codeValidationError}
-            setCode={setCode}
-            sendNewCode={() => {
-              void onEmailSubmit()
-            }}
-            onClick={onVerifyOTP}
-          />
-        </StyledContainer>
+        <ProgressIndicator
+          title={targetSSO && `Continue with ${targetSSO}`}
+          text={targetSSO && 'Sign into your account in the pop-up'}
+        />
       </div>
     )
   }
 
   return (
     <div className="page">
-      <StyledContainer className="container">
-        <StyledTitleWrapper>
-          <StyledTextContainer>
-            <h1>Begin your journey.</h1>
-            <p>FuturePass makes the metaverse simpler and safer.</p>
-          </StyledTextContainer>
-          <p>Connect with your email.</p>
-          <StyledInputContainer>
-            <Input
-              type="email"
-              value={email}
-              setValue={setEmail}
-              placeHolder="email@example.com"
-              allowSiblingEmails={false}
-              setErrorMessage={setErrorMessage}
-              isError={errorMessage != null}
-            />
-            <Button
-              buttonType="inputFieldButton"
-              text=" "
-              icon="ChevronRight"
-              iconSize={16}
-              iconBackgroundSize={27}
-              onClick={() => {
-                void onEmailSubmit()
-              }}
-              useHoverColor={email.length > 0 ? 'colorPrimary' : undefined}
-            />
-            <StyledErrorMessage hasError={errorMessage != null}>
-              <Icon className="icon-left" icon="Info" size={13} />
-              <span>{errorMessage}</span>
-            </StyledErrorMessage>
-          </StyledInputContainer>
-        </StyledTitleWrapper>
-
-        <SocialLoginButtons
-          enableCustodialSupport={enableCustodialSupport}
-          loginType="wallet"
-          onClick={onClickWalletButton}
-        />
-        {/* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isOTPSent could be true */}
-        {(isOTPSent || isMobile) && (
-          <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
-        )}
-        {/* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isOTPSent could be true */}
-        {!isOTPSent && !isMobile && (
-          <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
-        )}
-      </StyledContainer>
+      <Verify2faOtp
+        type="email"
+        connectInfo={email}
+        otp={code}
+        setOtp={setCode}
+        isLoading={loading}
+        sendNewCode={() => {
+          void onEmailSubmit()
+        }}
+        onVerifyCode={onVerifyOTP}
+        onCancel={() => {
+          navigate(-1)
+        }}
+        areMaxAttemptsReached={areMaxAttemptsReached}
+        retryRemainingTime={retryRemainingTime}
+        isOtpSentBtnDisabled={isOtpSentBtnDisabled}
+        otpValidationError={codeValidationError}
+      />
     </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  flexDirection: 'column',
-  textAlign: 'center',
-  flexGrow: 1,
-  gap: '$small',
-  width: '100%',
-  height: '100%',
-  paddingInline: '48px',
-
-  '@sm': {
-    paddingInline: 'unset',
-  },
-})
-
-const StyledTextContainer = styled('section', {
-  flexDirection: 'column',
-  flexContainerJustifyAlign: 'center',
-  fontFamily: '$ObjektivMk1Thin',
-  gap: '$normal',
-  marginBlockEnd: '$normal',
-
-  '& > h1': {
-    fontSize: '$fontExtraLarge',
-    fontWeight: 250,
-    lineHeight: 1.2,
-
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
-  },
-
-  '& > p': {
-    fontFamily: '$ObjektivMk1Medium',
-    color: '$colorTertiary',
-    fontSize: '$fontMedium',
-    lineHeight: 1.48,
-
-    '@sm': {
-      maxWidth: '296px',
-    },
-  },
-})
-
-const StyledInputContainer = styled('div', {
-  position: 'relative',
-  width: '100%',
-  marginBlock: '$normal $extraLarge',
-})
-
-const StyledTitleWrapper = styled('div', {
-  width: '100%',
-})
-
-const StyledErrorMessage = styled('div', {
-  lineHeight: 1.1,
-  display: 'flex',
-  alignSelf: 'flex-start',
-  fontSize: '$fontExtraSmall',
-  position: 'absolute',
-  top: 56,
-  left: 0,
-
-  variants: {
-    hasError: {
-      true: {
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- css only
-        animation: `${keyframes({
-          '0%': { opacity: 0 },
-          '100%': { opacity: 1 },
-        })} 0.5s ease`,
-      },
-      false: {
-        display: 'none',
-      },
-    },
-  },
-})
 
 export default Custodial

@@ -537,7 +537,6 @@ const defaultStyles = {
   '.container': {
     border: '1px solid $colorQuaternary',
     borderRadius: '8px',
-    minHeight: '527px',
     display: 'flex',
     flexDirection: 'column',
     flexContainerJustifyAlign: 'center',
@@ -545,7 +544,6 @@ const defaultStyles = {
     width: '100%',
     maxWidth: '648px',
     position: 'relative',
-    margin: '16px',
 
     '@sm': {
       padding: '24px 24px 84px',

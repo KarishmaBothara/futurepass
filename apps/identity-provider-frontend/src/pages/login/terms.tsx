@@ -15,7 +15,6 @@ type Props = {
   sitekey: string
 }
 export default function Terms(props: Props) {
-  const [checked, setChecked] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(false)
   const [isSuccess, setIsSuccess] = React.useState(false)
   const [error, setError] = React.useState<boolean>(false)
@@ -24,12 +23,13 @@ export default function Terms(props: Props) {
   const [hCaptchaToken, setHCaptchaToken] = React.useState<string | null>(null)
   const hCaptchaRef = React.useRef<HCaptcha | null>(null)
 
+  const isButtonDisable = hCaptchaToken == null || isLoading
+
   const acceptTerms = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
       // TODO: should be replaced with defined type ASAP
       event.preventDefault() // don't submit form
       if (isLoadingRef.current) return
-      if (!checked) return
       setIsLoading(true)
       setError(false)
       void (async () => {
@@ -74,7 +74,7 @@ export default function Terms(props: Props) {
         }
       })()
     },
-    [checked, hCaptchaToken]
+    [hCaptchaToken]
   )
 
   if (error) {
@@ -119,19 +119,13 @@ export default function Terms(props: Props) {
       </div>
     )
   }
-
   if (isLoading || isSuccess) {
     return (
       <div className="page">
-        <StyledContainer className="container">
-          <ProgressIndicator
-            state={isSuccess ? 'success' : 'loading'}
-            title={
-              isSuccess ? 'FuturePass created.' : 'Creating your FuturePass...'
-            }
-            text={isSuccess ? 'Redirecting...' : undefined}
-          />
-        </StyledContainer>
+        <ProgressIndicator
+          title="Creating your account"
+          text="One moment please..."
+        />
       </div>
     )
   }
@@ -1163,33 +1157,38 @@ export default function Terms(props: Props) {
               ref={hCaptchaRef}
               sitekey={props.sitekey}
               theme="dark"
-              onVerify={(token) => setHCaptchaToken(token)}
+              onVerify={(token: React.SetStateAction<string | null>) =>
+                setHCaptchaToken(token)
+              }
             />
           </StyledLabelCheckbox>
-          <StyledBlankSpace />
-          <StyledLabelCheckbox>
-            <label htmlFor="terms">
-              <input
-                type="checkbox"
-                id="terms"
-                checked={checked}
-                onChange={() => setChecked(!checked)}
-              />
-              I agree to the terms and conditions
-            </label>
-          </StyledLabelCheckbox>
-          <Button
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isLoading could be true
-            text={isLoading ? ' Loading...' : ' Create Account'}
-            gap={8}
-            fontSize={14}
-            iconSize={16}
-            iconBackgroundSize={24}
-            buttonType="roundPrimary"
-            onClick={acceptTerms}
-            disabled={!checked || isLoading}
-          />
-          <FutureverseLogo />
+          <StyledButtonGroup>
+            <Button
+              text="Back"
+              gap={8}
+              fontSize={14}
+              iconSize={16}
+              iconBackgroundSize={24}
+              buttonType="roundPrimary"
+              onClick={() => {
+                window.localStorage.clear()
+                navigate(-1)
+              }}
+            />
+            <Button
+              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isLoading could be true
+              text={isLoading ? ' Loading...' : 'I agree, create my account'}
+              gap={8}
+              fontSize={14}
+              iconSize={16}
+              iconBackgroundSize={24}
+              buttonType="roundPrimary"
+              color={isButtonDisable ? 'colorSecondary' : 'colorBrand'}
+              backgroundColor={isButtonDisable ? 'transparent' : 'colorPrimary'}
+              onClick={acceptTerms}
+              disabled={isButtonDisable}
+            />
+          </StyledButtonGroup>
         </StyledFixedFooter>
       </StyledContainer>
     </div>
@@ -1205,8 +1204,12 @@ const StyledContainer = styled('div', {
   lineHeight: 1.48,
   maxHeight: 'calc(100vh - 100px)',
   overflow: 'auto',
+
   '@sm': {
+    paddingInline: '0px',
     maxHeight: 'calc(100vh - 50px)',
+    border: 'none',
+    width: '100%',
   },
 })
 
@@ -1215,8 +1218,6 @@ const StyledFixedFooter = styled('div', {
   bottom: 0,
   width: '100%',
   background: '#000000',
-  paddingTop: '20px',
-  paddingBottom: '40px',
   borderTop: '1px solid $colorQuaternary',
 
   '& > button': {
@@ -1234,13 +1235,19 @@ const StyledTextContainer = styled('div', {
   gap: '$normal',
   paddingInline: '40px',
   overflow: 'auto',
-  marginBottom: '130px',
+  marginBottom: '22px',
+  paddingBottom: '25px',
   color: '$colorSecondary',
   fontSize: '$fontSmall',
   fontFamily: '$ObjektivMk1Medium',
+
   '@sm': {
     fontSize: '$fontExtraSmall',
-    paddingInline: '10px',
+    paddingInline: '$small',
+  },
+
+  'ol li': {
+    marginBlockEnd: '10px',
   },
 
   'ol li': {
@@ -1252,69 +1259,17 @@ const StyledTextContainer = styled('div', {
 
 const StyledLabelCheckbox = styled('div', {
   display: 'flex',
-  justifyContent: 'center',
+  flexDirection: 'column',
+  alignItems: 'baseline',
+  gap: '8px',
 
-  label: {
-    border: '1px solid $colorTertiary',
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    fontSize: '$fontExtraSmall',
-    padding: '18px',
-    fontFamily: '$ObjektivMk1Medium',
-    gap: '$small',
-    borderRadius: '2px',
-    flex: 'none',
-    order: 1,
-    flexGrow: 0,
-    position: 'relative',
-    transition: 'all 0.21s ease-in-out',
-
-    '&:hover': {
-      borderColor: '$colorPrimary',
-      cursor: 'pointer',
-    },
-
-    '@sm': {
-      width: '100%',
-    },
+  '& > p': {
+    fontFamily: '$ObjektivMk1Thin',
+    fontSize: '$fontMedium',
   },
-  input: {
-    position: 'relative',
-    marginRight: '10px',
-    '&::before, &::after': {
-      borderRadius: '1px',
-      transition: 'all 0.21s ease-in-out',
-    },
-    '&:before,&checked:before': {
-      border: '1px solid $colorTertiary',
-      width: '13px',
-      height: '13px',
-      position: 'absolute',
-    },
-    '&:checked:before': {
-      backgroundColor: '$colorPrimary',
-      border: '1px solid $colorPrimary',
-      content: ' ',
-      display: 'block',
-    },
-    '&:before': {
-      display: 'block',
-      content: ' ',
-      backgroundColor: '$colorBrand',
-    },
-    '&:checked:after': {
-      content: ' ',
-      display: 'inline-block',
-      width: '4px',
-      height: '9px',
-      borderRight: '1px solid $colorBrand',
-      borderBottom: '1px solid $colorBrand',
-      position: 'absolute',
-      transform: 'rotate(45deg)',
-      top: '1px',
-      left: '5px',
-    },
+
+  '@sm': {
+    padding: '$small',
   },
 })
 
@@ -1328,30 +1283,17 @@ const StyledErrorTitleContainer = styled('div', {
 const StyledTitleContainer = styled('div', {
   flexContainerJustifyAlign: 'center',
   flexDirection: 'column',
-  textAlign: 'center',
-  gap: '$normal',
+  alignSelf: 'flex-start',
+  paddingLeft: '40px',
 
-  variants: {
-    noBottomMargin: {
-      true: {
-        marginBlockEnd: 'unset',
-      },
-    },
-  },
-
-  '& > h1': {
-    fontSize: '$fontExtraLarge',
-    fontFamily: '$ObjektivMk1Thin',
+  '& > h3': {
+    fontFamily: '$ObjektivMk1XBold',
     fontWeight: 250,
     lineHeight: 1.2,
-
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
   },
 
-  '& > p': {
-    color: '$colorSecondary',
+  '@sm': {
+    paddingLeft: '$small',
   },
 })
 
@@ -1361,10 +1303,6 @@ const StyledErrorText = styled('p', {
   fontSize: '$fontMedium',
 })
 
-const StyledBlankSpace = styled('div', {
-  height: '20px',
-})
-
 const StyledBackToWalletSelectionText = styled('b', {
   fontFamily: '$ObjektivMk1Medium',
   color: '$colorPrimary',
@@ -1372,5 +1310,19 @@ const StyledBackToWalletSelectionText = styled('b', {
 
   '&:hover': {
     cursor: 'pointer',
+  },
+})
+
+const StyledButtonGroup = styled('div', {
+  display: 'flex',
+  gap: '$medium',
+  justifyContent: 'flex-end',
+  margin: '$extraLarge',
+
+  '@sm': {
+    width: '100%',
+    gap: '$extraSmall',
+    justifyContent: 'center',
+    margin: '$extraLarge 0px $extraLarge 0px',
   },
 })

@@ -14,7 +14,10 @@ const TwoFactorAuthSms = (): JSX.Element => {
 
   return (
     <div className="page">
-      <div className="container" style={{ minHeight: 390 }}>
+      <div
+        className="container"
+        style={{ width: 600, paddingBlock: '32px', border: 'none' }}
+      >
         {eoa && <TwoFactorAuthSMSLogin eoa={eoa} />}
       </div>
     </div>
