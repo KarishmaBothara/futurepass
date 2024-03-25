@@ -41,6 +41,7 @@ export type IconFontName =
   | 'expand_less'
   | 'arrow_circle_up'
   | 'arrow_circle_down'
+  | 'account_balance_wallet'
 
 interface IconFontProps {
   name: IconFontName

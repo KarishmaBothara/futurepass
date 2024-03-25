@@ -34,6 +34,7 @@ import { ReactComponent as Futureverse } from '../../assets/icons/Futureverse.sv
 import { ReactComponent as Gift } from '../../assets/icons/Gift.svg'
 import { ReactComponent as GnG } from '../../assets/icons/GnG.svg'
 import { ReactComponent as Google } from '../../assets/icons/Google.svg'
+import { ReactComponent as GoogleLogo } from '../../assets/icons/GoogleLogo.svg'
 import { ReactComponent as LooksRare } from '../../assets/icons/Looks Rare.svg'
 import { ReactComponent as MetaMask } from '../../assets/icons/MetaMask.svg'
 import MNTGE_Pass from '../../assets/icons/MNTGE Pass.webp'
@@ -108,6 +109,8 @@ export type IconName =
   | 'Trophy'
   | 'Gift'
   | 'Stake'
+  | 'GoogleLogo'
+  | 'Facebook'
 
 export type IconType =
   | IconName
@@ -199,6 +202,10 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <VTX />
     case 'cbETH':
       return <CBETH />
+    case 'GoogleLogo':
+      return <GoogleLogo />
+    case 'Facebook':
+      return <Facebook />
     //**The those logos will need to be a PNG because of the nature of it's colour. It has gradients etc**
     //TODO: figure out how to add a common webpack config for Dashboard Next.js & UI-Library Storybook
     case 'wstETH':

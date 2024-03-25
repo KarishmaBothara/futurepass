@@ -16,13 +16,14 @@ export const Select: React.FC<SelectProps> = ({
   helperText,
   children,
   variant,
+  fullWidth,
   ...props
 }) => {
   return (
-    <FormControl variant={variant} fullWidth>
+    <FormControl variant={variant} fullWidth={fullWidth}>
       {label && <InputLabel htmlFor="my-input">{label}</InputLabel>}
       <MuiSelect
-        fullWidth
+        fullWidth={fullWidth}
         label={label}
         IconComponent={(iconProps: any) => (
           <IconFont name="expand_more" fontSize={16} {...iconProps} />

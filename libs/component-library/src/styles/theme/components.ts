@@ -281,11 +281,6 @@ export const overrideComponents = (theme: Theme): any => ({
   MuiTextField: {
     styleOverrides: {
       root: {
-        '& label.Mui-focused': {
-          color: 'white',
-          fontWeightBold,
-        },
-
         '& .MuiOutlinedInput-root.Mui-error': {
           background: theme.palette.error.main,
 
