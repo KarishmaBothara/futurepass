@@ -321,6 +321,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
                  * qrCode isn't hidden by the "Waiting to connect..." UI.
                  * See https://github.com/WalletConnect/web3modal/blob/c1fa14b4e1425695a6cafb98185fa162574b6e56/packages/ui/src/utils/ThemeUtil.ts#LL35C27-L35C27
                  */
+                background: 'black',
                 zIndex: 88,
               },
             },

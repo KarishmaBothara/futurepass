@@ -2,14 +2,31 @@ import {
   Button,
   IconFactory,
   IconFont,
+  IconType,
+  InputField,
   Loader,
   Typography,
 } from '@futureverse/component-library'
 import { Box, Card, Link, styled } from '@mui/material'
+import * as t from '@sylo/io-ts'
+import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { ConnectorId, ILoginAdapter } from '../../interfaces'
 import { LoginFn, LoginMethod } from '../../providers'
 import UnsupportedNetwork from './UnsupportedNetwork'
+
+type Wallet = {
+  name: string
+  icon: IconType
+  connectId: ConnectorId
+}
+
+const WALLET_LIST: Wallet[] = [
+  { name: 'MetaMask', icon: 'Metamask', connectId: 'MetaMask' },
+  { name: 'Coinbase Wallet', icon: 'Coinbase', connectId: 'Coinbase' },
+  { name: 'WalletConnect', icon: 'WalletConnect', connectId: 'WalletConnect' },
+  { name: 'Xamman', icon: 'XRP', connectId: 'Xaman' },
+]
 
 export type Props = {
   isCustodialLoginEnabled: boolean
@@ -26,11 +43,25 @@ const ConnectWalletModal = ({
 }: Props): JSX.Element => {
   const [isConnecting, setConnecting] = React.useState(false)
   const [showInfo, setShowInfo] = React.useState(false)
-  const [showAlternativeWalletOption, setShowAlternativeWalletOption] =
+  const [email, setEmail] = React.useState('')
+  const [showAlternativeWeb3Option, setShowAlternativeWeb3Option] =
     React.useState(false)
+  const [selectedWallet, setSelectedWallet] = React.useState<Wallet | null>(
+    null
+  )
+  const [emailError, setEmailError] = React.useState<string | null>(null)
 
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
+
+  const isEmailValid = React.useCallback(() => {
+    const emailValidationResult = t.Email.decode(email)
+    if (E.isLeft(emailValidationResult)) {
+      setEmailError('Invalid email address')
+      return false
+    }
+    return true
+  }, [email])
 
   const isBrowser = typeof window !== 'undefined'
   const userAgent = isBrowser ? navigator.userAgent : ''
@@ -87,255 +118,267 @@ const ConnectWalletModal = ({
     [handleLogin]
   )
 
-  const renderAlternativeWalletOption = () => (
-    <>
-      <Typography
-        variant="body2"
-        color="secondary.light"
-        sx={{
-          marginBlock: '8px',
-        }}
-      >
-        Select alternative wallet
-      </Typography>
-
-      <WalletButton
-        variant="outlined"
-        size="large"
-        startIcon={<IconFactory name="Coinbase" />}
-        onClick={() => handleConnectWallet('Coinbase')}
-      >
-        Coinbase
-      </WalletButton>
-      <WalletButton
-        variant="outlined"
-        size="large"
-        onClick={() => setShowAlternativeWalletOption(false)}
-      >
-        Back
-      </WalletButton>
-    </>
-  )
-
-  const renderConnectWallet = () => (
-    <>
-      <Typography
-        variant="body2"
-        color="secondary.light"
-        sx={{
-          marginBlock: '2rem',
-        }}
-      >
-        Connect your wallet
-      </Typography>
-
-      {isMetamask ||
-        (!isMobile && (
-          <WalletButton
-            variant="outlined"
-            size="large"
-            startIcon={<IconFactory name="Metamask" />}
-            onClick={() => {
-              if (window.ethereum == null) {
-                handleNoMetamaskInstalled()
-              } else {
-                handleConnectWallet('MetaMask')
-              }
-            }}
-          >
-            MetaMask
-          </WalletButton>
-        ))}
-      {/* <WalletButton
-        variant="outlined"
-        size="large"
-        startIcon={<IconFactory name="Seekers" />}
-        onClick={() => {
-          return handleConnectWallet('Xaman')
-        }}
-      >
-        Xaman
-      </WalletButton> */}
-      <WalletButton
-        variant="outlined"
-        size="large"
-        startIcon={<IconFactory name="WalletConnect" />}
-        onClick={() => handleConnectWallet('WalletConnect')}
-      >
-        WalletConnect
-      </WalletButton>
-      <WalletButton
-        variant="outlined"
-        size="large"
-        onClick={() => setShowAlternativeWalletOption(true)}
-      >
-        Select other
-      </WalletButton>
-
-      <Typography
-        variant="body2"
-        color="secondary.light"
-        sx={{
-          marginBlockStart: '2rem',
-          marginBlockEnd: '1.25rem',
-        }}
-      >
-        Or continue with an alternative
-      </Typography>
-      <Box display="flex" justifyContent="center" gap={2} width="100%">
-        <Button
-          variant="outlined"
-          startIcon={<IconFactory name="Google" />}
-          onClick={() => handleCustodialLogin('social', 'google')}
-          disabled={!isCustodialLoginEnabled}
-        >
-          Google
-        </Button>
-
-        <Button
-          variant="outlined"
-          startIcon={<IconFactory name="Facebook" />}
-          onClick={() => handleCustodialLogin('social', 'facebook')}
-          disabled={!isCustodialLoginEnabled}
-        >
-          Facebook
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={<IconFont name="mail" />}
-          onClick={() => handleCustodialLogin('email')}
-          disabled={!isCustodialLoginEnabled}
-        >
-          Email
-        </Button>
-      </Box>
-    </>
-  )
-
   if (unsupportedChainsError) {
     return (
       <UnsupportedNetwork onOkClick={() => setUnsupportedChainsError(false)} />
     )
   }
 
+  if (isConnecting) {
+    return (
+      <StyledCard variant="outlined">
+        {selectedWallet != null && (
+          <Typography variant="subtitle1">
+            {`Continue with ${selectedWallet.name}${
+              selectedWallet.connectId === 'MetaMask' ? '/EVM' : ''
+            }`}
+          </Typography>
+        )}
+        <Box
+          display="flex"
+          flexDirection="column"
+          justifyContent="center"
+          paddingBlock={4}
+          width={311}
+          gap={6}
+        >
+          <Typography variant="body2" color="text.secondary">
+            Please accept the connection request in your wallet
+          </Typography>
+          <Box display="flex" justifyContent="center">
+            <Loader />
+          </Box>
+        </Box>
+      </StyledCard>
+    )
+  }
+
+  if (showInfo) {
+    return (
+      <StyledCard variant="outlined">
+        <Typography
+          variant="h3"
+          sx={{
+            marginBlockEnd: '2rem',
+          }}
+        >
+          What is a FuturePass?
+        </Typography>
+
+        <Section variant="body2" color="secondary.light">
+          The FuturePass is your pass to journey through the Open Metaverse.
+        </Section>
+        <Section variant="body2" color="secondary.light">
+          It connects you to any experience or application, and is unique to
+          you. It protects all aspects of your identity and data, it stores your
+          assets, manages permissions, helps you build status and safeguards
+          your funds as you explore the Open Metaverse. This is the beginning of
+          your journey, simpler and safer than ever before.
+        </Section>
+
+        <Section variant="body2" color="secondary.light">
+          For more information,{' '}
+          <Link
+            href="https://www.futureverse.com/technology/futurepass"
+            target="self"
+            sx={{
+              fontWeight: 700,
+              fontSize: 16,
+            }}
+          >
+            visit website
+          </Link>
+        </Section>
+
+        <Button
+          variant="outlined"
+          onClick={() => setShowInfo(false)}
+          sx={{
+            width: '92%',
+            marginBlockStart: '0.625rem',
+          }}
+        >
+          Close
+        </Button>
+      </StyledCard>
+    )
+  }
+
+  if (showAlternativeWeb3Option) {
+    return (
+      <StyledCard variant="outlined">
+        <Typography textAlign="start" variant="subtitle1">
+          Connect Web3 wallet
+        </Typography>
+        <Box
+          display="flex"
+          flexDirection="column"
+          width={311}
+          paddingBlock={6}
+          gap={2}
+        >
+          {WALLET_LIST.map(({ name, icon, connectId }) => {
+            const isWalletInstalled =
+              connectId === 'MetaMask'
+                ? isMetamask || !!window.ethereum?.isMetaMask
+                : connectId === 'Coinbase'
+                ? !!window.ethereum?.isCoinbaseWallet
+                : false
+
+            return (
+              <CustomButton
+                key={name}
+                fullWidth
+                variant="text"
+                startIcon={<IconFactory width={32} name={icon} />}
+                onClick={() => {
+                  if (connectId === 'MetaMask' && !isWalletInstalled) {
+                    handleNoMetamaskInstalled()
+                  } else {
+                    setSelectedWallet({ name, icon, connectId })
+                    void handleConnectWallet(connectId)
+                  }
+                }}
+              >
+                <Box
+                  display="flex"
+                  flexDirection="row"
+                  justifyContent="space-between"
+                  paddingLeft={1}
+                  width="100%"
+                >
+                  <Box
+                    display="flex"
+                    flexDirection="column"
+                    justifyContent="center"
+                  >
+                    <Typography variant="button">{name}</Typography>
+                    {isWalletInstalled && (
+                      <Typography
+                        textAlign="start"
+                        variant="caption"
+                        color="text.secondary"
+                      >
+                        Installed
+                      </Typography>
+                    )}
+                  </Box>
+                  <IconFont name="chevron_right" />
+                </Box>
+              </CustomButton>
+            )
+          })}
+        </Box>
+        <Button
+          variant="outlined"
+          style={{
+            width: 'fit-content',
+          }}
+          onClick={() => setShowAlternativeWeb3Option(false)}
+        >
+          Back
+        </Button>
+      </StyledCard>
+    )
+  }
+
   return (
     <StyledCard variant="outlined">
-      {showInfo ? (
-        <>
-          <Typography
-            variant="h3"
-            sx={{
-              marginBlockEnd: '2rem',
-            }}
+      <Typography variant="subtitle1" paddingBottom={4} textAlign="center">
+        Begin your journey.
+      </Typography>
+
+      <Box display="flex" flexDirection="column" gap={4}>
+        <Box display="flex" justifyContent="center" gap={2} width="100%">
+          <Button
+            variant="contained"
+            size="medium"
+            style={{ width: 150 }}
+            startIcon={<IconFactory name="GoogleLogo" />}
+            onClick={() => handleCustodialLogin('social', 'google')}
+            disabled={!isCustodialLoginEnabled}
           >
-            What is a FuturePass?
-          </Typography>
-
-          <Section variant="body2" color="secondary.light">
-            The FuturePass is your pass to journey through the Open Metaverse.
-          </Section>
-          <Section variant="body2" color="secondary.light">
-            It connects you to any experience or application, and is unique to
-            you. It protects all aspects of your identity and data, it stores
-            your assets, manages permissions, helps you build status and
-            safeguards your funds as you explore the Open Metaverse. This is the
-            beginning of your journey, simpler and safer than ever before.
-          </Section>
-
-          <Section variant="body2" color="secondary.light">
-            For more information,{' '}
-            <Link
-              href="https://www.futureverse.com/technology/futurepass"
-              target="self"
-              sx={{
-                fontWeight: 700,
-                fontSize: 16,
-              }}
-            >
-              visit website
-            </Link>
-          </Section>
+            Google
+          </Button>
 
           <Button
-            variant="outlined"
-            onClick={() => setShowInfo(false)}
-            sx={{
-              width: '92%',
-              marginBlockStart: '0.625rem',
-            }}
+            variant="contained"
+            size="medium"
+            style={{ width: 150 }}
+            startIcon={<IconFactory name="Facebook" />}
+            onClick={() => handleCustodialLogin('social', 'facebook')}
+            disabled={!isCustodialLoginEnabled}
           >
-            Close
+            Facebook
           </Button>
-        </>
-      ) : (
-        <>
-          {isConnecting ? (
-            <>
-              <div
-                style={{
-                  marginBlockEnd: '1.25rem',
-                  verticalAlign: 'middle',
-                  justifyContent: 'center',
-                }}
-              >
-                <Loader />
-              </div>
+        </Box>
+        <Box display="flex" flexDirection="column" gap={2}>
+          <InputField
+            fullWidth
+            type="email"
+            label="Enter your email address"
+            value={email}
+            error={emailError != null}
+            helperText={emailError}
+            sx={{
+              '& .MuiOutlinedInput-root.Mui-error': {
+                background: 'transparent',
+              },
+            }}
+            onChange={(e) => {
+              if (emailError != null) {
+                setEmailError(null)
+              }
 
-              <div
-                style={{
-                  maxWidth: '400px',
-                  textAlign: 'center',
-                }}
-              >
-                <Typography
-                  variant="h3"
-                  sx={{
-                    marginBlockEnd: '2rem',
-                  }}
-                >
-                  Waiting to connect...
-                </Typography>
-                <Section variant="body2" color="secondary.light">
-                  FuturePass makes the metaverse simpler and safer.
-                </Section>
-                <Typography
-                  variant="body2"
-                  color="secondary.light"
-                  sx={{
-                    textAlign: 'center',
-                  }}
-                >
-                  If you’re using a hardware wallet please ensure it’s connected
-                  and unlocked.
-                </Typography>
-              </div>
-            </>
-          ) : (
-            <>
-              <Typography variant="h3" textAlign="center">
-                Begin your journey.
-              </Typography>
-              {showAlternativeWalletOption
-                ? renderAlternativeWalletOption()
-                : renderConnectWallet()}
-            </>
-          )}
-          <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            width="100%"
-            mt={4}
+              setEmail(e.target.value)
+            }}
+          />
+          <Button
+            variant="contained"
+            size="medium"
+            onClick={() => {
+              if (isEmailValid()) {
+                //TODO: We need to provide a valid email address to handle OTP verification in ODIC.
+                handleCustodialLogin('email')
+              }
+            }}
+            disabled={!email}
           >
-            <Typography variant="caption" color="secondary.light">
-              Powered by
-            </Typography>
-            <FVLogo onClick={() => setShowInfo(true)}>
-              <IconFactory name="FV" />
-            </FVLogo>
-          </Box>
-        </>
-      )}
+            Continue
+          </Button>
+        </Box>
+        <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
+          <Typography variant="caption" color="secondary.light">
+            Alternatively
+          </Typography>
+          <Button
+            variant="outlined"
+            size="medium"
+            style={{
+              width: 'fit-content',
+            }}
+            startIcon={<IconFont name="account_balance_wallet" />}
+            onClick={() => setShowAlternativeWeb3Option(true)}
+          >
+            Connect Web3 wallet
+          </Button>
+        </Box>
+      </Box>
+
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        width="100%"
+        mt={4}
+      >
+        <Typography variant="caption" color="secondary.light">
+          Powered by
+        </Typography>
+        <FVLogo onClick={() => setShowInfo(true)}>
+          <IconFactory name="FV" />
+        </FVLogo>
+      </Box>
     </StyledCard>
   )
 }
@@ -343,26 +386,25 @@ const ConnectWalletModal = ({
 export default ConnectWalletModal
 
 const StyledCard = styled(Card)(({ theme }) => ({
-  padding: 24,
+  padding: 32,
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'center',
   borderRadius: 8,
 
-  [theme.breakpoints.up('md')]: {
-    width: 648,
-    padding: 48,
+  [theme.breakpoints.down('md')]: {
+    width: '100%',
+    height: '100%',
+    border: 'none',
   },
 }))
 
-const WalletButton = styled(Button)({
-  width: '100%',
-  borderRadius: 2,
-  marginBottom: 8,
+const CustomButton = styled(Button)({
+  justifyContent: 'start',
 
-  '.MuiButton-startIcon': {
-    position: 'absolute',
-    left: 30,
+  borderRadius: '0px !important',
+  '&:hover': {
+    backgroundColor: 'transparent',
+    borderRadius: '0px !important',
   },
 })
 
