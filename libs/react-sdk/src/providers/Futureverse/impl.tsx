@@ -79,7 +79,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
     [setError]
   )
 
-  const { xamanClient, adapter: xamanAdapter } = useXamanLoginAdapter(
+  const { adapter: xamanAdapter } = useXamanLoginAdapter(
     '5376fa18-f6d8-45d6-98df-cfdbc6b3b62b',
     {
       xummPkceEvents: {
@@ -116,10 +116,10 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
   const logout: LogoutFn = React.useCallback(
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
-      await xamanClient.logout()
+      await xamanAdapter.logout()
       await authClient.logout(opts)
     },
-    [authClient, xamanClient]
+    [authClient, xamanAdapter]
   )
 
   const loginImpl = React.useCallback(

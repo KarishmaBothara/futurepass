@@ -50,12 +50,26 @@ export function useXamanLoginAdapter(
   apiKey: string,
   events?: XamanEvents
 ): {
-  xamanClient: Xumm
   adapter: IXamanLoginAdapter
 } {
   const xamanClient = React.useMemo(() => {
     const xaman = new Xumm(apiKey)
 
+    /**
+     * Reference https://docs.xumm.dev/js-ts-sdk/sdk-syntax/xumm.on-event-fn
+     *
+     * Initializes and configures a Xumm client instance using useMemo hook in React.
+     * This setup includes the registration of event listeners based on the provided `events` object.
+     * The `events` object may contain two types of event mappings: `universalSdkEvents` and `xummPkceEvents`.
+     * Each event mapping is an object where the keys represent event names,
+     * and the values are callback functions to be executed when those events occur.
+     *
+     * If `universalSdkEvents` is provided, it registers its callback functions to the Xumm client.
+     * Similarly, `xummPkceEvents` are registered if provided, with an additional check for the 'error' event
+     * to ensure error handling is always defined. If no 'error' event handler is defined in `xummPkceEvents`,
+     * a default no-op function is registered.
+     *
+     */
     if (events != null) {
       const { universalSdkEvents, xummPkceEvents } = events
 
@@ -251,5 +265,5 @@ export function useXamanLoginAdapter(
     return xamanAdapter
   }, [signPayload, xamanClient, events])
 
-  return { xamanClient, adapter }
+  return { adapter }
 }
