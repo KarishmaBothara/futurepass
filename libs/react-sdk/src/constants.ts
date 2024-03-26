@@ -399,6 +399,11 @@ export const tokenConfig = {
     chainType: 'root',
     location: '32868',
   },
+  '7668:PRYSM': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '106596',
+  },
 } as const
 
 export const collectionConfig = {
