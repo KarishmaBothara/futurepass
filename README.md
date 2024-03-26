@@ -62,6 +62,13 @@ If a commit would need to include multiple scopes, it must be divided into small
 
 The branch names should be copied from the `Create Branch` field of Jira tickets.
 
+## Running Identity Provider locally
+
+1. Edit the `/apps/identity-provider-backend/startup.sh` and change the frontend `--configuration` to `development` to enable local hCaptcha.
+2. Run `pnpm dev:identity-provider-backend`
+
+Always ensure that the above command is run as the last element in your process. If another command (e.g. `pnpm build:all`) builds the Identity Provider Frontend, it will use the default `--configuration=preview` and overwrite the settings causing issues.
+
 ## Identity Provider Deployment
 
 When deploying the Identity Provider Backend the currently-built Identity Provider Frontend is bundled up with is.
@@ -79,21 +86,10 @@ The easiest and most reliable way is to use [yalc](https://github.com/wclr/yalc)
 
 Install it with `npm i yalc -g`, then follow the steps:
 
-1. Make changes to the library
-2. Build the library
-3. `cd` into the library's `dist` folder (e.g. `/dist/libs/react-sdk`)
-4. Run `yalc publish`
-5. Go to the project where you want to use this library
-6. Run `yalc add [library-name]`, (e.g. `yalc add @futureverse/react`)
-7. Before rerunning the target project, it's best to `rm -rf node_modules/.cache`, otherwise the previous version of the library is cached.
-8. Done!
-
-Later on, after further changes to the library's code, all you need to do is build it again and run `yalc push` in the library's `dist` folder. The target project will be automatically updated with those changes. Note that after rebuilding you may be in an invalid directory state and see the `ENOENT: no such file or directory` error. Simply `cd ../..` and back to the folder.
-
-## Run fp-dashboard with locally built futurepass libraries
-1. make sure `futurepass` and `fv-identity-monorepo` are cloned in a same parent directory.
-2. cd `futurepass`
-3. run `./run-dashboard.sh` this will build all libraries and install them up into dashboard and start the dashboard.
+1. Make sure `futurepass` and `fv-identity-monorepo` are cloned in a same parent directory.
+2. `cd futurepass`
+3. Run `./run-dashboard.sh` this will build all libraries and install them up into dashboard and start the dashboard.
+4. Follow the steps in [Running Identity Provider locally](#running-identity-provider-locally)
 
 ## Publishing
 
