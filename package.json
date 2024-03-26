@@ -2,7 +2,11 @@
   "name": "@futureverse/futurepass",
   "version": "0.0.0",
   "license": "MIT",
+  "engines": {
+    "node": "18.19.1"
+  },
   "scripts": {
+    "preinstall": "node -v | grep -q 'v18.19.1' || (echo 'You must use Node.js version 18.19.1' && exit 1)",
     "prepare": "husky install",
     "commit": "cz",
     "test": "pnpm exec nx run-many --target=test",
