@@ -1,5 +1,5 @@
 {
-  "name": "@futureverse/source",
+  "name": "@futureverse/futurepass",
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
@@ -7,6 +7,7 @@
     "commit": "cz",
     "test": "pnpm exec nx run-many --target=test",
     "build:all": "pnpm exec nx run-many --target=build && ./update-generated-package-json.sh",
+    "build:libs": "pnpm exec nx run-many --target=build --projects=component-library,experience-sdk,identity-contract-bindings,nx-tools,oidc-client,react-sdk,rpc-kit,stateboss && ./update-generated-package-json.sh",
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
     "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
