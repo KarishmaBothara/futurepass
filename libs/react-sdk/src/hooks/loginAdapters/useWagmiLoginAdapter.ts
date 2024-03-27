@@ -1,5 +1,5 @@
 import { JsonRpcSigner } from '@ethersproject/providers'
-import { decodedOrThrow } from '@futureverse/experience-sdk'
+import { Address, decodedOrThrow } from '@futureverse/experience-sdk'
 import { FutureverseConnector } from '@futureverse/experience-sdk/wagmi'
 import { Signer } from 'ethers'
 import * as E from 'fp-ts/Either'
@@ -8,7 +8,7 @@ import * as Wagmi from 'wagmi'
 import { CoinbaseWalletConnector } from 'wagmi/connectors/coinbaseWallet'
 import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
-import { WagmiConnectorId, ILoginAdapter, HexString } from '../../interfaces'
+import { HexString, ILoginAdapter, WagmiConnectorId } from '../../interfaces'
 
 type InternalWagmiConnector = Wagmi.Connector<
   unknown,
@@ -151,7 +151,7 @@ export function useWagmiLoginAdapter(): {
         const address = await signer.getAddress()
 
         return {
-          eoa: decodedOrThrow(HexString.decode(address)),
+          eoa: decodedOrThrow(Address.decode(address)),
           publicKey: null,
         }
       },

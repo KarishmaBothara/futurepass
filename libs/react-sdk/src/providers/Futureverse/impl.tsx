@@ -10,7 +10,7 @@ import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
 import { useXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
-import { UserSession, ConnectorId, ILoginAdapter } from '../../interfaces'
+import { ConnectorId, ILoginAdapter, UserSession } from '../../interfaces'
 
 import {
   context,
@@ -68,7 +68,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
 
-  const { xamanClient, adapter: xamanAdapter } = useXamanLoginAdapter(
+  const { xamanClient, adapter: xamanLoginAdapter } = useXamanLoginAdapter(
     // TODO: hide this API key
     '5376fa18-f6d8-45d6-98df-cfdbc6b3b62b'
   )
@@ -217,8 +217,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
         adapter,
         connect: async (connectorId) => {
           if (connectorId === 'Xaman') {
-            await xamanAdapter.connect(connectorId)
-            const { eoa, publicKey } = await xamanAdapter.getEthAccount(
+            await xamanLoginAdapter.connect(connectorId)
+            const { eoa, publicKey } = await xamanLoginAdapter.getEthAccount(
               connectorId
             )
             if (publicKey == null) throw new Error('publicKey is null')
@@ -246,7 +246,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         },
       })
     },
-    [loginImpl, xamanAdapter]
+    [loginImpl, xamanLoginAdapter]
   )
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
@@ -292,7 +292,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         apolloClient,
         authClient,
         CONSTANTS,
-        xamanAdapter,
+        xamanLoginAdapter,
       }}
     >
       <FutureverseThemeProvider>

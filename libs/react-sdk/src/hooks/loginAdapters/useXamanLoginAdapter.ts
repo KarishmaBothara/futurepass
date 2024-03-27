@@ -1,4 +1,4 @@
-import { decodedOrThrow } from '@futureverse/experience-sdk'
+import { Address, decodedOrThrow } from '@futureverse/experience-sdk'
 import { HexString } from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
@@ -7,6 +7,7 @@ import { Xumm } from 'xumm'
 import {
   ConnectorId,
   ILoginAdapter,
+  SignMessageResponse,
   XamanSignInTxResponse,
 } from '../../interfaces'
 import { deriveAddressFromPublicKey } from '../../util'
@@ -21,7 +22,7 @@ export function useXamanLoginAdapter(apiKey: string): {
   xamanClient: Xumm
   adapter: ILoginAdapter
 } {
-  const xamanClient = React.useMemo(() => new Xumm(apiKey), [])
+  const xamanClient = React.useMemo(() => new Xumm(apiKey), [apiKey])
 
   const signPayload = React.useCallback(
     // TODO: can we avoid any here ? xumm does not seems to export the types
@@ -69,6 +70,7 @@ export function useXamanLoginAdapter(apiKey: string): {
 
           if (rAddress == null) throw new Error('cannot resolve rAddress') // TODO: when would this be null?
 
+          // At this point, only `rAddress` is available so we return that
           return rAddress
         } catch (e) {
           // TODO: handle this
@@ -77,7 +79,7 @@ export function useXamanLoginAdapter(apiKey: string): {
         }
       },
 
-      signMessage: async (payload) => {
+      signMessage: async (payload): Promise<SignMessageResponse> => {
         const { connectorId, body } = payload
         if (connectorId !== 'Xaman') {
           throw new Error(
@@ -141,7 +143,7 @@ export function useXamanLoginAdapter(apiKey: string): {
 
         const eoa = deriveAddressFromPublicKey(`0x${publicKey}`, 'ethereum')
         return {
-          eoa: decodedOrThrow(HexString.decode(eoa)),
+          eoa: decodedOrThrow(Address.decode(eoa)),
           publicKey: decodedOrThrow(HexString.decode(`0x${publicKey}`)),
         }
       },

@@ -1,7 +1,11 @@
-import { Environment, User as FVUser } from '@futureverse/experience-sdk'
+import {
+  Environment,
+  User as FVUser,
+  Address as SdkAddress,
+} from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
 import { User } from 'oidc-client-ts'
-import { NftsQuery, GenericTokenBalancesQuery } from '../__generated__/graphql'
+import { GenericTokenBalancesQuery, NftsQuery } from '../__generated__/graphql'
 
 export interface Address {
   eoa: string
@@ -53,6 +57,11 @@ export const XamanSignInTxResponse = t.type({
 
 export type XamanSignInTxResponse = t.TypeOf<typeof XamanSignInTxResponse>
 
+export type SignMessageResponse = {
+  signedMessage: HexString | string
+  signature: HexString
+  details: XamanSignInTxResponse | null
+}
 export const HexString = t.HexString
 export type HexString = t.TypeOf<typeof HexString>
 
@@ -66,18 +75,17 @@ export type SignMessageFunction = (
         connectorId: XamanConnectorId
         body: XamanSignMessageParams
       }
-) => Promise<{
-  signedMessage: HexString | string
-  signature: HexString
-  details: XamanSignInTxResponse | null
-}>
+) => Promise<SignMessageResponse>
 
-export type GetEthAccount = (
+export type GetEthAccountFunction = (
   connectorId: ConnectorId
-) => Promise<{ eoa: HexString; publicKey: HexString | null }>
+) => Promise<{ eoa: SdkAddress; publicKey: HexString | null }>
 
 export interface ILoginAdapter {
+  /**
+   * Returns EOA for Wagmi, rAddress for Xaman.
+   */
   connect(connector: ConnectorId): Promise<string /* address */>
   signMessage: SignMessageFunction
-  getEthAccount: GetEthAccount
+  getEthAccount: GetEthAccountFunction
 }
