@@ -31,7 +31,7 @@ export type LoginMethod =
     }
   | { type: 'silent'; targetEOA: string | null }
   | { type: 'email' }
-  | { type: 'social'; targetSSO: 'google' | 'instagram' }
+  | { type: 'social'; targetSSO: 'google' | 'facebook' }
   | { type: 'xaman'; publicKey?: string; eoa?: string }
 
 type ProviderProps = React.PropsWithChildren<{

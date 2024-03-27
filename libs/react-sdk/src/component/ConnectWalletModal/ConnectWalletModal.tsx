@@ -61,7 +61,7 @@ const ConnectWalletModal = ({
   )
 
   const handleCustodialLogin = React.useCallback(
-    (type: 'email' | 'social', targetSSO?: 'google' | 'instagram') => {
+    (type: 'email' | 'social', targetSSO?: 'google' | 'facebook') => {
       // this adapter is never used, but for type checking only
       const adapter: ILoginAdapter = {
         async connect() {
@@ -192,13 +192,13 @@ const ConnectWalletModal = ({
           Google
         </Button>
 
-        {/* <Button
+        <Button
           variant="outlined"
-          startIcon={<IconFactory name="Seekers" />}
-          onClick={() => handleCustodialLogin('social', 'instagram')}
+          startIcon={<IconFactory name="Facebook" />}
+          onClick={() => handleCustodialLogin('social', 'facebook')}
         >
-          Instagram
-        </Button> */}
+          Facebook
+        </Button>
         <Button
           variant="outlined"
           startIcon={<IconFont name="mail" />}
