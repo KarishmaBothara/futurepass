@@ -53,6 +53,7 @@ There should be no JIRA ticket number references in the commits. The scope field
 - `stateboss` -> `sb`
 - `oidc-client` -> `oidc-c`
 - `nx-tools` -> `nx-t`
+- `component-library` -> `cl`
 
 Additionally, a special scope of `fp` can be used when changes are made at the top-level of the monorepo (e.g. changes to this README file or the configuration of NX). It should be used sporadically.
 
