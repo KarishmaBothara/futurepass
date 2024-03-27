@@ -7,6 +7,14 @@
 
 const nrwlConfig = require('@nx/react/plugins/bundle-rollup')
 
+const replace = require('@rollup/plugin-replace')
+const dotenv = require('dotenv')
+
+const environment = process.env.NODE_ENV
+const envFilePath = `${__dirname}/.env.${environment}`
+
+dotenv.config({ path: envFilePath })
+
 module.exports = (config) => {
   const nxConfig = nrwlConfig(config)
   // console.log(nxConfig.plugins);
@@ -28,6 +36,15 @@ module.exports = (config) => {
   //     preserveModulesRoot: 'libs/react-sdk',
   //   },
   // });
+
+  const plugins = [
+    ...nxConfig.plugins,
+    replace({
+      'process.env.Xaman_Api_Key': process.env.Xaman_Api_Key,
+      preventAssignment: true,
+    }),
+  ]
+
   return {
     ...nxConfig,
     output: {
@@ -45,6 +62,7 @@ module.exports = (config) => {
       preserveModules: true,
       preserveModulesRoot: 'libs/react-sdk',
     },
+    plugins,
   }
 }
 

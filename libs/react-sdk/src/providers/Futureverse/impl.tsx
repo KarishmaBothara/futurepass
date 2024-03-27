@@ -80,7 +80,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
   )
 
   const { xamanLoginAdapter } = useXamanLoginAdapter(
-    '5376fa18-f6d8-45d6-98df-cfdbc6b3b62b',
+    'process.env.Xaman_Api_Key',
     {
       xummPkceEvents: {
         error: xamanErrorHandler,
