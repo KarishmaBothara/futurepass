@@ -22,9 +22,9 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '18.12.0'
+          node-version: '18.19.1'
           architecture: 'x64'
-      
+
       - uses: pnpm/action-setup@v2
         name: Install pnpm
         with:
