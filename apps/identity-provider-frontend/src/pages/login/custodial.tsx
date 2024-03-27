@@ -27,9 +27,9 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   const [loginHint, setLoginHint] = React.useState<
     'email' | 'social' | undefined
   >(undefined)
-  const [targetSSO, setTargetSSO] = React.useState<'google' | undefined>(
-    undefined
-  )
+  const [targetSSO, setTargetSSO] = React.useState<
+    'google' | 'facebook' | undefined
+  >(undefined)
 
   const [URLSearchParams] = useSearchParams()
   React.useEffect(() => {
@@ -40,6 +40,9 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
       const target = URLSearchParams.get('target')
       if (target === 'google') {
         setTargetSSO('google')
+      }
+      if (target === 'facebook') {
+        setTargetSSO('facebook')
       }
     }
 
@@ -64,17 +67,11 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   React.useEffect(() => {
     if (loginHint === 'social') {
       switch (targetSSO) {
-        // Instagram Login is not supported in upcoming release, uncomment following when required. TAG:IG_SUPPORT
-        // case 'instagram': {
-        //   const instagramLoginForm = document.getElementById(
-        //     'InstagramLoginForm'
-        //   ) as HTMLFormElement | null
-        //   if (instagramLoginForm) {
-        //     instagramLoginForm.submit()
-        //     setIsRedirectingToSSO(true)
-        //   }
-        //   break
-        // }
+        case 'facebook': {
+          setIsRedirectingToSSO(true)
+          window.location.href = '/login/social/facebook'
+          break
+        }
         case 'google': {
           // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that GoogleLoginForm exists
           const googleLoginForm = document.getElementById(

@@ -38,24 +38,20 @@ const SocialLoginButtons = ({
           />
         </form>
 
-        {/* <form
-          id="InstagramLoginForm"
-          autoComplete="off"
-          action={'/login/social/instagram'}
-          method="post"
-        >
-          <input type="hidden" name="upstream" value="instagram" />
-          <Button
-            text="Instagram"
-            icon="Facebook"
-            gap={8}
-            fontSize={14}
-            iconSize={16}
-            comingSoon={config.public.enableCustodialSupport === false}
-            iconBackgroundSize={16}
-            buttonType="roundSecondary"
-          />
-        </form> */}
+        <Button
+          text="Facebook"
+          icon="Facebook"
+          gap={8}
+          fontSize={14}
+          iconSize={16}
+          comingSoon={!enableCustodialSupport}
+          disabled={!enableCustodialSupport}
+          iconBackgroundSize={16}
+          onClick={() => {
+            window.location.href = '/login/social/facebook'
+          }}
+          buttonType="roundSecondary"
+        />
 
         <Button
           text={capitalizeFirstLetter(loginType)}
