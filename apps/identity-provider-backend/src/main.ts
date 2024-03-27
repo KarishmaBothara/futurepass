@@ -696,7 +696,6 @@ async function main() {
       })()
 
       const forwardedHeaders: Record<string, string> = {}
-      console.log(req.headers)
       Object.keys(req.headers).forEach((key) => {
         const value = req.headers[key]
         if (typeof value === 'string') {
@@ -705,8 +704,6 @@ async function main() {
       })
       // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe since we know that signedToken can be converted to a string
       forwardedHeaders['Authorization'] = `Bearer ${signedToken}`
-
-      console.log(forwardedHeaders)
 
       try {
         const response = await fetch(`${C.ORIGIN}${forwaredUri}`, {
