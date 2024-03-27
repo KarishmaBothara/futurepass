@@ -1,6 +1,6 @@
 # helper script loads the dashboard with the latest libraries
 
-pnpm run build:libs --parallel=10
+pnpm run build:dev:libs --parallel=10
 cd dist/libs || exit
 
 cd react-sdk || exit

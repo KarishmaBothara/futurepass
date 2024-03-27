@@ -11,7 +11,7 @@
     "commit": "cz",
     "test": "pnpm exec nx run-many --target=test",
     "build:all": "pnpm exec nx run-many --target=build && ./update-generated-package-json.sh",
-    "build:dev:all": "NODE_ENV=development pnpm exec nx run-many --target=build && ./update-generated-package-json.sh",
+    "build:dev:libs": "NODE_ENV=development pnpm exec nx run-many --target=build --projects=component-library,experience-sdk,identity-contract-bindings,nx-tools,oidc-client,react-sdk,rpc-kit,stateboss && ./update-generated-package-json.sh",
     "build:libs": "pnpm exec nx run-many --target=build --projects=component-library,experience-sdk,identity-contract-bindings,nx-tools,oidc-client,react-sdk,rpc-kit,stateboss && ./update-generated-package-json.sh",
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
     "build:dev:react-sdk": "pnpm exec nx build react-sdk",
