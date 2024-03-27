@@ -45,8 +45,7 @@ module "fargate" {
     ETH_CHAIN_ID            = var.eth_chain_id
     IDENTITY_CONTRACT       = var.identity_contract
     GOOGLE_CLIENT_ID        = var.google_client_id
-    # Uncomment when IG is required. TAG:IG_SUPPORT
-    # INSTAGRAM_CLIENT_ID                    = var.instagram_client_id
+    FACEBOOK_CLIENT_ID                    = var.facebook_client_id
     OIDC_HOSTNAME                          = var.oidc_hostname
     SIGNER_CLIENT_ID                       = var.signer_client_id
     SIGNER_HOSTNAME                        = var.signer_hostname
@@ -120,11 +119,10 @@ module "fargate" {
       name      = "HCAPTCHA_SITE_KEY"
       valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:HCAPTCHA_SITE_KEY::"
     },
-    # Uncomment when IG is required. TAG:IG_SUPPORT
-    # {
-    #   name      = "INSTAGRAM_CLIENT_SECRET"
-    #   valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:INSTAGRAM_CLIENT_SECRET::"
-    # },
+    {
+      name      = "FACEBOOK_CLIENT_SECRET"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:FACEBOOK_CLIENT_SECRET::"
+    },
     {
       name      = "GOOGLE_RECAPTCHA_SECRET_KEY"
       valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:GOOGLE_RECAPTCHA_SECRET_KEY::"

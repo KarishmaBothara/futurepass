@@ -6,9 +6,9 @@ import { either as E } from 'fp-ts'
 import * as t from 'io-ts'
 import { PathReporter } from 'io-ts/lib/PathReporter'
 import passport from 'passport'
+import { Strategy as FacebookStrategy } from 'passport-facebook'
+
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20'
-// Instagram Login is not supported in upcoming release, uncomment following when required. TAG:IG_SUPPORT
-// import { Strategy as InstagramStrategy } from 'passport-instagram'
 
 import * as CO from '../common'
 import { identityProviderBackendLogger } from '../logger'
@@ -63,59 +63,39 @@ passport.use(
       },
       cb: (e: Error | null, user?: FVSub) => void
     ) => {
+      const sub = profile.id
+      const email = profile.emails?.find((em) => em.verified)?.value
       cb(null, {
         type: 'idp',
         idp: 'google',
-        sub: (() => {
-          if (profile.emails != null) {
-            /**
-             *
-             * The a union of 'true' | 'false' is the interface defined in the GoogleStrategy lib which we cannot change.
-             * BUT when calling the callback, the profile.email.verified doesn't comply with the interface definition,
-             * instead of the union string, this field is converted to a boolean type.
-             *
-             * This could be the reason that the GoogleStrategy lib is not properly maintained
-             *
-             * And because of this, we cannot use the interface definition to check, instead of doing
-             * `profile.emails.find((email) => email.verified)`
-             * which triggers an lint warning
-             *
-             */
-
-            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- see the comment above
-            const verifiedEmail = profile.emails.find((email) => email.verified)
-
-            if (verifiedEmail != null) {
-              return verifiedEmail.value
-            }
-          }
-          return profile.id
-        })(),
+        sub,
+        email,
       })
     }
   )
 )
 
-// Uncomment following when we need to support instagram login TAG:IG_SUPPORT
-// passport.use(
-//   new InstagramStrategy(
-//     {
-//       clientID: config.instagramClientID,
-//       clientSecret: config.instagramClientSecret,
-//       callbackURL: config.hostname + '/login/instagram/callback',
-//       passReqToCallback: true,
-//     },
-//     function (req, accessToken, refreshToken, profile, cb) {
-//       console.log('InstagramStrategy')
-//       console.log(profile)
-//       cb(null, {
-//         type: 'idp',
-//         idp: 'instagram',
-//         sub: profile.id,
-//       })
-//     }
-//   )
-// )
+passport.use(
+  new FacebookStrategy(
+    {
+      clientID: C.FACEBOOK_CLIENT_ID,
+      clientSecret: C.FACEBOOK_CLIENT_SECRET,
+      callbackURL: C.ORIGIN + '/login/social/facebook/callback',
+      profileFields: ['id', 'emails'],
+    },
+    function (_, __, profile, cb) {
+      const sub = profile.id
+      const email = profile.emails?.find((em) => em.value != '')?.value
+
+      cb(null, {
+        type: 'idp',
+        idp: 'facebook',
+        sub,
+        email,
+      })
+    }
+  )
+)
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- we don't need to instantiate this class
 abstract class RouterService {

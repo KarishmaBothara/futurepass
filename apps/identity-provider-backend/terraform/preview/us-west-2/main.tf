@@ -28,8 +28,7 @@ module "futureverse-oidc" {
   # 3rd-party idps
   google_client_id = "583069252020-qubb15gdi4madvs1r2e0q5t4fhqhg9ca.apps.googleusercontent.com"
 
-  # Uncomment when IG is required. TAG:IG_SUPPORT
-  # instagram_client_id = "655025059801779"
+  facebook_client_id = "1126217018564688"
 
   # well-known clients
   signer_client_id       = "signer"

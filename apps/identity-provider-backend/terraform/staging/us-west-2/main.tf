@@ -28,6 +28,8 @@ module "futureverse-oidc" {
   # 3rd-party idps
   google_client_id = "583069252020-qubb15gdi4madvs1r2e0q5t4fhqhg9ca.apps.googleusercontent.com"
 
+  facebook_client_id = "1126217018564688"
+
   # well-known clients
   signer_client_id       = "signer"
   signer_hostname        = "https://signer.futureverse.cloud"

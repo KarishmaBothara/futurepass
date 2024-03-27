@@ -137,14 +137,13 @@ export const config = (() => {
       return sdk.io.fromEnv('GOOGLE_CLIENT_SECRET')
     },
 
-    // used for instagram custodial login
-    // Uncomment following when we need to support instagram login TAG:IG_SUPPORT
-    // get INSTAGRAM_CLIENT_ID() {
-    //   return sdk.io.fromEnv('INSTAGRAM_CLIENT_ID')
-    // },
-    // get INSTAGRAM_CLIENT_SECRET() {
-    //   return sdk.io.fromEnv('INSTAGRAM_CLIENT_SECRET')
-    // },
+    // used for facebook custodial login
+    get FACEBOOK_CLIENT_ID() {
+      return sdk.io.fromEnv('FACEBOOK_CLIENT_ID')
+    },
+    get FACEBOOK_CLIENT_SECRET() {
+      return sdk.io.fromEnv('FACEBOOK_CLIENT_SECRET')
+    },
 
     // futureverse api endpoints, public API endpoints
     // todo: follow the naming convention < ****_BASE_URL > ?

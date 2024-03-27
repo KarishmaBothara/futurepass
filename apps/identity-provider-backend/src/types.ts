@@ -54,12 +54,11 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
         return t.success({ type, email })
       }
       case 'idp': {
-        const [idp, ...rest2] = rest
+        const [idp, sub, email] = rest
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- idp could be undefined at runtime
         if (idp == null) return t.failure(u, c, 'idp is missing')
-        const sub = rest2.join(':')
         if (sub === '') return t.failure(u, c, 'sub is missing')
-        return t.success({ type, idp, sub })
+        return t.success({ type, idp, sub, email })
       }
       case 'eoa': {
         const eoa = rest.join(':')
@@ -80,7 +79,7 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
   },
   (v) => {
     if (v.type === 'email') return `email:${v.email}`
-    if (v.type === 'idp') return `idp:${v.idp}:${v.sub}`
+    if (v.type === 'idp') return `idp:${v.idp}:${v.sub}:${v.email ?? ''}`
     if (v.type === 'eoa') return `eoa:${v.eoa}`
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
     if (v.type === 'xrpl') return `xrpl:${v.publicKey}:eoa:${v.eoa}`
@@ -94,11 +93,12 @@ export const FVSubImpl = t.union([
     type: t.literal('email'),
     email: t.string,
   }),
-  // e.g. google
+  // e.g. google, facebook
   t.type({
     type: t.literal('idp'),
     idp: t.string,
     sub: t.string,
+    email: t.optional(t.string),
   }),
   // e.g. siwe
   t.type({

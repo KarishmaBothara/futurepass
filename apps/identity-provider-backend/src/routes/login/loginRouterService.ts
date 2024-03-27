@@ -117,6 +117,7 @@ export default class LoginRouterService extends RouterService {
                 type: 'idp',
                 idp: loginHint[1],
                 sub: '',
+                email: undefined,
               },
               req,
               res
@@ -227,9 +228,19 @@ export default class LoginRouterService extends RouterService {
               `Custodial account registration with google account`,
               4001002
             )
-            // we only support idp:google for now
             return this.redirectToLoginPage(
               `/login/social?hint=social&target=google`,
+              sub
+            )
+          }
+          if (sub.idp == 'facebook') {
+            identityProviderBackendLogger.stream(
+              `Custodial account registration with facebook account`,
+              4001002
+            )
+
+            return this.redirectToLoginPage(
+              `/login/social?hint=social&target=facebook`,
               sub
             )
           }

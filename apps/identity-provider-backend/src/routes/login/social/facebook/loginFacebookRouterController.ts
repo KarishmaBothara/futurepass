@@ -1,0 +1,96 @@
+import express, { Router, Request, Response } from 'express'
+import Provider from 'oidc-provider'
+import * as CO from '../../../../common'
+import { identityProviderBackendLogger } from '../../../../logger'
+import { OIDCRoutesConfig } from '../../../../oidc'
+import { FVSubImpl } from '../../../../types'
+import { RouterController } from '../../../routerController'
+import LoginFacebookRouterService from './loginFacebookRouterService'
+
+export default class LoginFacebookRouterController extends RouterController {
+  private readonly loginFacebookRouter: Router = express.Router()
+  private provider: Provider
+  private config: OIDCRoutesConfig
+
+  constructor(provider: Provider, config: OIDCRoutesConfig) {
+    super()
+    this.provider = provider
+    this.config = config
+  }
+
+  private async facebookLogin(req: Request, res: Response) {
+    try {
+      const loginFacebookRouterService = new LoginFacebookRouterService(
+        this.provider,
+        this.config
+      )
+
+      return loginFacebookRouterService.facebookAuthenticate(req, res)
+    } catch (e: unknown) {
+      identityProviderBackendLogger.error(
+        `Failed to login with Facebook ${JSON.stringify(e)}`,
+        2003230,
+        { methodName: `${this.facebookLogin.name}` }
+      )
+      return res.status(500).redirect('/error')
+    }
+  }
+
+  private async facebookCallback(req: Request, res: Response) {
+    try {
+      const loginFacebookRouterService = new LoginFacebookRouterService(
+        this.provider,
+        this.config
+      )
+
+      // we store the sub as req.user to defer account creation until after
+      // the user has accepted our terms and conditions.
+      const sub = CO.hush(FVSubImpl.decode(req.user))
+      if (sub == null) {
+        return res.status(500).redirect('/error')
+      }
+
+      const redirectTo = await loginFacebookRouterService.checkUserAndRedirect(
+        sub,
+        req,
+        res
+      )
+
+      if (!redirectTo.startsWith('/')) {
+        identityProviderBackendLogger.stream(
+          `Successfully Facebook login ${redirectTo}`,
+          2003001
+        )
+      }
+
+      return res.redirect(redirectTo)
+    } catch (e: unknown) {
+      identityProviderBackendLogger.error(
+        `Failed to login with Facebook Callback ${JSON.stringify(e)}`,
+        2003231,
+        { methodName: `${this.facebookCallback.name}` }
+      )
+      return res.status(500).redirect('/error')
+    }
+  }
+
+  public override getRouter() {
+    const passport = LoginFacebookRouterService.getPassport()
+
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
+    this.loginFacebookRouter.get('/', this.facebookLogin.bind(this))
+
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
+    this.loginFacebookRouter.get(
+      '/callback',
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the facebook auth middleware
+      passport.authenticate('facebook', {
+        failureRedirect: '/login',
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
+      this.facebookCallback.bind(this)
+    )
+
+    return this.loginFacebookRouter
+  }
+}

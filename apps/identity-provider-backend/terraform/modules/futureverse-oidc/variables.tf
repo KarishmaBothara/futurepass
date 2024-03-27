@@ -56,10 +56,10 @@ variable "google_client_id" {
   type = string
 }
 
-# Uncomment when IG is required. TAG:IG_SUPPORT
-# variable "instagram_client_id" {
-#   type = string
-# }
+
+variable "facebook_client_id" {
+  type = string
+}
 
 variable "oidc_hostname" {
   type = string
