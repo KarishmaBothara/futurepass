@@ -245,12 +245,12 @@ dependencies:
   passport:
     specifier: ^0.6.0
     version: 0.6.0
+  passport-facebook:
+    specifier: ^3.0.0
+    version: 3.0.0
   passport-google-oauth20:
     specifier: ^2.0.0
     version: 2.0.0
-  passport-instagram:
-    specifier: ^1.0.0
-    version: 1.0.0
   passport-oauth2:
     specifier: ^1.6.1
     version: 1.7.0
@@ -538,12 +538,12 @@ devDependencies:
   '@types/passport':
     specifier: ^1.0.15
     version: 1.0.15
+  '@types/passport-facebook':
+    specifier: ^3.0.3
+    version: 3.0.3
   '@types/passport-google-oauth20':
     specifier: ^2.0.14
     version: 2.0.14
-  '@types/passport-instagram':
-    specifier: ^1.0.5
-    version: 1.0.5
   '@types/passport-oauth2':
     specifier: ^1.4.15
     version: 1.4.15
@@ -11396,19 +11396,20 @@ packages:
   /@types/parse-json@4.0.2:
     resolution: {integrity: sha512-dISoDXWWQwUquiKsyZ4Ng+HX2KsPL7LyHKHQwgGFEA3IaKac4Obd+h2a/a6waisAoepJlBcx9paWqjA8/HVjCw==}
 
-  /@types/passport-google-oauth20@2.0.14:
-    resolution: {integrity: sha512-ZaZpRUAeMl3vy298ulKO1wGLn9SQtj/CyIfZL/Px5xU9pybMiQU3mhXDCBiWSbg0EK9uXT4ZoWC3ktuWY+5fwQ==}
+  /@types/passport-facebook@3.0.3:
+    resolution: {integrity: sha512-4cwyK2bGMo4Di8eMMLjf9JgDbpptRVYmStuy0ETZSaVo6fcY9+BtB9hCUmLEobUtqNHoIoXIWOCdDA2UynCUyg==}
     dependencies:
       '@types/express': 4.17.13
       '@types/passport': 1.0.15
       '@types/passport-oauth2': 1.4.15
     dev: true
 
-  /@types/passport-instagram@1.0.5:
-    resolution: {integrity: sha512-FvBZlcj6LRA1ez6Je5WaAnvsYvAn1S15c8LN5g8glsVW4RphF+QSSiW8SWII/6EoE+3ie/IDobFYuZ2swksQXw==}
+  /@types/passport-google-oauth20@2.0.14:
+    resolution: {integrity: sha512-ZaZpRUAeMl3vy298ulKO1wGLn9SQtj/CyIfZL/Px5xU9pybMiQU3mhXDCBiWSbg0EK9uXT4ZoWC3ktuWY+5fwQ==}
     dependencies:
       '@types/express': 4.17.13
       '@types/passport': 1.0.15
+      '@types/passport-oauth2': 1.4.15
     dev: true
 
   /@types/passport-oauth2@1.4.15:
@@ -25373,15 +25374,15 @@ packages:
     engines: {node: '>=0.10.0'}
     dev: true
 
-  /passport-google-oauth20@2.0.0:
-    resolution: {integrity: sha512-KSk6IJ15RoxuGq7D1UKK/8qKhNfzbLeLrG3gkLZ7p4A6DBCcv7xpyQwuXtWdpyR0+E0mwkpjY1VfPOhxQrKzdQ==}
+  /passport-facebook@3.0.0:
+    resolution: {integrity: sha512-K/qNzuFsFISYAyC1Nma4qgY/12V3RSLFdFVsPKXiKZt434wOvthFW1p7zKa1iQihQMRhaWorVE1o3Vi1o+ZgeQ==}
     engines: {node: '>= 0.4.0'}
     dependencies:
       passport-oauth2: 1.7.0
     dev: false
 
-  /passport-instagram@1.0.0:
-    resolution: {integrity: sha512-irnGcLgCa+vYF5k/7+gU/uiLfzs6VJds8cMOFiuwq2mRAiRrEPyM5rIzXurDGCQl7s5uhEcolpBOGqChUGPtAg==}
+  /passport-google-oauth20@2.0.0:
+    resolution: {integrity: sha512-KSk6IJ15RoxuGq7D1UKK/8qKhNfzbLeLrG3gkLZ7p4A6DBCcv7xpyQwuXtWdpyR0+E0mwkpjY1VfPOhxQrKzdQ==}
     engines: {node: '>= 0.4.0'}
     dependencies:
       passport-oauth2: 1.7.0
