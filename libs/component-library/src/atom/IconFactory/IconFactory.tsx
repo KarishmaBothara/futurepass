@@ -24,6 +24,7 @@ import EGGs from '../../assets/icons/EGGs.webp'
 import { ReactComponent as Ethereum } from '../../assets/icons/Ethereum.svg'
 import { ReactComponent as Etherscan } from '../../assets/icons/Etherscan.svg'
 
+import { ReactComponent as Facebook } from '../../assets/icons/Facebook.svg'
 import { ReactComponent as Fallback } from '../../assets/icons/Fallback.svg'
 import { ReactComponent as Fluf } from '../../assets/icons/Fluf.svg'
 import FlufHaus from '../../assets/icons/FlufHaus.webp'
@@ -100,6 +101,7 @@ export type IconName =
   | 'WalletConnect'
   | 'Coinbase'
   | 'Google'
+  | 'Facebook'
   | 'FPassDark'
   | 'FPassLight'
   | 'FV'
@@ -124,7 +126,7 @@ interface IconFactoryProps {
 
 const IconWrapper = styled(
   'div',
-  transientPropCheck,
+  transientPropCheck
 )(
   ({ $width, $color }: { $width: string; $color?: string }) => css`
     width: ${$width};
@@ -144,7 +146,7 @@ const IconWrapper = styled(
         color: ${$color};
       }
     `}
-  `,
+  `
 )
 
 const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
@@ -157,6 +159,8 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <Coinbase />
     case 'Google':
       return <Google />
+    case 'Facebook':
+      return <Facebook />
     case 'SYLO':
       return <SYLO />
     case 'ETH':
@@ -285,7 +289,7 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
         <img
           src={String(
             (ATEM_Car_Club_Membership_Cards as any).src ||
-              ATEM_Car_Club_Membership_Cards,
+              ATEM_Car_Club_Membership_Cards
           )}
           alt="ATEM Car Club Membership Cards"
         />
@@ -334,7 +338,7 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return (
         <img
           src={String(
-            (The_Next_Legends_Bags as any).src || The_Next_Legends_Bags,
+            (The_Next_Legends_Bags as any).src || The_Next_Legends_Bags
           )}
           alt="The Next Legends Bags"
         />
@@ -344,7 +348,7 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return (
         <img
           src={String(
-            (The_Next_Legends_Boxers as any).src || The_Next_Legends_Boxers,
+            (The_Next_Legends_Boxers as any).src || The_Next_Legends_Boxers
           )}
           alt="The Next Legends Boxers"
         />
