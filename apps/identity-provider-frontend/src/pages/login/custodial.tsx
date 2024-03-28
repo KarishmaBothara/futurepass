@@ -1,24 +1,19 @@
+import { InputField, Button } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getOtpErrorMessage, hush } from '../../common'
-import {
-  FuturePassInfo,
-  CODE_MAX_LENGTH,
-  ProgressIndicator,
-} from '../../components'
+import { CODE_MAX_LENGTH, ProgressIndicator } from '../../components'
 import Verify2faOtp from '../../components/Verify2faOtp'
 import { useKeyTrigger } from '../../hooks'
+import { styled } from '../../styles'
 
 type Props = {
   enableCustodialSupport: boolean
 }
 
 const emptyCodeArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
-
-// TODO: We need to get a valid email from connectWalletModal in the react-sdk
-// and handle OTP based on the new futurePass authentication flow
 
 const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   const [loginHint, setLoginHint] = React.useState<
@@ -38,11 +33,10 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   const [isOTPSent, setOtpSent] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
   const [code, setCode] = React.useState<string[]>(emptyCodeArray)
-  const [_, setErrorMessage] = React.useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
   const [codeValidationError, setCodeValidationError] = React.useState<
     string | null
   >(null)
-  const [showInfo, setShowInfo] = React.useState<boolean>(false)
   const [URLSearchParams] = useSearchParams()
 
   const [isRedirectingToSSO, setIsRedirectingToSSO] =
@@ -114,6 +108,12 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
       setCodeValidationError(null)
       setCode(emptyCodeArray)
       setIsOtpSentBtnDisabled(true)
+      const validEmail = hush(t.Email.decode(email))
+
+      if (validEmail == null) {
+        setErrorMessage('Invalid email address.')
+        return
+      }
 
       setLoading(true)
       const res = await fetch('/login/email', {
@@ -234,10 +234,6 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     onKeyDown: isOTPSent ? onVerifyOTP : onEmailSubmit,
   })
 
-  if (showInfo) {
-    return <FuturePassInfo onClick={() => setShowInfo((state) => !state)} />
-  }
-
   if (loading || isRedirectingToSSO) {
     return (
       <div className="page">
@@ -249,28 +245,115 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     )
   }
 
+  if (isOTPSent) {
+    return (
+      <div className="page">
+        <Verify2faOtp
+          type="email"
+          connectInfo={email}
+          otp={code}
+          setOtp={setCode}
+          isLoading={loading}
+          sendNewCode={() => {
+            void onEmailSubmit()
+          }}
+          onVerifyCode={onVerifyOTP}
+          onCancel={() => {
+            navigate(-1)
+          }}
+          areMaxAttemptsReached={areMaxAttemptsReached}
+          retryRemainingTime={retryRemainingTime}
+          isOtpSentBtnDisabled={isOtpSentBtnDisabled}
+          otpValidationError={codeValidationError}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="page">
-      <Verify2faOtp
-        type="email"
-        connectInfo={email}
-        otp={code}
-        setOtp={setCode}
-        isLoading={loading}
-        sendNewCode={() => {
-          void onEmailSubmit()
-        }}
-        onVerifyCode={onVerifyOTP}
-        onCancel={() => {
-          navigate(-1)
-        }}
-        areMaxAttemptsReached={areMaxAttemptsReached}
-        retryRemainingTime={retryRemainingTime}
-        isOtpSentBtnDisabled={isOtpSentBtnDisabled}
-        otpValidationError={codeValidationError}
-      />
+      <StyledContainer>
+        <h3>Continue with email</h3>
+        <InputField
+          fullWidth
+          type="email"
+          label="Enter your email address"
+          value={email}
+          error={errorMessage != null}
+          helperText={errorMessage}
+          sx={{
+            '& .MuiOutlinedInput-root.Mui-error': {
+              background: 'transparent',
+            },
+          }}
+          onChange={(e) => {
+            if (errorMessage != null) {
+              setErrorMessage(null)
+            }
+            setEmail(e.target.value)
+          }}
+        />
+
+        <StyledInputButtonContainer>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              navigate(-1)
+            }}
+          >
+            Back
+          </Button>
+          <Button variant="contained" onClick={onEmailSubmit}>
+            Continue
+          </Button>
+        </StyledInputButtonContainer>
+      </StyledContainer>
     </div>
   )
 }
 
+const StyledContainer = styled('div', {
+  display: 'flex',
+  justifyContent: 'space-between',
+  flexDirection: 'column',
+  gap: '$extraLarge',
+  width: '375px',
+  height: '100%',
+  border: '1px solid $colorQuaternary',
+  borderRadius: '4px',
+  padding: '$extraLarge',
+
+  '& > h3': {
+    fontFamily: '$ObjektivMk1XBold',
+    fontWeight: 250,
+    lineHeight: 1.2,
+    paddingBottom: '$extraLarge',
+  },
+
+  '@sm': {
+    border: 'none',
+  },
+})
+
+const StyledInputButtonContainer = styled('div', {
+  display: 'flex',
+  alignItems: 'center',
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+  paddingTop: '$extraLarge',
+  gap: '$small',
+
+  '& > button': {
+    fontFamily: '$ObjektivMk1Medium',
+
+    '@sm': {
+      width: '100%',
+    },
+  },
+
+  '@sm': {
+    justifyContent: 'center',
+    width: '100%',
+  },
+})
 export default Custodial

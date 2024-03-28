@@ -1,14 +1,10 @@
+import { Button, Tooltip } from '@futureverse/component-library'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import * as E from 'fp-ts/Either'
 import * as t from 'io-ts'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  Button,
-  FutureverseLogo,
-  Icon,
-  ProgressIndicator,
-} from '../../components'
+import { FutureverseLogo, Icon, ProgressIndicator } from '../../components'
 import { fadeInUp, styled } from '../../styles'
 
 type Props = {
@@ -22,8 +18,6 @@ export default function Terms(props: Props) {
   const navigate = useNavigate()
   const [hCaptchaToken, setHCaptchaToken] = React.useState<string | null>(null)
   const hCaptchaRef = React.useRef<HCaptcha | null>(null)
-
-  const isButtonDisable = hCaptchaToken == null || isLoading
 
   const acceptTerms = React.useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -94,18 +88,15 @@ export default function Terms(props: Props) {
             We had trouble creating your FuturePass. Let’s try again.
           </StyledErrorText>
           <Button
-            text="Try Again"
-            gap={8}
-            fontSize={14}
-            iconSize={16}
-            iconBackgroundSize={24}
-            buttonType="roundPrimary"
+            variant="outlined"
             onClick={() => {
               setError(false)
               window.localStorage.clear()
               navigate(-1)
             }}
-          />
+          >
+            Try Again
+          </Button>
           <StyledBackToWalletSelectionText
             onClick={() => {
               window.localStorage.clear()
@@ -134,7 +125,7 @@ export default function Terms(props: Props) {
     <div className="page">
       <StyledContainer className="container">
         <StyledTitleContainer>
-          <h1>FuturePass Terms and Conditions</h1>
+          <h3>Terms and Conditions</h3>
         </StyledTitleContainer>
         <StyledTextContainer>
           <p id="a5099200-1c68-446a-aecc-4acc003a93ad" className="">
@@ -1149,9 +1140,7 @@ export default function Terms(props: Props) {
               </ol>
             </li>
           </ol>
-        </StyledTextContainer>
 
-        <StyledFixedFooter>
           <StyledLabelCheckbox>
             <HCaptcha
               ref={hCaptchaRef}
@@ -1162,32 +1151,34 @@ export default function Terms(props: Props) {
               }
             />
           </StyledLabelCheckbox>
+        </StyledTextContainer>
+        <StyledFixedFooter>
           <StyledButtonGroup>
             <Button
-              text="Back"
-              gap={8}
-              fontSize={14}
-              iconSize={16}
-              iconBackgroundSize={24}
-              buttonType="roundPrimary"
+              variant="outlined"
               onClick={() => {
                 window.localStorage.clear()
                 navigate(-1)
               }}
-            />
-            <Button
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- isLoading could be true
-              text={isLoading ? ' Loading...' : 'I agree, create my account'}
-              gap={8}
-              fontSize={14}
-              iconSize={16}
-              iconBackgroundSize={24}
-              buttonType="roundPrimary"
-              color={isButtonDisable ? 'colorSecondary' : 'colorBrand'}
-              backgroundColor={isButtonDisable ? 'transparent' : 'colorPrimary'}
-              onClick={acceptTerms}
-              disabled={isButtonDisable}
-            />
+            >
+              Back
+            </Button>
+            <Tooltip
+              title={
+                hCaptchaToken == null
+                  ? 'Please read all the terms and conditions and complete the Captcha'
+                  : ''
+              }
+              placement="top"
+            >
+              <Button
+                variant="contained"
+                onClick={acceptTerms}
+                disabled={hCaptchaToken == null || isLoading}
+              >
+                I agree, create my account
+              </Button>
+            </Tooltip>
           </StyledButtonGroup>
         </StyledFixedFooter>
       </StyledContainer>
@@ -1240,6 +1231,10 @@ const StyledTextContainer = styled('div', {
   color: '$colorSecondary',
   fontSize: '$fontSmall',
   fontFamily: '$ObjektivMk1Medium',
+
+  '& > button': {
+    fontFamily: '$ObjektivMk1Medium',
+  },
 
   '@sm': {
     fontSize: '$fontExtraSmall',
@@ -1318,6 +1313,16 @@ const StyledButtonGroup = styled('div', {
   gap: '$medium',
   justifyContent: 'flex-end',
   margin: '$extraLarge',
+
+  '& > button': {
+    fontFamily: '$ObjektivMk1Medium',
+  },
+
+  '& > div': {
+    '& > button': {
+      fontFamily: '$ObjektivMk1Medium',
+    },
+  },
 
   '@sm': {
     width: '100%',
