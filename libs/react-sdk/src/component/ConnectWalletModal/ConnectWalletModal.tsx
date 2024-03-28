@@ -3,13 +3,10 @@ import {
   IconFactory,
   IconFont,
   IconType,
-  InputField,
   Loader,
   Typography,
 } from '@futureverse/component-library'
 import { Box, Card, Link, styled } from '@mui/material'
-import * as t from '@sylo/io-ts'
-import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { ConnectorId, ILoginAdapter } from '../../interfaces'
 import { LoginFn, LoginMethod } from '../../providers'
@@ -43,25 +40,14 @@ const ConnectWalletModal = ({
 }: Props): JSX.Element => {
   const [isConnecting, setConnecting] = React.useState(false)
   const [showInfo, setShowInfo] = React.useState(false)
-  const [email, setEmail] = React.useState('')
   const [showAlternativeWeb3Option, setShowAlternativeWeb3Option] =
     React.useState(false)
   const [selectedWallet, setSelectedWallet] = React.useState<Wallet | null>(
     null
   )
-  const [emailError, setEmailError] = React.useState<string | null>(null)
 
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
-
-  const isEmailValid = React.useCallback(() => {
-    const emailValidationResult = t.Email.decode(email)
-    if (E.isLeft(emailValidationResult)) {
-      setEmailError('Invalid email address')
-      return false
-    }
-    return true
-  }, [email])
 
   const isBrowser = typeof window !== 'undefined'
   const userAgent = isBrowser ? navigator.userAgent : ''
@@ -220,9 +206,7 @@ const ConnectWalletModal = ({
           {WALLET_LIST.map(({ name, icon, connectId }) => {
             const isWalletInstalled =
               connectId === 'MetaMask'
-                ? isMetamask || !!window.ethereum?.isMetaMask
-                : connectId === 'Coinbase'
-                ? !!window.ethereum?.isCoinbaseWallet
+                ? isMetamask || window.ethereum != null
                 : false
 
             return (
@@ -313,38 +297,15 @@ const ConnectWalletModal = ({
           </Button>
         </Box>
         <Box display="flex" flexDirection="column" gap={2}>
-          <InputField
-            fullWidth
-            type="email"
-            label="Enter your email address"
-            value={email}
-            error={emailError != null}
-            helperText={emailError}
-            sx={{
-              '& .MuiOutlinedInput-root.Mui-error': {
-                background: 'transparent',
-              },
-            }}
-            onChange={(e) => {
-              if (emailError != null) {
-                setEmailError(null)
-              }
-
-              setEmail(e.target.value)
-            }}
-          />
           <Button
-            variant="contained"
+            variant="outlined"
             size="medium"
+            startIcon={<IconFont name="email" />}
             onClick={() => {
-              if (isEmailValid()) {
-                //TODO: We need to provide a valid email address to handle OTP verification in ODIC.
-                handleCustodialLogin('email')
-              }
+              handleCustodialLogin('email')
             }}
-            disabled={!email}
           >
-            Continue
+            Continue with email
           </Button>
         </Box>
         <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
