@@ -1,13 +1,13 @@
-import { InputField } from '@futureverse/component-library'
+import { InputField, Button } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, useNavigate } from 'react-router-dom'
 import { getOtpErrorMessage, E164PhoneNumber, hush } from '../common'
 import { useKeyTrigger } from '../hooks'
 import { styled } from '../styles'
 import TwoFactorAuthSMSVerifyOTP from './Verify2faOtp'
-import { Button, ProgressIndicator, FuturePassInfo, CODE_MAX_LENGTH } from '.'
+import { ProgressIndicator, CODE_MAX_LENGTH } from '.'
 
 type Props = {
   eoa: string
@@ -24,12 +24,13 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
   const [otpValidationError, setOtpValidationError] = React.useState<
     string | null
   >(null)
-  const [isInfoVisible, setIsInfoVisible] = React.useState<boolean>(false)
 
   const [isOtpSentBtnDisabled, setIsOtpSentBtnDisabled] = React.useState(true)
   const [retryRemainingTime, setRetryRemainingTime] = React.useState(0)
   const [areMaxAttemptsReached, setAreMaxAttemptsReached] =
     React.useState(false)
+
+  const navigate = useNavigate()
 
   const nonce = React.useMemo(() => {
     return URLSearchParams.get('nonce')
@@ -193,12 +194,6 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
     }
   }, [phoneNumber, retryRemainingTime])
 
-  if (isInfoVisible) {
-    return (
-      <FuturePassInfo onClick={() => setIsInfoVisible((state) => !state)} />
-    )
-  }
-
   if (isLoading) {
     return <ProgressIndicator />
   }
@@ -230,52 +225,48 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
     <StyledContainer>
       <h3>SMS verification required</h3>
       <StyledContents>
-        <>
-          <p>
-            We require an extra verification step when an empty web3 address is
-            used to create a FuturePass
-          </p>
+        <p>
+          We require an extra verification step when an empty web3 address is
+          used to create a FuturePass
+        </p>
 
-          <StyledPhoneInputContainer>
-            <InputField
-              sx={{ flex: 1 }}
-              type="text"
-              value={phoneNumber ?? ''}
-              autoFocus
-              color="info"
-              label="Phone number"
-              helperText="Please include your country code eg. +112345678"
-              onChange={(e) => {
-                setPhoneNumber(e.target.value)
-              }}
-            />
-          </StyledPhoneInputContainer>
-          <p>
-            {retryRemainingTime > 0 &&
-              `Resend code in ${retryRemainingTime} seconds`}
-          </p>
-        </>
+        <StyledPhoneInputContainer>
+          <InputField
+            sx={{ flex: 1 }}
+            type="text"
+            value={phoneNumber ?? ''}
+            autoFocus
+            color="info"
+            label="Phone number"
+            helperText="Please include your country code eg. +112345678"
+            onChange={(e) => {
+              setPhoneNumber(e.target.value)
+            }}
+          />
+        </StyledPhoneInputContainer>
+        <p>
+          {retryRemainingTime > 0 &&
+            `Resend code in ${retryRemainingTime} seconds`}
+        </p>
       </StyledContents>
       <StyledInputButtonContainer>
         <Button
-          buttonType="roundPrimary"
-          text="Back"
+          variant="outlined"
           onClick={() => {
-            window.history.back()
+            navigate(-1)
           }}
-        />
+        >
+          Back
+        </Button>
         <Button
-          buttonType="roundPrimary"
-          text="Next"
-          color={isOtpSentBtnDisabled ? 'colorSecondary' : 'colorBrand'}
-          backgroundColor={
-            isOtpSentBtnDisabled ? 'transparent' : 'colorPrimary'
-          }
+          variant="contained"
           disabled={isOtpSentBtnDisabled}
           onClick={() => {
             void onPhoneNumberSubmit()
           }}
-        />
+        >
+          Next
+        </Button>
       </StyledInputButtonContainer>
     </StyledContainer>
   )
@@ -327,6 +318,14 @@ const StyledInputButtonContainer = styled('div', {
   flexDirection: 'row',
   justifyContent: 'flex-end',
   gap: '$small',
+
+  '& > button': {
+    fontFamily: '$ObjektivMk1Medium',
+
+    '@sm': {
+      width: '100%',
+    },
+  },
 
   '@sm': {
     width: '100%',

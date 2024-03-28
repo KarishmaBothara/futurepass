@@ -1,4 +1,4 @@
-import * as React from 'react'
+import { Loader } from '@futureverse/component-library'
 import { styled } from '../styles'
 
 type Props = {
@@ -12,7 +12,7 @@ const ProgressIndicator = ({ title, text }: Props): JSX.Element => {
       {title != null && <h3>{title}</h3>}
       {text != null && <p>{text}</p>}
 
-      <div className="loader" />
+      <Loader />
     </StyledContainer>
   )
 }

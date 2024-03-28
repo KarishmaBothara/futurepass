@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { keyframes, styled } from '../styles'
-import { Button, FutureverseLogo, Icon } from '.'
+import { Button, Icon } from '.'
 
 export const CODE_MAX_LENGTH = 6
 
