@@ -50,7 +50,7 @@ export function useXamanLoginAdapter(
   apiKey: string,
   events?: XamanEvents
 ): {
-  adapter: IXamanLoginAdapter
+  xamanLoginAdapter: IXamanLoginAdapter
 } {
   const xamanClient = React.useMemo(() => {
     const xaman = new Xumm(apiKey)
@@ -103,7 +103,7 @@ export function useXamanLoginAdapter(
     }
 
     return xaman
-  }, [])
+  }, [apiKey, events])
 
   const signPayload = React.useCallback(
     async (
@@ -130,7 +130,7 @@ export function useXamanLoginAdapter(
       })
 
       if (txHex == null) {
-        throw new Error('hexTx is null')
+        throw new Error('txHex is null')
       }
       const decodedTx = decode(txHex)
       const decodedTxE = XamanSignInTxResponse.decode(decodedTx)
@@ -142,7 +142,7 @@ export function useXamanLoginAdapter(
     [xamanClient]
   )
 
-  const adapter = React.useMemo(() => {
+  const xamanLoginAdapter = React.useMemo(() => {
     const xamanAdapter: IXamanLoginAdapter = {
       connect: async (_) => {
         const authorizeResponse = await xamanClient.authorize()
@@ -265,5 +265,5 @@ export function useXamanLoginAdapter(
     return xamanAdapter
   }, [signPayload, xamanClient, events])
 
-  return { adapter }
+  return { xamanLoginAdapter }
 }
