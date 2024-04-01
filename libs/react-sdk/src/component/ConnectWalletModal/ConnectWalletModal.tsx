@@ -289,7 +289,7 @@ const ConnectWalletModal = ({
             variant="contained"
             size="medium"
             style={{ width: 150 }}
-            startIcon={<IconFactory name="Facebook" />}
+            startIcon={<IconFactory name="FacebookLogo" />}
             onClick={() => handleCustodialLogin('social', 'facebook')}
             disabled={!isCustodialLoginEnabled}
           >
