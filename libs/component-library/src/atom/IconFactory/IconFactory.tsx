@@ -23,8 +23,8 @@ import { ReactComponent as DRxTravelCo } from '../../assets/icons/DRxTravelCo.sv
 import EGGs from '../../assets/icons/EGGs.webp'
 import { ReactComponent as Ethereum } from '../../assets/icons/Ethereum.svg'
 import { ReactComponent as Etherscan } from '../../assets/icons/Etherscan.svg'
-
 import { ReactComponent as Facebook } from '../../assets/icons/Facebook.svg'
+import { ReactComponent as FacebookLogo } from '../../assets/icons/FacebookLogo.svg'
 import { ReactComponent as Fallback } from '../../assets/icons/Fallback.svg'
 import { ReactComponent as Fluf } from '../../assets/icons/Fluf.svg'
 import FlufHaus from '../../assets/icons/FlufHaus.webp'
@@ -110,7 +110,7 @@ export type IconName =
   | 'Gift'
   | 'Stake'
   | 'GoogleLogo'
-  | 'Facebook'
+  | 'FacebookLogo'
 
 export type IconType =
   | IconName
@@ -204,8 +204,8 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <CBETH />
     case 'GoogleLogo':
       return <GoogleLogo />
-    case 'Facebook':
-      return <Facebook />
+    case 'FacebookLogo':
+      return <FacebookLogo />
     //**The those logos will need to be a PNG because of the nature of it's colour. It has gradients etc**
     //TODO: figure out how to add a common webpack config for Dashboard Next.js & UI-Library Storybook
     case 'wstETH':
