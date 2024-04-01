@@ -1,5 +1,5 @@
 import { Request, Response } from 'express'
-
+import { InvalidStateError } from '../../../../types'
 import LoginRouterService from '../../loginRouterService'
 
 export default class LoginFacebookRouterService extends LoginRouterService {
@@ -16,12 +16,5 @@ export default class LoginFacebookRouterService extends LoginRouterService {
     return passport.authenticate('facebook', {
       scope: ['email', 'public_profile'],
     })(req, res)
-  }
-}
-
-class InvalidStateError extends Error {
-  constructor(message: string) {
-    super('Invalid State: ' + message)
-    this.name = 'InvalidStateError'
   }
 }

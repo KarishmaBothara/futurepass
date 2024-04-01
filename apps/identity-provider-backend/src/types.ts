@@ -281,3 +281,10 @@ export const KeyStore = t.type({
 })
 
 export type KeyStore = t.TypeOf<typeof KeyStore>
+
+export class InvalidStateError extends Error {
+  constructor(message: string) {
+    super('Invalid State: ' + message)
+    this.name = 'InvalidStateError'
+  }
+}
