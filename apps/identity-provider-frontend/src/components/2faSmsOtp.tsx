@@ -223,7 +223,7 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
 
   return (
     <StyledContainer>
-      <h3>SMS verification required</h3>
+      <h1>SMS verification required</h1>
       <StyledContents>
         <p>
           We require an extra verification step when an empty web3 address is
@@ -283,8 +283,9 @@ const StyledContainer = styled('div', {
   borderRadius: '8px',
   paddingBlock: '$extraLarge',
 
-  '& > h3': {
+  '& > h1': {
     fontFamily: '$ObjektivMk1XBold',
+    fontSize: '$fontHead',
   },
 
   '@sm': {

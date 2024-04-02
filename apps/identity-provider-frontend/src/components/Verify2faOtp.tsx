@@ -109,9 +109,9 @@ const Verify2faOtp = ({
 
   return (
     <StyledContainer>
-      <h3>
+      <h1>
         {type === 'phone' ? 'SMS verification required' : 'Verify your email'}
-      </h3>
+      </h1>
       <p>Enter the 6 digit code sent to {connectInfo}</p>
 
       <div>
@@ -172,8 +172,9 @@ const StyledContainer = styled('div', {
   padding: '$extraLarge',
   borderRadius: '8px',
 
-  '& > h3': {
+  '& > h1': {
     fontFamily: '$ObjektivMk1XBold',
+    fontSize: '$fontHead',
   },
 
   '& > p': {

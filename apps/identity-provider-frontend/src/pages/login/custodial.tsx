@@ -273,7 +273,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   return (
     <div className="page">
       <StyledContainer>
-        <h3>Continue with email</h3>
+        <h1>Continue with email</h1>
         <InputField
           fullWidth
           type="email"
@@ -323,8 +323,9 @@ const StyledContainer = styled('div', {
   borderRadius: '4px',
   padding: '$extraLarge',
 
-  '& > h3': {
+  '& > h1': {
     fontFamily: '$ObjektivMk1XBold',
+    fontSize: '$fontHead',
     fontWeight: 250,
     lineHeight: 1.2,
     paddingBottom: '$extraLarge',

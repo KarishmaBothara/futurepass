@@ -125,7 +125,7 @@ export default function Terms(props: Props) {
     <div className="page">
       <StyledContainer className="container">
         <StyledTitleContainer>
-          <h3>Terms and Conditions</h3>
+          <h1>Terms and Conditions</h1>
         </StyledTitleContainer>
         <StyledTextContainer>
           <p id="a5099200-1c68-446a-aecc-4acc003a93ad" className="">
@@ -1281,10 +1281,9 @@ const StyledTitleContainer = styled('div', {
   alignSelf: 'flex-start',
   paddingLeft: '40px',
 
-  '& > h3': {
+  '& > h1': {
     fontFamily: '$ObjektivMk1XBold',
-    fontWeight: 250,
-    lineHeight: 1.2,
+    fontSize: '$fontHead',
   },
 
   '@sm': {

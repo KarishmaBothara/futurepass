@@ -128,6 +128,7 @@ export const {
     fontSizes: {
       fontExtraSmall: '12px',
       fontSmall: '14px',
+      fontHead: '18px',
       fontMedium: '16px',
       fontLarge: '30px',
       fontExtraLarge: '36px',

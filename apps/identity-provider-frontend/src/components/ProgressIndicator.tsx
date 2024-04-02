@@ -9,7 +9,7 @@ type Props = {
 const ProgressIndicator = ({ title, text }: Props): JSX.Element => {
   return (
     <StyledContainer hasNoText={title == null && text == null}>
-      {title != null && <h3>{title}</h3>}
+      {title != null && <h1>{title}</h1>}
       {text != null && <p>{text}</p>}
 
       <Loader />
@@ -27,8 +27,9 @@ const StyledContainer = styled('div', {
   fontFamily: '$ObjektivMk1XBold',
   gap: '$extraLarge',
 
-  '& > h3': {
+  '& > h1': {
     padding: '$extraLarge $extraLarge 0px $extraLarge',
+    fontSize: '$fontHead',
   },
 
   '& > p': {
