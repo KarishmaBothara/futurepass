@@ -432,7 +432,6 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       methodName: `${this.findOrCreateUser.name}`,
     })
     await this.config.fv.updateUserData(user)
-
     return user
   }
 

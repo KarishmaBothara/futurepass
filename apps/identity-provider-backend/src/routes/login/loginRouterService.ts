@@ -117,7 +117,6 @@ export default class LoginRouterService extends RouterService {
                 type: 'idp',
                 idp: loginHint[1],
                 sub: '',
-                email: undefined,
               },
               req,
               res

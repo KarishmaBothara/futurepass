@@ -8,12 +8,19 @@ import { PathReporter } from 'io-ts/lib/PathReporter'
 import passport from 'passport'
 import { Strategy as FacebookStrategy } from 'passport-facebook'
 
-import { Strategy as GoogleStrategy } from 'passport-google-oauth20'
+import { Strategy as GoogleStrategy, Profile } from 'passport-google-oauth20'
 
 import * as CO from '../common'
 import { identityProviderBackendLogger } from '../logger'
 import { config as C } from '../serverConfig'
-import { FVSub, FuturePassAccount, FuturePassForEoaResponse } from '../types'
+import {
+  FVSub,
+  FVUserProfile,
+  FuturePassAccount,
+  FuturePassForEoaResponse,
+  GoogleOauthUserRawProfile,
+  FacebookOauthUserRawProfile,
+} from '../types'
 
 const nullAddress = '0x0000000000000000000000000000000000000000'
 
@@ -57,20 +64,23 @@ passport.use(
       req: Request,
       _accessToken: string,
       _refreshToken: string,
-      profile: {
-        id: string
-        emails?: Array<{ value: string; verified: 'true' | 'false' }>
-      },
-      cb: (e: Error | null, user?: FVSub) => void
+      profile: Profile,
+      cb: (e: Error | null, user: FVSub, info: FVUserProfile) => void
     ) => {
-      const sub = profile.id
-      const email = profile.emails?.find((em) => em.verified)?.value
-      cb(null, {
-        type: 'idp',
-        idp: 'google',
-        sub,
-        email,
-      })
+      const data = CO.hush(GoogleOauthUserRawProfile.decode(profile._json))
+
+      cb(
+        null,
+        {
+          type: 'idp',
+          idp: 'google',
+          sub: profile.id,
+        },
+        {
+          email: data?.email,
+          hd: data?.hd,
+        }
+      )
     }
   )
 )
@@ -81,18 +91,24 @@ passport.use(
       clientID: C.FACEBOOK_CLIENT_ID,
       clientSecret: C.FACEBOOK_CLIENT_SECRET,
       callbackURL: C.ORIGIN + '/login/social/facebook/callback',
-      profileFields: ['id', 'emails'],
+      profileFields: ['id', 'email'],
     },
     function (_, __, profile, cb) {
-      const sub = profile.id
-      const email = profile.emails?.find((em) => em.value != '')?.value
+      const data = CO.hush(FacebookOauthUserRawProfile.decode(profile._json))
 
-      cb(null, {
-        type: 'idp',
-        idp: 'facebook',
-        sub,
-        email,
-      })
+      if (data != null) {
+        cb(
+          null,
+          {
+            type: 'idp',
+            idp: 'facebook',
+            sub: data.id,
+          },
+          {
+            email: data.email,
+          }
+        )
+      }
     }
   )
 )

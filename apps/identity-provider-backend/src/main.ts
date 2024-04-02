@@ -48,6 +48,7 @@ import {
   FVSmartAccount,
   FVSub,
   FVUser,
+  FVUserProfile,
   JwsVerifiedTokenPayload,
   RedirectionPayload,
 } from './types'
@@ -256,6 +257,9 @@ async function main() {
     updateUserData: async (user: FVUser) => {
       await userDB.updateUserData(user.sub, user)
     },
+    updateUserProfile: async (sub: FVSub, profile: FVUserProfile) => {
+      await userDB.updateUserProfile(sub, profile)
+    },
     async findUserBySub(sub: FVSub): Promise<FVUser | null> {
       const userData = await userDB.findUserDataBySub(sub)
 
@@ -432,6 +436,9 @@ async function main() {
         }
       )
       return null
+    },
+    async findUserProfileBySub(sub: FVSub): Promise<FVUserProfile | null> {
+      return userDB.findUserProfileBySub(sub)
     },
     async findOrCreateSmartAccount(
       requestId: string,

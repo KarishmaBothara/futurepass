@@ -5,9 +5,13 @@ import * as t from '@sylo/io-ts'
 export type ETHAddress = string
 
 export interface UserDB {
-  findUserDataBySub(sub: FVSub): Promise<FVUserData | null>
-  updateUserData(sub: FVSub, user: FVUserData): Promise<void>
-  removeUserDataBySub(sub: FVSub): Promise<void>
+  findUserDataBySub(sub: FVSub): Promise<FVUserData | null> | FVUserData | null
+  updateUserData(sub: FVSub, user: FVUserData): Promise<void> | void
+  removeUserDataBySub(sub: FVSub): Promise<void> | void
+  updateUserProfile(sub: FVSub, profile: FVUserProfile): Promise<void> | void
+  findUserProfileBySub(
+    sub: FVSub
+  ): Promise<FVUserProfile | null> | FVUserProfile | null
 }
 
 export type FVAdapter = {
@@ -18,6 +22,8 @@ export type FVAdapter = {
   ): Promise<FVSmartAccount>
   findUserBySub(sub: FVSub): Promise<FVUser | null>
   updateUserData(user: FVUser): Promise<void>
+  updateUserProfile(sub: FVSub, profile: FVUserProfile): Promise<void>
+  findUserProfileBySub(sub: FVSub): Promise<FVUserProfile | null>
 }
 
 export type Custodian = 'fv' | 'self'
@@ -54,11 +60,11 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
         return t.success({ type, email })
       }
       case 'idp': {
-        const [idp, sub, email] = rest
+        const [idp, sub] = rest
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- idp could be undefined at runtime
         if (idp == null) return t.failure(u, c, 'idp is missing')
         if (sub === '') return t.failure(u, c, 'sub is missing')
-        return t.success({ type, idp, sub, email })
+        return t.success({ type, idp, sub })
       }
       case 'eoa': {
         const eoa = rest.join(':')
@@ -79,7 +85,7 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
   },
   (v) => {
     if (v.type === 'email') return `email:${v.email}`
-    if (v.type === 'idp') return `idp:${v.idp}:${v.sub}:${v.email ?? ''}`
+    if (v.type === 'idp') return `idp:${v.idp}:${v.sub}`
     if (v.type === 'eoa') return `eoa:${v.eoa}`
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
     if (v.type === 'xrpl') return `xrpl:${v.publicKey}:eoa:${v.eoa}`
@@ -98,7 +104,6 @@ export const FVSubImpl = t.union([
     type: t.literal('idp'),
     idp: t.string,
     sub: t.string,
-    email: t.optional(t.string),
   }),
   // e.g. siwe
   t.type({
@@ -113,6 +118,15 @@ export const FVSubImpl = t.union([
 ])
 
 // additional data maintained on this server
+export const FVUserProfile = t.type(
+  {
+    email: t.optional(t.string),
+    hd: t.optional(t.string),
+  },
+  'FVUserProfile'
+)
+export type FVUserProfile = t.TypeOf<typeof FVUserProfile>
+
 export const FVUserData = t.type(
   {
     sub: FVSubImpl,
@@ -281,6 +295,48 @@ export const KeyStore = t.type({
 })
 
 export type KeyStore = t.TypeOf<typeof KeyStore>
+
+/**
+ * Defines the type structure for a raw profile object returned from Google OAuth.
+ *
+ * @type {t.TypeC} GoogleOauthUserRawProfile - The runtime type for Google OAuth user's raw profile.
+ *
+ * @property {t.String} sub - The subject identifier, a unique identifier for the user. It is always a string.
+ * @property {t.UnionC} email - The user's email address. This field can be a string or undefined if the email is not available.
+ * @property {t.UnionC} email_verified - Boolean indicating whether the user's email address has been verified. Can be true, false, or undefined.
+ * @property {t.UnionC} hd - The hosted domain of the user. This field is relevant for Google Workspace users and can be a string or undefined.
+ * @property {t.UnionC} picture - The URL to the user's profile picture. Can be a string (URL) or undefined if the picture is not provided.
+ */
+export const GoogleOauthUserRawProfile = t.type({
+  sub: t.string,
+  email: t.union([t.string, t.undefined]),
+  email_verified: t.union([t.boolean, t.undefined]),
+  hd: t.union([t.string, t.undefined]),
+  picture: t.union([t.string, t.undefined]),
+})
+
+export type GoogleOauthUserRawProfile = t.TypeOf<
+  typeof GoogleOauthUserRawProfile
+>
+
+/**
+ * Defines the type structure for a raw profile object returned from Facebook OAuth.
+ *
+ * @type {t.TypeC} FacebookOauthUserRawProfile - The runtime type for Facebook OAuth user's raw profile.
+ *
+ * @property {t.String} id - The unique identifier for the Facebook user. Always a string.
+ * @property {t.UnionC} email - The user's email address. This field can either be a string representing the email
+ *   address or undefined if the email address is not provided or accessible.
+ *
+ */
+export const FacebookOauthUserRawProfile = t.type({
+  id: t.string,
+  email: t.union([t.string, t.undefined]),
+})
+
+export type FacebookOauthUserRawProfile = t.TypeOf<
+  typeof FacebookOauthUserRawProfile
+>
 
 export class InvalidStateError extends Error {
   constructor(message: string) {

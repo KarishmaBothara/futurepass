@@ -4,7 +4,7 @@ import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
 
 import { OIDCRoutesConfig } from '../../../../oidc'
-import { FVSubImpl } from '../../../../types'
+import { FVSubImpl, FVUserProfile } from '../../../../types'
 import { RouterController } from '../../../routerController'
 import LoginGoogleRouterService from './loginGoogleRouterService'
 
@@ -47,8 +47,14 @@ export default class LoginGoogleRouterController extends RouterController {
       // we store the sub as req.user to defer account creation until after
       // the user has accepted our terms and conditions.
       const sub = CO.hush(FVSubImpl.decode(req.user))
+      const profile = CO.hush(FVUserProfile.decode(req.authInfo))
+
       if (sub == null) {
         return res.status(500).redirect('/error')
+      }
+
+      if (profile != null) {
+        await this.config.fv.updateUserProfile(sub, profile)
       }
 
       const redirectTo = await loginGoogleRouterService.checkUserAndRedirect(

@@ -117,12 +117,14 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
       if (user == null) return undefined
       const out = {
         accountId: id,
-        claims: () => {
+        claims: async () => {
+          const profile = await config.fv.findUserProfileBySub(subR.right)
           return {
             sub: id,
             eoa: user.eoa,
             chainId: config.chainId,
             custodian: custodianOf(user.sub),
+            email: profile?.email,
           }
         },
       }
@@ -190,7 +192,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
       },
     },
     claims: {
-      openid: ['sub', 'eoa', 'custodian', 'chainId'],
+      openid: ['sub', 'eoa', 'custodian', 'chainId', 'email'],
     },
     pkce: {
       methods: ['S256', 'plain'],
