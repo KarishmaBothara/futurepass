@@ -1,0 +1,11 @@
+#!/bin/sh
+BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD)
+if [ "$BRANCH_NAME" = "main" ]; then
+  exit 0
+fi
+
+if ! echo "$BRANCH_NAME" | grep -qE "^[A-Z]{3}-[0-9]+-[a-z]+(-[a-z]+)*$"; then
+  echo "Branch name '$BRANCH_NAME' does not follow the required pattern!"
+  echo "Pattern: PFS-<ticket number>-<type>-<description>"
+  exit 1
+fi
