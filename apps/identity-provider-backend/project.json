@@ -7,6 +7,7 @@
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "target": "node",
         "compiler": "tsc",
@@ -14,10 +15,12 @@
         "main": "apps/identity-provider-backend/src/main.ts",
         "tsConfig": "apps/identity-provider-backend/tsconfig.app.json",
         "assets": ["apps/identity-provider-backend/src/assets"],
-        "generatePackageJson": true
+        "generatePackageJson": false
       },
       "configurations": {
+        "development": {},
         "production": {
+          "generatePackageJson": true,
           "optimization": true,
           "extractLicenses": true,
           "inspect": false,

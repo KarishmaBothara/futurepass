@@ -65,10 +65,15 @@ The branch names should be copied from the `Create Branch` field of Jira tickets
 
 ## Running Identity Provider locally
 
-1. Edit the `/apps/identity-provider-backend/startup.sh` and change the frontend `--configuration` to `development` to enable local hCaptcha.
-2. Run `pnpm dev:identity-provider-backend`
+We created a containerized solution to run identity provider backend which allows all the developer have the same development environment, especially working on the same node version.
 
-Always ensure that the above command is run as the last element in your process. If another command (e.g. `pnpm build:all`) builds the Identity Provider Frontend, it will use the default `--configuration=preview` and overwrite the settings causing issues.
+The solution has compiled identity provider frontend, identity provider frontend ( they are in /dist folder ) and local node_modules mounted into the container. It also starts a backend process to monitor all the source code including the libraries, which ensures that all the changes immediately reflect into the container without any rebuilding process required.
+
+To work with this solution, making sure the docker-compose is installed first and the docker daemon is running. After that just simply run the command `pnpm dev:identity-provider-backend`.
+
+Due to the fact that `/dist` folder is mounted into the container, any command that causes the contents of the `/dist` folder to change will affect the development experience.
+
+For example, `pnpm build:all` builds the identity provider backend and frontend with the production configuration, running it will cause that the production hCaptcha site key to be used in local development.
 
 ## Identity Provider Deployment
 
