@@ -277,6 +277,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         <InputField
           fullWidth
           type="email"
+          name="email"
           label="Enter your email address"
           value={email}
           error={errorMessage != null}
