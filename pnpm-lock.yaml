@@ -90,8 +90,8 @@ dependencies:
     specifier: 1.0.8
     version: 1.0.8(@polkadot/api@10.10.1)
   '@therootnetwork/api-types':
-    specifier: ^1.0.0
-    version: 1.0.0
+    specifier: 1.0.3
+    version: 1.0.3
   '@types/body-parser':
     specifier: ^1.19.5
     version: 1.19.5
@@ -10980,8 +10980,8 @@ packages:
       '@testing-library/dom': 9.3.3
     dev: true
 
-  /@therootnetwork/api-types@1.0.0:
-    resolution: {integrity: sha512-+4t7caMJ7l14a/aTa/bNigekCizh+IkmwIQp0nXRKqBFwej1BEnRP48Eb9cVdlrtPEdtqdA7xyx5FOLF69tgmw==}
+  /@therootnetwork/api-types@1.0.3:
+    resolution: {integrity: sha512-wP4IrF74uhTWM12aDVtgsKoYmSZeqsnChJRar1ha7FUHnGKJzlfsiSgG6DXmp4XuxXE3NcknezDUXCyXYog5yg==}
     dependencies:
       '@polkadot/types': 10.10.1
     dev: false
