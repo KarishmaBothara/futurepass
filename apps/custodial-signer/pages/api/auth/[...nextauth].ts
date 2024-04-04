@@ -54,8 +54,8 @@ const FVJwtFields = t.strict(
   'FVJwtFields'
 )
 
-// the default jwt max age is 30 days, but the access token is valid for one day, that is why this jwt needs to get expired in one day
-const JWT_MAX_AGE = 60 * 60 * 24
+// the default jwt max age equals to session max age which is 30 days, but the access token is valid for one day, that is why this jwt needs to get expired in one day
+const SESSION_MAX_AGE = 60 * 60 * 24
 
 type FVOAuthConfig = OAuthConfig<{
   sub: string
@@ -119,6 +119,7 @@ export function createAuthOptions(config: {
   return {
     session: {
       strategy: 'jwt',
+      maxAge: SESSION_MAX_AGE,
     },
     get cookies() {
       if (config.devCookiePrefix == null) return undefined
@@ -155,7 +156,6 @@ export function createAuthOptions(config: {
           const { user, account } = paramsR.right
 
           return {
-            maxAge: JWT_MAX_AGE,
             ...params.token,
             ...FVJwtFields.encode({
               ...user,
@@ -193,7 +193,6 @@ export function createAuthOptions(config: {
         })()
 
         const out = {
-          maxAge: JWT_MAX_AGE,
           ...params.token,
           ...FVJwtFields.encode({
             ...fields,
