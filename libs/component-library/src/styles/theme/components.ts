@@ -13,7 +13,6 @@ import { createTypography } from './typography'
 import {
   fontWeightThin,
   fontWeightBold,
-  fontWeightMedium,
   fontWeightRegular,
   fontWeightLight,
 } from './utils'
@@ -21,6 +20,7 @@ import {
 // Overrides are assigned here so we can use theme.breakpoints
 // Defaults can be deleted. These are used to test that Storybook Mui theming works
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const overrideComponents = (theme: Theme): any => ({
   MuiCssBaseline: {
     styleOverrides: [
@@ -322,7 +322,7 @@ export const overrideComponents = (theme: Theme): any => ({
         },
         '&.Mui-disabled:hover': {
           '.MuiOutlinedInput-notchedOutline': {
-            borderColor: theme.palette.secondary.main,
+            border: `1px solid ${theme.palette.secondary.main}`,
           },
         },
         '&.Mui-focused': {
@@ -404,7 +404,7 @@ export const overrideComponents = (theme: Theme): any => ({
         letterSpacing: 0.4,
         marginLeft: 0,
         '&.Mui-error': {
-          color: theme.palette.error.light,
+          color: theme.palette.error.main,
         },
       },
     },
@@ -479,7 +479,8 @@ export const overrideComponents = (theme: Theme): any => ({
       root: {
         borderRadius: '16px',
         fontSize: '12px',
-        fontWeight: fontWeightMedium,
+        fontWeight: fontWeightBold,
+        fontFamily: objektivMk1FontFamily,
         lineHeight: 1.48,
         maxHeight: '26px',
         transition: 'color 0.15s',
@@ -498,6 +499,16 @@ export const overrideComponents = (theme: Theme): any => ({
             border: `1px solid ${theme.palette.primary.main}`,
             color: theme.palette.text.primary,
           },
+        },
+        '&.MuiChip-colorSecondary': {
+          border: `1px solid ${theme.palette.grey['100']}`,
+          background: theme.palette.grey['100'],
+          color: theme.palette.text.primary,
+        },
+      },
+      filledNonClickable: {
+        '&.MuiChip-colorPrimary': {
+          backgroundColor: theme.palette.primary.main,
         },
         '&.MuiChip-colorSecondary': {
           border: `1px solid ${theme.palette.grey['100']}`,

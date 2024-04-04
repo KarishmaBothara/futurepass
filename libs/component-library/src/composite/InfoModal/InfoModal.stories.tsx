@@ -11,7 +11,7 @@ export default {
   },
 }
 
-const Template: ComponentStory<typeof InfoModal> = (commonArgs) => {
+const Template: ComponentStory<typeof InfoModal> = commonArgs => {
   return <InfoModal {...commonArgs} />
 }
 
@@ -20,7 +20,10 @@ export const Display = Template.bind({})
 Display.args = {
   title: 'Are you sure you want to remove the following address',
   iconFontName: 'warning',
-  buttonTitle: 'Remove',
+  primaryAction: {
+    title: 'Remove',
+    onClick: () => null,
+  },
   contents: (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <Typography variant="subtitle1" color="text.secondary">
@@ -33,5 +36,4 @@ Display.args = {
     </Box>
   ),
   onCancel: () => null,
-  onClick: () => null,
 }

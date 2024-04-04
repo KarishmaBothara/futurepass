@@ -19,7 +19,7 @@ import GlobalSnackAlertProvider from './GlobalSnackAlertProvider'
 export const ColorModeContext = createContext<{
   colorMode: PaletteMode
   toggleColorMode: (mode?: PaletteMode) => void
-}>({ colorMode: 'dark', toggleColorMode: () => void 0 })
+}>({ colorMode: 'dark', toggleColorMode: () => void 0 });
 
 export const FutureverseThemeProvider = ({
   children,
@@ -30,7 +30,7 @@ export const FutureverseThemeProvider = ({
     if (mode !== undefined) {
       setColorMode(mode)
     } else {
-      setColorMode((prevMode) => (prevMode === 'dark' ? 'light' : 'dark'))
+      setColorMode(prevMode => (prevMode === 'dark' ? 'light' : 'dark'))
     }
   }, [])
 

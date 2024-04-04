@@ -32,7 +32,6 @@ const StyledContext = styled('div')`
   display: flex;
   flex-direction: row;
   gap: 0.5rem;
-  overflow: hidden;
 `
 
 export const CopyButton: FC<PropsWithChildren<CopyButtonProps>> = ({
@@ -66,7 +65,7 @@ export const CopyButton: FC<PropsWithChildren<CopyButtonProps>> = ({
         }
       }
     },
-    [onBypass, value, copying],
+    [onBypass, value, copying]
   )
 
   return (

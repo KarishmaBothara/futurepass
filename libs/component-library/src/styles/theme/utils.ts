@@ -1,5 +1,5 @@
-import { Palette } from '@mui/material/styles'
 import { CreateStyled } from '@emotion/styled'
+import { Palette } from '@mui/material/styles'
 
 // Currently, we are only using these five font weights. However, we may consider adding XBold and Black weights if there is a need for them in the future.
 export const fontWeightThin = 250
@@ -12,7 +12,7 @@ const NormalColorValueReg = /^#[a-zA-Z0-9]{3,6}$/
 
 export const getThemeColor = (
   paletteOptions: Palette,
-  color: string,
+  color: string
 ): string => {
   if (NormalColorValueReg.test(color)) {
     return color

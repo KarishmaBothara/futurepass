@@ -35,6 +35,10 @@ export type IconFontName =
   | 'access_time'
   | 'refresh'
   | 'arrow_outward'
+  | 'auto_awesome'
+  | 'hide_source'
+  | 'settings'
+  | 'expand_less'
   | 'arrow_circle_up'
   | 'arrow_circle_down'
 
@@ -49,19 +53,16 @@ interface IconFontProps {
 
 const IconFontWrapper = styled(
   'div',
-  transientPropCheck,
+  transientPropCheck
 )(
   ({ $color, $fill }: { $color: string; $fill?: boolean }) => css`
     display: flex;
     align-items: center;
     max-width: 24px;
     color: ${$color};
-    font-variation-settings:
-      'FILL' ${$fill ? 1 : 0},
-      'wght' 400,
-      'GRAD' 0,
+    font-variation-settings: 'FILL' ${$fill ? 1 : 0}, 'wght' 400, 'GRAD' 0,
       'opsz' 48;
-  `,
+  `
 )
 
 // IconFont component can be used to centralise the way we import svg icons

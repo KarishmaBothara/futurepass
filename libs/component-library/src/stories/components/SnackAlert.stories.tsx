@@ -1,8 +1,8 @@
 import { AlertColor, Snackbar, styled } from '@mui/material'
 import { ComponentStory } from '@storybook/react'
 
-import { Button, Typography } from '../../index'
-import { useSnackAlert } from '../../index'
+import { ReactNode } from 'react'
+import { Button, Typography, useSnackAlert } from '../../index'
 
 const argTypes = {
   title: 'Feedback/SnackAlert',
@@ -25,7 +25,7 @@ const list: { msg: string; type: AlertColor }[] = [
 const AlertTestComp = () => {
   const { openAlert } = useSnackAlert()
 
-  const handleClickOpen = (message: any, type: AlertColor) => () => {
+  const handleClickOpen = (message: ReactNode, type: AlertColor) => () => {
     if (type === 'warning') {
       openAlert(
         <>
@@ -34,7 +34,7 @@ const AlertTestComp = () => {
             Undo
           </Button>
         </>,
-        type,
+        type
       )
     } else {
       openAlert(message, type)
@@ -62,6 +62,7 @@ const AlertTestComp = () => {
   )
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- test component
 const Template: ComponentStory<any> = () => <AlertTestComp />
 
 export const SnackAlert = Template.bind({})

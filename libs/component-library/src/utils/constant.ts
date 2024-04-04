@@ -4,6 +4,7 @@ export type CryptoTokenName =
   | 'ETH'
   | 'USDC'
   | 'Root'
+  | 'ROOT'
   | 'XRP'
   | 'VTX'
   | 'USDT'
@@ -33,6 +34,8 @@ export type CryptoTokenName =
   | 'SHIB'
   | 'BONE'
   | 'FUN'
+  | 'FPASSTICKET'
+  | 'PRYSM'
 
 export type CollectionName =
   | 'AIFA Allstars'
@@ -78,6 +81,18 @@ export type CollectionName =
   | 'TNL Boxers'
   | 'ATEM Vehicles'
   | 'Unknown'
+  | 'The Next Legends Gear'
+  | 'Raicers: Vehicle Types'
+  | 'Raicers: Engines'
+  | 'Raicers: Wheels'
+  | 'Raicers: Exhausts'
+  | 'Raicers: Front Wings'
+  | 'Raicers: Rear Wings'
+  | 'Raicers: Steering Wheels'
+  | 'Raicers: Accessories'
+  | 'Raicers: Seats'
+  | 'The Third Kingdom: SurrealScapes'
+  | 'The Third Kingdom: Prysms'
 
 export type NetworkName = 'Root' | 'Ethereum' | 'XRPL'
 

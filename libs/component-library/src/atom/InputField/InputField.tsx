@@ -1,6 +1,5 @@
 import { TextField, TextFieldProps, IconButton } from '@mui/material'
 import * as React from 'react'
-
 import { IconFont } from '../IconFont/IconFont'
 
 interface VisibilityIconProps {
@@ -24,7 +23,7 @@ const VisibilityIcon: React.FC<VisibilityIconProps> = ({
 
 const preventNonNumericKeyDown = (
   event: React.KeyboardEvent<HTMLInputElement>,
-  isIntegerOnly = false,
+  isIntegerOnly = false
 ) => {
   if (
     event.key === 'e' ||
@@ -36,11 +35,34 @@ const preventNonNumericKeyDown = (
   }
 }
 
+const THOUSANDS_SEPARATOR = /\B(?=(\d{3})+(?!\d))/g
+// Format the number with commas in the integer part only, if applicable
+export function formatNumberWithCommas(
+  value: unknown,
+  isNumeric?: boolean
+): unknown {
+  if (isNumeric && (typeof value === 'number' || typeof value === 'string')) {
+    const str = value.toString()
+    if (str.includes('.')) {
+      const parts = str.split('.')
+      if (parts[0]) {
+        parts[0] = parts[0].replace(THOUSANDS_SEPARATOR, ',')
+      }
+      return parts.join('.')
+    } else {
+      return str.replace(THOUSANDS_SEPARATOR, ',')
+    }
+  }
+  return value
+}
+
 interface InputFieldProps {
   isNumeric?: boolean
   integerOnly?: boolean
 }
 
+/**  Ensure not to pass the type 'number' to the InputField. If you intend to use it for numerical input, such as entering an amount,
+ make sure to set isNumeric to true. Using the number type directly may cause issues with the thousandSeparator functionality. */
 export const InputField: React.FC<TextFieldProps & InputFieldProps> = ({
   value,
   type = 'text',
@@ -69,7 +91,7 @@ export const InputField: React.FC<TextFieldProps & InputFieldProps> = ({
   return (
     <TextField
       ref={textFieldRef}
-      value={value}
+      value={formatNumberWithCommas(value, isNumeric)}
       InputProps={{
         ...InputProps,
         type: type === 'password' && visible ? 'text' : type,
@@ -82,12 +104,12 @@ export const InputField: React.FC<TextFieldProps & InputFieldProps> = ({
       }}
       onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
         onKeyDown?.(event)
-        if (type === 'number' && isNumeric) {
+        if (isNumeric) {
           preventNonNumericKeyDown(event, integerOnly)
         }
       }}
       {...props}
-      onWheel={(event) => event.currentTarget.blur()}
+      onWheel={event => event.currentTarget.blur()}
     />
   )
 }

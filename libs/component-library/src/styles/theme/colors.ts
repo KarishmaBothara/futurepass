@@ -30,8 +30,8 @@ const DarkColors = {
     dark: '#251B00',
   },
   error: {
-    main: '#400000',
-    light: '#663333',
+    main: '#E71E1E',
+    light: '#8B1212',
     dark: '#450909',
   },
   text: {
@@ -137,7 +137,7 @@ const LightColors = {
 }
 
 export const createPalette = (
-  colorMode: PaletteMode = 'dark',
+  colorMode: PaletteMode = 'dark'
 ): PaletteOptions => ({
   mode: colorMode,
   ...(colorMode === 'dark' ? DarkColors : LightColors),
