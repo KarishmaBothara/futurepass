@@ -26,7 +26,7 @@ const FVParams = t.strict(
         refresh_token: t.optional(t.string),
         access_token: t.optional(t.string),
       },
-      'FVAccount',
+      'FVAccount'
     ),
     // MUST be strict to cull any other fields
     user: t.strict(
@@ -36,10 +36,10 @@ const FVParams = t.strict(
         custodian: Custodian,
         chainId: t.number,
       },
-      'FVUser',
+      'FVUser'
     ),
   },
-  'FVParams',
+  'FVParams'
 )
 
 // MUST be strict to cull any other fields
@@ -51,8 +51,11 @@ const FVJwtFields = t.strict(
     custodian: Custodian,
     chainId: t.number,
   },
-  'FVJwtFields',
+  'FVJwtFields'
 )
+
+// the default jwt max age is 30 days, but the access token is valid for one day, that is why this jwt needs to get expired in one day
+const JWT_MAX_AGE = 60 * 60 * 24
 
 type FVOAuthConfig = OAuthConfig<{
   sub: string
@@ -146,12 +149,13 @@ export function createAuthOptions(config: {
           if (E.isLeft(paramsR)) {
             throw new Error(
               'invalid callback params; error=' +
-                PathReporter.report(paramsR).join(', '),
+                PathReporter.report(paramsR).join(', ')
             )
           }
           const { user, account } = paramsR.right
 
           return {
+            maxAge: JWT_MAX_AGE,
             ...params.token,
             ...FVJwtFields.encode({
               ...user,
@@ -164,7 +168,7 @@ export function createAuthOptions(config: {
         const fieldsR = FVJwtFields.decode(params.token)
         if (E.isLeft(fieldsR)) {
           console.warn(
-            'invalid jwt; error=' + PathReporter.report(fieldsR).join(', '),
+            'invalid jwt; error=' + PathReporter.report(fieldsR).join(', ')
           )
           return params.token // TODO maybe throw here instead?
         }
@@ -176,7 +180,7 @@ export function createAuthOptions(config: {
             fields.refresh_token == null ||
             !isJWTExpired(
               fields.access_token,
-              config.jwtExpirySlippageSeconds?.(),
+              config.jwtExpirySlippageSeconds?.()
             )
           ) {
             return fields
@@ -189,6 +193,7 @@ export function createAuthOptions(config: {
         })()
 
         const out = {
+          maxAge: JWT_MAX_AGE,
           ...params.token,
           ...FVJwtFields.encode({
             ...fields,
@@ -202,7 +207,7 @@ export function createAuthOptions(config: {
         const fieldsR = FVJwtFields.decode(jwt)
         if (E.isLeft(fieldsR)) {
           throw new Error(
-            'invalid jwt; error=' + PathReporter.report(fieldsR).join(', '),
+            'invalid jwt; error=' + PathReporter.report(fieldsR).join(', ')
           )
         }
         const fields = fieldsR.right
