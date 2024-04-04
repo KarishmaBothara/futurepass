@@ -853,7 +853,7 @@ export default function Terms(props: Props) {
                   collectible and mint new digital collectible’s as accessories
                   on The Root Network. This step is necessary to enable
                   Swappables Functionality via the Swappables Engine and Asset
-                  Registry. Please ensure you understand this before proceeding
+                  Register. Please ensure you understand this before proceeding
                   with any split of your current digital collectible.
                 </p>
                 <li>
@@ -1242,6 +1242,12 @@ const StyledTextContainer = styled('div', {
     fontSize: '$fontExtraSmall',
     paddingInline: '10px',
   },
+
+  'ol li': {
+    marginBlockEnd: '10px',
+  },
+
+  paddingBottom: '100px',
 })
 
 const StyledLabelCheckbox = styled('div', {
