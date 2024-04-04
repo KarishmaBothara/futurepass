@@ -9,7 +9,7 @@ export class DynamoDBAdapter implements Adapter {
   constructor(
     name: string,
     dynamoClient: DynamoDB.DocumentClient,
-    oauthTableName: string,
+    oauthTableName: string
   ) {
     this.name = name
     this.dynamoClient = dynamoClient
@@ -19,7 +19,7 @@ export class DynamoDBAdapter implements Adapter {
   async upsert(
     id: string,
     payload: AdapterPayload,
-    expiresIn?: number,
+    expiresIn?: number
   ): Promise<void> {
     // DynamoDB can recognise TTL values only in seconds
     const expiresAt = expiresIn
@@ -52,6 +52,7 @@ export class DynamoDBAdapter implements Adapter {
       TableName: this.oauthTableName,
       Key: { modelId: this.name + '-' + id },
       ProjectionExpression: 'payload, expiresAt',
+      ConsistentRead: true,
     }
 
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- this adapter is coming from https://github.com/panva/node-oidc-provider/blob/cf2069cbb31a6a855876e95157372d25dde2511c/example/adapters/contributed/dynamodb-gsi.ts*/
@@ -77,6 +78,7 @@ export class DynamoDBAdapter implements Adapter {
       },
       Limit: 1,
       ProjectionExpression: 'payload, expiresAt',
+      ConsistentRead: true,
     }
 
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- this adapter is coming from https://github.com/panva/node-oidc-provider/blob/cf2069cbb31a6a855876e95157372d25dde2511c/example/adapters/contributed/dynamodb-gsi.ts*/
@@ -102,6 +104,7 @@ export class DynamoDBAdapter implements Adapter {
       },
       Limit: 1,
       ProjectionExpression: 'payload, expiresAt',
+      ConsistentRead: true,
     }
 
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- this adapter is coming from https://github.com/panva/node-oidc-provider/blob/cf2069cbb31a6a855876e95157372d25dde2511c/example/adapters/contributed/dynamodb-gsi.ts*/
@@ -179,7 +182,7 @@ export class DynamoDBAdapter implements Adapter {
                 ...acc,
                 { DeleteRequest: { Key: { modelId: item.modelId } } },
               ],
-              [],
+              []
             ),
         },
       }

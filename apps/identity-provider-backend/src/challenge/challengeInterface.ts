@@ -9,7 +9,6 @@ import { FutureScoreQuestCompletion } from './futurescoreQuest'
 import { LaunchTheMarkQuest } from './launchTheMarkQuest'
 import { MintAssetChallenge } from './mintAssetsChallenge'
 import { PartyBearSwapQuest } from './pbSwapQuest'
-import { StakingQuest } from './stakingQuest'
 import { TnlBoxerCutAndStyleQuest } from './tnlBoxerCutAndStyleQuest'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- safe to use any here since this list is fully controlled
@@ -17,7 +16,6 @@ const CHALLENGE_MAP = new Map<string, any>([
   ['01', MintAssetChallenge],
   ['02', BridgingAssetChallenge],
   ['OFF-CHAIN-FUTURESCORE-QUEST', FutureScoreQuestCompletion],
-  ['ON-CHAIN-STAKING-QUEST', StakingQuest],
   ['OFF-CHAIN-THE-MARK-QUEST', LaunchTheMarkQuest],
   ['ON-CHAIN-THE-STYLE-QUEST', TnlBoxerCutAndStyleQuest],
   ['05-ON-CHAIN-THE-DEX-TRADE-QUEST', DexTradeQuest],
@@ -61,7 +59,7 @@ export interface IChallenge {
 
 export const createChallenge = (
   challengeId: string,
-  rewardsPerUnit = 100,
+  rewardsPerUnit = 100
 ): IChallenge | undefined => {
   if (CHALLENGE_MAP.has(challengeId)) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- safe to use any here since we know a quest class is returned
@@ -78,7 +76,7 @@ export const createChallenge = (
 export const checkQuestCompletionStatus = async (
   eoa: sdk.Address,
   futurepass: sdk.Address,
-  redisClient: Redis,
+  redisClient: Redis
 ) => {
   const questCompletionStatus: Record<string, boolean | number> = {}
   for (const key of CHALLENGE_MAP.keys()) {
@@ -86,7 +84,7 @@ export const checkQuestCompletionStatus = async (
       key,
       eoa,
       futurepass,
-      redisClient,
+      redisClient
     )
 
     if (challengeCompleted != null) {
@@ -101,7 +99,7 @@ const getQuestCompletionStatus = async (
   questId: string,
   eoa: sdk.Address,
   futurepass: sdk.Address,
-  redisClient: Redis,
+  redisClient: Redis
 ) => {
   // check if eoa has rewards first
   const challenge: IChallenge | undefined = createChallenge(questId)

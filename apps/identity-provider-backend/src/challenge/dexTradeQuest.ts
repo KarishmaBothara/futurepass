@@ -9,10 +9,17 @@ export class DexTradeQuest extends FSChallenge {
   }
 
   async check(): Promise<number> {
-    return await this.checkChallengeCompletionOnFS(
-      C.ORIGIN.includes('futureverse.app')
-        ? '7668:root:dex.swap:DEX_SWAP_QUEST'
-        : '7672:root:dex.swap:DEX_SWAP_QUEST_DEV',
+    const dexSwapQuestId = C.ORIGIN.includes('futureverse.app')
+      ? '7668:root:dex.swap:DEX_SWAP_QUEST'
+      : '7672:root:dex.swap:DEX_SWAP_QUEST_DEV'
+
+    const evmSwapQuestId = C.ORIGIN.includes('futureverse.app')
+      ? '7668:root:evm.swap:EVM_SWAP_QUEST'
+      : '7672:root:evm.swap:EVM_SWAP_QUEST_DEV'
+
+    return (
+      (await this.checkChallengeCompletionOnFS(dexSwapQuestId)) +
+      (await this.checkChallengeCompletionOnFS(evmSwapQuestId))
     )
   }
 
