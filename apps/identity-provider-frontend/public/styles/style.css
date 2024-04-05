@@ -8,11 +8,6 @@
 
 body {
   background-color: #000000;
-  /* After you change this file, you need to restart the server in the terminal to see the change. */
-
-  /* I have changed the font family to 'ObjektivMk1Thin' because that's the one you are importing */
-  /* above. If you want to use a different one, you need to import that one + need to make sure */
-  /* that one is in the /public/fonts directory. You can also import multiple ones */
   font-family: 'ObjektivMk1Thin';
   color: #ffffff;
   margin: 0;
