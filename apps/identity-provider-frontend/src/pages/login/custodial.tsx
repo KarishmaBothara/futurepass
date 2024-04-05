@@ -79,6 +79,9 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   }, [email, retryRemainingTime])
 
   React.useEffect(() => {
+    if (!enableCustodialSupport) {
+      return
+    }
     if (loginHint === 'social') {
       switch (targetSSO) {
         case 'facebook': {
@@ -87,21 +90,16 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
           break
         }
         case 'google': {
-          // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that GoogleLoginForm exists
-          const googleLoginForm = document.getElementById(
-            'GoogleLoginForm'
-          ) as HTMLFormElement | null
-          if (googleLoginForm) {
-            googleLoginForm.submit()
-            setIsRedirectingToSSO(true)
-          }
+          setIsRedirectingToSSO(true)
+          window.location.href = '/login/social/google'
+
           break
         }
         default:
           break
       }
     }
-  }, [loginHint, targetSSO])
+  }, [enableCustodialSupport, loginHint, targetSSO])
 
   const onEmailSubmit = React.useCallback(async () => {
     try {
