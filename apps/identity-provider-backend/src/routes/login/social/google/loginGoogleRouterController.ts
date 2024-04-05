@@ -86,7 +86,7 @@ export default class LoginGoogleRouterController extends RouterController {
     const passport = LoginGoogleRouterService.getPassport()
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginGoogleRouter.post('/', this.googleLogin.bind(this))
+    this.loginGoogleRouter.get('/', this.googleLogin.bind(this))
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     this.loginGoogleRouter.get(
