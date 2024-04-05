@@ -67,7 +67,7 @@ The branch names should be copied from the `Create Branch` field of Jira tickets
 
 We created a containerized solution to run identity provider backend which allows all the developer have the same development environment, especially working on the same node version.
 
-The solution has compiled identity provider frontend, identity provider frontend ( they are in /dist folder ) and local node_modules mounted into the container. It also starts a backend process to monitor all the source code including the libraries, which ensures that all the changes immediately reflect into the container without any rebuilding process required.
+The solution has compiled Identity Provider Frontend, Identity Provider Backend (they are in /distfolder) and localnode_modules mounted into the container. It also starts a backend process to monitor all the source code including the libraries, which ensures that all the changes immediately reflect into the container without any rebuilding process required.
 
 To work with this solution, making sure the docker-compose is installed first and the docker daemon is running. After that just simply run the command `pnpm dev:identity-provider-backend`.
 

@@ -7,9 +7,9 @@ services:
     ports:
       - '6379:6379'
 
-  identity-provider-backend:
+  identity-provider:
     image: node:18.19.1
-    container_name: identity-provider-backend
+    container_name: identity-provider
     working_dir: /app
     volumes:
       - ${CURRENT_PATH}/dist/apps/identity-provider-backend:/app/identity-provider-backend # mount the backend
