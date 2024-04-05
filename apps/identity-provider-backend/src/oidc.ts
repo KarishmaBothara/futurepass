@@ -7,6 +7,7 @@ import { Redis } from 'ioredis'
 import wildcard from 'wildcard'
 import { IOTPStorage } from '../src/services/otp/IOtpStorage'
 import { startEventListening } from './eventListener'
+import { getGenericErrorScreen } from './genericError'
 import { identityProviderBackendLogger } from './logger'
 import LoginRouterController from './routes/login/loginRouterController'
 import LogoutRouterController from './routes/logout/logoutRouterController'
@@ -100,6 +101,13 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
   )
 
   const oidcProviderConfiguration: Configuration = {
+    renderError: (ctx, out, error) => {
+      const isInvalidRedirectUri = error.message.includes(
+        'invalid_redirect_uri'
+      )
+      ctx.type = 'html'
+      ctx.body = getGenericErrorScreen(isInvalidRedirectUri)
+    },
     adapter: config.adapter,
     issueRefreshToken(ctx, client, code) {
       if (!client.grantTypeAllowed('refresh_token')) {
