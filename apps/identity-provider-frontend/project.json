@@ -28,6 +28,11 @@
             "input": "apps/identity-provider-frontend/public/image",
             "output": "image",
             "glob": "**/*"
+          },
+          {
+            "input": "apps/identity-provider-frontend/public/styles",
+            "output": "styles",
+            "glob": "**/*"
           }
         ],
         "styles": ["apps/identity-provider-frontend/src/styles.css"],
