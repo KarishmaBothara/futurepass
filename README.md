@@ -65,7 +65,7 @@ The branch names should be copied from the `Create Branch` field of Jira tickets
 
 ## Running Identity Provider locally
 
-We created a containerized solution to run identity provider backend which allows all the developer have the same development environment, especially working on the same node version.
+We created a containerized solution to run identity provider which allows all the developer have the same development environment, especially working on the same node version.
 
 The solution has compiled Identity Provider Frontend, Identity Provider Backend (they are in /distfolder) and localnode_modules mounted into the container. It also starts a backend process to monitor all the source code including the libraries, which ensures that all the changes immediately reflect into the container without any rebuilding process required.
 
