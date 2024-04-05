@@ -268,7 +268,8 @@
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
       "eslint --fix",
-      "pnpm nx affected:test"
+      "pnpm nx affected:test",
+      "prettier --write"
     ]
   }
 }
