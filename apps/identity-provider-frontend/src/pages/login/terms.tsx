@@ -1244,12 +1244,6 @@ const StyledTextContainer = styled('div', {
   'ol li': {
     marginBlockEnd: '10px',
   },
-
-  'ol li': {
-    marginBlockEnd: '10px',
-  },
-
-  paddingBottom: '100px',
 })
 
 const StyledLabelCheckbox = styled('div', {
