@@ -1,12 +1,15 @@
 module.exports = {
-    extends: ['@commitlint/config-conventional'],
-    rules: {
-      'subject-case': [
-        2,
-        'never',
-        ['sentence-case', 'start-case', 'pascal-case', 'upper-case']
-      ],
-      'scope-enum': [2, 'always', [
+  extends: ['@commitlint/config-conventional'],
+  rules: {
+    'subject-case': [
+      2,
+      'never',
+      ['sentence-case', 'start-case', 'pascal-case', 'upper-case'],
+    ],
+    'scope-enum': [
+      2,
+      'always',
+      [
         'idp-b',
         'idp-f',
         'cs',
@@ -19,6 +22,7 @@ module.exports = {
         'nx-t',
         'fp',
         'cl',
-      ]],
-    }
-  };
+      ],
+    ],
+  },
+}

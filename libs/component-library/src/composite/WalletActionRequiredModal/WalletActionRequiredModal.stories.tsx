@@ -11,7 +11,7 @@ export default {
 }
 
 const Template: ComponentStory<typeof WalletActionRequiredModal> = (
-  commonArgs,
+  commonArgs
 ) => {
   return <WalletActionRequiredModal {...commonArgs} />
 }

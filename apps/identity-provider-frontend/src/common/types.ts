@@ -11,7 +11,7 @@ export const E164PhoneNumber = t.brand(
   t.string,
   (s: string): s is t.Branded<string, E164PhoneNumberBrand> =>
     E164PhoneNumberRegExp.test(s),
-  'E164PhoneNumber',
+  'E164PhoneNumber'
 )
 
 export type E164PhoneNumber = t.TypeOf<typeof E164PhoneNumber>

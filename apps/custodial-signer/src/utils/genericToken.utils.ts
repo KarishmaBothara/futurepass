@@ -52,7 +52,7 @@ export async function getGenericToken(chainLocation: sdk.ChainLocation) {
         })()
         return out
       },
-    },
+    }
   )
   if (E.isLeft(response)) {
     throw new Error(response.left)

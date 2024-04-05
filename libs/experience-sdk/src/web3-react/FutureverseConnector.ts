@@ -20,7 +20,7 @@ export class FutureverseConnector extends EIP1193 {
   }) {
     const client = new FVCustodialClient(
       environment.signerURL,
-      environment.chain.id,
+      environment.chain.id
     )
     provider =
       provider ?? new JsonRpcProvider(environment.chain.rpcUrls.default.http[0])

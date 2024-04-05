@@ -21,6 +21,6 @@ export function hashMessage(data: {
       toUtf8Bytes(messagePrefix),
       toUtf8Bytes(String(message.length)),
       message,
-    ]),
+    ])
   )
 }

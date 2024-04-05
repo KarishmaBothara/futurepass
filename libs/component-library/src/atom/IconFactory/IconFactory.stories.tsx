@@ -74,7 +74,7 @@ const StyledIconFactory = styled(IconFactory)`
 `
 
 const Template: ComponentStory<typeof IconFactory> = (
-  args: IconFactoryProps,
+  args: IconFactoryProps
 ) => (
   <Box className="p-5" sx={{ backgroundColor: 'secondary.light' }}>
     <div className="flex items-start">

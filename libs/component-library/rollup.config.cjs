@@ -25,7 +25,7 @@ module.exports = (config) => {
   // package each asset as an individual entrypoint
   for (const assetDir of ['', 'icons', 'fonts']) {
     for (const f of fs.readdirSync(
-      `libs/component-library/src/assets/${assetDir}`,
+      `libs/component-library/src/assets/${assetDir}`
     )) {
       if (
         f.indexOf('.webp') < 0 &&
@@ -80,7 +80,7 @@ module.exports = (config) => {
         limit: Infinity,
       }),
       ...nxConfig.plugins.filter(
-        (x) => !['svgr', 'url', 'image'].includes(x.name),
+        (x) => !['svgr', 'url', 'image'].includes(x.name)
       ),
     ],
   }

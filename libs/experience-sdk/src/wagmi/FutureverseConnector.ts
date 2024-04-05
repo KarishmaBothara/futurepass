@@ -52,7 +52,7 @@ export class FutureverseConnector extends Connector<
       : null
     this.#signerClient = new FVCustodialClient(
       options.environment.signerURL,
-      options.environment.chain.id,
+      options.environment.chain.id
     )
   }
 
@@ -101,13 +101,13 @@ export class FutureverseConnector extends Connector<
   }
 
   override async getProvider(
-    config?: { chainId?: number | undefined } | undefined,
+    config?: { chainId?: number | undefined } | undefined
   ): Promise<JsonRpcProvider> {
     return this.#getProvider(config)
   }
 
   override async getSigner(
-    config?: { chainId?: number | undefined } | undefined,
+    config?: { chainId?: number | undefined } | undefined
   ): Promise<FutureverseSigner> {
     const account = await this.connect(config)
 
@@ -118,7 +118,7 @@ export class FutureverseConnector extends Connector<
     return new FutureverseSigner(
       this.#user ?? null,
       account.provider,
-      this.#signerClient,
+      this.#signerClient
     )
   }
 
@@ -165,7 +165,7 @@ function normalizeChainId(chainId: string | number | bigint) {
   if (typeof chainId === 'string')
     return Number.parseInt(
       chainId,
-      chainId.trim().substring(0, 2) === '0x' ? 16 : 10,
+      chainId.trim().substring(0, 2) === '0x' ? 16 : 10
     )
   if (typeof chainId === 'bigint') return Number(chainId)
   return chainId

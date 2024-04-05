@@ -39,8 +39,8 @@ export function useNfts(args: QueryNftsProps) {
         args.addresses.length > 0
           ? args.addresses
           : user
-            ? user.linked.map((address) => address.eoa)
-            : [],
+          ? user.linked.map((address) => address.eoa)
+          : [],
       chainLocations,
       first: args.first,
       after: args.after,

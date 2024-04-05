@@ -18,39 +18,39 @@ yarn add @futureverse/stateboss
 ## Example
 
 ```typescript
-import React from 'react';
-import * as L from '@sylo/logger';
-import { createContainer, LoggerProvider, useLogger, Logger } from '@futureverse/stateboss';
+import React from 'react'
+import * as L from '@sylo/logger'
+import { createContainer, LoggerProvider, useLogger, Logger } from '@futureverse/stateboss'
 
 function useCounterImpl(logger: Logger): {
-  increment(): void;
-  decrement(): void;
-  counter: number;
+  increment(): void
+  decrement(): void
+  counter: number
 } {
-  const [counter, setCounter] = React.useState(0);
+  const [counter, setCounter] = React.useState(0)
   const increment = React.useCallback(() => {
-    logger.d('incrementing!');
-    setCounter((x) => x + 1);
-  }, []);
+    logger.d('incrementing!')
+    setCounter((x) => x + 1)
+  }, [])
   const decrement = React.useCallback(() => {
-    logger.d('decrementing!');
-    setCounter((x) => x - 1);
-  }, []);
+    logger.d('decrementing!')
+    setCounter((x) => x - 1)
+  }, [])
   return {
     counter,
     increment,
     decrement,
-  };
+  }
 }
 
-const { Provider: CounterProvider, useContainer: useCounter } = createContainer(useCounterImpl);
+const { Provider: CounterProvider, useContainer: useCounter } = createContainer(useCounterImpl)
 
 function MyComponent() {
-  const { counter, increment, decrement } = useCounter();
-  const logger = useLogger();
+  const { counter, increment, decrement } = useCounter()
+  const logger = useLogger()
   React.useEffect(() => {
-    logger.d('counter updated: ', counter);
-  }, [counter, /* stable: */ logger]);
+    logger.d('counter updated: ', counter)
+  }, [counter, /* stable: */ logger])
   return (
     <div>
       <div>counter: {counter}</div>
@@ -59,7 +59,7 @@ function MyComponent() {
         <button onClick={decrement}>-</button>
       </div>
     </div>
-  );
+  )
 }
 
 function MyApp() {
@@ -69,7 +69,7 @@ function MyApp() {
         <MyComponent />
       </CounterProvider>
     </LoggerProvider>
-  );
+  )
 }
 ```
 

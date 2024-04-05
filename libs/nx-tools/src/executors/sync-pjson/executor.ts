@@ -29,7 +29,7 @@ type Section = 'dependencies' | 'devDependencies' | 'peerDependencies'
 
 export default async function runExecutor(
   options: BuildExecutorSchema,
-  context: ExecutorContext,
+  context: ExecutorContext
 ) {
   const root = context.root
   const projectName = context.projectName ?? die('$.projectName')
@@ -44,7 +44,7 @@ export default async function runExecutor(
     projectName,
     targetName,
     configurationName,
-    true,
+    true
   )
   const outputs = getOutputsForTargetAndConfiguration(
     {
@@ -57,7 +57,7 @@ export default async function runExecutor(
       },
       // outputs: [],
     },
-    target,
+    target
   )
 
   const outputDir = outputs[0] ?? die('no outputs')
@@ -78,7 +78,7 @@ export default async function runExecutor(
     return Object.entries(
       pkgPjson[
         section as 'dependencies' | 'devDependencies' | 'peerDependencies'
-      ] ?? {},
+      ] ?? {}
     ).map(([k, v]) => [k, v, section] as [string, string, Section])
   })
 
@@ -131,7 +131,7 @@ export default async function runExecutor(
       pkgPjson[targetSection]![name] = peerDepVersion
     } else {
       console.warn(
-        `[warn] discovered dependency that is not in root package.json; name=${name}`,
+        `[warn] discovered dependency that is not in root package.json; name=${name}`
       )
     }
   }

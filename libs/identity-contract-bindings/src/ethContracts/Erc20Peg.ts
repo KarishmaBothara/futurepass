@@ -67,20 +67,20 @@ export interface Erc20PegInterface extends utils.Interface {
       | 'setWithdrawalsActive'
       | 'supportsInterface'
       | 'transferOwnership'
-      | 'withdrawalsActive',
+      | 'withdrawalsActive'
   ): FunctionFragment
 
   encodeFunctionData(
     functionFragment: 'ETH_RESERVED_TOKEN_ADDRESS',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'adminEmergencyWithdraw',
     values: [
       PromiseOrValue<string>,
       PromiseOrValue<BigNumberish>,
-      PromiseOrValue<string>,
-    ],
+      PromiseOrValue<string>
+    ]
   ): string
   encodeFunctionData(functionFragment: 'bridge', values?: undefined): string
   encodeFunctionData(
@@ -88,111 +88,111 @@ export interface Erc20PegInterface extends utils.Interface {
     values: [
       PromiseOrValue<string>,
       PromiseOrValue<BigNumberish>,
-      PromiseOrValue<string>,
-    ],
+      PromiseOrValue<string>
+    ]
   ): string
   encodeFunctionData(
     functionFragment: 'depositsActive',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(functionFragment: 'endow', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'onMessageReceived',
-    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(functionFragment: 'owner', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'palletAddress',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'renounceOwnership',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'setBridgeAddress',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'setDepositsActive',
-    values: [PromiseOrValue<boolean>],
+    values: [PromiseOrValue<boolean>]
   ): string
   encodeFunctionData(
     functionFragment: 'setPalletAddress',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'setWithdrawalsActive',
-    values: [PromiseOrValue<boolean>],
+    values: [PromiseOrValue<boolean>]
   ): string
   encodeFunctionData(
     functionFragment: 'supportsInterface',
-    values: [PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(
     functionFragment: 'transferOwnership',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'withdrawalsActive',
-    values?: undefined,
+    values?: undefined
   ): string
 
   decodeFunctionResult(
     functionFragment: 'ETH_RESERVED_TOKEN_ADDRESS',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'adminEmergencyWithdraw',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'bridge', data: BytesLike): Result
   decodeFunctionResult(functionFragment: 'deposit', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'depositsActive',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'endow', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'onMessageReceived',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'owner', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'palletAddress',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'renounceOwnership',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setBridgeAddress',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setDepositsActive',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setPalletAddress',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setWithdrawalsActive',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'supportsInterface',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'transferOwnership',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'withdrawalsActive',
-    data: BytesLike,
+    data: BytesLike
   ): Result
 
   events: {
@@ -328,15 +328,15 @@ export interface Erc20Peg extends BaseContract {
   queryFilter<TEvent extends TypedEvent>(
     event: TypedEventFilter<TEvent>,
     fromBlockOrBlockhash?: string | number | undefined,
-    toBlock?: string | number | undefined,
+    toBlock?: string | number | undefined
   ): Promise<Array<TEvent>>
 
   listeners<TEvent extends TypedEvent>(
-    eventFilter?: TypedEventFilter<TEvent>,
+    eventFilter?: TypedEventFilter<TEvent>
   ): Array<TypedListener<TEvent>>
   listeners(eventName?: string): Array<Listener>
   removeAllListeners<TEvent extends TypedEvent>(
-    eventFilter: TypedEventFilter<TEvent>,
+    eventFilter: TypedEventFilter<TEvent>
   ): this
   removeAllListeners(eventName?: string): this
   off: OnEvent<this>
@@ -351,7 +351,7 @@ export interface Erc20Peg extends BaseContract {
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _recipient: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     bridge(overrides?: CallOverrides): Promise<[string]>
@@ -360,19 +360,19 @@ export interface Erc20Peg extends BaseContract {
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _destination: PromiseOrValue<string>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     depositsActive(overrides?: CallOverrides): Promise<[boolean]>
 
     endow(
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     onMessageReceived(
       _source: PromiseOrValue<string>,
       _message: PromiseOrValue<BytesLike>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     owner(overrides?: CallOverrides): Promise<[string]>
@@ -380,37 +380,37 @@ export interface Erc20Peg extends BaseContract {
     palletAddress(overrides?: CallOverrides): Promise<[string]>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setBridgeAddress(
       _bridge: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setDepositsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setWithdrawalsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<[boolean]>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     withdrawalsActive(overrides?: CallOverrides): Promise<[boolean]>
@@ -422,7 +422,7 @@ export interface Erc20Peg extends BaseContract {
     _tokenAddress: PromiseOrValue<string>,
     _amount: PromiseOrValue<BigNumberish>,
     _recipient: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   bridge(overrides?: CallOverrides): Promise<string>
@@ -431,19 +431,19 @@ export interface Erc20Peg extends BaseContract {
     _tokenAddress: PromiseOrValue<string>,
     _amount: PromiseOrValue<BigNumberish>,
     _destination: PromiseOrValue<string>,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   depositsActive(overrides?: CallOverrides): Promise<boolean>
 
   endow(
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   onMessageReceived(
     _source: PromiseOrValue<string>,
     _message: PromiseOrValue<BytesLike>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   owner(overrides?: CallOverrides): Promise<string>
@@ -451,37 +451,37 @@ export interface Erc20Peg extends BaseContract {
   palletAddress(overrides?: CallOverrides): Promise<string>
 
   renounceOwnership(
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setBridgeAddress(
     _bridge: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setDepositsActive(
     _active: PromiseOrValue<boolean>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setPalletAddress(
     _palletAddress: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setWithdrawalsActive(
     _active: PromiseOrValue<boolean>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   supportsInterface(
     interfaceId: PromiseOrValue<BytesLike>,
-    overrides?: CallOverrides,
+    overrides?: CallOverrides
   ): Promise<boolean>
 
   transferOwnership(
     newOwner: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   withdrawalsActive(overrides?: CallOverrides): Promise<boolean>
@@ -493,7 +493,7 @@ export interface Erc20Peg extends BaseContract {
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _recipient: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     bridge(overrides?: CallOverrides): Promise<string>
@@ -502,7 +502,7 @@ export interface Erc20Peg extends BaseContract {
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _destination: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     depositsActive(overrides?: CallOverrides): Promise<boolean>
@@ -512,7 +512,7 @@ export interface Erc20Peg extends BaseContract {
     onMessageReceived(
       _source: PromiseOrValue<string>,
       _message: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     owner(overrides?: CallOverrides): Promise<string>
@@ -523,32 +523,32 @@ export interface Erc20Peg extends BaseContract {
 
     setBridgeAddress(
       _bridge: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setDepositsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setWithdrawalsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<boolean>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     withdrawalsActive(overrides?: CallOverrides): Promise<boolean>
@@ -558,78 +558,78 @@ export interface Erc20Peg extends BaseContract {
     'AdminWithdraw(address,address,uint128)'(
       _address?: PromiseOrValue<string> | null,
       tokenAddress?: PromiseOrValue<string> | null,
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): AdminWithdrawEventFilter
     AdminWithdraw(
       _address?: PromiseOrValue<string> | null,
       tokenAddress?: PromiseOrValue<string> | null,
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): AdminWithdrawEventFilter
 
     'BridgeAddressUpdated(address)'(
-      bridge?: PromiseOrValue<string> | null,
+      bridge?: PromiseOrValue<string> | null
     ): BridgeAddressUpdatedEventFilter
     BridgeAddressUpdated(
-      bridge?: PromiseOrValue<string> | null,
+      bridge?: PromiseOrValue<string> | null
     ): BridgeAddressUpdatedEventFilter
 
     'Deposit(address,address,uint128,address)'(
       _address?: PromiseOrValue<string> | null,
       tokenAddress?: PromiseOrValue<string> | null,
       amount?: PromiseOrValue<BigNumberish> | null,
-      destination?: null,
+      destination?: null
     ): DepositEventFilter
     Deposit(
       _address?: PromiseOrValue<string> | null,
       tokenAddress?: PromiseOrValue<string> | null,
       amount?: PromiseOrValue<BigNumberish> | null,
-      destination?: null,
+      destination?: null
     ): DepositEventFilter
 
     'DepositActiveStatus(bool)'(
-      active?: PromiseOrValue<boolean> | null,
+      active?: PromiseOrValue<boolean> | null
     ): DepositActiveStatusEventFilter
     DepositActiveStatus(
-      active?: PromiseOrValue<boolean> | null,
+      active?: PromiseOrValue<boolean> | null
     ): DepositActiveStatusEventFilter
 
     'Endowed(uint256)'(
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): EndowedEventFilter
     Endowed(amount?: PromiseOrValue<BigNumberish> | null): EndowedEventFilter
 
     'OwnershipTransferred(address,address)'(
       previousOwner?: PromiseOrValue<string> | null,
-      newOwner?: PromiseOrValue<string> | null,
+      newOwner?: PromiseOrValue<string> | null
     ): OwnershipTransferredEventFilter
     OwnershipTransferred(
       previousOwner?: PromiseOrValue<string> | null,
-      newOwner?: PromiseOrValue<string> | null,
+      newOwner?: PromiseOrValue<string> | null
     ): OwnershipTransferredEventFilter
 
     'PalletAddressUpdated(address)'(
-      palletAddress?: PromiseOrValue<string> | null,
+      palletAddress?: PromiseOrValue<string> | null
     ): PalletAddressUpdatedEventFilter
     PalletAddressUpdated(
-      palletAddress?: PromiseOrValue<string> | null,
+      palletAddress?: PromiseOrValue<string> | null
     ): PalletAddressUpdatedEventFilter
 
     'Withdraw(address,address,uint128)'(
       _address?: PromiseOrValue<string> | null,
       tokenAddress?: PromiseOrValue<string> | null,
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): WithdrawEventFilter
     Withdraw(
       _address?: PromiseOrValue<string> | null,
       tokenAddress?: PromiseOrValue<string> | null,
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): WithdrawEventFilter
 
     'WithdrawalActiveStatus(bool)'(
-      active?: PromiseOrValue<boolean> | null,
+      active?: PromiseOrValue<boolean> | null
     ): WithdrawalActiveStatusEventFilter
     WithdrawalActiveStatus(
-      active?: PromiseOrValue<boolean> | null,
+      active?: PromiseOrValue<boolean> | null
     ): WithdrawalActiveStatusEventFilter
   }
 
@@ -640,7 +640,7 @@ export interface Erc20Peg extends BaseContract {
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _recipient: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     bridge(overrides?: CallOverrides): Promise<BigNumber>
@@ -649,19 +649,19 @@ export interface Erc20Peg extends BaseContract {
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _destination: PromiseOrValue<string>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     depositsActive(overrides?: CallOverrides): Promise<BigNumber>
 
     endow(
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     onMessageReceived(
       _source: PromiseOrValue<string>,
       _message: PromiseOrValue<BytesLike>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     owner(overrides?: CallOverrides): Promise<BigNumber>
@@ -669,37 +669,37 @@ export interface Erc20Peg extends BaseContract {
     palletAddress(overrides?: CallOverrides): Promise<BigNumber>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setBridgeAddress(
       _bridge: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setDepositsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setWithdrawalsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     withdrawalsActive(overrides?: CallOverrides): Promise<BigNumber>
@@ -707,14 +707,14 @@ export interface Erc20Peg extends BaseContract {
 
   populateTransaction: {
     ETH_RESERVED_TOKEN_ADDRESS(
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     adminEmergencyWithdraw(
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _recipient: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     bridge(overrides?: CallOverrides): Promise<PopulatedTransaction>
@@ -723,19 +723,19 @@ export interface Erc20Peg extends BaseContract {
       _tokenAddress: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
       _destination: PromiseOrValue<string>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     depositsActive(overrides?: CallOverrides): Promise<PopulatedTransaction>
 
     endow(
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     onMessageReceived(
       _source: PromiseOrValue<string>,
       _message: PromiseOrValue<BytesLike>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     owner(overrides?: CallOverrides): Promise<PopulatedTransaction>
@@ -743,37 +743,37 @@ export interface Erc20Peg extends BaseContract {
     palletAddress(overrides?: CallOverrides): Promise<PopulatedTransaction>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setBridgeAddress(
       _bridge: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setDepositsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setWithdrawalsActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     withdrawalsActive(overrides?: CallOverrides): Promise<PopulatedTransaction>

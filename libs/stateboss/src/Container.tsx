@@ -15,7 +15,7 @@ export interface Container<Value, State = void> {
 }
 
 export function LoggerProvider(
-  props: ContainerProviderProps<{ scope?: string; logger?: ILogger }>,
+  props: ContainerProviderProps<{ scope?: string; logger?: ILogger }>
 ): React.ReactElement {
   const logger = useLogger(props.scope, props.logger)
   return <Context.Provider value={logger}>{props.children}</Context.Provider>
@@ -59,7 +59,7 @@ export function createContainer<Value, Props = any>(
       value: Value
       children: React.ReactNode
     }) => React.ReactElement
-  },
+  }
 ): Container<Value, Props> {
   const LocalContext = React.createContext<Value | typeof EMPTY>(EMPTY)
   const result: Container<Value, Props> = {
@@ -69,7 +69,7 @@ export function createContainer<Value, Props = any>(
       const value = useHook(selfLogger, props)
       const kidsLogger = useLocal(
         options?.dynamicScope != null ? options.dynamicScope(value) : null,
-        parentLogger,
+        parentLogger
       )
       return (
         <LoggerProvider logger={kidsLogger}>
@@ -89,7 +89,7 @@ export function createContainer<Value, Props = any>(
         throw new Error(
           `Component must be wrapped with <${
             options?.componentName ?? 'Container'
-          }.Provider>`,
+          }.Provider>`
         )
       }
       return value

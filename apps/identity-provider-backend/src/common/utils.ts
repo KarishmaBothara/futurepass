@@ -25,7 +25,7 @@ export const capitalizeFirstLetter = (str: string): string => {
 }
 
 export const getOtpErrorMessage = <T extends OTPErrorObject>(
-  e: E.Left<t.Errors>,
+  e: E.Left<t.Errors>
 ): string => {
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- e.left[0] could be undefined at runtime
   const errorObject = e.left[0]?.context[0]?.actual
@@ -41,7 +41,7 @@ function isErrorObject<T extends OTPErrorObject>(obj: unknown): obj is T {
 }
 
 export const parseClientRedirectUrls = (
-  configuredRedirectUrls: string,
+  configuredRedirectUrls: string
 ): string[] => {
   const urlArray = configuredRedirectUrls.split(',')
 

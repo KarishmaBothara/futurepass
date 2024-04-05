@@ -19,7 +19,7 @@ export const IdTokenC = t.strict(
     iat: t.number,
     iss: t.string,
   },
-  'IdToken',
+  'IdToken'
 )
 
 export const TokenEndpointResponseC = t.strict(
@@ -30,7 +30,7 @@ export const TokenEndpointResponseC = t.strict(
     scope: t.string,
     token_type: t.string,
   },
-  'TokenEndpointResponse',
+  'TokenEndpointResponse'
 )
 
 export const getUserFromToken = (idToken: string) => {

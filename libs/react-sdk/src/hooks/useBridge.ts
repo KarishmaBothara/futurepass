@@ -21,7 +21,7 @@ export type BridgeProps = {
     transactionHash: string,
     tokenId: string,
     contractAddress: string,
-    ownerAddress: string,
+    ownerAddress: string
   ) => void
 }
 
@@ -33,7 +33,7 @@ export type BridgeProps = {
 const DEPOSIT_GAS_LIMIT = BigNumber.from('0x019195')
 
 export function useBridge(
-  props: BridgeProps | null /* allow null to avoid conditonal hooks */,
+  props: BridgeProps | null /* allow null to avoid conditonal hooks */
 ): {
   fee: TokenAmount | null
   isLoadingFee: boolean
@@ -59,11 +59,11 @@ export function useBridge(
     return {
       erc721Peg: Erc721Peg__factory.connect(
         CONSTANTS.CONTRACTS.ETHEREUM.ERC721_PEG,
-        signer,
+        signer
       ),
       bridge: Bridge__factory.connect(
         CONSTANTS.CONTRACTS.ETHEREUM.BRIDGE,
-        signer,
+        signer
       ),
       token: Erc721__factory.connect(contractAddress, signer),
     }
@@ -91,12 +91,12 @@ export function useBridge(
       } else {
         const approveTx = await contracts.token.approve(
           contracts.erc721Peg.address,
-          tokenId,
+          tokenId
         )
         await approveTx.wait()
       }
     },
-    [contracts],
+    [contracts]
   )
 
   // Fee handling
@@ -115,7 +115,7 @@ export function useBridge(
       // Approval fee
       const approveGasLimit = await contracts.token.estimateGas.approve(
         contracts.erc721Peg.address,
-        tokenId,
+        tokenId
       )
 
       // Deposit fee
@@ -203,7 +203,7 @@ export function useBridge(
         transactionReceipt.transactionHash,
         tokenId,
         contractAddress,
-        toAddress,
+        toAddress
       )
 
       return transactionReceipt.transactionHash
@@ -212,8 +212,8 @@ export function useBridge(
         e instanceof Error
           ? e
           : new Error(
-              'Something went wrong, unable to submit bridge transaction.',
-            ),
+              'Something went wrong, unable to submit bridge transaction.'
+            )
       )
       return null
     } finally {

@@ -11,7 +11,7 @@ type Props = {
 
 const ProgressIndicator = ({ title, text, state }: Props): JSX.Element => {
   const [currentState, setCurrentState] = React.useState<'loading' | 'success'>(
-    state,
+    state
   )
   const [changedstate, setChangedState] = React.useState<boolean>(false)
 

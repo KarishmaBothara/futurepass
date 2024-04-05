@@ -11,7 +11,7 @@ export default function FVLogin() {
   const [isEmailLogin, setIsEmailLogin] = React.useState<boolean>(false)
   const [isBraveBrowser, setIsBraveBrowser] = React.useState<boolean>(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-member-access -- ''
-    (navigator as any)?.brave?.isBrave?.name === 'isBrave',
+    (navigator as any)?.brave?.isBrave?.name === 'isBrave'
   )
 
   const toggleLoginType = React.useCallback(() => {

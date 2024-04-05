@@ -61,7 +61,7 @@ export const Transfer: React.FC<{ props: TransferProps }> = ({ props }) => {
     transactionInfo.transaction.chainId,
     transactionInfo.type === 'baseTransfer'
       ? getDefaultNetworkAssetAddress(transactionInfo.network)
-      : transactionInfo.contractAddress,
+      : transactionInfo.contractAddress
   )
 
   const feeToken = getDefaultNetworkAsset(transactionInfo.network)

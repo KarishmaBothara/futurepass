@@ -328,7 +328,7 @@ export class Erc1155__factory {
   }
   static connect(
     address: string,
-    signerOrProvider: Signer | Provider,
+    signerOrProvider: Signer | Provider
   ): Erc1155 {
     return new Contract(address, _abi, signerOrProvider) as Erc1155
   }

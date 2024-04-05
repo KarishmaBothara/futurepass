@@ -38,18 +38,18 @@ export abstract class FSChallenge implements IChallenge {
 
   abstract run(parameter?: ChallengeCheckParams): Promise<boolean>
   abstract check(
-    parameter?: ChallengeCheckParams,
+    parameter?: ChallengeCheckParams
   ): Promise<boolean | number | undefined>
   abstract getRewards(): Promise<number | undefined>
   abstract getChallengeResult(): Promise<ChallengeResult[]>
   abstract getChallengeData(): Promise<unknown>
 
   async checkChallengeCompletionOnFS(
-    futureScoreChallengeId: string,
+    futureScoreChallengeId: string
   ): Promise<number> {
     if (this._futurepass != null && this._eoa != null) {
       const url = new URL(
-        `${C.FUTURESCORE_API_GATEWAY_BASE_URL}${FS_CHECK_CHALLENGE_COMPLETION_URL}`,
+        `${C.FUTURESCORE_API_GATEWAY_BASE_URL}${FS_CHECK_CHALLENGE_COMPLETION_URL}`
       )
       url.searchParams.append('challengeId', futureScoreChallengeId)
       url.searchParams.append('futurePass', this._futurepass)

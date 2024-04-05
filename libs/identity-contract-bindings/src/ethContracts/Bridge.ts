@@ -43,7 +43,7 @@ export type EventProofStructOutput = [
   number[],
   string[],
   string[],
-  string[],
+  string[]
 ] & {
   eventId: BigNumber
   validatorSetId: number
@@ -126,44 +126,44 @@ export interface BridgeInterface extends utils.Interface {
       | 'validatorSetDigests'
       | 'verifiedEventIds'
       | 'withdrawAll'
-      | 'withdrawMsgFees',
+      | 'withdrawMsgFees'
   ): FunctionFragment
 
   encodeFunctionData(
     functionFragment: 'accumulatedMessageFees',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(functionFragment: 'active', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'activeValidatorSetId',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(functionFragment: 'bridgeFee', values?: undefined): string
   encodeFunctionData(functionFragment: 'endow', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'forceActiveValidatorSet',
-    values: [PromiseOrValue<string>[], PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<string>[], PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'forceHistoricValidatorSet',
-    values: [PromiseOrValue<string>[], PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<string>[], PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'maxMessageLength',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'maxRewardPayout',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'onMessageReceived',
-    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(functionFragment: 'owner', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'palletAddress',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(functionFragment: 'proofTTL', values?: undefined): string
   encodeFunctionData(
@@ -172,195 +172,195 @@ export interface BridgeInterface extends utils.Interface {
       PromiseOrValue<string>,
       PromiseOrValue<string>,
       PromiseOrValue<BytesLike>,
-      EventProofStruct,
-    ],
+      EventProofStruct
+    ]
   ): string
   encodeFunctionData(
     functionFragment: 'renounceOwnership',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'sendMessage',
-    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(
     functionFragment: 'sendMessageFee',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'sentEventId',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'setActive',
-    values: [PromiseOrValue<boolean>],
+    values: [PromiseOrValue<boolean>]
   ): string
   encodeFunctionData(
     functionFragment: 'setBridgeFee',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'setMaxMessageLength',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'setMaxRewardPayout',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'setPalletAddress',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'setProofTTL',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'setSendMessageFee',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'setSentEventId',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'setThreshold',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'supportsInterface',
-    values: [PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(
     functionFragment: 'thresholdPercent',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'transferOwnership',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'validatorSetDigests',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'verifiedEventIds',
-    values: [PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'withdrawAll',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'withdrawMsgFees',
-    values: [PromiseOrValue<string>, PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<string>, PromiseOrValue<BigNumberish>]
   ): string
 
   decodeFunctionResult(
     functionFragment: 'accumulatedMessageFees',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'active', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'activeValidatorSetId',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'bridgeFee', data: BytesLike): Result
   decodeFunctionResult(functionFragment: 'endow', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'forceActiveValidatorSet',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'forceHistoricValidatorSet',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'maxMessageLength',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'maxRewardPayout',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'onMessageReceived',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'owner', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'palletAddress',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'proofTTL', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'receiveMessage',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'renounceOwnership',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'sendMessage', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'sendMessageFee',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'sentEventId', data: BytesLike): Result
   decodeFunctionResult(functionFragment: 'setActive', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'setBridgeFee',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setMaxMessageLength',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setMaxRewardPayout',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setPalletAddress',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'setProofTTL', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'setSendMessageFee',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setSentEventId',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'setThreshold',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'supportsInterface',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'thresholdPercent',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'transferOwnership',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'validatorSetDigests',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'verifiedEventIds',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'withdrawAll', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'withdrawMsgFees',
-    data: BytesLike,
+    data: BytesLike
   ): Result
 
   events: {
@@ -617,15 +617,15 @@ export interface Bridge extends BaseContract {
   queryFilter<TEvent extends TypedEvent>(
     event: TypedEventFilter<TEvent>,
     fromBlockOrBlockhash?: string | number | undefined,
-    toBlock?: string | number | undefined,
+    toBlock?: string | number | undefined
   ): Promise<Array<TEvent>>
 
   listeners<TEvent extends TypedEvent>(
-    eventFilter?: TypedEventFilter<TEvent>,
+    eventFilter?: TypedEventFilter<TEvent>
   ): Array<TypedListener<TEvent>>
   listeners(eventName?: string): Array<Listener>
   removeAllListeners<TEvent extends TypedEvent>(
-    eventFilter: TypedEventFilter<TEvent>,
+    eventFilter: TypedEventFilter<TEvent>
   ): this
   removeAllListeners(eventName?: string): this
   off: OnEvent<this>
@@ -643,19 +643,19 @@ export interface Bridge extends BaseContract {
     bridgeFee(overrides?: CallOverrides): Promise<[BigNumber]>
 
     endow(
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     forceActiveValidatorSet(
       newValidators: PromiseOrValue<string>[],
       newValidatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     forceHistoricValidatorSet(
       _validators: PromiseOrValue<string>[],
       validatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     maxMessageLength(overrides?: CallOverrides): Promise<[BigNumber]>
@@ -665,7 +665,7 @@ export interface Bridge extends BaseContract {
     onMessageReceived(
       source: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     owner(overrides?: CallOverrides): Promise<[string]>
@@ -679,17 +679,17 @@ export interface Bridge extends BaseContract {
       destination: PromiseOrValue<string>,
       appMessage: PromiseOrValue<BytesLike>,
       proof: EventProofStruct,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     sendMessage(
       destination: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     sendMessageFee(overrides?: CallOverrides): Promise<[BigNumber]>
@@ -698,80 +698,80 @@ export interface Bridge extends BaseContract {
 
     setActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setBridgeFee(
       _bridgeFee: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setMaxMessageLength(
       _maxMessageLength: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setMaxRewardPayout(
       _maxRewardPayout: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setProofTTL(
       _proofTTL: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setSendMessageFee(
       _fee: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setSentEventId(
       _newId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     setThreshold(
       _thresholdPercent: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<[boolean]>
 
     thresholdPercent(overrides?: CallOverrides): Promise<[BigNumber]>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     validatorSetDigests(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<[string]>
 
     verifiedEventIds(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<[boolean]>
 
     withdrawAll(
       _to: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     withdrawMsgFees(
       _to: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
   }
 
@@ -784,19 +784,19 @@ export interface Bridge extends BaseContract {
   bridgeFee(overrides?: CallOverrides): Promise<BigNumber>
 
   endow(
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   forceActiveValidatorSet(
     newValidators: PromiseOrValue<string>[],
     newValidatorSetId: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   forceHistoricValidatorSet(
     _validators: PromiseOrValue<string>[],
     validatorSetId: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   maxMessageLength(overrides?: CallOverrides): Promise<BigNumber>
@@ -806,7 +806,7 @@ export interface Bridge extends BaseContract {
   onMessageReceived(
     source: PromiseOrValue<string>,
     message: PromiseOrValue<BytesLike>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   owner(overrides?: CallOverrides): Promise<string>
@@ -820,17 +820,17 @@ export interface Bridge extends BaseContract {
     destination: PromiseOrValue<string>,
     appMessage: PromiseOrValue<BytesLike>,
     proof: EventProofStruct,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   renounceOwnership(
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   sendMessage(
     destination: PromiseOrValue<string>,
     message: PromiseOrValue<BytesLike>,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   sendMessageFee(overrides?: CallOverrides): Promise<BigNumber>
@@ -839,80 +839,80 @@ export interface Bridge extends BaseContract {
 
   setActive(
     _active: PromiseOrValue<boolean>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setBridgeFee(
     _bridgeFee: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setMaxMessageLength(
     _maxMessageLength: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setMaxRewardPayout(
     _maxRewardPayout: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setPalletAddress(
     _palletAddress: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setProofTTL(
     _proofTTL: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setSendMessageFee(
     _fee: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setSentEventId(
     _newId: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   setThreshold(
     _thresholdPercent: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   supportsInterface(
     interfaceId: PromiseOrValue<BytesLike>,
-    overrides?: CallOverrides,
+    overrides?: CallOverrides
   ): Promise<boolean>
 
   thresholdPercent(overrides?: CallOverrides): Promise<BigNumber>
 
   transferOwnership(
     newOwner: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   validatorSetDigests(
     arg0: PromiseOrValue<BigNumberish>,
-    overrides?: CallOverrides,
+    overrides?: CallOverrides
   ): Promise<string>
 
   verifiedEventIds(
     arg0: PromiseOrValue<BigNumberish>,
-    overrides?: CallOverrides,
+    overrides?: CallOverrides
   ): Promise<boolean>
 
   withdrawAll(
     _to: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   withdrawMsgFees(
     _to: PromiseOrValue<string>,
     _amount: PromiseOrValue<BigNumberish>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   callStatic: {
@@ -929,13 +929,13 @@ export interface Bridge extends BaseContract {
     forceActiveValidatorSet(
       newValidators: PromiseOrValue<string>[],
       newValidatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     forceHistoricValidatorSet(
       _validators: PromiseOrValue<string>[],
       validatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     maxMessageLength(overrides?: CallOverrides): Promise<BigNumber>
@@ -945,7 +945,7 @@ export interface Bridge extends BaseContract {
     onMessageReceived(
       source: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     owner(overrides?: CallOverrides): Promise<string>
@@ -959,7 +959,7 @@ export interface Bridge extends BaseContract {
       destination: PromiseOrValue<string>,
       appMessage: PromiseOrValue<BytesLike>,
       proof: EventProofStruct,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     renounceOwnership(overrides?: CallOverrides): Promise<void>
@@ -967,7 +967,7 @@ export interface Bridge extends BaseContract {
     sendMessage(
       destination: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     sendMessageFee(overrides?: CallOverrides): Promise<BigNumber>
@@ -976,175 +976,175 @@ export interface Bridge extends BaseContract {
 
     setActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setBridgeFee(
       _bridgeFee: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setMaxMessageLength(
       _maxMessageLength: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setMaxRewardPayout(
       _maxRewardPayout: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setProofTTL(
       _proofTTL: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setSendMessageFee(
       _fee: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setSentEventId(
       _newId: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     setThreshold(
       _thresholdPercent: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<boolean>
 
     thresholdPercent(overrides?: CallOverrides): Promise<BigNumber>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     validatorSetDigests(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<string>
 
     verifiedEventIds(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<boolean>
 
     withdrawAll(
       _to: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     withdrawMsgFees(
       _to: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
   }
 
   filters: {
     'BridgeActiveUpdated(bool)'(
-      active?: PromiseOrValue<boolean> | null,
+      active?: PromiseOrValue<boolean> | null
     ): BridgeActiveUpdatedEventFilter
     BridgeActiveUpdated(
-      active?: PromiseOrValue<boolean> | null,
+      active?: PromiseOrValue<boolean> | null
     ): BridgeActiveUpdatedEventFilter
 
     'BridgeFeeUpdated(uint256)'(
-      bridgeFee?: PromiseOrValue<BigNumberish> | null,
+      bridgeFee?: PromiseOrValue<BigNumberish> | null
     ): BridgeFeeUpdatedEventFilter
     BridgeFeeUpdated(
-      bridgeFee?: PromiseOrValue<BigNumberish> | null,
+      bridgeFee?: PromiseOrValue<BigNumberish> | null
     ): BridgeFeeUpdatedEventFilter
 
     'Endowed(uint256)'(
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): EndowedEventFilter
     Endowed(amount?: PromiseOrValue<BigNumberish> | null): EndowedEventFilter
 
     'EtherWithdrawn(address,uint256)'(
       _to?: null,
-      _amount?: null,
+      _amount?: null
     ): EtherWithdrawnEventFilter
     EtherWithdrawn(_to?: null, _amount?: null): EtherWithdrawnEventFilter
 
     'ForceSetActiveValidators(bytes32,uint32)'(
       validatorSetDigest?: PromiseOrValue<BytesLike> | null,
-      validatorSetId?: PromiseOrValue<BigNumberish> | null,
+      validatorSetId?: PromiseOrValue<BigNumberish> | null
     ): ForceSetActiveValidatorsEventFilter
     ForceSetActiveValidators(
       validatorSetDigest?: PromiseOrValue<BytesLike> | null,
-      validatorSetId?: PromiseOrValue<BigNumberish> | null,
+      validatorSetId?: PromiseOrValue<BigNumberish> | null
     ): ForceSetActiveValidatorsEventFilter
 
     'ForceSetHistoricValidators(bytes32,uint32)'(
       validatorSetDigest?: PromiseOrValue<BytesLike> | null,
-      validatorSetId?: PromiseOrValue<BigNumberish> | null,
+      validatorSetId?: PromiseOrValue<BigNumberish> | null
     ): ForceSetHistoricValidatorsEventFilter
     ForceSetHistoricValidators(
       validatorSetDigest?: PromiseOrValue<BytesLike> | null,
-      validatorSetId?: PromiseOrValue<BigNumberish> | null,
+      validatorSetId?: PromiseOrValue<BigNumberish> | null
     ): ForceSetHistoricValidatorsEventFilter
 
     'MaxMessageLengthUpdated(uint256)'(
-      maxMessageLength?: PromiseOrValue<BigNumberish> | null,
+      maxMessageLength?: PromiseOrValue<BigNumberish> | null
     ): MaxMessageLengthUpdatedEventFilter
     MaxMessageLengthUpdated(
-      maxMessageLength?: PromiseOrValue<BigNumberish> | null,
+      maxMessageLength?: PromiseOrValue<BigNumberish> | null
     ): MaxMessageLengthUpdatedEventFilter
 
     'MaxRewardPayoutUpdated(uint256)'(
-      maxRewardPayout?: PromiseOrValue<BigNumberish> | null,
+      maxRewardPayout?: PromiseOrValue<BigNumberish> | null
     ): MaxRewardPayoutUpdatedEventFilter
     MaxRewardPayoutUpdated(
-      maxRewardPayout?: PromiseOrValue<BigNumberish> | null,
+      maxRewardPayout?: PromiseOrValue<BigNumberish> | null
     ): MaxRewardPayoutUpdatedEventFilter
 
     'MessageReceived(uint256,address,address,bytes)'(
       eventId?: PromiseOrValue<BigNumberish> | null,
       source?: PromiseOrValue<string> | null,
       destinate?: PromiseOrValue<string> | null,
-      message?: null,
+      message?: null
     ): MessageReceivedEventFilter
     MessageReceived(
       eventId?: PromiseOrValue<BigNumberish> | null,
       source?: PromiseOrValue<string> | null,
       destinate?: PromiseOrValue<string> | null,
-      message?: null,
+      message?: null
     ): MessageReceivedEventFilter
 
     'OwnershipTransferred(address,address)'(
       previousOwner?: PromiseOrValue<string> | null,
-      newOwner?: PromiseOrValue<string> | null,
+      newOwner?: PromiseOrValue<string> | null
     ): OwnershipTransferredEventFilter
     OwnershipTransferred(
       previousOwner?: PromiseOrValue<string> | null,
-      newOwner?: PromiseOrValue<string> | null,
+      newOwner?: PromiseOrValue<string> | null
     ): OwnershipTransferredEventFilter
 
     'PalletAddressUpdated(address)'(
-      palletAddress?: PromiseOrValue<string> | null,
+      palletAddress?: PromiseOrValue<string> | null
     ): PalletAddressUpdatedEventFilter
     PalletAddressUpdated(
-      palletAddress?: PromiseOrValue<string> | null,
+      palletAddress?: PromiseOrValue<string> | null
     ): PalletAddressUpdatedEventFilter
 
     'ProofTTLUpdated(uint256)'(
-      proofTTL?: PromiseOrValue<BigNumberish> | null,
+      proofTTL?: PromiseOrValue<BigNumberish> | null
     ): ProofTTLUpdatedEventFilter
     ProofTTLUpdated(
-      proofTTL?: PromiseOrValue<BigNumberish> | null,
+      proofTTL?: PromiseOrValue<BigNumberish> | null
     ): ProofTTLUpdatedEventFilter
 
     'SendMessage(uint256,address,address,bytes,uint256)'(
@@ -1152,55 +1152,55 @@ export interface Bridge extends BaseContract {
       source?: null,
       destination?: null,
       message?: null,
-      fee?: null,
+      fee?: null
     ): SendMessageEventFilter
     SendMessage(
       messageId?: null,
       source?: null,
       destination?: null,
       message?: null,
-      fee?: null,
+      fee?: null
     ): SendMessageEventFilter
 
     'SendMessageFeeUpdated(uint256)'(
-      sendMessageFee?: PromiseOrValue<BigNumberish> | null,
+      sendMessageFee?: PromiseOrValue<BigNumberish> | null
     ): SendMessageFeeUpdatedEventFilter
     SendMessageFeeUpdated(
-      sendMessageFee?: PromiseOrValue<BigNumberish> | null,
+      sendMessageFee?: PromiseOrValue<BigNumberish> | null
     ): SendMessageFeeUpdatedEventFilter
 
     'SentEventIdUpdated(uint256)'(
-      _newId?: PromiseOrValue<BigNumberish> | null,
+      _newId?: PromiseOrValue<BigNumberish> | null
     ): SentEventIdUpdatedEventFilter
     SentEventIdUpdated(
-      _newId?: PromiseOrValue<BigNumberish> | null,
+      _newId?: PromiseOrValue<BigNumberish> | null
     ): SentEventIdUpdatedEventFilter
 
     'SetValidators(bytes32,uint256,uint32)'(
       validatorSetDigest?: PromiseOrValue<BytesLike> | null,
       reward?: PromiseOrValue<BigNumberish> | null,
-      validatorSetId?: PromiseOrValue<BigNumberish> | null,
+      validatorSetId?: PromiseOrValue<BigNumberish> | null
     ): SetValidatorsEventFilter
     SetValidators(
       validatorSetDigest?: PromiseOrValue<BytesLike> | null,
       reward?: PromiseOrValue<BigNumberish> | null,
-      validatorSetId?: PromiseOrValue<BigNumberish> | null,
+      validatorSetId?: PromiseOrValue<BigNumberish> | null
     ): SetValidatorsEventFilter
 
     'ThresholdUpdated(uint256)'(
-      thresholdPercent?: PromiseOrValue<BigNumberish> | null,
+      thresholdPercent?: PromiseOrValue<BigNumberish> | null
     ): ThresholdUpdatedEventFilter
     ThresholdUpdated(
-      thresholdPercent?: PromiseOrValue<BigNumberish> | null,
+      thresholdPercent?: PromiseOrValue<BigNumberish> | null
     ): ThresholdUpdatedEventFilter
 
     'WithdrawnMessageFees(address,uint256)'(
       recipient?: PromiseOrValue<string> | null,
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): WithdrawnMessageFeesEventFilter
     WithdrawnMessageFees(
       recipient?: PromiseOrValue<string> | null,
-      amount?: PromiseOrValue<BigNumberish> | null,
+      amount?: PromiseOrValue<BigNumberish> | null
     ): WithdrawnMessageFeesEventFilter
   }
 
@@ -1214,19 +1214,19 @@ export interface Bridge extends BaseContract {
     bridgeFee(overrides?: CallOverrides): Promise<BigNumber>
 
     endow(
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     forceActiveValidatorSet(
       newValidators: PromiseOrValue<string>[],
       newValidatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     forceHistoricValidatorSet(
       _validators: PromiseOrValue<string>[],
       validatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     maxMessageLength(overrides?: CallOverrides): Promise<BigNumber>
@@ -1236,7 +1236,7 @@ export interface Bridge extends BaseContract {
     onMessageReceived(
       source: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     owner(overrides?: CallOverrides): Promise<BigNumber>
@@ -1250,17 +1250,17 @@ export interface Bridge extends BaseContract {
       destination: PromiseOrValue<string>,
       appMessage: PromiseOrValue<BytesLike>,
       proof: EventProofStruct,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     sendMessage(
       destination: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     sendMessageFee(overrides?: CallOverrides): Promise<BigNumber>
@@ -1269,110 +1269,110 @@ export interface Bridge extends BaseContract {
 
     setActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setBridgeFee(
       _bridgeFee: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setMaxMessageLength(
       _maxMessageLength: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setMaxRewardPayout(
       _maxRewardPayout: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setProofTTL(
       _proofTTL: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setSendMessageFee(
       _fee: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setSentEventId(
       _newId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     setThreshold(
       _thresholdPercent: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     thresholdPercent(overrides?: CallOverrides): Promise<BigNumber>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     validatorSetDigests(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     verifiedEventIds(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     withdrawAll(
       _to: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     withdrawMsgFees(
       _to: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
   }
 
   populateTransaction: {
     accumulatedMessageFees(
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     active(overrides?: CallOverrides): Promise<PopulatedTransaction>
 
     activeValidatorSetId(
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     bridgeFee(overrides?: CallOverrides): Promise<PopulatedTransaction>
 
     endow(
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     forceActiveValidatorSet(
       newValidators: PromiseOrValue<string>[],
       newValidatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     forceHistoricValidatorSet(
       _validators: PromiseOrValue<string>[],
       validatorSetId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     maxMessageLength(overrides?: CallOverrides): Promise<PopulatedTransaction>
@@ -1382,7 +1382,7 @@ export interface Bridge extends BaseContract {
     onMessageReceived(
       source: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     owner(overrides?: CallOverrides): Promise<PopulatedTransaction>
@@ -1396,17 +1396,17 @@ export interface Bridge extends BaseContract {
       destination: PromiseOrValue<string>,
       appMessage: PromiseOrValue<BytesLike>,
       proof: EventProofStruct,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     sendMessage(
       destination: PromiseOrValue<string>,
       message: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     sendMessageFee(overrides?: CallOverrides): Promise<PopulatedTransaction>
@@ -1415,80 +1415,80 @@ export interface Bridge extends BaseContract {
 
     setActive(
       _active: PromiseOrValue<boolean>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setBridgeFee(
       _bridgeFee: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setMaxMessageLength(
       _maxMessageLength: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setMaxRewardPayout(
       _maxRewardPayout: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setPalletAddress(
       _palletAddress: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setProofTTL(
       _proofTTL: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setSendMessageFee(
       _fee: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setSentEventId(
       _newId: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     setThreshold(
       _thresholdPercent: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     thresholdPercent(overrides?: CallOverrides): Promise<PopulatedTransaction>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     validatorSetDigests(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     verifiedEventIds(
       arg0: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     withdrawAll(
       _to: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     withdrawMsgFees(
       _to: PromiseOrValue<string>,
       _amount: PromiseOrValue<BigNumberish>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
   }
 }

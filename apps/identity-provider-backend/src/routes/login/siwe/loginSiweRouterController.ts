@@ -28,7 +28,7 @@ export default class LoginSiweRouterController extends RouterController {
       identityProviderBackendLogger.error(
         `SIWE nonce generation failed ${JSON.stringify(e)}`,
         4005003,
-        { methodName: `${this.nonceCallback.name}` },
+        { methodName: `${this.nonceCallback.name}` }
       )
 
       return res.status(500).json({ message: 'internal error' })
@@ -39,12 +39,12 @@ export default class LoginSiweRouterController extends RouterController {
     try {
       const loginSiweRouterService = new LoginSiweRouterService(
         this.provider,
-        this.config,
+        this.config
       )
 
       const verifyRedirectUri = await loginSiweRouterService.siweVerify(
         req,
-        res,
+        res
       )
 
       if (verifyRedirectUri == null) {
@@ -58,7 +58,7 @@ export default class LoginSiweRouterController extends RouterController {
       identityProviderBackendLogger.error(
         `SIWE verify failed ${JSON.stringify(e)}`,
         4005004,
-        { methodName: `${this.nonceCallback.name}` },
+        { methodName: `${this.nonceCallback.name}` }
       )
       return res.status(500).redirect('/')
     }

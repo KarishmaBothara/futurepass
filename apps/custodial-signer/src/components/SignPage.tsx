@@ -30,7 +30,7 @@ export function SignPage(props: {
             account: requestData.account,
             unsignedTransaction: requestData.transaction,
           }
-        : null,
+        : null
     )
 
   if (user === undefined || isLoadingTransaction || isLoading)

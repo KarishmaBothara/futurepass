@@ -7,7 +7,7 @@ export function useRealmApp() {
 
   const app = useMemo(
     () => new App({ id: CONSTANTS.MISC.MONGO_APP_ID }),
-    [CONSTANTS.MISC.MONGO_APP_ID],
+    [CONSTANTS.MISC.MONGO_APP_ID]
   )
 
   return useCallback(async () => {

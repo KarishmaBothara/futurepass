@@ -21,7 +21,7 @@ export default class LoginSiweRouterService extends LoginRouterService {
         eoa: signinR.right.address,
       },
       req,
-      res,
+      res
     )
   }
 
@@ -32,7 +32,7 @@ export default class LoginSiweRouterService extends LoginRouterService {
     }
     const isValidCSRFToken = new CSRF().verify(
       csrfSecret,
-      reqHeaderR.right['x-csrf-token'],
+      reqHeaderR.right['x-csrf-token']
     )
     if (!isValidCSRFToken) {
       return E.left(new Error('Invalid CSRF token'))
@@ -44,7 +44,7 @@ export default class LoginSiweRouterService extends LoginRouterService {
           message: t.string,
           signature: t.string, // hex-encoded
         },
-        'RequestBody',
+        'RequestBody'
       )
       .decode(req.body)
 
@@ -63,7 +63,7 @@ export default class LoginSiweRouterService extends LoginRouterService {
         2005101,
         {
           methodName: `${this.signIn.name}`,
-        },
+        }
       )
       return E.left(e)
     }

@@ -17,7 +17,7 @@ export const useBridgeTransactions = (
       GetEthTransactionsBySenderQueryVariables
     >,
     'variables'
-  >,
+  >
 ) => {
   const apolloClient = useMongoDbApolloClient()
 

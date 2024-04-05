@@ -3,7 +3,7 @@ export interface IdbOperations {
   saveWallet(
     challengeId: string,
     walletAddress: string,
-    futurepass: string,
+    futurepass: string
   ): Promise<boolean>
   getWalletsForChallenge(challengeId: string): Promise<string[]>
 
@@ -11,7 +11,7 @@ export interface IdbOperations {
   saveWalletWithMintedAsset(
     challengeId: string,
     walletAddress: string,
-    mintedAssetsCount: number,
+    mintedAssetsCount: number
   ): Promise<boolean>
   getWalletsWithMintedAsset(challengeId: string): Promise<string[]>
 
@@ -24,19 +24,19 @@ export interface IdbOperations {
     dataSetType: 'processed' | 'completion' | 'failure',
     offChainChallengeId: string,
     eoa: string,
-    futurepass: string,
+    futurepass: string
   ): Promise<boolean>
   getFuturepassFromOffChainDataSet(
     dataSetType: 'processed' | 'completion' | 'failure',
-    offChainChallengeId: string,
+    offChainChallengeId: string
   ): Promise<string[]>
   addOffChainTransactionIdForFuturepass(
     offChainChallengeId: string,
     futurepass: string,
-    transactionId: string,
+    transactionId: string
   ): Promise<boolean>
   getOffChainTransactionIdForFuturepass(
     offChainChallengeId: string,
-    futurepass: string,
+    futurepass: string
   ): Promise<string | null>
 }

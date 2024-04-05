@@ -27,7 +27,7 @@ export default class LogoutRouterController extends RouterController {
         2004001,
         {
           methodName: `${this.logoutCallback.name}`,
-        },
+        }
       )
       return res.redirect('/error')
     }

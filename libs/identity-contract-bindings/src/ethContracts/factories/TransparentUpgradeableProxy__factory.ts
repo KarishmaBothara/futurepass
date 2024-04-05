@@ -171,7 +171,7 @@ type TransparentUpgradeableProxyConstructorParams =
   | ConstructorParameters<typeof ContractFactory>
 
 const isSuperArgs = (
-  xs: TransparentUpgradeableProxyConstructorParams,
+  xs: TransparentUpgradeableProxyConstructorParams
 ): xs is ConstructorParameters<typeof ContractFactory> => xs.length > 1
 
 export class TransparentUpgradeableProxy__factory extends ContractFactory {
@@ -187,20 +187,20 @@ export class TransparentUpgradeableProxy__factory extends ContractFactory {
     _logic: PromiseOrValue<string>,
     admin_: PromiseOrValue<string>,
     _data: PromiseOrValue<BytesLike>,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<TransparentUpgradeableProxy> {
     return super.deploy(
       _logic,
       admin_,
       _data,
-      overrides || {},
+      overrides || {}
     ) as Promise<TransparentUpgradeableProxy>
   }
   override getDeployTransaction(
     _logic: PromiseOrValue<string>,
     admin_: PromiseOrValue<string>,
     _data: PromiseOrValue<BytesLike>,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): TransactionRequest {
     return super.getDeployTransaction(_logic, admin_, _data, overrides || {})
   }
@@ -218,12 +218,12 @@ export class TransparentUpgradeableProxy__factory extends ContractFactory {
   }
   static connect(
     address: string,
-    signerOrProvider: Signer | Provider,
+    signerOrProvider: Signer | Provider
   ): TransparentUpgradeableProxy {
     return new Contract(
       address,
       _abi,
-      signerOrProvider,
+      signerOrProvider
     ) as TransparentUpgradeableProxy
   }
 }

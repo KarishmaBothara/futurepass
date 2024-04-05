@@ -204,7 +204,7 @@ export const SignRequestTransaction = t.strict(
     type: t.literal('transaction'),
     transaction: t.string, // serialized tx
   },
-  'SignRequestTransaction',
+  'SignRequestTransaction'
 )
 
 export type SignRequestTransaction = t.TypeOf<typeof SignRequestTransaction>
@@ -215,7 +215,7 @@ export const SignRequestMessage = t.strict(
     type: t.literal('message'),
     message: t.string,
   },
-  'SignRequestMessage',
+  'SignRequestMessage'
 )
 
 export type SignRequestMessage = t.TypeOf<typeof SignRequestMessage>

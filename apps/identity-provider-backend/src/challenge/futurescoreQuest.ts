@@ -29,7 +29,7 @@ export class FutureScoreQuestCompletion extends OffChainChallenge {
       const dbImpl: IdbOperations = new RedisDBImpl(this._redis)
       const dataSet = await dbImpl.getFuturepassFromOffChainDataSet(
         'completion',
-        this._challengeId,
+        this._challengeId
       )
 
       dataSet.forEach((data: string) => {

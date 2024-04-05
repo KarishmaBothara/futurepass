@@ -43,7 +43,7 @@ export class MintAssetChallenge implements IChallenge {
 
     const mintedAssetsCount = await this.countMintedERC721Assets(
       this._eoa,
-      tnlAssetsContractMap,
+      tnlAssetsContractMap
     )
     // Add to db for future airdro
     if (this._redis != null && mintedAssetsCount > 0) {
@@ -52,7 +52,7 @@ export class MintAssetChallenge implements IChallenge {
       await dbImpl.saveWalletWithMintedAsset(
         this._challengeId,
         this._eoa,
-        mintedAssetsCount,
+        mintedAssetsCount
       )
     }
 
@@ -66,7 +66,7 @@ export class MintAssetChallenge implements IChallenge {
 
   async countMintedERC721Assets(
     walletAddress: string,
-    contractMap: Map<string, string>,
+    contractMap: Map<string, string>
   ): Promise<number> {
     let totalCount = 0
 
@@ -83,7 +83,7 @@ export class MintAssetChallenge implements IChallenge {
     // Initialize web3 provider
     const provider = new ethers.providers.JsonRpcProvider(
       sdk.CHAINS.ETHEREUM.HOMESTEAD.rpcUrls.default.http[0] ??
-        'https://cloudflare-eth.com',
+        'https://cloudflare-eth.com'
     )
 
     // Loop through each contract address
@@ -102,13 +102,13 @@ export class MintAssetChallenge implements IChallenge {
       const erc721Contract = new ethers.Contract(
         contractAddress,
         contractABI,
-        provider,
+        provider
       )
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition --  erc721Contract.filters['Transfer'] could be undefined at runtime
       const tokenEventFilter = erc721Contract.filters['Transfer']?.(
         ethers.constants.AddressZero,
-        walletAddress,
+        walletAddress
       )
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition --  tokenEventFilter could be undefined at runtime
@@ -133,13 +133,13 @@ export class MintAssetChallenge implements IChallenge {
       // Todo: replace redis implementation with dynamodb implementation
       const dbImpl: IdbOperations = new RedisDBImpl(this._redis)
       const walletsData = await dbImpl.getWalletsWithMintedAsset(
-        this._challengeId,
+        this._challengeId
       )
 
       for (const walletData of walletsData) {
         if (walletData.toLowerCase().includes(this._eoa.toLowerCase())) {
           const walletWithMintedAsset = hush(
-            WalletWithAssets.decode(JSON.parse(walletData)),
+            WalletWithAssets.decode(JSON.parse(walletData))
           )
 
           if (walletWithMintedAsset != null) {
@@ -158,12 +158,12 @@ export class MintAssetChallenge implements IChallenge {
       // Todo: replace redis implementation with dynamodb implementation
       const dbImpl: IdbOperations = new RedisDBImpl(this._redis)
       const walletsData = await dbImpl.getWalletsWithMintedAsset(
-        this._challengeId,
+        this._challengeId
       )
 
       for (const walletData of walletsData) {
         const walletWithMintedAsset = hush(
-          WalletWithAssets.decode(JSON.parse(walletData)),
+          WalletWithAssets.decode(JSON.parse(walletData))
         )
 
         if (walletWithMintedAsset != null) {

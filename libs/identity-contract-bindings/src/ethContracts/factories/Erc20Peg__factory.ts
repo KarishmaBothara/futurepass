@@ -432,7 +432,7 @@ export class Erc20Peg__factory {
   }
   static connect(
     address: string,
-    signerOrProvider: Signer | Provider,
+    signerOrProvider: Signer | Provider
   ): Erc20Peg {
     return new Contract(address, _abi, signerOrProvider) as Erc20Peg
   }

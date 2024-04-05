@@ -5,7 +5,7 @@ import reporter from 'io-ts-reporters'
 export function fromEnv<A = string>(
   key: string,
   fallback?: A,
-  validate?: (i: string) => t.Validation<A>,
+  validate?: (i: string) => t.Validation<A>
 ): typeof validate extends undefined ? string : A {
   return fromEnvNextImpl(key, process.env[key], fallback, validate)
 }
@@ -14,7 +14,7 @@ function fromEnvNextImpl<A = string>(
   key: string,
   value: string | undefined,
   fallback?: A,
-  validate?: (i: string) => t.Validation<A>,
+  validate?: (i: string) => t.Validation<A>
 ): typeof validate extends undefined ? string : A {
   if (value == null) {
     if (fallback !== undefined) return fallback
@@ -32,7 +32,7 @@ function fromEnvNextImpl<A = string>(
       throw new Error(
         `Invalid environment variable for key=${key}: ${reporter
           .report(r)
-          .join(', ')}`,
+          .join(', ')}`
       )
     }
     return r.right
@@ -50,14 +50,14 @@ export const fromEnvNextJS: <A = string>(
   key: string,
   value: string | undefined,
   fallback?: A,
-  validate?: (i: string) => t.Validation<A>,
+  validate?: (i: string) => t.Validation<A>
 ) => typeof validate extends undefined ? string : A = fromEnvNextImpl
 
 export async function fetchDecoded<
-  T extends Record<number, (raw: string) => E.Either<string, unknown>>,
+  T extends Record<number, (raw: string) => E.Either<string, unknown>>
 >(
   pendingResponse: (() => Promise<Response>) | Promise<Response>,
-  decoders: T,
+  decoders: T
 ): Promise<Output<T>> {
   let res: Response
   try {
@@ -108,7 +108,7 @@ export function renderUnknownError(e: unknown, stack = false): string {
 export function fromJSONString<A>(
   type: t.Decoder<unknown, A>,
   input: string,
-  ctx: t.Context = [],
+  ctx: t.Context = []
 ): t.Validation<A> {
   let json: unknown
   try {
@@ -124,7 +124,7 @@ export async function executeGraphQuery(
   url: string,
   query: string,
   variables: Record<string, unknown>,
-  accessToken?: string,
+  accessToken?: string
 ) {
   const fetchResponse = await fetch(url, {
     method: 'POST',

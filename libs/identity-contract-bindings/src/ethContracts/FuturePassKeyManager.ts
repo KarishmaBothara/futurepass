@@ -57,24 +57,24 @@ export interface FuturePassKeyManagerInterface extends utils.Interface {
       | 'renounceOwnership'
       | 'supportsInterface'
       | 'target'
-      | 'transferOwnership',
+      | 'transferOwnership'
   ): FunctionFragment
 
   encodeFunctionData(
     functionFragment: 'execute(bytes)',
-    values: [PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(
     functionFragment: 'execute(uint256[],bytes[])',
-    values: [PromiseOrValue<BigNumberish>[], PromiseOrValue<BytesLike>[]],
+    values: [PromiseOrValue<BigNumberish>[], PromiseOrValue<BytesLike>[]]
   ): string
   encodeFunctionData(
     functionFragment: 'executeRelayCall(bytes,uint256,bytes)',
     values: [
       PromiseOrValue<BytesLike>,
       PromiseOrValue<BigNumberish>,
-      PromiseOrValue<BytesLike>,
-    ],
+      PromiseOrValue<BytesLike>
+    ]
   ): string
   encodeFunctionData(
     functionFragment: 'executeRelayCall(bytes[],uint256[],uint256[],bytes[])',
@@ -82,75 +82,75 @@ export interface FuturePassKeyManagerInterface extends utils.Interface {
       PromiseOrValue<BytesLike>[],
       PromiseOrValue<BigNumberish>[],
       PromiseOrValue<BigNumberish>[],
-      PromiseOrValue<BytesLike>[],
-    ],
+      PromiseOrValue<BytesLike>[]
+    ]
   ): string
   encodeFunctionData(
     functionFragment: 'getNonce',
-    values: [PromiseOrValue<string>, PromiseOrValue<BigNumberish>],
+    values: [PromiseOrValue<string>, PromiseOrValue<BigNumberish>]
   ): string
   encodeFunctionData(
     functionFragment: 'initialize',
     values: [
       PromiseOrValue<string>,
       PromiseOrValue<string>,
-      PromiseOrValue<string>,
-    ],
+      PromiseOrValue<string>
+    ]
   ): string
   encodeFunctionData(
     functionFragment: 'isValidSignature',
-    values: [PromiseOrValue<BytesLike>, PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<BytesLike>, PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(functionFragment: 'owner', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'renounceOwnership',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'supportsInterface',
-    values: [PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<BytesLike>]
   ): string
   encodeFunctionData(functionFragment: 'target', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'transferOwnership',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
 
   decodeFunctionResult(
     functionFragment: 'execute(bytes)',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'execute(uint256[],bytes[])',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'executeRelayCall(bytes,uint256,bytes)',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'executeRelayCall(bytes[],uint256[],uint256[],bytes[])',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'getNonce', data: BytesLike): Result
   decodeFunctionResult(functionFragment: 'initialize', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'isValidSignature',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'owner', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'renounceOwnership',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(
     functionFragment: 'supportsInterface',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'target', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'transferOwnership',
-    data: BytesLike,
+    data: BytesLike
   ): Result
 
   events: {
@@ -201,15 +201,15 @@ export interface FuturePassKeyManager extends BaseContract {
   queryFilter<TEvent extends TypedEvent>(
     event: TypedEventFilter<TEvent>,
     fromBlockOrBlockhash?: string | number | undefined,
-    toBlock?: string | number | undefined,
+    toBlock?: string | number | undefined
   ): Promise<Array<TEvent>>
 
   listeners<TEvent extends TypedEvent>(
-    eventFilter?: TypedEventFilter<TEvent>,
+    eventFilter?: TypedEventFilter<TEvent>
   ): Array<TypedListener<TEvent>>
   listeners(eventName?: string): Array<Listener>
   removeAllListeners<TEvent extends TypedEvent>(
-    eventFilter: TypedEventFilter<TEvent>,
+    eventFilter: TypedEventFilter<TEvent>
   ): this
   removeAllListeners(eventName?: string): this
   off: OnEvent<this>
@@ -220,20 +220,20 @@ export interface FuturePassKeyManager extends BaseContract {
   functions: {
     'execute(bytes)'(
       payload: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     'execute(uint256[],bytes[])'(
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     'executeRelayCall(bytes,uint256,bytes)'(
       signature: PromiseOrValue<BytesLike>,
       nonce: PromiseOrValue<BigNumberish>,
       payload: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     'executeRelayCall(bytes[],uint256[],uint256[],bytes[])'(
@@ -241,63 +241,63 @@ export interface FuturePassKeyManager extends BaseContract {
       nonces: PromiseOrValue<BigNumberish>[],
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     getNonce(
       from: PromiseOrValue<string>,
       channelId: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<[BigNumber]>
 
     initialize(
       _target: PromiseOrValue<string>,
       _owner: PromiseOrValue<string>,
       _futurePassIdentityRegistry: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     isValidSignature(
       dataHash: PromiseOrValue<BytesLike>,
       signature: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<[string] & { magicValue: string }>
 
     owner(overrides?: CallOverrides): Promise<[string]>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<[boolean]>
 
     target(overrides?: CallOverrides): Promise<[string]>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
   }
 
   'execute(bytes)'(
     payload: PromiseOrValue<BytesLike>,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   'execute(uint256[],bytes[])'(
     values: PromiseOrValue<BigNumberish>[],
     payloads: PromiseOrValue<BytesLike>[],
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   'executeRelayCall(bytes,uint256,bytes)'(
     signature: PromiseOrValue<BytesLike>,
     nonce: PromiseOrValue<BigNumberish>,
     payload: PromiseOrValue<BytesLike>,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   'executeRelayCall(bytes[],uint256[],uint256[],bytes[])'(
@@ -305,63 +305,63 @@ export interface FuturePassKeyManager extends BaseContract {
     nonces: PromiseOrValue<BigNumberish>[],
     values: PromiseOrValue<BigNumberish>[],
     payloads: PromiseOrValue<BytesLike>[],
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   getNonce(
     from: PromiseOrValue<string>,
     channelId: PromiseOrValue<BigNumberish>,
-    overrides?: CallOverrides,
+    overrides?: CallOverrides
   ): Promise<BigNumber>
 
   initialize(
     _target: PromiseOrValue<string>,
     _owner: PromiseOrValue<string>,
     _futurePassIdentityRegistry: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   isValidSignature(
     dataHash: PromiseOrValue<BytesLike>,
     signature: PromiseOrValue<BytesLike>,
-    overrides?: CallOverrides,
+    overrides?: CallOverrides
   ): Promise<string>
 
   owner(overrides?: CallOverrides): Promise<string>
 
   renounceOwnership(
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   supportsInterface(
     interfaceId: PromiseOrValue<BytesLike>,
-    overrides?: CallOverrides,
+    overrides?: CallOverrides
   ): Promise<boolean>
 
   target(overrides?: CallOverrides): Promise<string>
 
   transferOwnership(
     newOwner: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   callStatic: {
     'execute(bytes)'(
       payload: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<string>
 
     'execute(uint256[],bytes[])'(
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<string[]>
 
     'executeRelayCall(bytes,uint256,bytes)'(
       signature: PromiseOrValue<BytesLike>,
       nonce: PromiseOrValue<BigNumberish>,
       payload: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<string>
 
     'executeRelayCall(bytes[],uint256[],uint256[],bytes[])'(
@@ -369,26 +369,26 @@ export interface FuturePassKeyManager extends BaseContract {
       nonces: PromiseOrValue<BigNumberish>[],
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<string[]>
 
     getNonce(
       from: PromiseOrValue<string>,
       channelId: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     initialize(
       _target: PromiseOrValue<string>,
       _owner: PromiseOrValue<string>,
       _futurePassIdentityRegistry: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     isValidSignature(
       dataHash: PromiseOrValue<BytesLike>,
       signature: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<string>
 
     owner(overrides?: CallOverrides): Promise<string>
@@ -397,25 +397,25 @@ export interface FuturePassKeyManager extends BaseContract {
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<boolean>
 
     target(overrides?: CallOverrides): Promise<string>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
   }
 
   filters: {
     'Executed(bytes4,uint256)'(
       selector?: PromiseOrValue<BytesLike> | null,
-      value?: PromiseOrValue<BigNumberish> | null,
+      value?: PromiseOrValue<BigNumberish> | null
     ): ExecutedEventFilter
     Executed(
       selector?: PromiseOrValue<BytesLike> | null,
-      value?: PromiseOrValue<BigNumberish> | null,
+      value?: PromiseOrValue<BigNumberish> | null
     ): ExecutedEventFilter
 
     'Initialized(uint8)'(version?: null): InitializedEventFilter
@@ -423,31 +423,31 @@ export interface FuturePassKeyManager extends BaseContract {
 
     'OwnershipTransferred(address,address)'(
       previousOwner?: PromiseOrValue<string> | null,
-      newOwner?: PromiseOrValue<string> | null,
+      newOwner?: PromiseOrValue<string> | null
     ): OwnershipTransferredEventFilter
     OwnershipTransferred(
       previousOwner?: PromiseOrValue<string> | null,
-      newOwner?: PromiseOrValue<string> | null,
+      newOwner?: PromiseOrValue<string> | null
     ): OwnershipTransferredEventFilter
   }
 
   estimateGas: {
     'execute(bytes)'(
       payload: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     'execute(uint256[],bytes[])'(
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     'executeRelayCall(bytes,uint256,bytes)'(
       signature: PromiseOrValue<BytesLike>,
       nonce: PromiseOrValue<BigNumberish>,
       payload: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     'executeRelayCall(bytes[],uint256[],uint256[],bytes[])'(
@@ -455,64 +455,64 @@ export interface FuturePassKeyManager extends BaseContract {
       nonces: PromiseOrValue<BigNumberish>[],
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     getNonce(
       from: PromiseOrValue<string>,
       channelId: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     initialize(
       _target: PromiseOrValue<string>,
       _owner: PromiseOrValue<string>,
       _futurePassIdentityRegistry: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     isValidSignature(
       dataHash: PromiseOrValue<BytesLike>,
       signature: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     owner(overrides?: CallOverrides): Promise<BigNumber>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<BigNumber>
 
     target(overrides?: CallOverrides): Promise<BigNumber>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
   }
 
   populateTransaction: {
     'execute(bytes)'(
       payload: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     'execute(uint256[],bytes[])'(
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     'executeRelayCall(bytes,uint256,bytes)'(
       signature: PromiseOrValue<BytesLike>,
       nonce: PromiseOrValue<BigNumberish>,
       payload: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     'executeRelayCall(bytes[],uint256[],uint256[],bytes[])'(
@@ -520,44 +520,44 @@ export interface FuturePassKeyManager extends BaseContract {
       nonces: PromiseOrValue<BigNumberish>[],
       values: PromiseOrValue<BigNumberish>[],
       payloads: PromiseOrValue<BytesLike>[],
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     getNonce(
       from: PromiseOrValue<string>,
       channelId: PromiseOrValue<BigNumberish>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     initialize(
       _target: PromiseOrValue<string>,
       _owner: PromiseOrValue<string>,
       _futurePassIdentityRegistry: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     isValidSignature(
       dataHash: PromiseOrValue<BytesLike>,
       signature: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     owner(overrides?: CallOverrides): Promise<PopulatedTransaction>
 
     renounceOwnership(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     supportsInterface(
       interfaceId: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<PopulatedTransaction>
 
     target(overrides?: CallOverrides): Promise<PopulatedTransaction>
 
     transferOwnership(
       newOwner: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
   }
 }

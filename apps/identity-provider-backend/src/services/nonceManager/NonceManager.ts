@@ -9,7 +9,7 @@ export class NonceManager {
 
   constructor(
     wallet: ethers.Wallet,
-    store: RedisNonceStore | MemoryNonceStore,
+    store: RedisNonceStore | MemoryNonceStore
   ) {
     this.wallet = wallet
     this.store = store

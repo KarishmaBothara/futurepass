@@ -20,7 +20,7 @@ const config: StorybookConfig = {
 
     if (config.module?.rules) {
       const fileLoaderRule = config.module.rules.find(
-        (rule: any) => rule.test && rule.test.test('.svg'),
+        (rule: any) => rule.test && rule.test.test('.svg')
       )
 
       ;(fileLoaderRule as any).exclude = /svg$/

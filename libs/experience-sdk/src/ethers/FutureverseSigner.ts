@@ -26,7 +26,7 @@ export class FutureverseSigner extends Signer {
   constructor(
     private user: User | null,
     public override readonly provider: JsonRpcProvider,
-    private readonly client: IFVClient | null,
+    private readonly client: IFVClient | null
   ) {
     super()
   }
@@ -58,13 +58,13 @@ export class FutureverseSigner extends Signer {
       client.signMessage({
         account: this.#requireEOA(),
         message: msg,
-      }),
+      })
     )
     return signature
   }
 
   override async signTransaction(
-    transaction: Deferrable<TransactionRequest>,
+    transaction: Deferrable<TransactionRequest>
   ): Promise<string> {
     const tx = await resolveProperties(transaction)
 
@@ -73,7 +73,7 @@ export class FutureverseSigner extends Signer {
     const signature = await this.#sign((client) => {
       if (client.signTransaction == null) {
         throw new Error(
-          'unsupported: client does not implement signTransaction',
+          'unsupported: client does not implement signTransaction'
         )
       }
       return client.signTransaction({
@@ -85,7 +85,7 @@ export class FutureverseSigner extends Signer {
 
     const signedTransaction = serializeTransaction(
       tx as UnsignedTransaction,
-      signature,
+      signature
     )
 
     return signedTransaction
@@ -96,11 +96,11 @@ export class FutureverseSigner extends Signer {
   }
 
   override async sendTransaction(
-    transaction: Deferrable<TransactionRequest>,
+    transaction: Deferrable<TransactionRequest>
   ): Promise<TransactionResponse> {
     if (this.client == null) throw new Error('No active client')
     const tx: TransactionRequest = shallowCopy(
-      await resolveProperties(transaction),
+      await resolveProperties(transaction)
     )
 
     tx.from = this.#requireEOA()
@@ -112,7 +112,7 @@ export class FutureverseSigner extends Signer {
     if (this.client.signTransaction == null) {
       // this should never happen
       throw new Error(
-        'unsupported: client implements neither sendTransaction nor signTransaction',
+        'unsupported: client implements neither sendTransaction nor signTransaction'
       )
     }
 
@@ -135,17 +135,17 @@ export class FutureverseSigner extends Signer {
         account: address,
         // TODO do NOT use serializeTransaction as parseTransaction fills in wrong defaults!
         transaction: serializeTransaction(tx as UnsignedTransaction),
-      }),
+      })
     )
 
     // broadcast to network
     return this.provider.sendTransaction(
-      serializeTransaction(tx as UnsignedTransaction, signature),
+      serializeTransaction(tx as UnsignedTransaction, signature)
     )
   }
 
   async #sign(
-    fn: (client: IFVClient) => SignTransactionResponse | SignMessageResponse,
+    fn: (client: IFVClient) => SignTransactionResponse | SignMessageResponse
   ): Promise<string> {
     if (this.client == null) throw new Error('No active client')
     const result = await fn(this.client)

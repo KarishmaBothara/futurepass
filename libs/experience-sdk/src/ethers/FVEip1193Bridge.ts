@@ -20,7 +20,7 @@ export class FVEip1193Bridge extends Eip1193Bridge {
     if (request.method === 'eth_call') {
       const req = ethers.providers.JsonRpcProvider.hexlifyTransaction(
         request.params![0],
-        { from: true },
+        { from: true }
       )
       return await this.provider.call(req, request.params![1])
     }
@@ -31,7 +31,7 @@ export class FVEip1193Bridge extends Eip1193Bridge {
 
       const req = ethers.providers.JsonRpcProvider.hexlifyTransaction(
         request.params![0],
-        { from: true },
+        { from: true }
       )
       const result = await this.provider.estimateGas(req)
       return result.toHexString()

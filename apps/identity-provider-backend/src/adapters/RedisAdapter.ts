@@ -40,7 +40,7 @@ class RedisAdapter implements Adapter {
   async upsert(
     id: string,
     payload: AdapterPayload,
-    expiresIn: number,
+    expiresIn: number
   ): Promise<void> {
     const key = this.key(id)
 
@@ -132,7 +132,7 @@ class RedisAdapter implements Adapter {
     await this.client.hset(
       this.key(id),
       'consumed',
-      Math.floor(Date.now() / 1000),
+      Math.floor(Date.now() / 1000)
     )
   }
 

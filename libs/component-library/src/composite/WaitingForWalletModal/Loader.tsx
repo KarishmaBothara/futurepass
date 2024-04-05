@@ -57,7 +57,7 @@ const StyledLoader = styled('div')(
       padding-bottom: calc(100% - 2rem);
       box-shadow: 0 0 0 0 #fff;
     }
-  `,
+  `
 )
 
 export const Loader: React.FC = () => {

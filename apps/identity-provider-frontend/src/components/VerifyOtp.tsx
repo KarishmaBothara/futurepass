@@ -48,7 +48,7 @@ const VerifyOTP = ({
         ;(event.target.nextElementSibling as HTMLInputElement | null)?.focus()
       }
     },
-    [code, setCode],
+    [code, setCode]
   )
 
   const onKeyDown = React.useCallback(
@@ -64,7 +64,7 @@ const VerifyOTP = ({
         previousInput?.focus()
       }
     },
-    [code, setCode],
+    [code, setCode]
   )
 
   return (

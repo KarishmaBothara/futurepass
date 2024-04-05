@@ -16,14 +16,14 @@ export class RedisDBImpl implements IdbOperations {
   public async saveWallet(
     challengeId: string,
     walletAddress: string,
-    futurepass: string,
+    futurepass: string
   ): Promise<boolean> {
     const count = await this.redisClient.sadd(
       `${this.WALLET_COMPLETED_CHALLENGE_SET}:${challengeId}`,
       JSON.stringify({
         walletAddress,
         futurepass,
-      }),
+      })
     )
 
     return count > 0
@@ -31,7 +31,7 @@ export class RedisDBImpl implements IdbOperations {
 
   public async getWalletsForChallenge(challengeId: string): Promise<string[]> {
     return this.redisClient.smembers(
-      `${this.WALLET_COMPLETED_CHALLENGE_SET}:${challengeId}`,
+      `${this.WALLET_COMPLETED_CHALLENGE_SET}:${challengeId}`
     )
   }
 
@@ -39,24 +39,24 @@ export class RedisDBImpl implements IdbOperations {
   public async saveWalletWithMintedAsset(
     challengeId: string,
     walletAddress: string,
-    mintedAssetsCount: number,
+    mintedAssetsCount: number
   ): Promise<boolean> {
     const count = await this.redisClient.sadd(
       `${this.WALLET_WITH_MINTED_ASSET_SET}:${challengeId}`,
       JSON.stringify({
         walletAddress,
         mintedAssetsCount,
-      }),
+      })
     )
 
     return count > 0
   }
 
   public async getWalletsWithMintedAsset(
-    challengeId: string,
+    challengeId: string
   ): Promise<string[]> {
     return this.redisClient.smembers(
-      `${this.WALLET_WITH_MINTED_ASSET_SET}:${challengeId}`,
+      `${this.WALLET_WITH_MINTED_ASSET_SET}:${challengeId}`
     )
   }
 
@@ -65,7 +65,7 @@ export class RedisDBImpl implements IdbOperations {
     // if successfully added asset token to the set, then this asset must not be bridged
     const count = await this.redisClient.sadd(
       `${this.WALLET_WITH_BRIDGED_ASSET_SET}`,
-      tokenId,
+      tokenId
     )
 
     return count === 1
@@ -73,7 +73,7 @@ export class RedisDBImpl implements IdbOperations {
 
   public async getBridgedAssets(): Promise<string[]> {
     return await this.redisClient.smembers(
-      `${this.WALLET_WITH_BRIDGED_ASSET_SET}`,
+      `${this.WALLET_WITH_BRIDGED_ASSET_SET}`
     )
   }
 
@@ -84,14 +84,14 @@ export class RedisDBImpl implements IdbOperations {
     dataSetType: 'processed' | 'completion' | 'failure',
     offChainChallengeId: string,
     eoa: string,
-    futurepass: string,
+    futurepass: string
   ): Promise<boolean> {
     const count = await this.redisClient.sadd(
       `${this.OFF_CHAIN_CHALLENGE_SET_NAME_PREFIX}${offChainChallengeId}-${dataSetType}`,
       JSON.stringify({
         eoa: eoa.toLowerCase(),
         futurepass: futurepass.toLowerCase(),
-      }),
+      })
     )
 
     return count === 1
@@ -99,23 +99,23 @@ export class RedisDBImpl implements IdbOperations {
 
   public async getFuturepassFromOffChainDataSet(
     dataSetType: 'processed' | 'completion' | 'failure',
-    offChainChallengeId: string,
+    offChainChallengeId: string
   ): Promise<string[]> {
     return await this.redisClient.smembers(
-      `${this.OFF_CHAIN_CHALLENGE_SET_NAME_PREFIX}${offChainChallengeId}-${dataSetType}`,
+      `${this.OFF_CHAIN_CHALLENGE_SET_NAME_PREFIX}${offChainChallengeId}-${dataSetType}`
     )
   }
 
   public async addOffChainTransactionIdForFuturepass(
     offChainChallengeId: string,
     futurepass: string,
-    transactionId: string,
+    transactionId: string
   ) {
     // if successfully added asset token to the set, then this asset must not be bridged
     const count = await this.redisClient.hset(
       `${this.OFF_CHAIN_CHALLENGE_SET_NAME_PREFIX}${offChainChallengeId}`,
       futurepass.toLowerCase(),
-      transactionId.toLowerCase(),
+      transactionId.toLowerCase()
     )
 
     return count === 1
@@ -123,12 +123,12 @@ export class RedisDBImpl implements IdbOperations {
 
   public async getOffChainTransactionIdForFuturepass(
     offChainChallengeId: string,
-    futurepass: string,
+    futurepass: string
   ) {
     // if successfully added asset token to the set, then this asset must not be bridged
     return await this.redisClient.hget(
       `${this.OFF_CHAIN_CHALLENGE_SET_NAME_PREFIX}${offChainChallengeId}`,
-      futurepass.toLowerCase(),
+      futurepass.toLowerCase()
     )
   }
 }

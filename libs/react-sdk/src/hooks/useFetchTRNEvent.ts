@@ -52,7 +52,7 @@ const TRNEvent = t.type(
       s: t.array(t.string),
     }),
   },
-  'TRNEvent',
+  'TRNEvent'
 )
 
 type TRNEvent = t.TypeOf<typeof TRNEvent>
@@ -61,7 +61,7 @@ const BridgeResponse = t.type(
   {
     ethWithdrawals: t.array(TRNEvent),
   },
-  'BridgeResponse',
+  'BridgeResponse'
 )
 
 type BridgeResponse = t.TypeOf<typeof BridgeResponse>
@@ -94,7 +94,7 @@ export function useFetchTRNEvent(): {
             CONSTANTS.ENDPOINTS.BRIDGE_GRAPHQL_URL,
             GetETHWithdrawalByExtrinsicId,
             { extrinsicId },
-            accessTokenToUse,
+            accessTokenToUse
           )
 
           if (errors) {
@@ -107,8 +107,8 @@ export function useFetchTRNEvent(): {
           if (E.isLeft(resR)) {
             bail(
               new Error(
-                `Invalid response data ${reporter.report(resR).join(', ')}`,
-              ),
+                `Invalid response data ${reporter.report(resR).join(', ')}`
+              )
             )
             return
           }
@@ -126,7 +126,7 @@ export function useFetchTRNEvent(): {
           retries: 5,
           minTimeout: 5000,
           randomize: false,
-        },
+        }
       )
 
       if (trnEvent == null) {
@@ -135,7 +135,7 @@ export function useFetchTRNEvent(): {
 
       return trnEvent
     },
-    [CONSTANTS.ENDPOINTS.BRIDGE_GRAPHQL_URL, resolveAccessToken],
+    [CONSTANTS.ENDPOINTS.BRIDGE_GRAPHQL_URL, resolveAccessToken]
   )
 
   return {

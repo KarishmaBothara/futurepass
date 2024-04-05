@@ -46,14 +46,14 @@ export class BridgingAssetChallenge implements IChallenge {
     ) {
       const dbImpl: IdbOperations = new RedisDBImpl(this._redis)
       const isAssetNotBridged = await dbImpl.isAssetNotBridged(
-        parameter.tokenId,
+        parameter.tokenId
       )
 
       if (isAssetNotBridged) {
         return await dbImpl.saveWallet(
           this._challengeId,
           this._eoa,
-          this._futurepass,
+          this._futurepass
         )
       }
     }
@@ -96,7 +96,7 @@ export class BridgingAssetChallenge implements IChallenge {
 
       for (const walletData of walletsData) {
         const walletWithFuturepass = hush(
-          WalletWithFuturepass.decode(JSON.parse(walletData)),
+          WalletWithFuturepass.decode(JSON.parse(walletData))
         )
 
         if (walletWithFuturepass != null) {
@@ -166,7 +166,7 @@ export class BridgingAssetChallenge implements IChallenge {
       do {
         const result: unknown = await request(
           C.GRAPHQL_ENDPOINT,
-          getQuery(after),
+          getQuery(after)
         )
         const nftsData: NftsData | null = hush(NftsData.decode(result))
 

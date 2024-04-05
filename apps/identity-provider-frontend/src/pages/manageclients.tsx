@@ -213,7 +213,7 @@ export default function ManageClients() {
                   if (registeredClient?.client_id != null) {
                     setClientIdInput(registeredClient.client_id)
                     setAccessTokenInput(
-                      registeredClient.registration_access_token,
+                      registeredClient.registration_access_token
                     )
                   }
 

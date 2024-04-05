@@ -21,7 +21,7 @@ export type APIDescription<
   EV,
   EVO,
   R,
-  RO,
+  RO
 > = RequestDescription<Tag, I, IO> &
   ResponseDescription<Tag, ER, ERO, EV, EVO, R, RO>
 
@@ -60,7 +60,7 @@ export type ResponseTypeOf<T extends APIDesc> = T extends APIDescription<
 
 export type EventPayloadOf<
   API extends APIBuilder,
-  K extends keyof API,
+  K extends keyof API
 > = API[K] extends {
   event: infer R
 }
@@ -74,7 +74,7 @@ export type APIError<A, O> = t.UnionC<
     t.TypeC<{ tag: t.LiteralC<'cancelled'> }>,
     t.TypeC<{ tag: t.LiteralC<'decodeError'>; error: t.StringC }>,
     t.TypeC<{ tag: t.LiteralC<'internalError'>; error: t.StringC }>,
-    t.TypeC<{ tag: t.LiteralC<'runError'>; error: t.Type<A, O> }>,
+    t.TypeC<{ tag: t.LiteralC<'runError'>; error: t.Type<A, O> }>
   ]
 >
 export function wrapError<A, O>(errorType: t.Type<A, O>): APIError<A, O> {
@@ -111,19 +111,19 @@ type Types<API> = {
 
 export type RequestPayloadOf<
   API, // extends APIBuilder,
-  K extends keyof API,
+  K extends keyof API
 > = Types<API>[K]['input']
 export type ResponsePayloadOf<
   API extends APIBuilder,
-  K extends keyof API,
+  K extends keyof API
 > = Types<API>[K]['response']
 export type ErrorOf<
   API extends APIBuilder,
-  K extends keyof API,
+  K extends keyof API
 > = Types<API>[K]['error']
 export type EventOf<
   API extends APIBuilder,
-  K extends keyof API,
+  K extends keyof API
 > = Types<API>[K]['event']
 
 type RequestCodec<Tag extends string, A, O> = t.TypeC<{
@@ -142,7 +142,7 @@ export function Request<Tag extends string, A, O>({
       tag: t.literal(tag),
       payload: request,
     },
-    `Request<${tag}>`,
+    `Request<${tag}>`
   )
 }
 
@@ -150,7 +150,7 @@ export const Envelope = t.type(
   {
     id: t.string,
   },
-  'Envelope',
+  'Envelope'
 )
 export type Envelope = t.TypeOf<typeof Envelope>
 
@@ -161,7 +161,7 @@ type ResponseCodec<Tag extends string, ER, ERO, EV, EVO, R, RO> = t.TypeC<{
     [
       t.TypeC<{ tag: t.LiteralC<'error'>; error: APIError<ER, ERO> }>,
       t.TypeC<{ tag: t.LiteralC<'event'>; event: t.Type<EV, EVO> }>,
-      t.TypeC<{ tag: t.LiteralC<'response'>; response: t.Type<R, RO> }>,
+      t.TypeC<{ tag: t.LiteralC<'response'>; response: t.Type<R, RO> }>
     ]
   >
 }>
@@ -190,10 +190,10 @@ export function Response<Tag extends string, ER, ERO, EV, EVO, R, RO>({
           t.type({ tag: t.literal('event'), event }, 'event'),
           t.type({ tag: t.literal('response'), response }, 'response'),
         ],
-        'payload',
+        'payload'
       ),
     },
-    `Response<${tag}>`,
+    `Response<${tag}>`
   )
 }
 
@@ -229,14 +229,14 @@ export type ToResponseIOTS<T> = T extends [
   ResponseCodec<string, any, any, any, any, any, any>,
   // this is perfectly safe
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ...Array<ResponseCodec<string, any, any, any, any, any, any>>,
+  ...Array<ResponseCodec<string, any, any, any, any, any, any>>
 ]
   ? t.UnionC<T>
   : // this is perfectly safe
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    T extends [ResponseCodec<string, any, any, any, any, any, any>]
-    ? T[0]
-    : never
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  T extends [ResponseCodec<string, any, any, any, any, any, any>]
+  ? T[0]
+  : never
 
 export type ToRequestIOTS<T> = T extends [
   // this is perfectly safe
@@ -247,20 +247,20 @@ export type ToRequestIOTS<T> = T extends [
   RequestCodec<string, any, any>,
   // this is perfectly safe
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ...Array<RequestCodec<string, any, any>>,
+  ...Array<RequestCodec<string, any, any>>
 ]
   ? t.UnionC<T>
   : // this is perfectly safe
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    T extends [RequestCodec<string, any, any>]
-    ? T[0]
-    : never
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  T extends [RequestCodec<string, any, any>]
+  ? T[0]
+  : never
 
 export type ToIOTS<T> = T extends [t.Mixed, t.Mixed, ...Array<t.Mixed>]
   ? t.UnionC<T>
   : T extends [t.Mixed]
-    ? T[0]
-    : never
+  ? T[0]
+  : never
 
 export type RequestCodecsOf<API extends APIBuilder> = {
   readonly [P in keyof API]: RequestTypeOf<API[P]>
@@ -315,7 +315,7 @@ export function AnyRequestOf<T extends APIBuilder>(api: T): RequestCodecOf<T> {
 }
 
 export function AnyResponseOf<T extends APIBuilder>(
-  api: T,
+  api: T
 ): ResponseCodecOf<T> {
   const ts: any[] = []
   for (const kraw in api) {

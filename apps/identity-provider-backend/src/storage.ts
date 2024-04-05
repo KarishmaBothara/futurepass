@@ -8,7 +8,7 @@ export class StorageAdapter implements Adapter {
   upsert(
     id: string,
     payload: AdapterPayload,
-    expiresIn: number,
+    expiresIn: number
   ): Promise<void | undefined> {
     throw new Error('Method not implemented.')
   }

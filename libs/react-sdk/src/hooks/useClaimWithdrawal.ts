@@ -73,7 +73,7 @@ export function useClaimWithdrawal(props: ClaimProps | null): {
         setFetchError(
           e instanceof Error
             ? e
-            : new Error('Failed to fetch root event, unkown reason'),
+            : new Error('Failed to fetch root event, unkown reason')
         )
       }
     })()
@@ -94,7 +94,7 @@ export function useClaimWithdrawal(props: ClaimProps | null): {
           ...args,
           {
             value,
-          },
+          }
         )
 
         const gasPrice = await signer.getGasPrice()
@@ -115,13 +115,13 @@ export function useClaimWithdrawal(props: ClaimProps | null): {
         setFeeError(
           err instanceof Error
             ? err
-            : new Error('Failed to estimate fee; unknown reason.'),
+            : new Error('Failed to estimate fee; unknown reason.')
         )
       } finally {
         setIsLoadingFee(false)
       }
     },
-    [bridgeContract, signer],
+    [bridgeContract, signer]
   )
 
   React.useEffect(() => {
@@ -149,7 +149,7 @@ export function useClaimWithdrawal(props: ClaimProps | null): {
         ...withdrawArgs,
         {
           value,
-        },
+        }
       )
 
       const claimTx = await bridgeContract.receiveMessage(...withdrawArgs, {
@@ -164,7 +164,7 @@ export function useClaimWithdrawal(props: ClaimProps | null): {
       return claimTransactionHash
     } catch (err) {
       setSubmitError(
-        err instanceof Error ? err : new Error('Failed to submit claim'),
+        err instanceof Error ? err : new Error('Failed to submit claim')
       )
       return null
     } finally {

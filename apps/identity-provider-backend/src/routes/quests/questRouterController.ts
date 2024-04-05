@@ -14,12 +14,12 @@ export default class QuestRouterController extends RouterController {
 
   private getCorsOptions() {
     const origins: (string | RegExp)[] = CO.parseClientRedirectUrls(
-      C.IDENTITY_DASHBOARD_HOSTNAME,
+      C.IDENTITY_DASHBOARD_HOSTNAME
     )
 
     if (C.ALLOW_WILDCARDS) {
       origins.push(
-        /^https:\/\/futureverse-identity-dashboard-(.+)-futureverse.vercel.app$/,
+        /^https:\/\/futureverse-identity-dashboard-(.+)-futureverse.vercel.app$/
       )
     }
 
@@ -37,7 +37,7 @@ export default class QuestRouterController extends RouterController {
     }
     const runQuestResult = await QuestRouterService.runQuest(
       questRequest.verifiedEoa,
-      req.query,
+      req.query
     )
 
     return res.send(runQuestResult)
@@ -51,7 +51,7 @@ export default class QuestRouterController extends RouterController {
       })
     }
     const futurepass = await QuestRouterService.getFuturePass(
-      questRequest.verifiedEoa,
+      questRequest.verifiedEoa
     )
 
     if (futurepass == null) {
@@ -69,7 +69,7 @@ export default class QuestRouterController extends RouterController {
     const result = await QuestRouterService.checkQuestCompletion(
       questRequest.verifiedEoa,
       futurepass,
-      C.redisClient,
+      C.redisClient
     )
     return res.status(200).send(result)
   }

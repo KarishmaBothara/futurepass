@@ -42,37 +42,37 @@ export interface TransparentUpgradeableProxyInterface extends utils.Interface {
       | 'changeAdmin'
       | 'implementation'
       | 'upgradeTo'
-      | 'upgradeToAndCall',
+      | 'upgradeToAndCall'
   ): FunctionFragment
 
   encodeFunctionData(functionFragment: 'admin', values?: undefined): string
   encodeFunctionData(
     functionFragment: 'changeAdmin',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'implementation',
-    values?: undefined,
+    values?: undefined
   ): string
   encodeFunctionData(
     functionFragment: 'upgradeTo',
-    values: [PromiseOrValue<string>],
+    values: [PromiseOrValue<string>]
   ): string
   encodeFunctionData(
     functionFragment: 'upgradeToAndCall',
-    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>],
+    values: [PromiseOrValue<string>, PromiseOrValue<BytesLike>]
   ): string
 
   decodeFunctionResult(functionFragment: 'admin', data: BytesLike): Result
   decodeFunctionResult(functionFragment: 'changeAdmin', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'implementation',
-    data: BytesLike,
+    data: BytesLike
   ): Result
   decodeFunctionResult(functionFragment: 'upgradeTo', data: BytesLike): Result
   decodeFunctionResult(
     functionFragment: 'upgradeToAndCall',
-    data: BytesLike,
+    data: BytesLike
   ): Result
 
   events: {
@@ -124,15 +124,15 @@ export interface TransparentUpgradeableProxy extends BaseContract {
   queryFilter<TEvent extends TypedEvent>(
     event: TypedEventFilter<TEvent>,
     fromBlockOrBlockhash?: string | number | undefined,
-    toBlock?: string | number | undefined,
+    toBlock?: string | number | undefined
   ): Promise<Array<TEvent>>
 
   listeners<TEvent extends TypedEvent>(
-    eventFilter?: TypedEventFilter<TEvent>,
+    eventFilter?: TypedEventFilter<TEvent>
   ): Array<TypedListener<TEvent>>
   listeners(eventName?: string): Array<Listener>
   removeAllListeners<TEvent extends TypedEvent>(
-    eventFilter: TypedEventFilter<TEvent>,
+    eventFilter: TypedEventFilter<TEvent>
   ): this
   removeAllListeners(eventName?: string): this
   off: OnEvent<this>
@@ -142,52 +142,52 @@ export interface TransparentUpgradeableProxy extends BaseContract {
 
   functions: {
     admin(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     changeAdmin(
       newAdmin: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     implementation(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     upgradeTo(
       newImplementation: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
 
     upgradeToAndCall(
       newImplementation: PromiseOrValue<string>,
       data: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<ContractTransaction>
   }
 
   admin(
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   changeAdmin(
     newAdmin: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   implementation(
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   upgradeTo(
     newImplementation: PromiseOrValue<string>,
-    overrides?: Overrides & { from?: PromiseOrValue<string> },
+    overrides?: Overrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   upgradeToAndCall(
     newImplementation: PromiseOrValue<string>,
     data: PromiseOrValue<BytesLike>,
-    overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+    overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
   ): Promise<ContractTransaction>
 
   callStatic: {
@@ -195,94 +195,94 @@ export interface TransparentUpgradeableProxy extends BaseContract {
 
     changeAdmin(
       newAdmin: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     implementation(overrides?: CallOverrides): Promise<string>
 
     upgradeTo(
       newImplementation: PromiseOrValue<string>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
 
     upgradeToAndCall(
       newImplementation: PromiseOrValue<string>,
       data: PromiseOrValue<BytesLike>,
-      overrides?: CallOverrides,
+      overrides?: CallOverrides
     ): Promise<void>
   }
 
   filters: {
     'AdminChanged(address,address)'(
       previousAdmin?: null,
-      newAdmin?: null,
+      newAdmin?: null
     ): AdminChangedEventFilter
     AdminChanged(previousAdmin?: null, newAdmin?: null): AdminChangedEventFilter
 
     'BeaconUpgraded(address)'(
-      beacon?: PromiseOrValue<string> | null,
+      beacon?: PromiseOrValue<string> | null
     ): BeaconUpgradedEventFilter
     BeaconUpgraded(
-      beacon?: PromiseOrValue<string> | null,
+      beacon?: PromiseOrValue<string> | null
     ): BeaconUpgradedEventFilter
 
     'Upgraded(address)'(
-      implementation?: PromiseOrValue<string> | null,
+      implementation?: PromiseOrValue<string> | null
     ): UpgradedEventFilter
     Upgraded(
-      implementation?: PromiseOrValue<string> | null,
+      implementation?: PromiseOrValue<string> | null
     ): UpgradedEventFilter
   }
 
   estimateGas: {
     admin(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     changeAdmin(
       newAdmin: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     implementation(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     upgradeTo(
       newImplementation: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
 
     upgradeToAndCall(
       newImplementation: PromiseOrValue<string>,
       data: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<BigNumber>
   }
 
   populateTransaction: {
     admin(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     changeAdmin(
       newAdmin: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     implementation(
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     upgradeTo(
       newImplementation: PromiseOrValue<string>,
-      overrides?: Overrides & { from?: PromiseOrValue<string> },
+      overrides?: Overrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
 
     upgradeToAndCall(
       newImplementation: PromiseOrValue<string>,
       data: PromiseOrValue<BytesLike>,
-      overrides?: PayableOverrides & { from?: PromiseOrValue<string> },
+      overrides?: PayableOverrides & { from?: PromiseOrValue<string> }
     ): Promise<PopulatedTransaction>
   }
 }

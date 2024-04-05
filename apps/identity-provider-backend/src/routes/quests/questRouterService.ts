@@ -15,7 +15,7 @@ class QuestRouterService extends RouterService {
   public static async runQuest(eoa: sdk.Address, query: unknown) {
     // check if eoa has rewards first
     const challenge: IChallenge | undefined = createChallenge(
-      C.ACTIVE_CHALLENGE,
+      C.ACTIVE_CHALLENGE
     )
 
     let challengeRewards: number | undefined
@@ -40,7 +40,7 @@ class QuestRouterService extends RouterService {
   public static async checkQuestCompletion(
     eoa: sdk.Address,
     futurepass: sdk.Address,
-    redisClient: Redis,
+    redisClient: Redis
   ) {
     return await checkQuestCompletionStatus(eoa, futurepass, redisClient)
   }

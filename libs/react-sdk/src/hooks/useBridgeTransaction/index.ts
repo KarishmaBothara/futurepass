@@ -12,7 +12,7 @@ export const useBridgeTransaction = (
   options?: Omit<
     QueryHookOptions<GetBridgeStatusQuery, GetBridgeStatusQueryVariables>,
     'variables'
-  >,
+  >
 ) => {
   const apolloClient = useMongoDbApolloClient()
 

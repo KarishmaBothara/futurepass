@@ -35,7 +35,7 @@ export const NftTransfer: React.FC<{ props: NftTransferProps }> = ({
   const { data: nftData, isLoading: isNFTLoading } = useNftMetadata(
     transactionInfo.transaction.chainId,
     transactionInfo.contractAddress,
-    transactionInfo.tokenId.toString(),
+    transactionInfo.tokenId.toString()
   )
 
   const feeToken = getDefaultNetworkAsset(transactionInfo.network)
