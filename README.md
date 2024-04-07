@@ -65,15 +65,18 @@ The branch names should be copied from the `Create Branch` field of Jira tickets
 
 ## Running Identity Provider locally
 
-We created a containerized solution to run identity provider which allows all the developer have the same development environment, especially working on the same node version.
+We created a containerized solution to run the Identity Provider which allows all the developers to utilise the same development environment.
 
-The solution has compiled Identity Provider Frontend, Identity Provider Backend (they are in /distfolder) and localnode_modules mounted into the container. It also starts a backend process to monitor all the source code including the libraries, which ensures that all the changes immediately reflect into the container without any rebuilding process required.
+The solution compiles the Identity Provider Frontend, Identity Provider Backend and the local `node_modules` and mounts them in the container. It also starts a backend process to monitor all the source code including the libraries, which ensures that all the changes are immediately reflected in the container, so no rebuilding is required.
 
-To work with this solution, making sure the docker-compose is installed first and the docker daemon is running. After that just simply run the command `pnpm dev:identity-provider-backend`.
+To work with this solution:
+
+1. Make sure the `docker-compose` is installed and that the docker daemon is running.
+2. Run the command `pnpm dev:identity-provider`.
 
 Due to the fact that `/dist` folder is mounted into the container, any command that causes the contents of the `/dist` folder to change will affect the development experience.
 
-For example, `pnpm build:all` builds the identity provider backend and frontend with the production configuration, running it will cause that the production hCaptcha site key to be used in local development.
+For example, `pnpm build:all` builds the Identity Provider Backend and Frontend with the production configuration, meaning that running that command will cause that the production hCaptcha site key to be used in local development.
 
 ## Identity Provider Deployment
 
