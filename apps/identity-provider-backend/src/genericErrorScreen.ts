@@ -1,7 +1,7 @@
-export const getGenericErrorScreen = (isNotAllowTryAgain: boolean) => {
-  const subTitle = isNotAllowTryAgain
-    ? 'Oops, try again later'
-    : "Oops, let's try that again"
+export const getGenericErrorScreen = (isTryAgainEnabled: boolean) => {
+  const subTitle = isTryAgainEnabled
+    ? "Oops, let's try that again"
+    : 'Oops, try again later'
 
   return `
   <!DOCTYPE html>
@@ -21,7 +21,7 @@ export const getGenericErrorScreen = (isNotAllowTryAgain: boolean) => {
       <div class="subTitle" style="margin-bottom:0">${subTitle}</div>
       </div>
       <button class="try-again-button" id="tryAgainBtn" style="${
-        isNotAllowTryAgain ? 'display: none;' : ''
+        isTryAgainEnabled ? 'visibility: hidden;' : ''
       };">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
        <mask id="mask0_18351_6006" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="21">
