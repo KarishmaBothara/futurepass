@@ -1,3 +1,4 @@
+import { Loader } from '@futureverse/component-library'
 import * as React from 'react'
 import { styled, keyframes } from '../styles'
 import FutureverseLogo from './FutureverseLogo'
@@ -31,7 +32,15 @@ const ProgressIndicator = ({ title, text, state }: Props): JSX.Element => {
         {state === 'success' ? (
           <Icon icon="CheckCircle" size={24} />
         ) : (
-          <div className="loader" />
+          <div
+            style={{
+              marginBlockEnd: '1.25rem',
+              verticalAlign: 'middle',
+              justifyContent: 'center',
+            }}
+          >
+            <Loader />
+          </div>
         )}
 
         <h1>{title}</h1>
