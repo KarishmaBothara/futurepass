@@ -91,6 +91,17 @@ body {
   transition: transform 0.1s, box-shadow 0.1s, background-color 0.3s, color 0.3s;
 }
 
+.try-again-button.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
 .try-again-button:hover {
   color: #000000;
   background-color: #ffffff;
