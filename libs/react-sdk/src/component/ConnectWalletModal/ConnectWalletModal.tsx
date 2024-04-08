@@ -20,9 +20,9 @@ type Wallet = {
 
 const WALLET_LIST: Wallet[] = [
   { name: 'MetaMask', icon: 'Metamask', connectId: 'MetaMask' },
-  { name: 'Coinbase Wallet', icon: 'Coinbase', connectId: 'Coinbase' },
   { name: 'WalletConnect', icon: 'WalletConnect', connectId: 'WalletConnect' },
-  { name: 'Xamman', icon: 'XRP', connectId: 'Xaman' },
+  { name: 'Xaman', icon: 'XRP', connectId: 'Xaman' },
+  { name: 'Coinbase Wallet', icon: 'Coinbase', connectId: 'Coinbase' },
 ]
 
 export type Props = {
@@ -193,65 +193,67 @@ const ConnectWalletModal = ({
   if (showAlternativeWeb3Option) {
     return (
       <StyledCard variant="outlined">
-        <Typography textAlign="start" variant="subtitle1">
-          Connect Web3 wallet
-        </Typography>
-        <Box
-          display="flex"
-          flexDirection="column"
-          width={311}
-          paddingBlock={6}
-          gap={2}
-        >
-          {WALLET_LIST.map(({ name, icon, connectId }) => {
-            const isWalletInstalled =
-              connectId === 'MetaMask'
-                ? isMetamask || window.ethereum != null
-                : false
+        <Box display="flex" flexDirection="column">
+          <Typography textAlign="start" variant="subtitle1">
+            Connect Web3 wallet
+          </Typography>
+          <Box
+            display="flex"
+            flexDirection="column"
+            width={311}
+            paddingBlock={6}
+            gap={2}
+          >
+            {WALLET_LIST.map(({ name, icon, connectId }) => {
+              const isWalletInstalled =
+                connectId === 'MetaMask'
+                  ? isMetamask || window.ethereum != null
+                  : false
 
-            return (
-              <CustomButton
-                key={name}
-                fullWidth
-                variant="text"
-                startIcon={<IconFactory width={32} name={icon} />}
-                onClick={() => {
-                  if (connectId === 'MetaMask' && !isWalletInstalled) {
-                    handleNoMetamaskInstalled()
-                  } else {
-                    setSelectedWallet({ name, icon, connectId })
-                    void handleConnectWallet(connectId)
-                  }
-                }}
-              >
-                <Box
-                  display="flex"
-                  flexDirection="row"
-                  justifyContent="space-between"
-                  paddingLeft={1}
-                  width="100%"
+              return (
+                <CustomButton
+                  key={name}
+                  fullWidth
+                  variant="text"
+                  startIcon={<IconFactory width={32} name={icon} />}
+                  onClick={() => {
+                    if (connectId === 'MetaMask' && !isWalletInstalled) {
+                      handleNoMetamaskInstalled()
+                    } else {
+                      setSelectedWallet({ name, icon, connectId })
+                      void handleConnectWallet(connectId)
+                    }
+                  }}
                 >
                   <Box
                     display="flex"
-                    flexDirection="column"
-                    justifyContent="center"
+                    flexDirection="row"
+                    justifyContent="space-between"
+                    paddingLeft={1}
+                    width="100%"
                   >
-                    <Typography variant="button">{name}</Typography>
-                    {isWalletInstalled && (
-                      <Typography
-                        textAlign="start"
-                        variant="caption"
-                        color="text.secondary"
-                      >
-                        Installed
-                      </Typography>
-                    )}
+                    <Box
+                      display="flex"
+                      flexDirection="column"
+                      justifyContent="center"
+                    >
+                      <Typography variant="button">{name}</Typography>
+                      {isWalletInstalled && (
+                        <Typography
+                          textAlign="start"
+                          variant="caption"
+                          color="text.secondary"
+                        >
+                          Installed
+                        </Typography>
+                      )}
+                    </Box>
+                    <IconFont name="chevron_right" />
                   </Box>
-                  <IconFont name="chevron_right" />
-                </Box>
-              </CustomButton>
-            )
-          })}
+                </CustomButton>
+              )
+            })}
+          </Box>
         </Box>
         <Button
           variant="outlined"
@@ -268,11 +270,11 @@ const ConnectWalletModal = ({
 
   return (
     <StyledCard variant="outlined">
-      <Typography variant="subtitle1" paddingBottom={4} textAlign="center">
-        Begin your journey.
-      </Typography>
-
       <Box display="flex" flexDirection="column" gap={4}>
+        <Typography variant="subtitle1" textAlign="center">
+          Begin your journey.
+        </Typography>
+
         <Box display="flex" justifyContent="center" gap={2} width="100%">
           <Button
             variant="contained"
@@ -313,7 +315,7 @@ const ConnectWalletModal = ({
             Alternatively
           </Typography>
           <Button
-            variant="outlined"
+            variant="text"
             size="medium"
             style={{
               width: 'fit-content',
@@ -353,9 +355,11 @@ const StyledCard = styled(Card)(({ theme }) => ({
   borderRadius: 8,
 
   [theme.breakpoints.down('md')]: {
+    padding: 0,
     width: '100%',
     height: '100%',
     border: 'none',
+    justifyContent: 'space-between',
   },
 }))
 
@@ -366,6 +370,10 @@ const CustomButton = styled(Button)({
   '&:hover': {
     backgroundColor: 'transparent',
     borderRadius: '0px !important',
+  },
+
+  '& .MuiTypography-button': {
+    textTransform: 'none',
   },
 })
 
