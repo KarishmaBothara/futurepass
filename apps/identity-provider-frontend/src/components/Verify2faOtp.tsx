@@ -33,6 +33,8 @@ const Verify2faOtp = ({
   setOtp,
   onCancel,
 }: Props): JSX.Element => {
+  const [otpEdited, setOtpEdited] = React.useState(false)
+
   const isButtonDisabled = React.useMemo(() => {
     return (
       otp.filter((x) => x.trim() !== '').length < CODE_MAX_LENGTH ||
@@ -50,6 +52,7 @@ const Verify2faOtp = ({
       const newCode = [...otp]
       newCode[idx] = value.slice(-1)
       setOtp(newCode)
+      setOtpEdited(true)
 
       if (value.length === CODE_MAX_LENGTH) {
         setOtp(value.split(''))
@@ -102,54 +105,58 @@ const Verify2faOtp = ({
   )
 
   React.useEffect(() => {
-    if (!isButtonDisabled && !isLoading) {
+    if (!isButtonDisabled && !isLoading && otpEdited) {
       onVerifyCode()
+      setOtpEdited(false)
     }
-  }, [isButtonDisabled, isLoading, onVerifyCode])
+  }, [isButtonDisabled, otpEdited, isLoading, onVerifyCode])
 
   return (
     <StyledContainer>
-      <h1>
-        {type === 'phone' ? 'SMS verification required' : 'Verify your email'}
-      </h1>
-      <p>Enter the 6 digit code sent to {connectInfo}</p>
+      <StyledContents>
+        <h1>
+          {type === 'phone' ? 'SMS verification required' : 'Verify your email'}
+        </h1>
+        <p>Enter the 6 digit code sent to {connectInfo}</p>
 
-      <div>
-        <StyledDigitInputContainer>
-          {Array.from({ length: CODE_MAX_LENGTH }).map((_, index) => (
-            <OneDigitInput
-              key={index}
-              value={otp[index]?.toString()}
-              type="number"
-              onChange={onChange(index)}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              isInvalidCode={otpValidationError != null}
-              onKeyDown={onKeyDown(index)}
-            />
-          ))}
-        </StyledDigitInputContainer>
+        <div>
+          <StyledDigitInputContainer>
+            {Array.from({ length: CODE_MAX_LENGTH }).map((_, index) => (
+              <OneDigitInput
+                key={index}
+                value={otp[index]?.toString()}
+                type="number"
+                onChange={onChange(index)}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                isInvalidCode={otpValidationError != null}
+                onKeyDown={onKeyDown(index)}
+              />
+            ))}
+          </StyledDigitInputContainer>
 
-        <StyledErrorMessageContainer isInvalidCode={otpValidationError != null}>
-          <Icon icon="Info" size={12} />
-          <p>{otpValidationError}</p>
-        </StyledErrorMessageContainer>
-      </div>
+          <StyledErrorMessageContainer
+            isInvalidCode={otpValidationError != null}
+          >
+            <Icon icon="Info" size={12} />
+            <p>{otpValidationError}</p>
+          </StyledErrorMessageContainer>
+        </div>
 
-      {!areMaxAttemptsReached && (
-        <StyledResendButtonContainer>
-          <p>
-            Did not receive a code ?
-            {type === 'email' && 'Please check junk email'}
-          </p>
-          <button onClick={sendNewCode} disabled={isOtpSentBtnDisabled}>
-            {retryRemainingTime > 0
-              ? `Resend code in ${retryRemainingTime} seconds`
-              : `Resend`}
-          </button>{' '}
-        </StyledResendButtonContainer>
-      )}
-
+        {!areMaxAttemptsReached && (
+          <StyledResendButtonContainer>
+            <p>
+              Did not receive a code ?
+              {type === 'email' && 'Please check junk email'}
+            </p>
+            <button onClick={sendNewCode} disabled={isOtpSentBtnDisabled}>
+              {retryRemainingTime > 0
+                ? `Resend code in ${retryRemainingTime} seconds`
+                : `Resend`}
+            </button>{' '}
+          </StyledResendButtonContainer>
+        )}
+      </StyledContents>
       <StyledInputButtonContainer>
         <Button
           buttonType="roundPrimary"
@@ -172,6 +179,18 @@ const StyledContainer = styled('div', {
   padding: '$extraLarge',
   borderRadius: '8px',
 
+  '@sm': {
+    border: 'none',
+    height: '100%',
+    justifyContent: 'space-between',
+  },
+})
+
+const StyledContents = styled('div', {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '$extraLarge',
+
   '& > h1': {
     fontFamily: '$ObjektivMk1XBold',
     fontSize: '$fontHead',
@@ -180,11 +199,6 @@ const StyledContainer = styled('div', {
   '& > p': {
     color: '$colorTertiary',
     lineHeight: 1.48,
-  },
-
-  '@sm': {
-    paddingInline: 'unset',
-    border: 'none',
   },
 })
 

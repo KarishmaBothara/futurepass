@@ -47,12 +47,17 @@ const StyledContainer = styled('div', {
 
   '@sm': {
     border: 'none',
+    height: '100%',
+    justifyContent: 'flex-start',
   },
 
   variants: {
     hasNoText: {
       true: {
         justifyContent: 'center',
+        '@sm': {
+          justifyContent: 'flex-start',
+        },
       },
     },
   },

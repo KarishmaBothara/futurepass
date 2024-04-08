@@ -271,28 +271,29 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   return (
     <div className="page">
       <StyledContainer>
-        <h1>Continue with email</h1>
-        <InputField
-          fullWidth
-          type="email"
-          name="email"
-          label="Enter your email address"
-          value={email}
-          error={errorMessage != null}
-          helperText={errorMessage}
-          sx={{
-            '& .MuiOutlinedInput-root.Mui-error': {
-              background: 'transparent',
-            },
-          }}
-          onChange={(e) => {
-            if (errorMessage != null) {
-              setErrorMessage(null)
-            }
-            setEmail(e.target.value)
-          }}
-        />
-
+        <StyledContents>
+          <h1>Continue with email</h1>
+          <InputField
+            fullWidth
+            type="email"
+            name="email"
+            label="Enter your email address"
+            value={email}
+            error={errorMessage != null}
+            helperText={errorMessage}
+            sx={{
+              '& .MuiOutlinedInput-root.Mui-error': {
+                background: 'transparent',
+              },
+            }}
+            onChange={(e) => {
+              if (errorMessage != null) {
+                setErrorMessage(null)
+              }
+              setEmail(e.target.value)
+            }}
+          />
+        </StyledContents>
         <StyledInputButtonContainer>
           <Button
             variant="outlined"
@@ -322,16 +323,21 @@ const StyledContainer = styled('div', {
   borderRadius: '4px',
   padding: '$extraLarge',
 
+  '@sm': {
+    border: 'none',
+  },
+})
+
+const StyledContents = styled('div', {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '48px',
+
   '& > h1': {
     fontFamily: '$ObjektivMk1XBold',
     fontSize: '$fontHead',
     fontWeight: 250,
     lineHeight: 1.2,
-    paddingBottom: '$extraLarge',
-  },
-
-  '@sm': {
-    border: 'none',
   },
 })
 

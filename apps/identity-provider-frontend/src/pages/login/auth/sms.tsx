@@ -13,14 +13,7 @@ const TwoFactorAuthSms = (): JSX.Element => {
   }, [URLSearchParams])
 
   return (
-    <div className="page">
-      <div
-        className="container"
-        style={{ width: 600, paddingBlock: '32px', border: 'none' }}
-      >
-        {eoa && <TwoFactorAuthSMSLogin eoa={eoa} />}
-      </div>
-    </div>
+    <div className="page">{eoa && <TwoFactorAuthSMSLogin eoa={eoa} />}</div>
   )
 }
 

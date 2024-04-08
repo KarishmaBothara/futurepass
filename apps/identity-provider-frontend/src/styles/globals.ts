@@ -528,6 +528,10 @@ const defaultStyles = {
     minHeight: '100%',
     backgroundColor: '$colorBrand',
     flexContainerJustifyAlign: 'center',
+
+    '@sm': {
+      height: '100%',
+    },
   },
 
   iframe: {

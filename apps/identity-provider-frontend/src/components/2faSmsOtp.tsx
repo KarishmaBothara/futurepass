@@ -223,8 +223,8 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
 
   return (
     <StyledContainer>
-      <h1>SMS verification required</h1>
       <StyledContents>
+        <h1>SMS verification required</h1>
         <p>
           We require an extra verification step when an empty web3 address is
           used to create a FuturePass
@@ -277,30 +277,30 @@ const StyledContainer = styled('div', {
   justifyContent: 'space-between',
   flexDirection: 'column',
   gap: '$extraLarge',
-  paddingInline: '48px',
+  padding: '$extraLarge',
+  width: '600px',
   fontFamily: '$ObjektivMk1Thin',
   border: '1px solid $colorQuaternary',
   borderRadius: '8px',
-  paddingBlock: '$extraLarge',
-
-  '& > h1': {
-    fontFamily: '$ObjektivMk1XBold',
-    fontSize: '$fontHead',
-  },
 
   '@sm': {
-    paddingInline: 'unset',
+    height: '100%',
     border: 'none',
   },
 })
 
 const StyledContents = styled('section', {
   flexDirection: 'column',
-  flexContainerJustifyAlign: 'center',
+  display: 'flex',
   fontFamily: '$ObjektivMk1Thin',
   gap: '$extraLarge',
   marginBlockEnd: '$normal',
   width: '100%',
+
+  '& > h1': {
+    fontFamily: '$ObjektivMk1XBold',
+    fontSize: '$fontHead',
+  },
 
   '& > p': {
     color: '$colorTertiary',
