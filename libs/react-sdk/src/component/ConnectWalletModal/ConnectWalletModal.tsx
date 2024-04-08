@@ -12,22 +12,26 @@ import { ConnectorId, ILoginAdapter } from '../../interfaces'
 import { LoginFn, LoginMethod } from '../../providers'
 import UnsupportedNetwork from './UnsupportedNetwork'
 
-type Wallet = {
+type ConnectWalletOption = {
   name: string
-  icon: IconType
-  connectId: ConnectorId
+  iconType: IconType
+  connectorId: ConnectorId
 }
 
-const WALLET_LIST: Wallet[] = [
-  { name: 'MetaMask', icon: 'Metamask', connectId: 'MetaMask' },
-  { name: 'WalletConnect', icon: 'WalletConnect', connectId: 'WalletConnect' },
-  { name: 'Xaman', icon: 'XRP', connectId: 'Xaman' },
-  { name: 'Coinbase Wallet', icon: 'Coinbase', connectId: 'Coinbase' },
+const CONNECT_WALLET_OPTION_LIST: ConnectWalletOption[] = [
+  { name: 'MetaMask', iconType: 'Metamask', connectorId: 'MetaMask' },
+  {
+    name: 'WalletConnect',
+    iconType: 'WalletConnect',
+    connectorId: 'WalletConnect',
+  },
+  { name: 'Xaman', iconType: 'XRP', connectorId: 'Xaman' },
+  { name: 'Coinbase Wallet', iconType: 'Coinbase', connectorId: 'Coinbase' },
 ]
 
 export type Props = {
   isCustodialLoginEnabled: boolean
-  handleConnect: (connectId: ConnectorId) => Promise<void>
+  handleConnect: (connectorId: ConnectorId) => Promise<void>
   handleNoMetamaskInstalled: () => void
   handleLogin: LoginFn
 }
@@ -42,9 +46,8 @@ const ConnectWalletModal = ({
   const [showInfo, setShowInfo] = React.useState(false)
   const [showAlternativeWeb3Option, setShowAlternativeWeb3Option] =
     React.useState(false)
-  const [selectedWallet, setSelectedWallet] = React.useState<Wallet | null>(
-    null
-  )
+  const [selectedWallet, setSelectedWallet] =
+    React.useState<ConnectWalletOption | null>(null)
 
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
@@ -116,7 +119,7 @@ const ConnectWalletModal = ({
         {selectedWallet != null && (
           <Typography variant="subtitle1">
             {`Continue with ${selectedWallet.name}${
-              selectedWallet.connectId === 'MetaMask' ? '/EVM' : ''
+              selectedWallet.connectorId === 'MetaMask' ? '/EVM' : ''
             }`}
           </Typography>
         )}
@@ -204,55 +207,57 @@ const ConnectWalletModal = ({
             paddingBlock={6}
             gap={2}
           >
-            {WALLET_LIST.map(({ name, icon, connectId }) => {
-              const isWalletInstalled =
-                connectId === 'MetaMask'
-                  ? isMetamask || window.ethereum != null
-                  : false
+            {CONNECT_WALLET_OPTION_LIST.map(
+              ({ name, iconType, connectorId }) => {
+                const isWalletInstalled =
+                  connectorId === 'MetaMask'
+                    ? isMetamask || window.ethereum != null
+                    : false
 
-              return (
-                <CustomButton
-                  key={name}
-                  fullWidth
-                  variant="text"
-                  startIcon={<IconFactory width={32} name={icon} />}
-                  onClick={() => {
-                    if (connectId === 'MetaMask' && !isWalletInstalled) {
-                      handleNoMetamaskInstalled()
-                    } else {
-                      setSelectedWallet({ name, icon, connectId })
-                      void handleConnectWallet(connectId)
-                    }
-                  }}
-                >
-                  <Box
-                    display="flex"
-                    flexDirection="row"
-                    justifyContent="space-between"
-                    paddingLeft={1}
-                    width="100%"
+                return (
+                  <CustomButton
+                    key={name}
+                    fullWidth
+                    variant="text"
+                    startIcon={<IconFactory width={32} name={iconType} />}
+                    onClick={() => {
+                      if (connectorId === 'MetaMask' && !isWalletInstalled) {
+                        handleNoMetamaskInstalled()
+                      } else {
+                        setSelectedWallet({ name, iconType, connectorId })
+                        void handleConnectWallet(connectorId)
+                      }
+                    }}
                   >
                     <Box
                       display="flex"
-                      flexDirection="column"
-                      justifyContent="center"
+                      flexDirection="row"
+                      justifyContent="space-between"
+                      paddingLeft={1}
+                      width="100%"
                     >
-                      <Typography variant="button">{name}</Typography>
-                      {isWalletInstalled && (
-                        <Typography
-                          textAlign="start"
-                          variant="caption"
-                          color="text.secondary"
-                        >
-                          Installed
-                        </Typography>
-                      )}
+                      <Box
+                        display="flex"
+                        flexDirection="column"
+                        justifyContent="center"
+                      >
+                        <Typography variant="button">{name}</Typography>
+                        {isWalletInstalled && (
+                          <Typography
+                            textAlign="start"
+                            variant="caption"
+                            color="text.secondary"
+                          >
+                            Installed
+                          </Typography>
+                        )}
+                      </Box>
+                      <IconFont name="chevron_right" />
                     </Box>
-                    <IconFont name="chevron_right" />
-                  </Box>
-                </CustomButton>
-              )
-            })}
+                  </CustomButton>
+                )
+              }
+            )}
           </Box>
         </Box>
         <Button
