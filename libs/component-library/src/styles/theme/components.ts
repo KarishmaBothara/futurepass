@@ -240,6 +240,11 @@ export const overrideComponents = (theme: Theme): any => ({
         overflow: 'hidden',
         borderRadius: 8,
         backgroundImage: 'none',
+
+        [theme.breakpoints.down('md')]: {
+          alignItems: 'flex-start',
+          height: '100%',
+        },
       },
     },
   },
