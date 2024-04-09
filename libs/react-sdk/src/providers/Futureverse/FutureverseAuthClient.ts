@@ -15,6 +15,7 @@ import { getUserFromToken } from '../../util/token'
 
 const AUTO_ID_TOKEN_RENEW_THRESHOLD_MS = 30 * 1000 // 30 seconds
 const MANUAL_ID_TOKEN_RENEW_THRESHOLD_MS = 60 * 60 * 1000 // 1 hour
+const COOKIE_EXPIRY_MS = 24 * 60 * 60 * 1000 // 24 hour
 
 interface AuthClientConfig {
   clientId: string
@@ -61,7 +62,11 @@ export class FutureverseAuthClient {
       userStore: new WebStorageStateStore({
         store:
           config.userStore ??
-          new CookieStorage({ path: '/', sameSite: 'Strict' }),
+          new CookieStorage({
+            path: '/',
+            sameSite: 'Strict',
+            expires: new Date(Date.now() + COOKIE_EXPIRY_MS),
+          }),
         prefix: 'fv.',
       }),
     }
@@ -119,27 +124,6 @@ export class FutureverseAuthClient {
 
     this.clearWagmiStorage()
     window.location.href = `${this.environment.idpURL}/logout`
-  }
-
-  /**
-   * Perform a silent logout by creating an iframe to the identity provider (IDP) logout URL.
-   * This method is asynchronous and waits for the iframe to load before resolving.
-   *
-   * @async
-   * @public
-   * @returns {Promise<boolean>} A Promise that resolves to true when the silent logout process completes.
-   */
-  public async silentLogout() {
-    const iframe = document.createElement('iframe')
-    iframe.setAttribute('src', `${this.environment.idpURL}/logout`)
-    iframe.setAttribute('width', '0px')
-    iframe.setAttribute('height', '0px')
-    document.body.appendChild(iframe)
-    await new Promise((resolve) => {
-      iframe.onload = () => {
-        resolve(true)
-      }
-    })
   }
 
   private clearWagmiStorage() {
