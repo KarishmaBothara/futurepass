@@ -121,6 +121,27 @@ export class FutureverseAuthClient {
     window.location.href = `${this.environment.idpURL}/logout`
   }
 
+  /**
+   * Perform a silent logout by creating an iframe to the identity provider (IDP) logout URL.
+   * This method is asynchronous and waits for the iframe to load before resolving.
+   *
+   * @async
+   * @public
+   * @returns {Promise<boolean>} A Promise that resolves to true when the silent logout process completes.
+   */
+  public async silentLogout() {
+    const iframe = document.createElement('iframe')
+    iframe.setAttribute('src', `${this.environment.idpURL}/logout`)
+    iframe.setAttribute('width', '0px')
+    iframe.setAttribute('height', '0px')
+    document.body.appendChild(iframe)
+    await new Promise((resolve) => {
+      iframe.onload = () => {
+        resolve(true)
+      }
+    })
+  }
+
   private clearWagmiStorage() {
     const keys = Object.keys(localStorage).filter((k) => k.startsWith('wagmi.'))
     keys.forEach((k) => localStorage.removeItem(k))

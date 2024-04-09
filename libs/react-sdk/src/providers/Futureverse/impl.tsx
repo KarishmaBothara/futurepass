@@ -173,6 +173,12 @@ export const FutureverseProvider = (props: ProviderProps) => {
         login_hint = `xrpl:${method.publicKey}:eoa:${method.eoa}`
       }
 
+      if (method.type !== 'silent') {
+        // logout silently before login,
+        // this is to ensure that the user is not logged in with a different account.
+        await authClient.silentLogout()
+      }
+
       await authClient.login({
         prompt:
           method.type === 'silent'
