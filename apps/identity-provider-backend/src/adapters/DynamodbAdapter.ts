@@ -78,7 +78,6 @@ export class DynamoDBAdapter implements Adapter {
       },
       Limit: 1,
       ProjectionExpression: 'payload, expiresAt',
-      ConsistentRead: true,
     }
 
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- this adapter is coming from https://github.com/panva/node-oidc-provider/blob/cf2069cbb31a6a855876e95157372d25dde2511c/example/adapters/contributed/dynamodb-gsi.ts*/
@@ -104,7 +103,6 @@ export class DynamoDBAdapter implements Adapter {
       },
       Limit: 1,
       ProjectionExpression: 'payload, expiresAt',
-      ConsistentRead: true,
     }
 
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- this adapter is coming from https://github.com/panva/node-oidc-provider/blob/cf2069cbb31a6a855876e95157372d25dde2511c/example/adapters/contributed/dynamodb-gsi.ts*/
