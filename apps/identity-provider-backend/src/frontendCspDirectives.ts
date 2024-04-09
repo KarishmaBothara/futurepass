@@ -1,0 +1,34 @@
+import { config as C } from './serverConfig'
+
+export const FRONTEND_CSP_DIRECTIVES = Object.freeze({
+  defaultSrc: ["'self'", `${C.ORIGIN}`],
+  scriptSrc: [
+    "'self'",
+    'https://*.hcaptcha.com',
+    'https://accounts.google.com/gsi/client',
+  ],
+  styleSrc: [
+    "'self'",
+    "'unsafe-inline'",
+    'https://*.hcaptcha.com',
+    'https://accounts.google.com/gsi/style',
+  ],
+  imgSrc: ["'self'", 'https://*.hcaptcha.com', 'https://*.walletconnect.com/'],
+  frameSrc: [
+    "'self'",
+    'https://*.hcaptcha.com',
+    'https://accounts.google.com/gsi/',
+    'https://verify.walletconnect.com/',
+  ],
+  fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+  connectSrc: [
+    "'self'",
+    'https://*.hcaptcha.com',
+    'https://accounts.google.com/gsi/',
+    'https://*.launchdarkly.com/',
+    'https://*.walletconnect.com/',
+    'wss://relay.walletconnect.com',
+  ],
+})
+
+export const formActionDefaultList = ["'self'", 'https://accounts.google.com']

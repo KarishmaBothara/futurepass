@@ -33,6 +33,10 @@ import {
 } from '../src/services/otp/IOtpStorage'
 import * as CO from './common'
 import * as FoundationAPI from './foundation-api'
+import {
+  FRONTEND_CSP_DIRECTIVES,
+  formActionDefaultList,
+} from './frontendCspDirectives'
 import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
 import { createOIDCRoutes } from './oidc'
@@ -547,36 +551,42 @@ async function main() {
     '/login/email/verify',
   ]
 
-  const frontendCSP = helmet.contentSecurityPolicy({
-    directives: {
-      defaultSrc: ["'self'", `${C.ORIGIN}`],
-      scriptSrc: [
-        "'self'",
-        'https://*.hcaptcha.com',
-        'https://accounts.google.com/gsi/client',
-      ],
-      styleSrc: [
-        "'self'",
-        "'unsafe-inline'",
-        'https://*.hcaptcha.com',
-        'https://accounts.google.com/gsi/style',
-      ],
-      imgSrc: ["'self'", 'https://*.hcaptcha.com'],
-      frameSrc: [
-        "'self'",
-        'https://*.hcaptcha.com',
-        'https://accounts.google.com/gsi/',
-      ],
-      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-      connectSrc: [
-        "'self'",
-        'https://*.hcaptcha.com',
-        'https://accounts.google.com/gsi/',
-        'https://*.launchdarkly.com/',
-      ],
-      'form-action': ["'self'", 'https://accounts.google.com'],
-    },
-  })
+  // const frontendCSP = helmet.contentSecurityPolicy({
+  //   directives: FRONTEND_CSP_DIRECTIVES,
+  // })
+
+  /**
+   *
+   * Load the default identity provider frontend csp directives and dynamically add more if required
+   * @param req
+   * @param res
+   * @param next
+   */
+  const frontendCSP1 = (req: Request, res: Response, next: NextFunction) => {
+    const referer = req.get('Referer')
+
+    if (referer) {
+      const refererUrl = new URL(referer)
+      formActionDefaultList.push(refererUrl.origin)
+      const cspDirectives = {
+        ...FRONTEND_CSP_DIRECTIVES,
+        'form-action': formActionDefaultList,
+      }
+
+      helmet.contentSecurityPolicy({ directives: cspDirectives })(
+        req,
+        res,
+        next
+      )
+    } else {
+      helmet.contentSecurityPolicy({
+        directives: {
+          ...FRONTEND_CSP_DIRECTIVES,
+          'form-action': formActionDefaultList,
+        },
+      })(req, res, next)
+    }
+  }
 
   const createLaunchdarklyHash = async (
     req: Request,
@@ -602,7 +612,7 @@ async function main() {
 
   server.get(
     identityProviderFrontendPrivateRoutes,
-    frontendCSP,
+    frontendCSP1,
     createLaunchdarklyHash,
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     async (req, res) => {
