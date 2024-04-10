@@ -15,6 +15,7 @@
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
     "build:dev:react-sdk": "pnpm exec nx build react-sdk",
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
+    "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "dev:identity-provider": "./run-identity-provider.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "publish:identity-provider-backend": "pnpm exec nx container identity-provider-backend --prod && apps/identity-provider-backend/ecr_push.sh",
     "howto:build:identity-provider-frontend": "echo 'Usage: pnpm build:identity-provider-frontend --configuration=[preview|staging|production|audit]'",
