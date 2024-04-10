@@ -551,18 +551,12 @@ async function main() {
     '/login/email/verify',
   ]
 
-  // const frontendCSP = helmet.contentSecurityPolicy({
-  //   directives: FRONTEND_CSP_DIRECTIVES,
-  // })
-
   /**
    *
    * Load the default identity provider frontend csp directives and dynamically add more if required
-   * @param req
-   * @param res
-   * @param next
+   *
    */
-  const frontendCSP1 = (req: Request, res: Response, next: NextFunction) => {
+  const frontendCSP = (req: Request, res: Response, next: NextFunction) => {
     const referer = req.get('Referer')
 
     if (referer) {
@@ -612,7 +606,7 @@ async function main() {
 
   server.get(
     identityProviderFrontendPrivateRoutes,
-    frontendCSP1,
+    frontendCSP,
     createLaunchdarklyHash,
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     async (req, res) => {
