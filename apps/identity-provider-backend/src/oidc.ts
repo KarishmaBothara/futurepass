@@ -273,6 +273,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
       IdToken: 24 * 60 * 60,
       Grant: 7 * 24 * 60 * 60,
       RefreshToken: 7 * 24 * 60 * 60,
+      Session: 7 * 24 * 60 * 60,
     },
   }
 
