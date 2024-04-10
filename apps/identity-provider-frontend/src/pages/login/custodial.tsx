@@ -103,6 +103,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
 
   const onEmailSubmit = React.useCallback(async () => {
     try {
+      if (retryRemainingTime > 0) return
       setCodeValidationError(null)
       setCode(emptyCodeArray)
       setIsOtpSentBtnDisabled(true)
@@ -125,6 +126,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         const emailOtpResponse = t
           .type({ isOtpGenerated: t.boolean, retryRemainingTime: t.number })
           .decode(await res.json())
+
         if (E.isRight(emailOtpResponse)) {
           if (emailOtpResponse.right.isOtpGenerated) {
             setEmail(email)
@@ -158,7 +160,14 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     } finally {
       setLoading(false)
     }
-  }, [email, setOtpSent, setEmail, setCodeValidationError, setLoading])
+  }, [
+    email,
+    retryRemainingTime,
+    setOtpSent,
+    setEmail,
+    setCodeValidationError,
+    setLoading,
+  ])
 
   const verifyEmail = React.useCallback(async () => {
     try {
@@ -204,6 +213,15 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
           }
           return
         }
+      } else if (signInRes.status === 401) {
+        const signInR = t
+          .type({ error: t.string, code: t.union([t.number, t.undefined]) })
+          .decode(await signInRes.json())
+
+        if (E.isRight(signInR)) {
+          setCodeValidationError(signInR.right.error)
+        }
+        return
       }
     } catch (e) {
       // TODO: show error
