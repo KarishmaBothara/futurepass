@@ -15,7 +15,10 @@ import { getUserFromToken } from '../../util/token'
 
 const AUTO_ID_TOKEN_RENEW_THRESHOLD_MS = 30 * 1000 // 30 seconds
 const MANUAL_ID_TOKEN_RENEW_THRESHOLD_MS = 60 * 60 * 1000 // 1 hour
-const COOKIE_EXPIRY_MS = 24 * 60 * 60 * 1000 // 24 hour
+
+// Client Cookie Expiry needs to be same as Session TTL on the IDP.
+// This is to ensure that the client cookie is valid for the entire session length.
+const COOKIE_EXPIRY_MS = 24 * 60 * 60 * 1000 // 7 days
 
 interface AuthClientConfig {
   clientId: string
