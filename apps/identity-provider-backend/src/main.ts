@@ -35,7 +35,7 @@ import * as CO from './common'
 import * as FoundationAPI from './foundation-api'
 import {
   FRONTEND_CSP_DIRECTIVES,
-  formActionDefaultList,
+  formActionDirectiveDefaultSrcList,
 } from './frontendCspDirectives'
 import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
@@ -567,10 +567,10 @@ async function main() {
 
     if (referer) {
       const refererUrl = new URL(referer)
-      formActionDefaultList.push(refererUrl.origin)
+      formActionDirectiveDefaultSrcList.push(refererUrl.origin)
       const cspDirectives = {
         ...FRONTEND_CSP_DIRECTIVES,
-        'form-action': formActionDefaultList,
+        'form-action': formActionDirectiveDefaultSrcList,
       }
 
       helmet.contentSecurityPolicy({ directives: cspDirectives })(
@@ -582,7 +582,7 @@ async function main() {
       helmet.contentSecurityPolicy({
         directives: {
           ...FRONTEND_CSP_DIRECTIVES,
-          'form-action': formActionDefaultList,
+          'form-action': formActionDirectiveDefaultSrcList,
         },
       })(req, res, next)
     }

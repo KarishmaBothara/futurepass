@@ -31,4 +31,7 @@ export const FRONTEND_CSP_DIRECTIVES = Object.freeze({
   ],
 })
 
-export const formActionDefaultList = ["'self'", 'https://accounts.google.com']
+export const formActionDirectiveDefaultSrcList = [
+  "'self'",
+  'https://accounts.google.com',
+]
