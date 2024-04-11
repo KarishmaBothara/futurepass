@@ -68,7 +68,27 @@ const Verify2faOtp = ({
 
   const onKeyDown = React.useCallback(
     (idx: number) => (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Backspace' && !event.currentTarget.value) {
+      const { key, currentTarget, metaKey, ctrlKey } = event
+
+      // Check for a numeric value or if the ctrlKey/metaKey is held for paste
+      const isNumericInput = /^\d$/.test(key)
+      const isPaste = key === 'v' && (ctrlKey || metaKey)
+
+      const isControlKey = [
+        'Backspace',
+        'ArrowLeft',
+        'ArrowRight',
+        'Tab',
+        'Delete',
+      ].includes(key)
+
+      if (!isNumericInput && !isControlKey && !isPaste) {
+        event.preventDefault()
+        return
+      }
+
+      // Special handling for backspace
+      if (key === 'Backspace' && currentTarget.value === '' && idx > 0) {
         const newCode = [...otp]
         newCode[idx - 1] = ''
         setOtp(newCode)
@@ -77,29 +97,6 @@ const Verify2faOtp = ({
           .previousElementSibling as HTMLInputElement | null
         previousInput?.focus()
       }
-
-      const keyCode = event.keyCode || event.which
-
-      // Allow backspace, delete, left arrow, right arrow, tab
-      if (
-        keyCode === 8 ||
-        keyCode === 46 ||
-        keyCode === 37 ||
-        keyCode === 39 ||
-        keyCode === 9
-      ) {
-        return
-      }
-
-      const inputChar = String.fromCharCode(keyCode)
-
-      // Check if the input character is a number from 0 to 9
-      if (/^\d$/.test(inputChar)) {
-        return
-      }
-
-      // Prevent the default action (input of the character)
-      event.preventDefault()
     },
     [otp, setOtp]
   )
