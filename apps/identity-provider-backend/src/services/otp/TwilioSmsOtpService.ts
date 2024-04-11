@@ -13,7 +13,7 @@ import { identityProviderBackendLogger } from '../../logger'
 import { SendOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
 
-import { OtpRateLimiter } from './OtpRateLimiter'
+import { OtpRateLimiter, SendOTPAction } from './OtpRateLimiter'
 
 const STORAGE_KEY = '2fa:sms:verified'
 const RATELIMITER_NAMESPACE = '2af:sms:phonenumber'
@@ -135,7 +135,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     const now = Date.now()
     const nextRetryTime = await this.getNextRetryTime(
       validPhoneNumber,
-      'sendOtp'
+      SendOTPAction
     )
 
     if (now >= nextRetryTime) {
@@ -181,7 +181,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
         isOtpGenerated: true,
         retryRemainingTime: await this.getNextRetryRemainingTime(
           validPhoneNumber,
-          'sendOtp'
+          SendOTPAction
         ),
       }
     }

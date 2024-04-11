@@ -34,7 +34,10 @@ type RetryTimeoutKey = keyof typeof DEFAULT_SEND_RETRY_TIMEOUTS
 
 const NEXT_RETRY_TIME_KEY = 'next:retry'
 
-type Action = 'sendOtp' | 'verifyOtp'
+export const SendOTPAction = 'sendOtp' as const
+export const VerifyOTPAction = 'verifyOtp' as const
+
+type Action = typeof SendOTPAction | typeof VerifyOTPAction
 
 export abstract class OtpRateLimiter implements IOtp {
   abstract _otpStorage: IOTPStorage
@@ -94,7 +97,7 @@ export abstract class OtpRateLimiter implements IOtp {
       // no more retry
       const maxRetryTimeoutKey = parseInt(
         Object.keys(
-          action === 'sendOtp'
+          action === SendOTPAction
             ? this.sendRetryTimeouts
             : this.verifyRetryTimeouts
         )
@@ -126,9 +129,15 @@ export abstract class OtpRateLimiter implements IOtp {
     retryTimeoutKey: RetryTimeoutKey,
     action: Action
   ): number {
-    return action === 'sendOtp'
-      ? this.sendRetryTimeouts[retryTimeoutKey]
-      : this.verifyRetryTimeouts[retryTimeoutKey]
+    const timeouts =
+      action === SendOTPAction
+        ? this.sendRetryTimeouts
+        : this.verifyRetryTimeouts
+
+    if (!timeouts[retryTimeoutKey]) {
+      throw new Error(`Invalid retryTimeoutKey: ${retryTimeoutKey}`)
+    }
+    return timeouts[retryTimeoutKey]
   }
 
   private async setNextRetryTime(
@@ -187,7 +196,7 @@ export abstract class OtpRateLimiter implements IOtp {
 
   protected async resetVerifyRetryTime(identifier: string) {
     if (this._redisClient != null) {
-      const hashedIdentifier = this.hashIdentifier(identifier, 'verifyOtp')
+      const hashedIdentifier = this.hashIdentifier(identifier, VerifyOTPAction)
       await this._redisClient.hdel(NEXT_RETRY_TIME_KEY, hashedIdentifier)
     }
   }

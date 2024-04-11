@@ -1,13 +1,14 @@
 import { GenerateOtpResponse, VerifyOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
-import { OtpRateLimiter } from './OtpRateLimiter'
+import {
+  OtpRateLimiter,
+  SendOTPAction,
+  VerifyOTPAction,
+} from './OtpRateLimiter'
 
 const RATE_LIMITER_NAMESPACE = 'email:otp'
 const RATE_LIMITER_MAX_RETRY = 5
 const RATE_LIMITER_DURATION = 1000 * 60 * 60 * 24
-
-const RATE_LIMITER_SEND_OTP_ACTION = 'sendOtp'
-const RATE_LIMITER_VERIFY_OTP_ACTION = 'verifyOtp'
 
 const EMAIL_SEND_OTP_RETRIES = Object.freeze({
   1: 300,
@@ -57,7 +58,7 @@ export class EmailOtpService extends OtpRateLimiter {
   async sendOtp(email: string): Promise<GenerateOtpResponse> {
     const identifierActionNextRetryTime = await this.getNextRetryTime(
       email,
-      RATE_LIMITER_SEND_OTP_ACTION
+      SendOTPAction
     )
     const identifierNextRetryTime = await this.getIdentifierNextRetryTime(email)
 
@@ -74,7 +75,7 @@ export class EmailOtpService extends OtpRateLimiter {
         otp,
         retryRemainingTime: await this.getNextRetryRemainingTime(
           email,
-          RATE_LIMITER_SEND_OTP_ACTION
+          SendOTPAction
         ),
       }
     }
@@ -91,7 +92,7 @@ export class EmailOtpService extends OtpRateLimiter {
   async verifyOtp(email: string, otp: string): Promise<VerifyOtpResponse> {
     const identifierActionNextRetryTime = await this.getNextRetryTime(
       email,
-      RATE_LIMITER_VERIFY_OTP_ACTION
+      VerifyOTPAction
     )
 
     if (identifierActionNextRetryTime === 0) {
@@ -107,7 +108,7 @@ export class EmailOtpService extends OtpRateLimiter {
 
       const retryRemainingTime = await this.getNextRetryRemainingTime(
         email,
-        RATE_LIMITER_VERIFY_OTP_ACTION
+        VerifyOTPAction
       )
 
       let message = ''
