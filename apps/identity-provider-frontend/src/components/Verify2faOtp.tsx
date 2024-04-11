@@ -144,7 +144,7 @@ const Verify2faOtp = ({
           <StyledResendButtonContainer>
             <p>
               Did not receive a code ?
-              {type === 'email' && 'Please check junk email'}
+              {type === 'email' && ' Please check junk email'}
             </p>
             <button onClick={sendNewCode} disabled={isOtpSentBtnDisabled}>
               {retryRemainingTime > 0
