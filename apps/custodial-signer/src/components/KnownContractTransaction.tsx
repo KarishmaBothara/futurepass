@@ -1,19 +1,19 @@
+import { Typography } from '@futureverse/component-library'
 import * as React from 'react'
-import styles from '../styles/index.module.css'
+import { getDefaultNetworkAsset } from '../builtInTokens'
 import {
   AppHost,
   InteractiveSignRequest,
   KnownContractTransfer,
 } from '../interfaces/interfaces'
-import Header from './Header'
-import TransactionFee from './TransactionFee'
-import DAppProfile from './DAppProfile'
-import TransactionData from './TransactionData'
-import TransactionParams from './TransactionParams'
-import ConfirmCancelButtons from './ConfirmCancelButtons'
+import styles from '../styles/index.module.css'
 import TabLayout from './base/TabLayout'
-import { getDefaultNetworkAsset } from '../builtInTokens'
-import { Typography } from '@futureverse/component-library'
+import ConfirmCancelButtons from './ConfirmCancelButtons'
+import DAppProfile from './DAppProfile'
+import Header from './Header'
+import TransactionData from './TransactionData'
+import TransactionFee from './TransactionFee'
+import TransactionParams from './TransactionParams'
 
 interface TransferProps {
   setIsLoading: (isLoading: boolean) => void
@@ -41,7 +41,8 @@ export const KnownContractTransaction: React.FC<{
                 color="text.secondary"
                 textAlign="center"
               >
-                Unrecognised transaction method.
+                You are transacting with {transactionInfo.contractAddress}
+                address
               </Typography>
               <TransactionFee fee={transactionInfo.fee} feeToken={feeToken} />
             </div>
