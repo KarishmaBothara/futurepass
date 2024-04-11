@@ -12,7 +12,7 @@ import {
 import { IOTPStorage } from './IOtpStorage'
 
 // set the default try timeout settings, but this can be overridden if needed in the future
-const DEFAULT_RETRY_TIMEOUTS = Object.freeze({
+const DEFAULT_SEND_RETRY_TIMEOUTS = Object.freeze({
   1: 60,
   2: 90,
   3: 120,
@@ -21,16 +21,35 @@ const DEFAULT_RETRY_TIMEOUTS = Object.freeze({
   6: 60 * 60 * 24,
 } as const)
 
-type RetryTimeoutKey = keyof typeof DEFAULT_RETRY_TIMEOUTS
+const DEFAULT_VERIFY_RETRY_TIMEOUTS = Object.freeze({
+  1: 0,
+  2: 0,
+  3: 0,
+  4: 60,
+  5: 600,
+  6: 60 * 60 * 24,
+} as const)
+
+type RetryTimeoutKey = keyof typeof DEFAULT_SEND_RETRY_TIMEOUTS
 
 const NEXT_RETRY_TIME_KEY = 'next:retry'
+
+type Action = 'sendOtp' | 'verifyOtp'
 
 export abstract class OtpRateLimiter implements IOtp {
   abstract _otpStorage: IOTPStorage
   private _redisClient: Redis | undefined
   private _rateLimiter: RateLimiter | undefined
+  private sendRetryTimeouts: Record<number, number>
+  private verifyRetryTimeouts: Record<number, number>
 
-  constructor(namespace: string, maxRetry: number, duration: number) {
+  constructor(
+    namespace: string,
+    maxRetry: number,
+    duration: number,
+    customSendRetryTimeouts?: Record<number, number>,
+    customVerifyRetryTimeouts?: Record<number, number>
+  ) {
     if (C.redisClient != null) {
       this._redisClient = C.redisClient
       this._rateLimiter = new RateLimiter({
@@ -39,18 +58,22 @@ export abstract class OtpRateLimiter implements IOtp {
         duration,
         namespace,
       })
+      this.sendRetryTimeouts =
+        customSendRetryTimeouts ?? DEFAULT_SEND_RETRY_TIMEOUTS
+      this.verifyRetryTimeouts =
+        customVerifyRetryTimeouts ?? DEFAULT_VERIFY_RETRY_TIMEOUTS
     }
   }
 
   protected async getNextRetryRemainingTime(
     identifier: string,
-    action?: string
+    action: Action
   ): Promise<number> {
     if (this._rateLimiter == null) {
       // this should only happens on local development
       // redis must have been set in prod, so there is pretty much for dev only.
       // for dev, even if there is no redis running in local, the code should still work
-      return this.getRemainingTime(1)
+      return this.getRemainingTime(1, action)
     }
 
     const hashedIdentifier = this.hashIdentifier(identifier, action)
@@ -64,17 +87,26 @@ export abstract class OtpRateLimiter implements IOtp {
     if (remainingRetries > 0) {
       remainingTimeForNextRetry = this.getRemainingTime(
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe here since we are responsible for calculating the remainingRetries
-        (limit.total - remainingRetries + 1) as RetryTimeoutKey
+        (limit.total - remainingRetries + 1) as RetryTimeoutKey,
+        action
       )
     } else {
       // no more retry
       const maxRetryTimeoutKey = parseInt(
-        Object.keys(DEFAULT_RETRY_TIMEOUTS).sort().slice(-1).at(0) ?? ''
+        Object.keys(
+          action === 'sendOtp'
+            ? this.sendRetryTimeouts
+            : this.verifyRetryTimeouts
+        )
+          .sort()
+          .slice(-1)
+          .at(0) ?? ''
       )
 
       remainingTimeForNextRetry = this.getRemainingTime(
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe here since we are responsible for calculating the maxRetryTimeoutKey
-        maxRetryTimeoutKey as RetryTimeoutKey
+        maxRetryTimeoutKey as RetryTimeoutKey,
+        action
       )
 
       if (this._redisClient != null) {
@@ -90,8 +122,13 @@ export abstract class OtpRateLimiter implements IOtp {
     return remainingTimeForNextRetry
   }
 
-  private getRemainingTime(retryTimeoutKey: RetryTimeoutKey): number {
-    return DEFAULT_RETRY_TIMEOUTS[retryTimeoutKey]
+  private getRemainingTime(
+    retryTimeoutKey: RetryTimeoutKey,
+    action: Action
+  ): number {
+    return action === 'sendOtp'
+      ? this.sendRetryTimeouts[retryTimeoutKey]
+      : this.verifyRetryTimeouts[retryTimeoutKey]
   }
 
   private async setNextRetryTime(
@@ -120,7 +157,7 @@ export abstract class OtpRateLimiter implements IOtp {
    */
   protected async getNextRetryTime(
     identifier: string,
-    action?: string
+    action: Action
   ): Promise<number> {
     if (this._redisClient == null) {
       // this should only happens on local development
@@ -145,6 +182,13 @@ export abstract class OtpRateLimiter implements IOtp {
       // handle the case that the nextRetryTime is a past timestamp
 
       return 0
+    }
+  }
+
+  protected async resetVerifyRetryTime(identifier: string) {
+    if (this._redisClient != null) {
+      const hashedIdentifier = this.hashIdentifier(identifier, 'verifyOtp')
+      await this._redisClient.hdel(NEXT_RETRY_TIME_KEY, hashedIdentifier)
     }
   }
 

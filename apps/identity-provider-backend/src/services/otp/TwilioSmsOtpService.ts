@@ -133,7 +133,10 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     }
 
     const now = Date.now()
-    const nextRetryTime = await this.getNextRetryTime(validPhoneNumber)
+    const nextRetryTime = await this.getNextRetryTime(
+      validPhoneNumber,
+      'sendOtp'
+    )
 
     if (now >= nextRetryTime) {
       // https://www.twilio.com/docs/verify/api/verification
@@ -177,7 +180,8 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
       return {
         isOtpGenerated: true,
         retryRemainingTime: await this.getNextRetryRemainingTime(
-          validPhoneNumber
+          validPhoneNumber,
+          'sendOtp'
         ),
       }
     }

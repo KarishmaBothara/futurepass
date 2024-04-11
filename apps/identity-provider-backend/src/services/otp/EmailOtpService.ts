@@ -8,11 +8,35 @@ const RATE_LIMITER_DURATION = 1000 * 60 * 60 * 24
 
 const RATE_LIMITER_SEND_OTP_ACTION = 'sendOtp'
 const RATE_LIMITER_VERIFY_OTP_ACTION = 'verifyOtp'
+
+const EMAIL_SEND_OTP_RETRIES = Object.freeze({
+  1: 300,
+  2: 300,
+  3: 300,
+  4: 300,
+  5: 300,
+  6: 60 * 60 * 24,
+})
+
+const EMAIL_VERIFY_OTP_RETRIES = Object.freeze({
+  1: 0,
+  2: 0,
+  3: 0,
+  4: 60,
+  5: 60,
+  6: 60 * 60 * 24,
+})
 export class EmailOtpService extends OtpRateLimiter {
   _otpStorage: IOTPStorage
 
   constructor(otpStorage: IOTPStorage) {
-    super(RATE_LIMITER_NAMESPACE, RATE_LIMITER_MAX_RETRY, RATE_LIMITER_DURATION)
+    super(
+      RATE_LIMITER_NAMESPACE,
+      RATE_LIMITER_MAX_RETRY,
+      RATE_LIMITER_DURATION,
+      EMAIL_SEND_OTP_RETRIES,
+      EMAIL_VERIFY_OTP_RETRIES
+    )
     this._otpStorage = otpStorage
   }
 
@@ -43,6 +67,8 @@ export class EmailOtpService extends OtpRateLimiter {
         .toString()
         .padStart(6, '0')
       await this._otpStorage.setOTP(email, otp)
+
+      await this.resetVerifyRetryTime(email)
 
       return {
         otp,
@@ -108,6 +134,9 @@ export class EmailOtpService extends OtpRateLimiter {
   }
 
   private createRetryMessage(retryRemainingTime: number): string {
+    if (retryRemainingTime === 0) {
+      return 'Please retry'
+    }
     return `Please retry in ${this.formatTimeSimplified(retryRemainingTime)}`
   }
 

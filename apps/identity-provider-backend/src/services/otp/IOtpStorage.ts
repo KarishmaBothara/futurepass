@@ -11,7 +11,7 @@ export interface IOTPStorage {
   getVerifiedOtp(key: string, field: string): Promise<OTP | null>
 }
 
-const EXPIRE_IN = 3600 // One hour
+export const EXPIRE_IN = 5 * 60 // 5 minutes
 
 export class RedisOTPStorage implements IOTPStorage {
   private readonly redisClient: Redis
