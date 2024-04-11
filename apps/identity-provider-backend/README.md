@@ -4,11 +4,11 @@
 
 ### OTP Rate Limiting
 
-- **How does the Rate Limiting work ?** User is allowed to retry sending the request 6 times ( 1st time send plus 5 times of retries ) with a short period of timeout to Twilio SMS service ( using a valid phone number ) and Email OTP service ( using a valid email address ) including sending otp and verifying otp. During each request, there is blocking time window preventing users from sending the same request. If user keeps send requests more than 5 time, the timeout window is going up to an hour, this mean after 5 times retry, user has to wait 24 hours to use the service again.
+- **How does the Rate Limiting work ?** User is allowed to retry sending the request 6 times ( 1st time send plus 5 times of retries ) with a short period of timeout to Twilio SMS service ( using a valid phone number ) including sending otp and verifying otp. During each request, there is blocking time window preventing users from sending the same request. If user keeps send requests more than 5 time, the timeout window is going up to an hour, this mean after 5 times retry, user has to wait 24 hours to use the service again.
   The retry timeout is set as follows
 
 ```
-const DEFAULT_RETRY_TIMEOUTS = Object.freeze({
+const DEFAULT_SEND_RETRY_TIMEOUTS = Object.freeze({
   1: 60,
   2: 90,
   3: 120,
@@ -16,7 +16,39 @@ const DEFAULT_RETRY_TIMEOUTS = Object.freeze({
   5: 600,
   6: 60 * 60 * 24,
 } as const)
+
+const DEFAULT_VERIFY_RETRY_TIMEOUTS = Object.freeze({
+  1: 0,
+  2: 0,
+  3: 0,
+  4: 60,
+  5: 600,
+  6: 60 * 60 * 24,
+} as const)
 ```
+
+for Email we have different timeouts for sending OTP. this allows users to send max 5 OTPs in a day to an email address. Email OTP expiry is set to 5 minutes, so each timeout is valid for 5 minutes.
+```
+const EMAIL_SEND_OTP_RETRIES = Object.freeze({
+  1: 300,
+  2: 300,
+  3: 300,
+  4: 300,
+  5: 300,
+  6: 60 * 60 * 24,
+})
+
+const EMAIL_VERIFY_OTP_RETRIES = Object.freeze({
+  1: 0,
+  2: 0,
+  3: 0,
+  4: 60,
+  5: 60,
+  6: 60 * 60 * 24,
+})
+```
+
+
 
 The code and its logic how to get the `getNextRetryRemainingTime` locates at OtpRateLimiter.ts
 
