@@ -44,13 +44,12 @@ const ConnectWalletModal = ({
 }: Props): JSX.Element => {
   const [isConnecting, setConnecting] = React.useState(false)
   const [showInfo, setShowInfo] = React.useState(false)
-  const [showAlternativeWeb3Option, setShowAlternativeWeb3Option] =
-    React.useState(false)
   const [selectedWallet, setSelectedWallet] =
     React.useState<ConnectWalletOption | null>(null)
-
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
+
+  const [isWeb3Login, setIsWeb3Login] = React.useState(false)
 
   const isBrowser = typeof window !== 'undefined'
   const userAgent = isBrowser ? navigator.userAgent : ''
@@ -193,20 +192,14 @@ const ConnectWalletModal = ({
     )
   }
 
-  if (showAlternativeWeb3Option) {
-    return (
-      <StyledCard variant="outlined">
-        <Box display="flex" flexDirection="column">
-          <Typography textAlign="start" variant="subtitle1">
-            Connect Web3 wallet
-          </Typography>
-          <Box
-            display="flex"
-            flexDirection="column"
-            width={311}
-            paddingBlock={6}
-            gap={2}
-          >
+  return (
+    <StyledCard variant="outlined">
+      <Box display="flex" flexDirection="column" gap={4}>
+        <Typography variant="subtitle1" textAlign="center">
+          Begin your journey.
+        </Typography>
+        {isWeb3Login ? (
+          <Box display="flex" flexDirection="column" width={311} gap={2}>
             {CONNECT_WALLET_OPTION_LIST.map(
               ({ name, iconType, connectorId }) => {
                 const isWalletInstalled =
@@ -259,62 +252,46 @@ const ConnectWalletModal = ({
               }
             )}
           </Box>
-        </Box>
-        <Button
-          variant="outlined"
-          style={{
-            width: 'fit-content',
-          }}
-          onClick={() => setShowAlternativeWeb3Option(false)}
-        >
-          Back
-        </Button>
-      </StyledCard>
-    )
-  }
+        ) : (
+          <>
+            <Box display="flex" justifyContent="center" gap={2} width="100%">
+              <Button
+                variant="contained"
+                size="medium"
+                style={{ width: 150 }}
+                startIcon={<IconFactory name="GoogleLogo" />}
+                onClick={() => handleCustodialLogin('social', 'google')}
+                disabled={!isCustodialLoginEnabled}
+              >
+                Google
+              </Button>
 
-  return (
-    <StyledCard variant="outlined">
-      <Box display="flex" flexDirection="column" gap={4}>
-        <Typography variant="subtitle1" textAlign="center">
-          Begin your journey.
-        </Typography>
+              <Button
+                variant="contained"
+                size="medium"
+                style={{ width: 150 }}
+                startIcon={<IconFactory name="FacebookLogo" />}
+                onClick={() => handleCustodialLogin('social', 'facebook')}
+                disabled={!isCustodialLoginEnabled}
+              >
+                Facebook
+              </Button>
+            </Box>
+            <Box display="flex" flexDirection="column" gap={2}>
+              <Button
+                variant="outlined"
+                size="medium"
+                startIcon={<IconFont name="email" />}
+                onClick={() => {
+                  handleCustodialLogin('email')
+                }}
+              >
+                Continue with email
+              </Button>
+            </Box>
+          </>
+        )}
 
-        <Box display="flex" justifyContent="center" gap={2} width="100%">
-          <Button
-            variant="contained"
-            size="medium"
-            style={{ width: 150 }}
-            startIcon={<IconFactory name="GoogleLogo" />}
-            onClick={() => handleCustodialLogin('social', 'google')}
-            disabled={!isCustodialLoginEnabled}
-          >
-            Google
-          </Button>
-
-          <Button
-            variant="contained"
-            size="medium"
-            style={{ width: 150 }}
-            startIcon={<IconFactory name="FacebookLogo" />}
-            onClick={() => handleCustodialLogin('social', 'facebook')}
-            disabled={!isCustodialLoginEnabled}
-          >
-            Facebook
-          </Button>
-        </Box>
-        <Box display="flex" flexDirection="column" gap={2}>
-          <Button
-            variant="outlined"
-            size="medium"
-            startIcon={<IconFont name="email" />}
-            onClick={() => {
-              handleCustodialLogin('email')
-            }}
-          >
-            Continue with email
-          </Button>
-        </Box>
         <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
           <Typography variant="caption" color="secondary.light">
             Alternatively
@@ -326,9 +303,9 @@ const ConnectWalletModal = ({
               width: 'fit-content',
             }}
             startIcon={<IconFont name="account_balance_wallet" />}
-            onClick={() => setShowAlternativeWeb3Option(true)}
+            onClick={() => setIsWeb3Login((state) => !state)}
           >
-            Connect Web3 wallet
+            {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
           </Button>
         </Box>
       </Box>
@@ -358,6 +335,7 @@ const StyledCard = styled(Card)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   borderRadius: 8,
+  maxWidth: '600px',
 
   [theme.breakpoints.down('md')]: {
     padding: 0,
