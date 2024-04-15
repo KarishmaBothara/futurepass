@@ -73,7 +73,10 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
       }
       case 'xrpl': {
         const [publicKey, _, eoa] = rest
-        if (publicKey === '' || !isHex(publicKey)) {
+        if (
+          publicKey === '' ||
+          (!isHex(publicKey) && !publicKey.toLowerCase().startsWith('ed'))
+        ) {
           return t.failure(u, c, 'publicKey is missing')
         }
         if (eoa === '') return t.failure(u, c, 'eoa is missing')
