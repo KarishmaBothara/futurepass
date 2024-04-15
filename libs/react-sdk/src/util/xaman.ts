@@ -13,9 +13,13 @@ export const deriveAddressFromPublicKey = (
   }
 
   if (targetAddressType === 'xrpl') {
-    // we know that form the codec the validPublicKey must start with 0x
-    // ripple-keypairs expect an hex string without starting '0x'
-    return deriveAddress(validPublicKey.substring(2))
+    // we know that form the codec the validPublicKey could start with '0x' or 'ed'
+    if (validPublicKey.startsWith('0x')) {
+      // ripple-keypairs expect an hex string without starting '0x'
+      return deriveAddress(validPublicKey.substring(2))
+    } else {
+      return deriveAddress(validPublicKey)
+    }
   } else {
     return ethers.utils.computeAddress(validPublicKey)
   }

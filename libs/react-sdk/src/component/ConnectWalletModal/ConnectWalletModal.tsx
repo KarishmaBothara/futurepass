@@ -146,7 +146,7 @@ const ConnectWalletModal = ({
             MetaMask
           </WalletButton>
         ))}
-      {/* <WalletButton
+      <WalletButton
         variant="outlined"
         size="large"
         startIcon={<IconFactory name="Seekers" />}
@@ -155,7 +155,7 @@ const ConnectWalletModal = ({
         }}
       >
         Xaman
-      </WalletButton> */}
+      </WalletButton>
       <WalletButton
         variant="outlined"
         size="large"

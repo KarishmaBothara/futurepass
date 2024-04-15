@@ -2,6 +2,7 @@ import {
   Environment,
   User as FVUser,
   Address as SdkAddress,
+  PublicKey,
 } from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
 import { User } from 'oidc-client-ts'
@@ -79,7 +80,7 @@ export type SignMessageFunction = (
 
 export type GetEthAccountFunction = (
   connectorId: ConnectorId
-) => Promise<{ eoa: SdkAddress; publicKey: HexString | null }>
+) => Promise<{ eoa: SdkAddress; publicKey: PublicKey | null }>
 
 export interface ILoginAdapter {
   /**
