@@ -330,16 +330,6 @@ export interface PublicKeyBrand {
   readonly PublicKey: unique symbol
 }
 
-// export const PublicKeyString = t.union(
-//   {
-//     eoa: ChainLocationString,
-//     ownedFuturepass: t.union([t.null, ChainLocationString]),
-//     linkedFuturepass: t.union([t.null, ChainLocationString]),
-//   },
-//   'PublicKeyString'
-// )
-// export type PublicKeyString = t.TypeOf<typeof PublicKeyString>
-
 export const PublicKey = new t.Type<
   (`0x${string}` | `ed${string}`) & PublicKeyBrand,
   `0x${string}` | `ed${string}`,
