@@ -16,11 +16,21 @@ import '@therootnetwork/api-types'
 import { blake256 } from 'codechain-primitives'
 import { Signer } from 'ethers'
 import { arrayify } from 'ethers/lib/utils.js'
+import * as E from 'fp-ts/Either'
+import { PathReporter } from 'io-ts/lib/PathReporter'
 import * as React from 'react'
+import { IXamanLoginAdapter } from '../hooks/loginAdapters/useXamanLoginAdapter'
 import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
 import { ILoginAdapter, SignMessageResponse } from '../interfaces'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
+
+// TODO: this is copy/pasted from useXamanLoginAdapter, can be moved to utils.
+const stringToHex = (str: string) =>
+  str
+    .split('')
+    .map((c) => c.charCodeAt(0).toString(16))
+    .join('')
 
 // TODO: Should this be in the SDK?
 function filterExtrinsicEvents(
@@ -130,6 +140,26 @@ function useTrnApiImpl(
     extrinsicId: string
     transactionHash: string
   }>
+  /**
+   * Added these functions to confirm functionality in the Dashboard. Ideally, we should be able to do this via
+   * signAndSendExtrinsic so developers don't have to use different functions to handle extrinsics.
+   */
+  prepareAndSignXamanExtrinsic: ({
+    extrinsic,
+    onSignatureSuccess,
+  }: {
+    extrinsic: SubmittableExtrinsic<'promise'>
+    onSignatureSuccess?: (() => void) | undefined
+  }) => Promise<{
+    qrData: {
+      qrCode: string
+    }
+    transactionResponse: Promise<{
+      extrinsicId: string
+      transactionHash: string
+    }>
+  }>
+  xamanLoginAdapter: IXamanLoginAdapter
 } {
   // const trnApi = React.useRef<ApiPromise | null>(null)
 
@@ -476,6 +506,123 @@ function useTrnApiImpl(
     [trnApi]
   )
 
+  const prepareAndSignXamanExtrinsic = React.useCallback(
+    async ({
+      extrinsic,
+      onSignatureSuccess,
+    }: {
+      extrinsic: SubmittableExtrinsic<'promise'>
+      onSignatureSuccess?: () => void
+    }): Promise<{
+      qrData: {
+        qrCode: string
+      }
+      transactionResponse: Promise<{
+        extrinsicId: string
+        transactionHash: string
+      }>
+    }> => {
+      if (trnApi == null) {
+        throw new Error('TrnApi is undefined')
+      }
+
+      const eoa = userSession?.eoa
+      if (eoa == null) {
+        throw new Error('EOA is undefined')
+      }
+
+      const genesisHash = trnApi.genesisHash.toHex().slice(2)
+      const maxBlockNumber = String(+(await trnApi.query.system.number()) + 20)
+      const hashedExtrinsicWithoutPrefix = blake256(
+        extrinsic.toHex().slice(6)
+      ).toString()
+      const accountNonce = (
+        await trnApi.query.system.account(eoa)
+      ).nonce.toString()
+
+      /**
+       * We need to expose the `created` object as it contains the data for determining if the request was pushed to the wallet
+       * and the qr code to display as a fallback.
+       *
+       * `resolved` is a promise that resolves to whatever we return from the callback passed to the xamanClient.payload.createAndSubscribe
+       * function.
+       */
+      const { created, resolved } =
+        await contextXamanLoginAdapter.preparePayload(
+          {
+            txjson: {
+              TransactionType: 'SignIn',
+              Memos: [
+                {
+                  Memo: {
+                    MemoType: stringToHex('extrinsic'),
+                    MemoData: stringToHex(
+                      `${genesisHash}:${accountNonce}:${maxBlockNumber}:0:${hashedExtrinsicWithoutPrefix}`
+                    ),
+                  },
+                },
+              ],
+            },
+            custom_meta: {
+              instruction: 'Sign Futurepass extrinsic',
+            },
+          },
+          () => {
+            // TODO: handle on request opened if we want to give devs control at this step
+          }
+        )
+
+      return {
+        qrData: {
+          qrCode: created.refs.qr_png,
+        },
+        transactionResponse: new Promise<{
+          extrinsicId: string
+          transactionHash: string
+        }>((resolve, reject) => {
+          if (resolved == null) {
+            reject('Xaman resolution promise was undefined')
+            return
+          }
+
+          // TODO: refactor this to use async/await for readability
+          void resolved
+            .then((response) => {
+              const responseR = SignMessageResponse.decode(response)
+
+              if (E.isLeft(responseR)) {
+                reject(
+                  `Failed to decode Xaman signature response; ${PathReporter.report(
+                    responseR
+                  ).join(', ')}`
+                )
+                return
+              }
+
+              onSignatureSuccess?.()
+
+              const signedXrplExtrinsic = generateXrplExtrinsic({
+                extrinsic,
+                signatureAndMessage: responseR.right,
+              })
+
+              void sendExtrinsic({ signedExtrinsic: signedXrplExtrinsic })
+                .then(resolve)
+                .catch(reject)
+            })
+            .catch(reject)
+        }),
+      }
+    },
+    [
+      contextXamanLoginAdapter,
+      generateXrplExtrinsic,
+      sendExtrinsic,
+      trnApi,
+      userSession?.eoa,
+    ]
+  )
+
   /**
    * Signs and sends given extrinsic to TRN.
    * If the user is signed in using Xaman wallet, no `signer` is required and the connection is handled by the function.
@@ -558,6 +705,8 @@ function useTrnApiImpl(
     signXamanExtrinsic,
     sendExtrinsic,
     signAndSendExtrinsic,
+    xamanLoginAdapter: contextXamanLoginAdapter,
+    prepareAndSignXamanExtrinsic,
   }
 }
 

@@ -58,13 +58,26 @@ export const XamanSignInTxResponse = t.type({
 
 export type XamanSignInTxResponse = t.TypeOf<typeof XamanSignInTxResponse>
 
-export type SignMessageResponse = {
-  signedMessage: HexString | string
-  signature: HexString
-  details: XamanSignInTxResponse | null
-}
+// export type SignMessageResponse = {
+//   signedMessage: HexString | string
+//   signature: HexString
+//   details: XamanSignInTxResponse | null
+// }
+
 export const HexString = t.HexString
 export type HexString = t.TypeOf<typeof HexString>
+
+// Made a codec so we can validate the data returned from XRPL subscriptions
+export const SignMessageResponse = t.type(
+  {
+    signedMessage: t.union([HexString, t.string]),
+    signature: HexString,
+    details: t.union([XamanSignInTxResponse, t.null]),
+  },
+  'SignMessageResponse'
+)
+
+export type SignMessageResponse = t.TypeOf<typeof SignMessageResponse>
 
 export type SignMessageFunction = (
   payload:
