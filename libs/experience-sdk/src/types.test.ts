@@ -86,7 +86,60 @@ describe('Sdk types unit tests', () => {
 })
 
 describe('Public Key', () => {
-  it('it should successfully decode a valid public key', () => {
+  // test with ED25519 public key
+  it('it should successfully decode a valid ED25519 public key', () => {
+    const PUBLIC_KEY =
+      'ED6E55832A159DB87C671061F8488B5B8686E82FAFF3FAF9AD0CA25C538ED21DCF'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    expect(publicKey).toStrictEqual(PUBLIC_KEY.toLowerCase())
+  })
+
+  it('it fail to decode a invalid ED25519 public key', () => {
+    const PUBLIC_KEY = 'EDbarbarbar'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    expect(publicKey).toStrictEqual(null)
+  })
+
+  it('it should successfully encode a valid ED25519 public key', () => {
+    const PUBLIC_KEY =
+      'ED6E55832A159DB87C671061F8488B5B8686E82FAFF3FAF9AD0CA25C538ED21DCF'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    if (publicKey) {
+      expect(PublicKey.encode(publicKey)).toBe(`${PUBLIC_KEY}`.toLowerCase())
+    }
+  })
+
+  // test with SECP256K1 public key without 0x prefix
+  it('it should successfully decode a valid SECP256K1 public key', () => {
+    const PUBLIC_KEY =
+      '035C080E3218FAEF37FFD21F7CD2EFF0E574D0FDCE703E15A590AE84DE42C5BB5F'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    expect(publicKey).toStrictEqual(`0x${PUBLIC_KEY}`.toLowerCase())
+  })
+
+  it('it fail to decode a invalid SECP256K1 public key', () => {
+    const PUBLIC_KEY = 'barbarbar'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    expect(publicKey).toStrictEqual(null)
+  })
+
+  it('it should successfully encode a valid SECP256K1 public key', () => {
+    const PUBLIC_KEY =
+      '035C080E3218FAEF37FFD21F7CD2EFF0E574D0FDCE703E15A590AE84DE42C5BB5F'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    if (publicKey) {
+      expect(PublicKey.encode(publicKey)).toBe(`0x${PUBLIC_KEY}`.toLowerCase())
+    }
+  })
+
+  // test with SECP256K1 public key with 0x prefix
+  it('it should successfully decode a valid SECP256K1 public key with 0x prefix', () => {
     const PUBLIC_KEY =
       '0x03c4a95bada4f0dc262bab0d3960587f392d574e6f2ba72fe5e60acaae0bc9f391'
     const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
@@ -94,40 +147,20 @@ describe('Public Key', () => {
     expect(publicKey).toStrictEqual(PUBLIC_KEY)
   })
 
-  it('it should successfully encode a valid public key', () => {
+  it('it fail to decode a invalid SECP256K1 public key with 0x prefix', () => {
+    const PUBLIC_KEY = '0xbarbarbar'
+    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
+
+    expect(publicKey).toStrictEqual(null)
+  })
+
+  it('it should successfully encode a valid SECP256K1 public key', () => {
     const PUBLIC_KEY =
       '0x03c4a95bada4f0dc262bab0d3960587f392d574e6f2ba72fe5e60acaae0bc9f391'
     const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
 
     if (publicKey) {
       expect(PublicKey.encode(publicKey)).toBe(PUBLIC_KEY)
-    }
-  })
-
-  it('it should fail to decode a invalid public key', () => {
-    const PUBLIC_KEY = 'invalid public key'
-    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
-
-    expect(publicKey).toBeNull()
-  })
-
-  it('it should successfully decode a valid public key without starting from 0x', () => {
-    const PUBLIC_KEY =
-      '03c4a95bada4f0dc262bab0d3960587f392d574e6f2ba72fe5e60acaae0bc9f391'
-    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
-
-    expect(publicKey).not.toBeNull()
-    expect(publicKey?.substring(0, 2)).toStrictEqual('0x')
-    expect(publicKey?.substring(2)).toStrictEqual(PUBLIC_KEY)
-  })
-
-  it('it should successfully encode a valid public key without starting from 0x', () => {
-    const PUBLIC_KEY =
-      '03c4a95bada4f0dc262bab0d3960587f392d574e6f2ba72fe5e60acaae0bc9f391'
-    const publicKey = hush(PublicKey.decode(PUBLIC_KEY))
-
-    if (publicKey) {
-      expect(PublicKey.encode(publicKey)).toBe(`0x${PUBLIC_KEY}`)
     }
   })
 })

@@ -330,27 +330,60 @@ export interface PublicKeyBrand {
   readonly PublicKey: unique symbol
 }
 
+// export const PublicKeyString = t.union(
+//   {
+//     eoa: ChainLocationString,
+//     ownedFuturepass: t.union([t.null, ChainLocationString]),
+//     linkedFuturepass: t.union([t.null, ChainLocationString]),
+//   },
+//   'PublicKeyString'
+// )
+// export type PublicKeyString = t.TypeOf<typeof PublicKeyString>
+
 export const PublicKey = new t.Type<
-  `0x${string}` & PublicKeyBrand,
-  `0x${string}`,
+  (`0x${string}` | `ed${string}`) & PublicKeyBrand,
+  `0x${string}` | `ed${string}`,
   unknown
 >(
   'PublicKey',
-  (s: unknown): s is `0x${string}` & PublicKeyBrand =>
-    typeof s === 'string' && ethers.utils.isHexString(s),
+  (s: unknown): s is (`0x${string}` | `ed${string}`) & PublicKeyBrand =>
+    typeof s === 'string' &&
+    (ethers.utils.isHexString(s) || s.toLowerCase().startsWith('ed')),
   (i, c) => {
     if (typeof i === 'string') {
-      let hexInput = i
+      let hexInput = i.toLowerCase()
 
-      if (!ethers.utils.isHexString(hexInput)) {
-        hexInput = '0x' + i
-      }
+      if (hexInput.startsWith('ed')) {
+        try {
+          //todo: find a better way to validate the ed25519 public key
+          //When hexInput is a ed25519 public key, it should have exactly 32 bytes length which is 64 string length, and it starts with 'ed' so total length is 66
+          if (hexInput.length === 66) {
+            return t.success(hexInput as `ed${string}` & PublicKeyBrand)
+          }
 
-      try {
-        const publicKey: string = ethers.utils.computePublicKey(hexInput, true)
-        return t.success(publicKey as `0x${string}` & PublicKeyBrand)
-      } catch {
-        return t.failure(i, c, 'Expected a valid Public Key')
+          return t.failure(i, c, 'Expected a valid Public Key')
+        } catch (error) {
+          return t.failure(i, c, 'Expected a valid Public Key')
+        }
+      } else {
+        if (!ethers.utils.isHexString(hexInput)) {
+          hexInput = '0x' + i.toLowerCase()
+        }
+
+        try {
+          const computedPublicKey: string = ethers.utils.computePublicKey(
+            hexInput,
+            true
+          )
+
+          //When hexInput is a secp256k1 public key, it should exactly equal to computedPublicKey
+          const publicKey =
+            hexInput === computedPublicKey ? computedPublicKey : hexInput
+
+          return t.success(publicKey as `0x${string}` & PublicKeyBrand)
+        } catch {
+          return t.failure(i, c, 'Expected a valid Public Key')
+        }
       }
     }
     return t.failure(i, c, 'Expected a valid Public Key')
