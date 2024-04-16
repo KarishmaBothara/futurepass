@@ -66,7 +66,7 @@ module "futureverse-oidc" {
   # twilio
   twilio_sms_verification_service_id = "VA6d9740eca9aa507ee03b52d49785109e"
 
-  trn_rpc_url_websocket = "wss://root.rootnet.live/ws"
+  trn_rpc_url_websocket = "wss://tkk-fullnode.oreg.prod.rootnet.app/ws"
   account_linker_api    = "https://io3re3gndd.execute-api.us-west-2.amazonaws.com"
 
   asset_registry_quest_event_endpoint = "https://6invam2j0m.execute-api.us-west-2.amazonaws.com"
