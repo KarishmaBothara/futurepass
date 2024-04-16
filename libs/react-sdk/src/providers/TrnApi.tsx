@@ -2,6 +2,7 @@ import { JsonRpcSigner } from '@ethersproject/providers'
 import { ApiPromise } from '@polkadot/api'
 import { SignerOptions } from '@polkadot/api/submittable/types'
 import {
+  ApiOptions,
   SubmittableExtrinsic,
   SubmittableResultValue,
 } from '@polkadot/api/types'
@@ -57,12 +58,12 @@ function isValidSignature(signature: string): signature is Signature {
 }
 
 export type UseTrnApiImplProps = {
-  useArchiveNode?: boolean
+  provider: ApiOptions['provider']
 }
 
 function useTrnApiImpl(
   _logger: L.Logger,
-  { useArchiveNode = true }: UseTrnApiImplProps
+  { provider }: UseTrnApiImplProps
 ): {
   trnApi: ApiPromise | null
 
@@ -181,15 +182,17 @@ function useTrnApiImpl(
     isCreatingTrnApi.current = true
     const api = await ApiPromise.create({
       ...getApiOptions(),
-      ...getPublicProvider(
-        CONSTANTS.CHAINS.TRN.testnet ? 'porcini' : 'root',
-        true,
-        useArchiveNode
-      ),
+      provider:
+        provider ??
+        getPublicProvider(
+          CONSTANTS.CHAINS.TRN.testnet ? 'porcini' : 'root',
+          true,
+          false
+        ).provider,
     })
     setTrnApiState(api)
     isCreatingTrnApi.current = false
-  }, [useArchiveNode, CONSTANTS.CHAINS.TRN.testnet])
+  }, [provider, CONSTANTS.CHAINS.TRN.testnet])
 
   React.useEffect(() => {
     if (trnApi != null || isCreatingTrnApi.current) return
