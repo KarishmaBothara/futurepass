@@ -1,3 +1,4 @@
+import { UserSubType, hush } from '@futureverse/experience-sdk'
 import { useMemo } from 'react'
 import { useFutureverse } from '../providers'
 
@@ -8,11 +9,7 @@ export function useFutureverseSubType() {
     if (userSession == null) {
       return null
     }
-    const sub = userSession.user?.profile.sub
-    if (sub == null) {
-      return null
-    }
-    const subType = sub.split(':')[0]
-    return subType
+
+    return hush(UserSubType.decode(userSession.user?.profile.sub))
   }, [userSession])
 }
