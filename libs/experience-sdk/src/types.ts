@@ -1,7 +1,5 @@
 import { BigNumber, ethers } from 'ethers'
 import { either as E } from 'fp-ts'
-// import { fold } from 'fp-ts/lib/Either'
-// import { pipe } from 'fp-ts/lib/function'
 import * as t from 'io-ts'
 
 export const Custodian = t.union(
@@ -397,11 +395,7 @@ const UserLoginSubUsingEmail = new t.Type<'fv:email', string, unknown>(
   (a) => a
 )
 
-const IdpTypes = t.union([
-  t.literal('fv:google'),
-  t.literal('fv:facebook'),
-  t.literal('fv:email'),
-])
+const IdpTypes = t.union([t.literal('fv:google'), t.literal('fv:facebook')])
 type IdpTypes = t.TypeOf<typeof IdpTypes>
 const UserLoginSubUsingIdp = new t.Type<IdpTypes, string, unknown>(
   'UserLoginSubUsingIdp',
@@ -418,8 +412,6 @@ const UserLoginSubUsingIdp = new t.Type<IdpTypes, string, unknown>(
           return t.success(`fv:google`)
         case 'facebook':
           return t.success(`fv:facebook`)
-        case 'email':
-          return t.success(`fv:email`)
         default:
           return t.failure(i, c)
       }

@@ -501,7 +501,7 @@ function useTrnApiImpl(
       }
 
       /**
-       * If the user used Xaman to log in, their `fvSubType` will be `xrpl` and `xamanAdapter` will be initialised properly.
+       * If the user used Xaman to log in, their `fvSubType` will be `xaman` and `xamanAdapter` will be initialised properly.
        */
       if (fvSubType === 'xaman') {
         const signatureAndMessage = await signXamanExtrinsic({
