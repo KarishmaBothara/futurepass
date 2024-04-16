@@ -58,7 +58,7 @@ function isValidSignature(signature: string): signature is Signature {
 }
 
 export type UseTrnApiImplProps = {
-  provider: ApiOptions['provider']
+  provider?: ApiOptions['provider']
 }
 
 function useTrnApiImpl(
