@@ -5,7 +5,7 @@ export class NonceManager {
   private wallet: ethers.Wallet
   private store: RedisNonceStore | MemoryNonceStore
   private NONCE_LOCK = 'register:nonce:lock'
-  private BLOCK_LOCK = 'register:block:lock'
+  private MAX_RETRY_TIME = 10 * 60 * 1000 // 10min
 
   constructor(
     wallet: ethers.Wallet,
@@ -13,86 +13,96 @@ export class NonceManager {
   ) {
     this.wallet = wallet
     this.store = store
-    void this.initLock(this.BLOCK_LOCK)
-    void this.initLock(this.NONCE_LOCK)
   }
 
-  private blockKey(blockNumber: number): string {
-    return `${this.BLOCK_LOCK}:${blockNumber}`
+  private nonceKey(walletAddress: string): string {
+    return `nonceManager:${walletAddress.toLowerCase()}`
   }
 
-  private async initLock(lock: string): Promise<void> {
-    const _lock = await this.store.get(lock)
-    if (!_lock) {
-      await this.store.set(lock, 'false')
+  private getNextNonce = async (startTime = Date.now()) => {
+    const key = this.nonceKey(this.wallet.address)
+
+    // Check if the nonce key exists
+    const keyExist = await this.store.exist(key)
+
+    if (!keyExist) {
+      // Acquire a lock for initialization
+      const initLock = await this.store.setnx(this.NONCE_LOCK, 'INIT_LOCKED')
+
+      const now = Date.now()
+      if (initLock === 0) {
+        if (now - startTime < this.MAX_RETRY_TIME) {
+          // Another process is already initializing, wait and retry
+          await new Promise((resolve) => setTimeout(resolve, 100))
+          return this.getNextNonce(startTime) // Retry
+        } else {
+          throw new Error(
+            `Timeout reached during initialization - ${now - startTime} - ${
+              this.MAX_RETRY_TIME
+            }`
+          )
+        }
+      }
+      try {
+        // Initialization process
+        const remoteCurrent = await this.wallet.getTransactionCount('pending')
+        await this.store.setnx(key, (remoteCurrent - 1).toString())
+        await this.store.expire(key, 1800)
+        console.log('key no exist - initializing', remoteCurrent)
+      } finally {
+        // Release the initialization lock
+        await this.store.del(this.NONCE_LOCK)
+      }
     }
-  }
 
-  private async isLocked(lock: string): Promise<boolean> {
-    const _lock = await this.store.get(lock)
-    return _lock === 'true'
-  }
-
-  private async acquireLock(lock: string): Promise<void> {
-    if (await this.isLocked(lock)) {
-      await sleep(Math.random() * 100)
-      return this.acquireLock(lock)
-    }
-    await this.store.set(lock, 'true')
-  }
-
-  private async releaseLock(lock: string): Promise<void> {
-    await this.store.set(lock, 'false')
-  }
-
-  async withBlockLock<T>(fn: (block: number) => Promise<T>): Promise<T> {
-    const block = await this.wallet.provider.getBlock('latest')
-    await this.acquireLock(this.BLOCK_LOCK)
-    try {
-      const result = await fn(block.number)
-      return result
-    } finally {
-      await this.releaseLock(this.BLOCK_LOCK)
-    }
+    // Read the current nonce
+    const currentNonce = await this.store.incr(key)
+    return currentNonce
   }
 
   async withNonceLock<T>(fn: (nonce: number) => Promise<T>): Promise<T> {
-    try {
-      await this.acquireLock(this.NONCE_LOCK)
-      const blockIncrements = await this.withBlockLock(async (block) => {
-        let increment = 0
-        const _block = await this.store.get(this.blockKey(block))
-        if (!_block) {
-          await this.store.set(this.blockKey(block), '0')
-        } else {
-          increment = parseInt(_block) + 1
-        }
-
-        await this.store.set(this.blockKey(block), increment.toString())
-        return increment
-      })
-      const nonce = await this.wallet.getTransactionCount('pending')
-      const result = await fn(nonce + blockIncrements)
-      return result
-    } finally {
-      await this.releaseLock(this.NONCE_LOCK)
+    const nextNonce = await this.getNextNonce()
+    if (nextNonce == null) {
+      throw Error('Wrong nonce value')
     }
+    const result = await fn(nextNonce)
+    return result
   }
 }
 
 interface INonceStore {
   set(key: string, value: string): Promise<void>
   get(key: string): Promise<string | null>
+  incr(key: string): Promise<number | null>
+  exist(key: string): Promise<number | null>
+  setnx(key: string, value: string): Promise<number>
+  expire(key: string, value: number): Promise<void>
+  del(key: string): Promise<void>
 }
 
 export class RedisNonceStore implements INonceStore {
   constructor(private store: Redis) {}
 
   async set(key: string, value: string): Promise<void> {
-    await this.store.set(key, value, 'EX', 30)
+    await this.store.set(key, value, 'EX', 3600)
   }
   async get(key: string): Promise<string | null> {
     return (await this.store.get(key)) ?? null
+  }
+  async incr(key: string): Promise<number | null> {
+    return this.store.incr(key)
+  }
+  async exist(key: string): Promise<number | null> {
+    return this.store.exists(key)
+  }
+  async setnx(key: string, value: string): Promise<number> {
+    return this.store.setnx(key, value)
+  }
+  async expire(key: string, value: number): Promise<void> {
+    await this.store.expire(key, value)
+  }
+  async del(key: string): Promise<void> {
+    await this.store.del(key)
   }
 }
 
@@ -104,14 +114,38 @@ export class MemoryNonceStore implements INonceStore {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[key] could be undefined at runtime
     this.store[key] = value
   }
+  // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
+  async del(key: string): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, @typescript-eslint/no-dynamic-delete -- this.store[key] could be undefined at runtime
+    delete this.store[key]
+  }
+  // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
+  async expire(key: string, value: number): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[key] could be undefined at runtime
+    this.store[`expiry:${key}`] = `${value}`
+  }
+
+  async setnx(key: string, value: string): Promise<number> {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[key] could be undefined at runtime
+    this.store[key] = value
+    return 1
+  }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
   async get(key: string): Promise<string | null> {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[key] could be undefined at runtime
     return this.store[key] ?? null
   }
-}
-
-async function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+  // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
+  async incr(key: string): Promise<number | null> {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[key] could be undefined at runtime
+    const current = parseInt(this.store[key]) ?? null
+    this.store[key] = `${current + 1}`
+    return current
+  }
+  // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
+  async exist(key: string): Promise<number | null> {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[key] could be undefined at runtime
+    return this.store[key] ? 1 : 0
+  }
 }
