@@ -1,5 +1,7 @@
 import { BigNumber, ethers } from 'ethers'
 import { either as E } from 'fp-ts'
+// import { fold } from 'fp-ts/lib/Either'
+// import { pipe } from 'fp-ts/lib/function'
 import * as t from 'io-ts'
 
 export const Custodian = t.union(
@@ -382,3 +384,77 @@ export const PublicKey = new t.Type<
 )
 
 export type PublicKey = t.TypeOf<typeof PublicKey>
+
+const isString = (s: unknown): s is string => typeof s === 'string'
+
+const UserLoginSubUsingEmail = new t.Type<'fv:email', string, unknown>(
+  'UserLoginSubUsingEmail',
+  (i): i is 'fv:email' => i === 'fv:email',
+  (i, c) =>
+    isString(i) && i.startsWith('email:')
+      ? t.success('fv:email')
+      : t.failure(i, c),
+  (a) => a
+)
+
+const IdpTypes = t.union([
+  t.literal('fv:google'),
+  t.literal('fv:facebook'),
+  t.literal('fv:email'),
+])
+type IdpTypes = t.TypeOf<typeof IdpTypes>
+const UserLoginSubUsingIdp = new t.Type<IdpTypes, string, unknown>(
+  'UserLoginSubUsingIdp',
+  (i): i is IdpTypes => IdpTypes.is(i),
+  (i, c) => {
+    if (isString(i)) {
+      const parts = i.split(':')
+      if (parts.length !== 3) {
+        return t.failure(i, c)
+      }
+
+      switch (parts[1]) {
+        case 'google':
+          return t.success(`fv:google`)
+        case 'facebook':
+          return t.success(`fv:facebook`)
+        case 'email':
+          return t.success(`fv:email`)
+        default:
+          return t.failure(i, c)
+      }
+    }
+    return t.failure(i, c)
+  },
+  (a) => a
+)
+
+const UserLoginSubUsingEoa = new t.Type<'wagmi', string, unknown>(
+  'UserLoginSubUsingEoa',
+  (i): i is 'wagmi' => i === 'wagmi',
+  (i, c) =>
+    isString(i) && i.startsWith('eoa:') ? t.success('wagmi') : t.failure(i, c),
+  (a) => a
+)
+
+const UserLoginSubUsingXaman = new t.Type<'xaman', string, unknown>(
+  'UserLoginSubUsingXaman',
+  (i): i is 'xaman' => i === 'xaman',
+  (i, c) => {
+    if (isString(i)) {
+      const parts = i.split(':')
+      return parts[0] === 'xrpl' && parts.length === 4 && parts[2] === 'eoa'
+        ? t.success('xaman')
+        : t.failure(i, c)
+    }
+    return t.failure(i, c)
+  },
+  (a) => a
+)
+
+export const UserSubType = t.union([
+  UserLoginSubUsingEmail,
+  UserLoginSubUsingIdp,
+  UserLoginSubUsingEoa,
+  UserLoginSubUsingXaman,
+])

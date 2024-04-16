@@ -1,5 +1,11 @@
 import { either as E } from 'fp-ts'
-import { AssetId, Address, ChainLocation, PublicKey } from './types'
+import {
+  AssetId,
+  Address,
+  ChainLocation,
+  PublicKey,
+  UserSubType,
+} from './types'
 import { hush } from './utils'
 
 describe('AssetId', () => {
@@ -162,5 +168,55 @@ describe('Public Key', () => {
     if (publicKey) {
       expect(PublicKey.encode(publicKey)).toBe(PUBLIC_KEY)
     }
+  })
+})
+
+describe('User Login Wallet', () => {
+  it('it should successfully decode a user sub when login with MM', () => {
+    const USER_SUB = 'eoa:0xf61dfb33eb48ab750603741e0653d3341bde342e'
+    const userSubType = hush(UserSubType.decode(USER_SUB))
+
+    expect(userSubType).toStrictEqual('wagmi')
+  })
+
+  it('it should successfully decode a user sub when login with email', () => {
+    const USER_SUB = 'email:stress_test_user_v12_1_5844307@test000000.com'
+    const userSubType = hush(UserSubType.decode(USER_SUB))
+
+    expect(userSubType).toStrictEqual('fv:email')
+  })
+
+  it('it should successfully decode a user sub when login with google', () => {
+    const USER_SUB = 'idp:google:100278486380070601307'
+    const userSubType = hush(UserSubType.decode(USER_SUB))
+
+    expect(userSubType).toStrictEqual('fv:google')
+  })
+
+  it('it should successfully decode a user user sub when login with facebook', () => {
+    const USER_SUB = 'idp:facebook:2414967335363481'
+    const userSubType = hush(UserSubType.decode(USER_SUB))
+
+    expect(userSubType).toStrictEqual('fv:facebook')
+  })
+
+  it('it should successfully decode a user sub when login with xaman', () => {
+    const USER_SUB =
+      'xrpl:xaman_signing_public_key:eoa:0xf61dfb33eb48ab750603741e0653d3341bde342e'
+    const userSubType = hush(UserSubType.decode(USER_SUB))
+
+    expect(userSubType).toStrictEqual('xaman')
+  })
+
+  it('it should failed decode a null or undefined user sub', () => {
+    const NULL_USER_SUB = null
+    const nullUserSubType = hush(UserSubType.decode(NULL_USER_SUB))
+
+    expect(nullUserSubType).toStrictEqual(null)
+
+    const UNDEFINED_USER_SUB = undefined
+    const undefinedUserSubType = hush(UserSubType.decode(UNDEFINED_USER_SUB))
+
+    expect(undefinedUserSubType).toStrictEqual(null)
   })
 })
