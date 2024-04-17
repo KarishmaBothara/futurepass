@@ -39,8 +39,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   >(null)
   const [URLSearchParams] = useSearchParams()
 
-  const [isRedirectingToSSO, setIsRedirectingToSSO] =
-    React.useState<boolean>(false)
+  const [isRedirecting, setIsRedirecting] = React.useState<boolean>(false)
   const hint = URLSearchParams.get('hint')
   const target = URLSearchParams.get('target')
 
@@ -85,12 +84,12 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     if (loginHint === 'social') {
       switch (targetSSO) {
         case 'facebook': {
-          setIsRedirectingToSSO(true)
+          setIsRedirecting(true)
           window.location.href = '/login/social/facebook'
           break
         }
         case 'google': {
-          setIsRedirectingToSSO(true)
+          setIsRedirecting(true)
           window.location.href = '/login/social/google'
 
           break
@@ -199,6 +198,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
           return
         }
 
+        setIsRedirecting(true)
         window.location.href = signInR.right.redirectTo
       } else if (signInRes.status === 429) {
         const signInR = t
@@ -250,7 +250,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     onKeyDown: isOTPSent ? onVerifyOTP : onEmailSubmit,
   })
 
-  if (loading || isRedirectingToSSO) {
+  if (loading || isRedirecting) {
     return (
       <div className="page">
         <ProgressIndicator
