@@ -134,7 +134,8 @@ export abstract class OtpRateLimiter implements IOtp {
         ? this.sendRetryTimeouts
         : this.verifyRetryTimeouts
 
-    if (!timeouts[retryTimeoutKey]) {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- make it readable
+    if (timeouts[retryTimeoutKey] == null) {
       throw new Error(`Invalid retryTimeoutKey: ${retryTimeoutKey}`)
     }
     return timeouts[retryTimeoutKey]

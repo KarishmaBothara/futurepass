@@ -113,8 +113,8 @@ export class EmailOtpService extends OtpRateLimiter {
 
       let message = ''
       if (otp.length !== 6) message = 'Incorrect code entered'
-      if (savedOTP == null) message = 'Password is no longer valid'
-      if (savedOTP !== otp) message = 'Incorrect one-time password entered'
+      else if (savedOTP == null) message = 'Password is no longer valid'
+      else if (savedOTP !== otp) message = 'Incorrect one-time password entered'
 
       if (message.length > 0) {
         return {
