@@ -31,8 +31,8 @@ const CONNECT_WALLET_OPTION_LIST: ConnectWalletOption[] = [
 
 const detectInstalledWeb3Wallets = () => {
   return {
-    metamask: !!window.ethereum?.isMetaMask,
-    coinbaseWallet:
+    isMetamaskDetected: !!window.ethereum?.isMetaMask,
+    isCoinbaseWalletDetected:
       window.ethereum?.isCoinbaseWallet ??
       !!window.ethereum?.providers?.some(
         (provider) => provider.isCoinbaseWallet
@@ -60,9 +60,10 @@ const ConnectWalletModal = ({
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
 
-  const { metamask, coinbaseWallet } = detectInstalledWeb3Wallets()
+  const { isMetamaskDetected, isCoinbaseWalletDetected } =
+    detectInstalledWeb3Wallets()
   const [isWeb3Login, setIsWeb3Login] = React.useState(
-    metamask || coinbaseWallet
+    isMetamaskDetected || isCoinbaseWalletDetected
   )
 
   const isBrowser = typeof window !== 'undefined'
@@ -218,9 +219,9 @@ const ConnectWalletModal = ({
               ({ name, iconType, connectorId }) => {
                 const isWalletInstalled =
                   connectorId === 'MetaMask'
-                    ? isMetamask || metamask
+                    ? isMetamask || isMetamaskDetected
                     : connectorId === 'Coinbase'
-                    ? coinbaseWallet
+                    ? isCoinbaseWalletDetected
                     : false
 
                 return (
