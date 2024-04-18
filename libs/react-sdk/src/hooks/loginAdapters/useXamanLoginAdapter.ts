@@ -13,7 +13,6 @@ import { decode } from 'xrpl-binary-codec-prerelease'
 import { Xumm, UniversalSdkEvent } from 'xumm'
 import { XummPkceEvent } from 'xumm-oauth2-pkce'
 import {
-  PayloadAndSubscription,
   XummJsonTransaction,
   XummPostPayloadBodyBlob,
   XummPostPayloadBodyJson,
@@ -23,6 +22,7 @@ import {
   ConnectorId,
   ILoginAdapter,
   SignMessageResponse,
+  SignMessageCallbacks,
   XamanSignInTxResponse,
 } from '../../interfaces'
 import { deriveAddressFromPublicKey } from '../../util'
@@ -50,6 +50,11 @@ type XamanEvents = {
   xummPkceEvents?: Partial<XummPkceEvent>
 }
 
+type XamanSignRequestResponse = {
+  transactionHex: string
+  signResponseData: XamanSignInTxResponse
+}
+
 type XamanPayload =
   | XummPostPayloadBodyJson
   | XummPostPayloadBodyBlob
@@ -57,12 +62,6 @@ type XamanPayload =
 
 export interface IXamanLoginAdapter extends ILoginAdapter {
   logout: () => Promise<void>
-  // FIXME: these aren't intended to be permanent, just added for testing and PoC
-  getConnectedRAddress: () => Promise<string>
-  preparePayload: (
-    payload: XamanPayload,
-    onRequestOpened?: () => void
-  ) => Promise<PayloadAndSubscription>
 }
 
 export function useXamanLoginAdapter(
@@ -124,102 +123,65 @@ export function useXamanLoginAdapter(
     return xaman
   }, [apiKey, events])
 
-  /**
-   * TODO: Info we need exposed to experiences so that they can implement siging with Xaman in accordance with the developer docs
-   * - Create payload
-   * - Allow subscriptions so that we can update UI on payload, opend, signed or rejected.
-   * - Expose QR code for scanning if request isn't seen in the wallet.
-   *
-   * This function was intentionally created separately to signPayload so the current functionality wasn't touched. The goal is to have one signing function.
-   */
-  const preparePayload = React.useCallback(
+  const signPayload = React.useCallback(
     async (
       payload: XamanPayload,
-      onRequestOpened?: () => void
-    ): Promise<PayloadAndSubscription> => {
+      callbacks?: SignMessageCallbacks
+    ): Promise<XamanSignRequestResponse> => {
       if (xamanClient.payload == null) {
         throw new Error('Xaman client not found')
       }
 
-      const payloadAndSub = await xamanClient.payload.createAndSubscribe(
-        payload,
-        (eventMessage) => {
-          if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
-            onRequestOpened?.()
-          }
+      const { onCreated, onOpened } = callbacks ?? {}
 
-          if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
-            // The `signed` property is present, true (signed) / false (rejected)
-            const signed = hush(t.boolean.decode(eventMessage.data.signed))
+      const { created, resolved } =
+        await xamanClient.payload.createAndSubscribe(
+          payload,
+          (eventMessage) => {
+            if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
+              onOpened?.()
+            }
 
-            if (!signed) {
-              throw new Error('Transaction was rejected')
-            } else {
-              const hexEncodedTransaction = eventMessage.payload.response.hex
+            if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
+              // The `signed` property is present, true (signed) / false (rejected)
+              const signed = hush(t.boolean.decode(eventMessage.data.signed))
 
-              // TODO: confirm this approach works for error handling
-              if (hexEncodedTransaction == null) {
-                throw new Error('Transaction hex data was null after signing.')
-              }
+              if (!signed) {
+                throw new Error('Transaction was rejected')
+              } else {
+                const hexEncodedTransaction = eventMessage.payload.response.hex
 
-              const decodedSignTxResponseR = XamanSignInTxResponse.decode(
-                decode(hexEncodedTransaction)
-              )
-
-              if (E.isLeft(decodedSignTxResponseR)) {
-                throw new Error('Failed to decode transaction')
-              }
-
-              return {
-                signedMessage: decodedOrThrow(
-                  HexString.decode(`0x${hexEncodedTransaction}`)
-                ),
-                signature: decodedOrThrow(
-                  HexString.decode(
-                    `0x${decodedSignTxResponseR.right.TxnSignature}`
+                // TODO: confirm this approach works for error handling
+                if (hexEncodedTransaction == null) {
+                  throw new Error(
+                    'Transaction hex data was null after signing.'
                   )
-                ),
-                details: decodedSignTxResponseR.right,
+                }
+
+                const signRequestResponseValidation =
+                  XamanSignInTxResponse.decode(decode(hexEncodedTransaction))
+
+                if (E.isLeft(signRequestResponseValidation)) {
+                  throw new Error('Failed to decode transaction')
+                }
+
+                const returnData: XamanSignRequestResponse = {
+                  transactionHex: hexEncodedTransaction,
+                  signResponseData: signRequestResponseValidation.right,
+                }
+
+                return returnData
               }
             }
           }
-        }
-      )
+        )
 
-      // TODO: decide if we need to refine the returned data
-      return payloadAndSub
-    },
-    [xamanClient.payload]
-  )
+      onCreated?.(created)
 
-  const signPayload = React.useCallback(
-    async (payload: XamanPayload) => {
-      const txHex = await new Promise<string | null>((resolve, reject) => {
-        if (xamanClient.payload == null) {
-          throw new Error('Xaman client not found')
-        }
-        void xamanClient.payload.createAndSubscribe(payload, (eventMessage) => {
-          if (Object.keys(eventMessage.data).indexOf('signed') > -1) {
-            // The `signed` property is present, true (signed) / false (rejected)
-            const signed = hush(t.boolean.decode(eventMessage.data.signed))
+      const signatureResponse = await resolved
 
-            if (!signed) {
-              return reject('Transaction was rejected')
-            }
-            return resolve(eventMessage.payload.response.hex)
-          }
-        })
-      })
-
-      if (txHex == null) {
-        throw new Error('txHex is null')
-      }
-      const decodedTx = decode(txHex)
-      const decodedTxE = XamanSignInTxResponse.decode(decodedTx)
-      if (E.isLeft(decodedTxE)) {
-        throw new Error('Failed to decode transaction')
-      }
-      return { txHex, decodedTx: decodedTxE.right }
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- we validate the return date within createAndSubscribe above
+      return signatureResponse as XamanSignRequestResponse
     },
     [xamanClient]
   )
@@ -249,52 +211,61 @@ export function useXamanLoginAdapter(
           )
         }
 
-        const signedTx = await signPayload({
-          txjson: {
-            TransactionType: 'SignIn',
-            Memos: [
-              {
-                Memo: {
-                  MemoType: stringToHex('extrinsic'),
-                  MemoData: stringToHex(
-                    `${body.genesisHash}:${body.accountNonce}:${body.maxBlockNumber}:0:${body.hashedExtrinsicWithoutPrefix}`
-                  ),
+        const signedTx = await signPayload(
+          {
+            txjson: {
+              TransactionType: 'SignIn',
+              Memos: [
+                {
+                  Memo: {
+                    MemoType: stringToHex('extrinsic'),
+                    MemoData: stringToHex(
+                      `${body.genesisHash}:${body.accountNonce}:${body.maxBlockNumber}:0:${body.hashedExtrinsicWithoutPrefix}`
+                    ),
+                  },
                 },
-              },
-            ],
+              ],
+            },
+            custom_meta: {
+              instruction: body.instructions ?? 'Sign Futurepass extrinsic',
+            },
           },
-          custom_meta: {
-            instruction: body.instructions ?? 'Sign Futurepass extrinsic',
-          },
-        })
+          payload.callbacks
+        )
 
         return {
           signedMessage: decodedOrThrow(
-            HexString.decode(`0x${signedTx.txHex}`)
+            HexString.decode(`0x${signedTx.transactionHex}`)
           ),
           signature: decodedOrThrow(
-            HexString.decode(`0x${signedTx.decodedTx.TxnSignature}`)
+            HexString.decode(`0x${signedTx.signResponseData.TxnSignature}`)
           ),
-          details: signedTx.decodedTx,
+          details: signedTx.signResponseData,
         }
       },
 
-      getEthAccount: async (connectorId: ConnectorId) => {
+      getEthAccount: async (
+        connectorId: ConnectorId,
+        callbacks?: SignMessageCallbacks
+      ) => {
         if (connectorId !== 'Xaman') {
           throw new Error(
             `Invalid connectorId passed to XamanAdapter.getEthAccount, expected Xaman`
           )
         }
 
-        const signedTx = await signPayload({
-          custom_meta: {
-            instruction: 'Sign In',
+        const signedTx = await signPayload(
+          {
+            custom_meta: {
+              instruction: 'Sign In',
+            },
+            txjson: {
+              TransactionType: 'SignIn',
+            },
           },
-          txjson: {
-            TransactionType: 'SignIn',
-          },
-        })
-        const signingPubKey = signedTx.decodedTx.SigningPubKey
+          callbacks
+        )
+        const signingPubKey = signedTx.signResponseData.SigningPubKey
 
         if (signingPubKey.startsWith('ED')) {
           // this is an Ed25519 public key we strip the ED prefix to get the secp256k1 public key
@@ -344,18 +315,9 @@ export function useXamanLoginAdapter(
 
         await xamanClient.logout()
       },
-      getConnectedRAddress: async () => {
-        const rAddress = await xamanClient.user.account
-
-        if (!rAddress) {
-          throw new Error('User account was undefined.')
-        }
-        return rAddress
-      },
-      preparePayload,
     }
     return xamanAdapter
-  }, [preparePayload, xamanClient, signPayload, events])
+  }, [xamanClient, signPayload, events])
 
   return { xamanLoginAdapter }
 }

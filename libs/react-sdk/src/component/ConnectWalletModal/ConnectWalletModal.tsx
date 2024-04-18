@@ -8,9 +8,15 @@ import {
 } from '@futureverse/component-library'
 import { Box, Card, Link, styled } from '@mui/material'
 import * as React from 'react'
-import { ConnectorId, ILoginAdapter } from '../../interfaces'
+import { CreatedPayload } from 'xumm-sdk/dist/src/types'
+import {
+  ConnectorId,
+  ILoginAdapter,
+  SignMessageCallbacks,
+} from '../../interfaces'
 import { LoginFn, LoginMethod } from '../../providers'
 import UnsupportedNetwork from './UnsupportedNetwork'
+import XamanQrCode from './XamanQrCode'
 
 type ConnectWalletOption = {
   name: string
@@ -42,7 +48,10 @@ const detectInstalledWeb3Wallets = () => {
 
 export type Props = {
   isCustodialLoginEnabled: boolean
-  handleConnect: (connectorId: ConnectorId) => Promise<void>
+  handleConnect: (
+    connectorId: ConnectorId,
+    callbacks?: SignMessageCallbacks
+  ) => Promise<void>
   handleNoMetamaskInstalled: () => void
   handleLogin: LoginFn
 }
@@ -57,6 +66,11 @@ const ConnectWalletModal = ({
   const [showInfo, setShowInfo] = React.useState(false)
   const [selectedWallet, setSelectedWallet] =
     React.useState<ConnectWalletOption | null>(null)
+
+  const [xamanPayload, setXamanPayload] = React.useState<CreatedPayload | null>(
+    null
+  )
+
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
 
@@ -78,7 +92,12 @@ const ConnectWalletModal = ({
     async (connectId: ConnectorId) => {
       setConnecting(true)
       try {
-        await handleConnect(connectId)
+        await handleConnect(connectId, {
+          onCreated:
+            connectId === 'Xaman'
+              ? (payload) => setXamanPayload(payload)
+              : undefined,
+        })
       } catch (error) {
         if (
           error instanceof Error &&
@@ -145,12 +164,18 @@ const ConnectWalletModal = ({
           width={311}
           gap={6}
         >
-          <Typography variant="body2" color="text.secondary">
-            Please accept the connection request in your wallet
-          </Typography>
-          <Box display="flex" justifyContent="center">
-            <Loader />
-          </Box>
+          {selectedWallet?.connectorId === 'Xaman' && xamanPayload != null ? (
+            <XamanQrCode payload={xamanPayload} />
+          ) : (
+            <>
+              <Typography variant="body2" color="text.secondary">
+                Please accept the connection request in your wallet
+              </Typography>
+              <Box display="flex" justifyContent="center">
+                <Loader />
+              </Box>
+            </>
+          )}
         </Box>
       </StyledCard>
     )

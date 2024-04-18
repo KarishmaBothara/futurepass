@@ -6,6 +6,7 @@ import {
 } from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
 import { User } from 'oidc-client-ts'
+import { CreatedPayload } from 'xumm-sdk/dist/src/types'
 import { GenericTokenBalancesQuery, NftsQuery } from '../__generated__/graphql'
 
 export interface Address {
@@ -58,41 +59,38 @@ export const XamanSignInTxResponse = t.type({
 
 export type XamanSignInTxResponse = t.TypeOf<typeof XamanSignInTxResponse>
 
-// export type SignMessageResponse = {
-//   signedMessage: HexString | string
-//   signature: HexString
-//   details: XamanSignInTxResponse | null
-// }
+export type SignMessageResponse = {
+  signedMessage: HexString | string
+  signature: HexString
+  details: XamanSignInTxResponse | null
+}
 
 export const HexString = t.HexString
 export type HexString = t.TypeOf<typeof HexString>
 
-// Made a codec so we can validate the data returned from XRPL subscriptions
-export const SignMessageResponse = t.type(
-  {
-    signedMessage: t.union([HexString, t.string]),
-    signature: HexString,
-    details: t.union([XamanSignInTxResponse, t.null]),
-  },
-  'SignMessageResponse'
-)
+export type SignMessageCallbacks = {
+  onCreated?: (createdPayload: CreatedPayload) => void
+  onOpened?: () => void
+}
 
-export type SignMessageResponse = t.TypeOf<typeof SignMessageResponse>
+export type SignMessageFunctionWagmiArgs = {
+  connectorId: WagmiConnectorId
+  body: { message: HexString | string }
+}
+
+export type SignMessageFunctionXamanArgs = {
+  connectorId: XamanConnectorId
+  body: XamanSignMessageParams
+  callbacks?: SignMessageCallbacks
+}
 
 export type SignMessageFunction = (
-  payload:
-    | {
-        connectorId: WagmiConnectorId
-        body: { message: HexString | string }
-      }
-    | {
-        connectorId: XamanConnectorId
-        body: XamanSignMessageParams
-      }
+  payload: SignMessageFunctionWagmiArgs | SignMessageFunctionXamanArgs
 ) => Promise<SignMessageResponse>
 
 export type GetEthAccountFunction = (
-  connectorId: ConnectorId
+  connectorId: ConnectorId,
+  callbacks?: SignMessageCallbacks
 ) => Promise<{ eoa: SdkAddress; publicKey: PublicKey | null }>
 
 export interface ILoginAdapter {

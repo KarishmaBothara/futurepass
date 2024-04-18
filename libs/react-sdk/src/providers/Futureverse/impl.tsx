@@ -10,7 +10,12 @@ import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
 import { useXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
-import { UserSession, ConnectorId, ILoginAdapter } from '../../interfaces'
+import {
+  ConnectorId,
+  ILoginAdapter,
+  SignMessageCallbacks,
+  UserSession,
+} from '../../interfaces'
 
 import {
   context,
@@ -230,12 +235,14 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
       setLoginModal({
         adapter,
-        connect: async (connectorId) => {
+        connect: async (connectorId, callbacks?: SignMessageCallbacks) => {
           if (connectorId === 'Xaman') {
-            await xamanAdapter.connect(connectorId)
-            const { eoa, publicKey } = await xamanAdapter.getEthAccount(
-              connectorId
+            await xamanLoginAdapter.connect(connectorId)
+            const { eoa, publicKey } = await xamanLoginAdapter.getEthAccount(
+              connectorId,
+              callbacks
             )
+
             if (publicKey == null) throw new Error('publicKey is null')
             await loginImpl(
               adapter,
@@ -261,7 +268,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         },
       })
     },
-    [loginImpl, xamanAdapter]
+    [loginImpl, xamanLoginAdapter]
   )
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
@@ -307,6 +314,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         apolloClient,
         authClient,
         CONSTANTS,
+        xamanLoginAdapter,
         error,
       }}
     >
@@ -329,8 +337,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
         >
           <ConnectWalletModal
             isCustodialLoginEnabled={!!isCustodialLoginEnabled}
-            handleConnect={async (c) => {
-              await loginModal?.connect(c)
+            handleConnect={async (c, callbacks) => {
+              await loginModal?.connect(c, callbacks)
             }}
             handleNoMetamaskInstalled={() =>
               setIsNoMetamaskInstalledModalOpen(true)

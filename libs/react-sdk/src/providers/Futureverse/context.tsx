@@ -2,7 +2,12 @@ import { ApolloClient, NormalizedCacheObject } from '@apollo/client'
 import { CHAINS, Constants, Environment } from '@futureverse/experience-sdk'
 import { PropsWithChildren, createContext, useContext } from 'react'
 import { IXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
-import { ConnectorId, ILoginAdapter, UserSession } from '../../interfaces'
+import {
+  ConnectorId,
+  ILoginAdapter,
+  SignMessageCallbacks,
+  UserSession,
+} from '../../interfaces'
 import { FutureverseAuthClient } from './FutureverseAuthClient'
 import { LoginMethod } from './impl'
 
@@ -27,7 +32,10 @@ export type Web3ProviderProps = React.PropsWithChildren<{
 
 export type LoginModal = {
   adapter: ILoginAdapter
-  connect: (connectorId: ConnectorId) => Promise<void>
+  connect: (
+    connectorId: ConnectorId,
+    callbacks?: SignMessageCallbacks
+  ) => Promise<void>
 }
 
 export type LoginFn = (opts?: {
