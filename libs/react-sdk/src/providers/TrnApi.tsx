@@ -18,9 +18,34 @@ import { Signer } from 'ethers'
 import { arrayify } from 'ethers/lib/utils.js'
 import * as React from 'react'
 import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
-import { ILoginAdapter, SignMessageResponse } from '../interfaces'
+import {
+  ILoginAdapter,
+  SignMessageResponse,
+  SignMessageCallbacks,
+} from '../interfaces'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
+
+/**
+ * The expected UX for signing and submitting an extrinsic is significantly different depending on if the user is using wagmi or Xaman.
+ * A discriminating union ensures that developers will be aware of the differences and explicitly handle them within the client.
+ */
+type SignAndSendExtrinsic = (
+  | {
+      type: 'wagmi'
+      signerOptions?: Partial<SignerOptions>
+      signer?: Signer | JsonRpcSigner
+    }
+  | {
+      type: 'xaman'
+      message?: string
+      // TODO: Consider making callbacks required to ensure devs use them
+      callbacks?: SignMessageCallbacks
+    }
+) & {
+  extrinsic: SubmittableExtrinsic<'promise'>
+  onSignatureSuccess?: () => void
+}
 
 // TODO: Should this be in the SDK?
 function filterExtrinsicEvents(
@@ -50,6 +75,11 @@ export type Signature = `0x${string}`
 export type ExtrinsicPayloads = {
   ethPayload: Signature
   trnPayload: GenericSignerPayload
+}
+
+export type SubmittedExtrinsicData = {
+  extrinsicId: string
+  transactionHash: string
 }
 
 const SIGNATURE_REGEX = /^0x[a-fA-F0-9]/
@@ -97,6 +127,7 @@ function useTrnApiImpl(
   }: {
     extrinsic: SubmittableExtrinsic<'promise'>
     xamanLoginAdapter: ILoginAdapter
+    callbacks?: SignMessageCallbacks
   }) => Promise<SignMessageResponse>
 
   /**
@@ -106,10 +137,7 @@ function useTrnApiImpl(
     signedExtrinsic,
   }: {
     signedExtrinsic: SubmittableExtrinsic<'promise'>
-  }) => Promise<{
-    extrinsicId: string
-    transactionHash: string
-  }>
+  }) => Promise<SubmittedExtrinsicData>
 
   /**
    * Signs and sends given extrinsic to TRN.
@@ -126,77 +154,24 @@ function useTrnApiImpl(
     extrinsicPayloads?: ExtrinsicPayloads
     signer?: Signer | JsonRpcSigner
     onSignatureSuccess?: () => void
-  }) => Promise<{
-    extrinsicId: string
-    transactionHash: string
-  }>
-  // /**
-  //  * Added these functions to confirm functionality in the Dashboard. Ideally, we should be able to do this via
-  //  * signAndSendExtrinsic so developers don't have to use different functions to handle extrinsics.
-  //  */
-  // prepareAndSignXamanExtrinsic: ({
-  //   extrinsic,
-  //   onSignatureSuccess,
-  // }: {
-  //   extrinsic: SubmittableExtrinsic<'promise'>
-  //   onSignatureSuccess?: (() => void) | undefined
-  // }) => Promise<{
-  //   qrData: {
-  //     qrCode: string
-  //   }
-  //   transactionResponse: Promise<{
-  //     extrinsicId: string
-  //     transactionHash: string
-  //   }>
-  // }>
-  // xamanLoginAdapter: IXamanLoginAdapter
+  }) => Promise<SubmittedExtrinsicData>
+  signAndSendExtrinsicV2: (
+    args: SignAndSendExtrinsic
+  ) => Promise<SubmittedExtrinsicData>
 } {
-  // const trnApi = React.useRef<ApiPromise | null>(null)
-
   const isCreatingTrnApi = React.useRef(false)
   const [trnApi, setTrnApiState] = React.useState<ApiPromise | null>(null)
 
   const {
     userSession,
     CONSTANTS,
+    /**
+     * TODO: consider creating a wrapping context to expose the xamanClient or expose it from useFutureverse so that developers can
+     * utilise it if needed.
+     */
     xamanLoginAdapter: contextXamanLoginAdapter,
   } = useFutureverse()
   const authenticationMethod = useAuthenticationMethod()
-
-  // const createApiForNetwork = React.useCallback(async () => {
-  //   isCreatingTrnApi.current = true
-  //   const api = await ApiPromise.create({
-  //     provider: new WsProvider(
-  //       CONSTANTS.CHAINS.TRN.rpcUrls.default.webSocket?.[0],
-  //     ),
-  //     // TODO: add full type definition for rpc calls as well if possible
-  //     types: {
-  //       AccountId: 'EthereumAccountId',
-  //       AccountId20: 'EthereumAccountId',
-  //       AccountId32: 'EthereumAccountId',
-  //       Address: 'AccountId',
-  //       CollectionUuid: 'u32',
-  //       SerialNumber: 'u32',
-  //       TokenId: '(CollectionUuid, SerialNumber)',
-  //       LookupSource: 'AccountId',
-  //       Lookup0: 'AccountId',
-  //       EthereumSignature: {
-  //         r: 'H256',
-  //         s: 'H256',
-  //         v: 'U8',
-  //       },
-  //       ExtrinsicSignature: 'EthereumSignature',
-  //       EthyId: '[u8; 32]',
-  //       EthyEventId: 'u64',
-  //       EthWalletCall: {
-  //         nonce: 'u32',
-  //       },
-  //     },
-  //     noInitWarn: true,
-  //   })
-  //   setTrnApiState(api)
-  //   isCreatingTrnApi.current = false
-  // }, [CONSTANTS.CHAINS.TRN.rpcUrls.default.webSocket])
 
   const createApiForNetwork = React.useCallback(async () => {
     isCreatingTrnApi.current = true
@@ -234,7 +209,7 @@ function useTrnApiImpl(
     }: {
       method: SubmittableExtrinsic<'promise'>['method']
       options?: Partial<SignerOptions>
-    }) => {
+    }): Promise<ExtrinsicPayloads> => {
       if (trnApi == null) {
         throw new Error('TrnApi is undefined')
       }
@@ -341,9 +316,13 @@ function useTrnApiImpl(
     async ({
       extrinsic,
       xamanLoginAdapter,
+      message,
+      callbacks,
     }: {
       extrinsic: SubmittableExtrinsic<'promise'>
       xamanLoginAdapter: ILoginAdapter
+      message?: string
+      callbacks?: SignMessageCallbacks
     }) => {
       if (trnApi == null) {
         throw new Error('TrnApi is undefined')
@@ -370,7 +349,9 @@ function useTrnApiImpl(
           genesisHash,
           hashedExtrinsicWithoutPrefix,
           maxBlockNumber,
+          instructions: message,
         },
+        callbacks,
       })
 
       return signature
@@ -496,122 +477,80 @@ function useTrnApiImpl(
     [trnApi]
   )
 
-  // const prepareAndSignXamanExtrinsic = React.useCallback(
-  //   async ({
-  //     extrinsic,
-  //     onSignatureSuccess,
-  //   }: {
-  //     extrinsic: SubmittableExtrinsic<'promise'>
-  //     onSignatureSuccess?: () => void
-  //   }): Promise<{
-  //     qrData: {
-  //       qrCode: string
-  //     }
-  //     transactionResponse: Promise<{
-  //       extrinsicId: string
-  //       transactionHash: string
-  //     }>
-  //   }> => {
-  //     if (trnApi == null) {
-  //       throw new Error('TrnApi is undefined')
-  //     }
+  const signAndSendExtrinsicV2 = React.useCallback(
+    async (args: SignAndSendExtrinsic): Promise<SubmittedExtrinsicData> => {
+      if (userSession?.eoa == null) {
+        throw new Error('EOA is undefined.')
+      }
+      if (trnApi == null) {
+        throw new Error('TrnApi is undefined')
+      }
 
-  //     const eoa = userSession?.eoa
-  //     if (eoa == null) {
-  //       throw new Error('EOA is undefined')
-  //     }
+      const { extrinsic, onSignatureSuccess } = args
 
-  //     const genesisHash = trnApi.genesisHash.toHex().slice(2)
-  //     const maxBlockNumber = String(+(await trnApi.query.system.number()) + 20)
-  //     const hashedExtrinsicWithoutPrefix = blake256(
-  //       extrinsic.toHex().slice(6)
-  //     ).toString()
-  //     const accountNonce = (
-  //       await trnApi.query.system.account(eoa)
-  //     ).nonce.toString()
+      if (args.type === 'wagmi') {
+        const { signer, signerOptions } = args
 
-  //     /**
-  //      * We need to expose the `created` object as it contains the data for determining if the request was pushed to the wallet
-  //      * and the qr code to display as a fallback.
-  //      *
-  //      * `resolved` is a promise that resolves to whatever we return from the callback passed to the xamanClient.payload.createAndSubscribe
-  //      * function.
-  //      */
-  //     const { created, resolved } =
-  //       await contextXamanLoginAdapter.preparePayload(
-  //         {
-  //           txjson: {
-  //             TransactionType: 'SignIn',
-  //             Memos: [
-  //               {
-  //                 Memo: {
-  //                   MemoType: stringToHex('extrinsic'),
-  //                   MemoData: stringToHex(
-  //                     `${genesisHash}:${accountNonce}:${maxBlockNumber}:0:${hashedExtrinsicWithoutPrefix}`
-  //                   ),
-  //                 },
-  //               },
-  //             ],
-  //           },
-  //           custom_meta: {
-  //             instruction: 'Sign Futurepass extrinsic',
-  //           },
-  //         },
-  //         () => {
-  //           // TODO: handle on request opened if we want to give devs control at this step
-  //         }
-  //       )
+        if (signer == null) {
+          throw new Error('signer is required when using Wagmi')
+        }
 
-  //     return {
-  //       qrData: {
-  //         qrCode: created.refs.qr_png,
-  //       },
-  //       transactionResponse: new Promise<{
-  //         extrinsicId: string
-  //         transactionHash: string
-  //       }>((resolve, reject) => {
-  //         if (resolved == null) {
-  //           reject('Xaman resolution promise was undefined')
-  //           return
-  //         }
+        const extrinsicPayloads = await generateExtrinsicPayloads({
+          method: extrinsic.method,
+          options: signerOptions,
+        })
 
-  //         // TODO: refactor this to use async/await for readability
-  //         void resolved
-  //           .then((response) => {
-  //             const responseR = SignMessageResponse.decode(response)
+        const signature = await signWagmiExtrinsicPayloads({
+          extrinsicPayloads,
+          signer,
+        })
 
-  //             if (E.isLeft(responseR)) {
-  //               reject(
-  //                 `Failed to decode Xaman signature response; ${PathReporter.report(
-  //                   responseR
-  //                 ).join(', ')}`
-  //               )
-  //               return
-  //             }
+        onSignatureSuccess?.()
 
-  //             onSignatureSuccess?.()
+        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- cast needed in order to convince TS data the correct data is available to submit
+        const signedExtrinsic = args.extrinsic.addSignature(
+          userSession.eoa,
+          signature,
+          extrinsicPayloads.trnPayload.toPayload()
+        ) as SubmittableExtrinsic<'promise'>
 
-  //             const signedXrplExtrinsic = generateXrplExtrinsic({
-  //               extrinsic,
-  //               signatureAndMessage: responseR.right,
-  //             })
+        return await sendExtrinsic({ signedExtrinsic })
+      }
 
-  //             void sendExtrinsic({ signedExtrinsic: signedXrplExtrinsic })
-  //               .then(resolve)
-  //               .catch(reject)
-  //           })
-  //           .catch(reject)
-  //       }),
-  //     }
-  //   },
-  //   [
-  //     contextXamanLoginAdapter,
-  //     generateXrplExtrinsic,
-  //     sendExtrinsic,
-  //     trnApi,
-  //     userSession?.eoa,
-  //   ]
-  // )
+      /**
+       * If the user used Xaman to log in, their `fvSubType` will be `xrpl` and `xamanAdapter` will be initialised properly.
+       */
+      if (fvSubType !== 'xrpl') {
+        throw new Error('Auth type does not match signing method.')
+      }
+
+      const { callbacks, message } = args
+
+      const signatureAndMessage = await signXamanExtrinsic({
+        extrinsic: args.extrinsic,
+        xamanLoginAdapter: contextXamanLoginAdapter,
+        callbacks,
+        message,
+      })
+      args.onSignatureSuccess?.()
+      const signedXrplExtrinsic = generateXrplExtrinsic({
+        extrinsic: args.extrinsic,
+        signatureAndMessage,
+      })
+      return await sendExtrinsic({ signedExtrinsic: signedXrplExtrinsic })
+    },
+    [
+      userSession?.eoa,
+      trnApi,
+      fvSubType,
+      signXamanExtrinsic,
+      contextXamanLoginAdapter,
+      generateXrplExtrinsic,
+      sendExtrinsic,
+      generateExtrinsicPayloads,
+      signWagmiExtrinsicPayloads,
+    ]
+  )
 
   /**
    * Signs and sends given extrinsic to TRN.
@@ -695,6 +634,7 @@ function useTrnApiImpl(
     signXamanExtrinsic,
     sendExtrinsic,
     signAndSendExtrinsic,
+    signAndSendExtrinsicV2,
   }
 }
 
