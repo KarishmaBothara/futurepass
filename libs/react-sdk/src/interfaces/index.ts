@@ -81,7 +81,7 @@ export type SignMessageFunctionWagmiArgs = {
 export type SignMessageFunctionXamanArgs = {
   connectorId: XamanConnectorId
   body: XamanSignMessageParams
-  callbacks?: SignMessageCallbacks
+  signMessageCallbacks?: SignMessageCallbacks
 }
 
 export type SignMessageFunction = (
@@ -90,7 +90,7 @@ export type SignMessageFunction = (
 
 export type GetEthAccountFunction = (
   connectorId: ConnectorId,
-  callbacks?: SignMessageCallbacks
+  signMessageCallbacks?: SignMessageCallbacks
 ) => Promise<{ eoa: SdkAddress; publicKey: PublicKey | null }>
 
 export interface ILoginAdapter {

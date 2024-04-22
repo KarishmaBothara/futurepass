@@ -126,13 +126,13 @@ export function useXamanLoginAdapter(
   const signPayload = React.useCallback(
     async (
       payload: XamanPayload,
-      callbacks?: SignMessageCallbacks
+      signMessageCallbacks?: SignMessageCallbacks
     ): Promise<XamanSignRequestResponse> => {
       if (xamanClient.payload == null) {
         throw new Error('Xaman client not found')
       }
 
-      const { onCreated, onOpened } = callbacks ?? {}
+      const { onCreated, onOpened } = signMessageCallbacks ?? {}
 
       const { created, resolved } =
         await xamanClient.payload.createAndSubscribe(
@@ -230,7 +230,7 @@ export function useXamanLoginAdapter(
               instruction: body.instructions ?? 'Sign Futurepass extrinsic',
             },
           },
-          payload.callbacks
+          payload.signMessageCallbacks
         )
 
         return {
@@ -246,7 +246,7 @@ export function useXamanLoginAdapter(
 
       getEthAccount: async (
         connectorId: ConnectorId,
-        callbacks?: SignMessageCallbacks
+        signMessageCallbacks?: SignMessageCallbacks
       ) => {
         if (connectorId !== 'Xaman') {
           throw new Error(
@@ -263,7 +263,7 @@ export function useXamanLoginAdapter(
               TransactionType: 'SignIn',
             },
           },
-          callbacks
+          signMessageCallbacks
         )
         const signingPubKey = signedTx.signResponseData.SigningPubKey
 

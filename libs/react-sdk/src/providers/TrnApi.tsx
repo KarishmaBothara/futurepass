@@ -39,7 +39,8 @@ type SignAndSendExtrinsic = (
   | {
       type: 'xaman'
       message?: string
-      // TODO: Consider making callbacks required to ensure devs use them
+      // TODO: Consider making callbacks required to ensure devs use them.
+      // TODO: update property name once interface is stablised and Dashboard working branch is updated.
       callbacks?: SignMessageCallbacks
     }
 ) & {
@@ -317,12 +318,12 @@ function useTrnApiImpl(
       extrinsic,
       xamanLoginAdapter,
       message,
-      callbacks,
+      signMessageCallbacks,
     }: {
       extrinsic: SubmittableExtrinsic<'promise'>
       xamanLoginAdapter: ILoginAdapter
       message?: string
-      callbacks?: SignMessageCallbacks
+      signMessageCallbacks?: SignMessageCallbacks
     }) => {
       if (trnApi == null) {
         throw new Error('TrnApi is undefined')
@@ -351,7 +352,7 @@ function useTrnApiImpl(
           maxBlockNumber,
           instructions: message,
         },
-        callbacks,
+        signMessageCallbacks,
       })
 
       return signature
@@ -529,7 +530,7 @@ function useTrnApiImpl(
       const signatureAndMessage = await signXamanExtrinsic({
         extrinsic: args.extrinsic,
         xamanLoginAdapter: contextXamanLoginAdapter,
-        callbacks,
+        signMessageCallbacks: callbacks,
         message,
       })
       args.onSignatureSuccess?.()

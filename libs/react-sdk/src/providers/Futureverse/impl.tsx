@@ -235,12 +235,15 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
       setLoginModal({
         adapter,
-        connect: async (connectorId, callbacks?: SignMessageCallbacks) => {
+        connect: async (
+          connectorId,
+          signMessageCallbacks?: SignMessageCallbacks
+        ) => {
           if (connectorId === 'Xaman') {
             await xamanLoginAdapter.connect(connectorId)
             const { eoa, publicKey } = await xamanLoginAdapter.getEthAccount(
               connectorId,
-              callbacks
+              signMessageCallbacks
             )
 
             if (publicKey == null) throw new Error('publicKey is null')
@@ -337,8 +340,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
         >
           <ConnectWalletModal
             isCustodialLoginEnabled={!!isCustodialLoginEnabled}
-            handleConnect={async (c, callbacks) => {
-              await loginModal?.connect(c, callbacks)
+            handleConnect={async (connectorId, signMessageCallbacks) => {
+              await loginModal?.connect(connectorId, signMessageCallbacks)
             }}
             handleNoMetamaskInstalled={() =>
               setIsNoMetamaskInstalledModalOpen(true)

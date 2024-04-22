@@ -34,7 +34,7 @@ export type LoginModal = {
   adapter: ILoginAdapter
   connect: (
     connectorId: ConnectorId,
-    callbacks?: SignMessageCallbacks
+    signMessageCallbacks?: SignMessageCallbacks
   ) => Promise<void>
 }
 

@@ -50,7 +50,7 @@ export type Props = {
   isCustodialLoginEnabled: boolean
   handleConnect: (
     connectorId: ConnectorId,
-    callbacks?: SignMessageCallbacks
+    signMessageCallbacks?: SignMessageCallbacks
   ) => Promise<void>
   handleNoMetamaskInstalled: () => void
   handleLogin: LoginFn
