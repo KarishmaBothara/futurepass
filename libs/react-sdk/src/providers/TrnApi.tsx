@@ -410,8 +410,7 @@ function useTrnApiImpl(
               'Xrpl.XRPLExtrinsicExecuted',
             ])
 
-            if (proxyEvents.length) {
-              const [{ event }] = proxyEvents
+            proxyEvents.forEach(({ event }) => {
               const proxyType = event.section === 'xrpl' ? 'XRPL' : 'FuturePass'
 
               const [proxyExecutedModule] =
@@ -436,7 +435,7 @@ function useTrnApiImpl(
                   )
                 )
               }
-            }
+            })
 
             // TODO: Unsure if we should keep listening in this case or if we should reject
             if (blockNumber == null || txIndex == null) {
