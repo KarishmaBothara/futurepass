@@ -13,7 +13,6 @@
     "build:dev:libs": "NODE_ENV=development pnpm exec nx run-many --target=build --projects=component-library,experience-sdk,identity-contract-bindings,nx-tools,oidc-client,react-sdk,rpc-kit,stateboss && ./update-generated-package-json.sh",
     "build:libs": "pnpm exec nx run-many --target=build --projects=component-library,experience-sdk,identity-contract-bindings,nx-tools,oidc-client,react-sdk,rpc-kit,stateboss && ./update-generated-package-json.sh",
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
-    "build:dev:react-sdk": "NODE_ENV=development pnpm exec nx build react-sdk && ./update-generated-package-json.sh",
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
     "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "dev:identity-provider": "./run-identity-provider.sh ./apps/identity-provider-backend/docker-compose.yaml",
