@@ -72,7 +72,7 @@ The solution compiles the Identity Provider Frontend, Identity Provider Backend 
 To work with this solution:
 
 1. Make sure the `docker-compose` is installed and that the docker daemon is running.
-2. Run the command `pnpm dev:identity-provider-backend`.
+2. Run the command `pnpm dev:identity-provider`.
 
 Due to the fact that `/dist` folder is mounted into the container, any command that causes the contents of the `/dist` folder to change will affect the development experience.
 
