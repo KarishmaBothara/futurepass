@@ -355,6 +355,11 @@ function useTrnApiImpl(
     }: {
       signedExtrinsic: SubmittableExtrinsic<'promise'>
     }) => {
+      if (trnApi == null) {
+        // This should never happen, here for TS sanity
+        throw new Error('Invariant violation: trnApi.current is null')
+      }
+
       return new Promise<{
         extrinsicId: string
         transactionHash: string
@@ -398,27 +403,23 @@ function useTrnApiImpl(
             }
 
             /*
-             * In FuturePass proxied calls, we need to check each of the events for an error.
+             * In FuturePass or XRPL proxied calls, we need to check each of the events for an error.
              */
-            const [proxyExecuted] = filterExtrinsicEvents(result.events, [
+            const proxyEvents = filterExtrinsicEvents(result.events, [
               'Proxy.ProxyExecuted',
+              'Xrpl.XRPLExtrinsicExecuted',
             ])
 
-            const isFuturePassProxiedCall = proxyExecuted != null
-            if (isFuturePassProxiedCall) {
-              if (trnApi == null) {
-                // This should never happen, here for TS sanity
-                throw new Error('Invariant violation: trnApi.current is null')
-              }
+            if (!proxyEvents.length) {
+              const [{ event }] = proxyEvents
+              const proxyType = event.section === 'xrpl' ? 'XRPL' : 'FuturePass'
 
-              // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- this is some obscure polkadot types magic, we have to destructure it as an array
-              // @ts-expect-error
-              const [module] = proxyExecuted.event.data.toJSON()
-
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- until TRN team provides us with better types there's not much we can do here
-              const proxyExecutedModule = module as
-                | { err: { module: { error: string; index: number } } }
-                | { ok: null }
+              const [proxyExecutedModule] =
+                // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- until TRN team provides us with better types there's not much we can do here
+                event.data.toJSON() as [
+                  | { ok: null }
+                  | { err: { module: { error: string; index: number } } }
+                ]
 
               if ('err' in proxyExecutedModule) {
                 const { section, name, docs } = trnApi.registry.findMetaError({
@@ -429,7 +430,7 @@ function useTrnApiImpl(
                 unsubscribe()
                 return reject(
                   new Error(
-                    `FuturePass proxied extrinsic sending failed, [${section}.${name}]: ${docs.join(
+                    `${proxyType} proxied extrinsic sending failed, [${section}.${name}]: ${docs.join(
                       ', '
                     )}`
                   )
