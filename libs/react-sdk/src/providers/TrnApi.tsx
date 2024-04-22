@@ -410,7 +410,7 @@ function useTrnApiImpl(
               'Xrpl.XRPLExtrinsicExecuted',
             ])
 
-            if (!proxyEvents.length) {
+            if (proxyEvents.length) {
               const [{ event }] = proxyEvents
               const proxyType = event.section === 'xrpl' ? 'XRPL' : 'FuturePass'
 
