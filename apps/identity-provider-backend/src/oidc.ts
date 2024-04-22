@@ -102,6 +102,12 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
 
   const oidcProviderConfiguration: Configuration = {
     renderError: (ctx, out, error) => {
+      identityProviderBackendLogger.error(
+        `${JSON.stringify(error)}`,
+        4006000,
+        JSON.stringify(ctx)
+      )
+
       const isNotInvalidRedirectUri = !error.message.includes(
         'invalid_redirect_uri'
       )

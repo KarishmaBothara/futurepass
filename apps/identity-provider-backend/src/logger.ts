@@ -135,6 +135,8 @@ const CodeDescriptions: Record<string, string> = {
   4005888: 'Invalid error code used',
   4005999: 'Unknown system error',
 
+  4006000: 'OIDC Provider Error', // https://github.com/panva/node-oidc-provider/blob/main/lib/helpers/errors.js
+
   4006010: 'Event for backchannel.error',
   4006011: 'Event for jwks.error',
   4006012: 'Event for server_error',
@@ -151,6 +153,15 @@ const CodeDescriptions: Record<string, string> = {
 
   // ... (Other code descriptions)
 }
+
+const CUSTOM_COLORS = Object.freeze({
+  trace: '\u001b[36m', //cyan,
+  debug: '\u001b[34m', //blue,
+  info: '\u001b[32m', //green,
+  warn: '\u001b[33m', //yellow,
+  error: '\u001b[31m', //red,
+  fatal: '\u001b[41m\u001b[37m', //red background with white text",
+})
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- we might extend this class later
 export class CodeSystem {
@@ -198,6 +209,7 @@ const LogData = t.type({
   code: t.union([t.undefined, t.string]),
   msg: t.string,
   params: t.union([t.undefined, t.JsonArray]),
+  color: t.string,
 })
 
 type LogData = t.TypeOf<typeof LogData>
@@ -235,11 +247,16 @@ class IdentityProviderBackendLogger {
       options: {
         colorize: C.config.isDevelopment ? true : false,
         translateTime: true,
-        ignore: 'pid,hostname,serviceName,appName,methodName,code,params',
+        ignore: 'pid,hostname,serviceName,appName,methodName,code,params,color',
         messageFormat: (() => {
           switch (loggerLevel) {
             case 'debug':
-              return '[srv={serviceName}][app={appName}][method={methodName}][code={code}]:{msg}:[params={params}]'
+              return (() => {
+                if (C.config.isDevelopment) {
+                  return `{color}[srv={serviceName}][app={appName}][method={methodName}][code={code}]:{msg}:[params={params}]${CUSTOM_COLORS.trace}`
+                }
+                return '[srv={serviceName}][app={appName}][method={methodName}][code={code}]:{msg}:[params={params}]'
+              })()
               break
 
             case 'info':
@@ -254,23 +271,44 @@ class IdentityProviderBackendLogger {
 
   public debug(message: string, logDataInputOption?: unknown) {
     // use this when you want to debug the code
-    this.logger.debug(this.createLogData(message, logDataInputOption))
+    this.logger.debug(
+      this.createLogData(message, logDataInputOption, CUSTOM_COLORS.debug)
+    )
   }
 
   public info(message: string, logDataInputOption?: unknown) {
     // use this when you want to metering something
-    this.logger.info(this.createLogData(message, logDataInputOption))
+    this.logger.info(
+      this.createLogData(message, logDataInputOption, CUSTOM_COLORS.info)
+    )
   }
 
   public warn(message: string, logDataInputOption?: unknown) {
     // use this when something unexpected happens but not fail the service
     // e.g. decoding the api response
-    this.logger.warn(this.createLogData(message, logDataInputOption))
+    this.logger.warn(
+      this.createLogData(message, logDataInputOption),
+      CUSTOM_COLORS.warn
+    )
   }
 
   public stream(message: string, code: number) {
     // use this when you want to metering something
-    this.logger.info(this.createStreamData(message, code))
+    if (!C.config.isDevelopment && this.isStreaming(code)) {
+      this.logger.info(this.createStreamData(message, code))
+    }
+  }
+
+  private isStreaming(code: number) {
+    // add other logics here if required
+
+    if (code === 4006000) {
+      // 400600 is the error code used to present all OIDC native errors, it is too generic which should not be streamed onto the cloud
+      // we have more specific error code used and streamed for different error types
+      return false
+    }
+
+    return true
   }
 
   public streamApiData(
@@ -306,7 +344,10 @@ class IdentityProviderBackendLogger {
     this.logger.error(
       this.createLogData(
         message,
-        logDataInput != null ? { ...logDataInput, errorCode } : { errorCode }
+        logDataInput != null
+          ? { ...logDataInput, code: errorCode }
+          : { code: errorCode },
+        CUSTOM_COLORS.error
       )
     )
 
@@ -320,10 +361,10 @@ class IdentityProviderBackendLogger {
 
   private createLogData = (
     message: string,
-    logDataInputOption?: unknown
+    logDataInputOption?: unknown,
+    color: string = CUSTOM_COLORS.trace
   ): LogData => {
     const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
-
     const parameters = CO.hush(t.JsonArray.decode(logDataInput?.params))
     // TODO: this may not be the best place to set the default values, it totally depends on how we want to use them
     return {
@@ -334,6 +375,7 @@ class IdentityProviderBackendLogger {
       methodName: logDataInput?.methodName ?? 'n/a',
       code: CodeSystem.getCode(logDataInput?.code ?? GENERAL_LOG_CODE, 'Log'),
       params: parameters ?? [],
+      color,
     }
   }
 
@@ -347,6 +389,7 @@ class IdentityProviderBackendLogger {
       methodName: '',
       code: CodeSystem.getCode(code, 'Streaming'),
       params: [],
+      color: '',
     }
   }
 }

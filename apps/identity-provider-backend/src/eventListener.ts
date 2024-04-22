@@ -11,7 +11,7 @@ export const startEventListening = (provider: Provider) => {
   })
 
   provider.on('authorization.error', (ctx, err) => {
-    identityProviderBackendLogger.stream(
+    identityProviderBackendLogger.error(
       `Authentication failed: ${err.message}`,
       2001002
     )
@@ -40,7 +40,7 @@ export const startEventListening = (provider: Provider) => {
   })
 
   provider.on('grant.error', (ctx, err) => {
-    identityProviderBackendLogger.stream(
+    identityProviderBackendLogger.error(
       `Authorization failed: ${err.message}`,
       2002002
     )
