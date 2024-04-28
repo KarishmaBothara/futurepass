@@ -385,7 +385,7 @@ export type PublicKey = t.TypeOf<typeof PublicKey>
 
 const isString = (s: unknown): s is string => typeof s === 'string'
 
-const UserLoginSubUsingEmail = new t.Type<'fv:email', string, unknown>(
+const UserEmailAuthenticationMethod = new t.Type<'fv:email', string, unknown>(
   'UserLoginSubUsingEmail',
   (i): i is 'fv:email' => i === 'fv:email',
   (i, c) =>
@@ -397,7 +397,7 @@ const UserLoginSubUsingEmail = new t.Type<'fv:email', string, unknown>(
 
 const IdpTypes = t.union([t.literal('fv:google'), t.literal('fv:facebook')])
 type IdpTypes = t.TypeOf<typeof IdpTypes>
-const UserLoginSubUsingIdp = new t.Type<IdpTypes, string, unknown>(
+const UserIdpAuthenticationMethod = new t.Type<IdpTypes, string, unknown>(
   'UserLoginSubUsingIdp',
   (i): i is IdpTypes => IdpTypes.is(i),
   (i, c) => {
@@ -421,7 +421,7 @@ const UserLoginSubUsingIdp = new t.Type<IdpTypes, string, unknown>(
   (a) => a
 )
 
-const UserLoginSubUsingEoa = new t.Type<'wagmi', string, unknown>(
+const UserWagmiAthenticationMethod = new t.Type<'wagmi', string, unknown>(
   'UserLoginSubUsingEoa',
   (i): i is 'wagmi' => i === 'wagmi',
   (i, c) =>
@@ -429,7 +429,7 @@ const UserLoginSubUsingEoa = new t.Type<'wagmi', string, unknown>(
   (a) => a
 )
 
-const UserLoginSubUsingXaman = new t.Type<'xaman', string, unknown>(
+const UserXamanAuthenticationMethod = new t.Type<'xaman', string, unknown>(
   'UserLoginSubUsingXaman',
   (i): i is 'xaman' => i === 'xaman',
   (i, c) => {
@@ -444,9 +444,9 @@ const UserLoginSubUsingXaman = new t.Type<'xaman', string, unknown>(
   (a) => a
 )
 
-export const UserSubType = t.union([
-  UserLoginSubUsingEmail,
-  UserLoginSubUsingIdp,
-  UserLoginSubUsingEoa,
-  UserLoginSubUsingXaman,
+export const UserAuthenticationMethod = t.union([
+  UserEmailAuthenticationMethod,
+  UserIdpAuthenticationMethod,
+  UserWagmiAthenticationMethod,
+  UserXamanAuthenticationMethod,
 ])
