@@ -1,4 +1,4 @@
-import { UserSubType, hush } from '@futureverse/experience-sdk'
+import { UserAuthenticationMethod, hush } from '@futureverse/experience-sdk'
 import { useMemo } from 'react'
 import { useFutureverse } from '../providers'
 
@@ -10,6 +10,6 @@ export function useFutureverseSubType() {
       return null
     }
 
-    return hush(UserSubType.decode(userSession.user?.profile.sub))
+    return hush(UserAuthenticationMethod.decode(userSession.user?.profile.sub))
   }, [userSession])
 }
