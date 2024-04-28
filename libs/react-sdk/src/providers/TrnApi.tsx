@@ -17,7 +17,7 @@ import { blake256 } from 'codechain-primitives'
 import { Signer } from 'ethers'
 import { arrayify } from 'ethers/lib/utils.js'
 import * as React from 'react'
-import { useFutureverseSubType } from '../hooks/useFutureverseSubType'
+import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
 import { ILoginAdapter, SignMessageResponse } from '../interfaces'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
@@ -141,7 +141,7 @@ function useTrnApiImpl(
     CONSTANTS,
     xamanLoginAdapter: contextXamanLoginAdapter,
   } = useFutureverse()
-  const fvSubType = useFutureverseSubType()
+  const authenticationMethod = useAuthenticationMethod()
 
   // const createApiForNetwork = React.useCallback(async () => {
   //   isCreatingTrnApi.current = true
@@ -501,9 +501,9 @@ function useTrnApiImpl(
       }
 
       /**
-       * If the user used Xaman to log in, their `fvSubType` will be `xaman` and `xamanAdapter` will be initialised properly.
+       * If the user used Xaman to log in, their `authenticationMethod` will be `xaman` and `xamanAdapter` will be initialised properly.
        */
-      if (fvSubType === 'xaman') {
+      if (authenticationMethod === 'xaman') {
         const signatureAndMessage = await signXamanExtrinsic({
           extrinsic,
           xamanLoginAdapter: contextXamanLoginAdapter,
@@ -542,7 +542,7 @@ function useTrnApiImpl(
     [
       userSession?.eoa,
       trnApi,
-      fvSubType,
+      authenticationMethod,
       signWagmiExtrinsicPayloads,
       sendExtrinsic,
       signXamanExtrinsic,
