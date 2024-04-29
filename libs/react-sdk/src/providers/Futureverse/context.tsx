@@ -1,7 +1,7 @@
 import { ApolloClient, NormalizedCacheObject } from '@apollo/client'
 import { CHAINS, Constants, Environment } from '@futureverse/experience-sdk'
 import { PropsWithChildren, createContext, useContext } from 'react'
-import { IXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
+import { Xumm } from 'xumm'
 import {
   ConnectorId,
   ILoginAdapter,
@@ -57,7 +57,7 @@ export type ProviderContext = {
   apolloClient: ApolloClient<NormalizedCacheObject>
   authClient: FutureverseAuthClient
   CONSTANTS: Constants
-  xamanLoginAdapter: IXamanLoginAdapter
+  xamanClient: Xumm
   error: Error | null
 }
 

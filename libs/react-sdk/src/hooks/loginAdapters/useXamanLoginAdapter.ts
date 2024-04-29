@@ -6,12 +6,10 @@ import {
 } from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
 import { HexString } from '@sylo/io-ts'
-import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { decode } from 'xrpl-binary-codec-prerelease'
-import { Xumm, UniversalSdkEvent } from 'xumm'
-import { XummPkceEvent } from 'xumm-oauth2-pkce'
+import { Xumm } from 'xumm'
 import {
   XummJsonTransaction,
   XummPostPayloadBodyBlob,
@@ -26,29 +24,13 @@ import {
   XamanSignInTxResponse,
 } from '../../interfaces'
 import { deriveAddressFromPublicKey } from '../../util'
+import { XummPkceEventKey, UniversalSdkEventKey } from '../useXamanClient'
 
 const stringToHex = (str: string) =>
   str
     .split('')
     .map((c) => c.charCodeAt(0).toString(16))
     .join('')
-
-const UniversalSdkEventKey = t.union([
-  t.literal('logout'),
-  t.literal('ready'),
-  t.literal('retrieving'),
-])
-const XummPkceEventKey = t.union([
-  t.literal('retrieved'),
-  t.literal('error'),
-  t.literal('success'),
-  t.literal('loggedout'),
-])
-
-type XamanEvents = {
-  universalSdkEvents?: Partial<UniversalSdkEvent>
-  xummPkceEvents?: Partial<XummPkceEvent>
-}
 
 type XamanSignRequestResponse = {
   transactionHex: string
@@ -65,64 +47,14 @@ export interface IXamanLoginAdapter extends ILoginAdapter {
 }
 
 export function useXamanLoginAdapter(
-  apiKey: string,
-  events?: XamanEvents
+  xamanClient: Xumm,
+  eventKeysToUnsub?: {
+    universalSdkEventKeys?: UniversalSdkEventKey[]
+    xummPkceEventKeys?: XummPkceEventKey[]
+  }
 ): {
   xamanLoginAdapter: IXamanLoginAdapter
 } {
-  const xamanClient = React.useMemo(() => {
-    const xaman = new Xumm(apiKey)
-
-    /**
-     * Reference https://docs.xumm.dev/js-ts-sdk/sdk-syntax/xumm.on-event-fn
-     *
-     * Initializes and configures a Xumm client instance using useMemo hook in React.
-     * This setup includes the registration of event listeners based on the provided `events` object.
-     * The `events` object may contain two types of event mappings: `universalSdkEvents` and `xummPkceEvents`.
-     * Each event mapping is an object where the keys represent event names,
-     * and the values are callback functions to be executed when those events occur.
-     *
-     * If `universalSdkEvents` is provided, it registers its callback functions to the Xumm client.
-     * Similarly, `xummPkceEvents` are registered if provided, with an additional check for the 'error' event
-     * to ensure error handling is always defined. If no 'error' event handler is defined in `xummPkceEvents`,
-     * a default no-op function is registered.
-     *
-     */
-    if (events != null) {
-      const { universalSdkEvents, xummPkceEvents } = events
-
-      if (universalSdkEvents) {
-        for (const [key, eventFunction] of Object.entries(universalSdkEvents)) {
-          const universalSdkEventKey = hush(UniversalSdkEventKey.decode(key))
-          if (universalSdkEventKey) {
-            xaman.on(universalSdkEventKey, eventFunction)
-          }
-        }
-      }
-
-      let hasErrorHandlingEventDefined = false
-      if (xummPkceEvents) {
-        for (const [key, eventFunction] of Object.entries(xummPkceEvents)) {
-          const xummPkceEventKey = hush(XummPkceEventKey.decode(key))
-          if (xummPkceEventKey) {
-            if (key === 'error') {
-              hasErrorHandlingEventDefined = true
-            }
-
-            xaman.on(xummPkceEventKey, eventFunction)
-          }
-        }
-      }
-
-      if (!hasErrorHandlingEventDefined) {
-        // we must have error handling event registered
-        xaman.on('error', () => null)
-      }
-    }
-
-    return xaman
-  }, [apiKey, events])
-
   const signPayload = React.useCallback(
     async (
       payload: XamanPayload,
@@ -283,30 +215,25 @@ export function useXamanLoginAdapter(
       },
 
       logout: async () => {
-        if (events != null) {
-          const { universalSdkEvents, xummPkceEvents } = events
+        if (eventKeysToUnsub != null) {
+          /**
+           * `xamanClient.off` has a type warning if we have all event keys in one array
+           * and try to unsubscribe for each.
+           *
+           * QUERY: Any reason we can't use `xamanClient.removeAllListeners` instead of removing key by key?
+           */
+          const { universalSdkEventKeys, xummPkceEventKeys } = eventKeysToUnsub
 
-          if (universalSdkEvents) {
-            for (const [key, _] of Object.entries(universalSdkEvents)) {
-              const universalSdkEventKey = hush(
-                UniversalSdkEventKey.decode(key)
-              )
-              if (universalSdkEventKey) {
-                xamanClient.off(universalSdkEventKey, () => null)
-              }
-            }
+          if (universalSdkEventKeys?.length) {
+            universalSdkEventKeys.forEach((universalSdkEventKey) => {
+              xamanClient.off(universalSdkEventKey, () => null)
+            })
           }
 
-          if (xummPkceEvents) {
-            for (const [key, _] of Object.entries(xummPkceEvents)) {
-              const xummPkceEventKey = hush(XummPkceEventKey.decode(key))
-              if (xummPkceEventKey) {
-                // we will unregister the error events later
-                if (xummPkceEventKey !== 'error') {
-                  xamanClient.off(xummPkceEventKey, () => null)
-                }
-              }
-            }
+          if (xummPkceEventKeys?.length) {
+            xummPkceEventKeys.forEach((xummPkceEventKey) => {
+              xamanClient.off(xummPkceEventKey, () => null)
+            })
           }
 
           // we know there must be an error handling events and we must have it unregistered
@@ -317,7 +244,7 @@ export function useXamanLoginAdapter(
       },
     }
     return xamanAdapter
-  }, [xamanClient, signPayload, events])
+  }, [xamanClient, signPayload, eventKeysToUnsub])
 
   return { xamanLoginAdapter }
 }

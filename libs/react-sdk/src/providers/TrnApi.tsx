@@ -17,6 +17,7 @@ import { blake256 } from 'codechain-primitives'
 import { Signer } from 'ethers'
 import { arrayify } from 'ethers/lib/utils.js'
 import * as React from 'react'
+import { useXamanLoginAdapter } from '../hooks/loginAdapters/useXamanLoginAdapter'
 import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
 import {
   ILoginAdapter,
@@ -153,9 +154,11 @@ function useTrnApiImpl(
      * TODO: consider creating a wrapping context to expose the xamanClient or expose it from useFutureverse so that developers can
      * utilise it if needed.
      */
-    xamanLoginAdapter: contextXamanLoginAdapter,
+    xamanClient,
   } = useFutureverse()
   const authenticationMethod = useAuthenticationMethod()
+  const { xamanLoginAdapter: contextXamanLoginAdapter } =
+    useXamanLoginAdapter(xamanClient)
 
   const createApiForNetwork = React.useCallback(async () => {
     isCreatingTrnApi.current = true
