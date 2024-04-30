@@ -279,6 +279,11 @@ export const ENVIRONMENTS = deepFreeze({
     idpURL: 'https://login.futureverse.dev',
     signerURL: 'https://signer.futureverse.dev',
   },
+  neptune: {
+    chain: CHAINS.TRN.PORCINI,
+    idpURL: 'https://login.futureverse.red',
+    signerURL: 'https://signer.futureverse.red',
+  },
   development: {
     chain: CHAINS.TRN.PORCINI,
     idpURL: 'http://localhost:4200',
