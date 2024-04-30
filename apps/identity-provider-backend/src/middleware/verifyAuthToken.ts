@@ -52,6 +52,7 @@ export function verifyAuthToken(
         'https://login.futureverse.cloud',
         'https://login.futureverse.dev',
         'https://login.futureverse.kiwi',
+        'https://login.futureverse.red',
       ].includes(decoded.iss)
     ) {
       return res.status(500).send({
