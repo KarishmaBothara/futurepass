@@ -36,6 +36,7 @@ import {
 } from './frontendCspDirectives'
 import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
+import { instagramBrowserRedirect } from './middleware/instagramBrowserRedirect'
 import { createOIDCRoutes } from './oidc'
 import { FuturepassCreationQueue } from './queues/futurepassCreationQueue'
 import { config as C } from './serverConfig'
@@ -79,6 +80,8 @@ async function main() {
   server.use(bodyParser.urlencoded({ extended: true }))
   server.use(cookieParser())
   server.use(useragent.express())
+
+  server.use(instagramBrowserRedirect)
 
   // select first key from JWKS for signing foundation api tokens
   const foundationAPISigningKey = (() => {
@@ -516,6 +519,7 @@ async function main() {
     '/signout',
     '/manageclients',
     '/fvlogin',
+    '/unsupported-browser',
   ]
 
   const identityProviderFrontendProxiesRoutes = [

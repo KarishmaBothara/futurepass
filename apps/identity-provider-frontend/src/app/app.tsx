@@ -30,6 +30,7 @@ import Custodial from '../pages/login/custodial'
 import Terms from '../pages/login/terms'
 import ManageClients from '../pages/manageclients'
 import Signout from '../pages/signout'
+import UnsupportedBrowser from '../pages/unsupported-browser'
 import { globalStyles } from '../styles'
 
 const hcaptchaSiteKey = environment.NX_PUBLIC_HCAPTCHA_SITE_KEY
@@ -102,6 +103,10 @@ function App() {
     {
       path: '/manageclients',
       element: <ManageClients />,
+    },
+    {
+      path: '/unsupported-browser',
+      element: <UnsupportedBrowser />,
     },
   ])
 
