@@ -30,7 +30,7 @@ module "fargate" {
   task_container_port             = 3000
   task_container_assign_public_ip = true
 
-  desired_count = 3
+  desired_count = var.total_replicas
 
   task_container_environment = {
     NODE_OPTIONS = "--enable-source-maps"
@@ -75,6 +75,7 @@ module "fargate" {
     ACCOUNT_LINKER_API                     = var.account_linker_api
     ASSET_REGISTRY_QUEST_EVENT_ENDPOINT    = var.asset_registry_quest_event_endpoint
     XRPL_JSON_PRC_URL                      = var.xrpl_json_prc_url
+    FP_CREATION_BATCH_SIZE                 = var.fp_creation_batch_size
   }
 
   task_container_secrets = [

@@ -16,10 +16,7 @@ export interface UserDB {
 
 export type FVAdapter = {
   findOrCreateCustodialAccount(sub: FVSub): Promise<FVCustodialAccount>
-  findOrCreateSmartAccount(
-    requestid: string,
-    eoa: ETHAddress
-  ): Promise<FVSmartAccount>
+  requestFuturepassCreation(eoa: ETHAddress): Promise<void>
   findUserBySub(sub: FVSub): Promise<FVUser | null>
   updateUserData(user: FVUser): Promise<void>
   updateUserProfile(sub: FVSub, profile: FVUserProfile): Promise<void>

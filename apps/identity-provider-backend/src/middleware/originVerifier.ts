@@ -52,7 +52,7 @@ export async function originVerifier(
         error: 'Invalid JWT payload',
       })
     }
-    const savedAccount = await C.redisClient?.get(verifiedPayload.nonce)
+    const savedAccount = await C.redisClient.get(verifiedPayload.nonce)
     if (savedAccount != verifiedPayload.account) {
       identityProviderBackendLogger.info(
         `Error retrieving account from redis - ${token}`

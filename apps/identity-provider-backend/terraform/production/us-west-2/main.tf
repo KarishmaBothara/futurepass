@@ -72,4 +72,7 @@ module "futureverse-oidc" {
   asset_registry_quest_event_endpoint = "https://6invam2j0m.execute-api.us-west-2.amazonaws.com"
 
   xrpl_json_prc_url = "wss://xrplcluster.com"
+
+  fp_creation_batch_size = 450
+  total_replicas = 5
 }

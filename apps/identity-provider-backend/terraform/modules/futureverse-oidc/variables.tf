@@ -173,3 +173,11 @@ variable "logger_level" {
 variable "xrpl_json_prc_url"{ 
   type = string
 }
+
+variable "fp_creation_batch_size"{ 
+  type = number
+}
+
+variable "total_replicas"{ 
+  type = number
+}

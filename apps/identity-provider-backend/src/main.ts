@@ -1,10 +1,7 @@
+import { EventEmitter } from 'events'
 import * as path from 'path'
 import * as sdk from '@futureverse/experience-sdk'
-
-import {
-  NativeFuturePassIdentityRegistry,
-  NativeFuturePassIdentityRegistry__factory,
-} from '@futureverse/identity-contract-bindings'
+import { NativeFuturePassIdentityRegistry__factory } from '@futureverse/identity-contract-bindings'
 import { DynamoDB } from 'aws-sdk'
 import bodyParser from 'body-parser'
 import cookieParser from 'cookie-parser'
@@ -40,16 +37,17 @@ import {
 import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
 import { createOIDCRoutes } from './oidc'
+import { FuturepassCreationQueue } from './queues/futurepassCreationQueue'
 import { config as C } from './serverConfig'
 import LaunchdarklyService from './services/launchDarkly/LaunchDarkly'
-import { NonceManager } from './services/nonceManager/NonceManager'
+import { RedisSubscribers } from './subscribers/redis'
+
 import {
   ETHAddress,
   FuturePassAccount,
   FuturePassForEoaResponse,
   FVAdapter,
   FVCustodialAccount,
-  FVSmartAccount,
   FVSub,
   FVUser,
   FVUserProfile,
@@ -57,6 +55,7 @@ import {
   RedirectionPayload,
 } from './types'
 import { isJwtFormat } from './utils'
+import { REDIS_FUTUREPASS_CREATED_CHANNEL_NAME } from './utils/constants'
 
 donenvExpand.expand(dotenv.config())
 const nullAddress = '0x0000000000000000000000000000000000000000'
@@ -93,9 +92,11 @@ async function main() {
     return k.toJSON(true) as jose.JWK
   })()
 
+  const wallet = C.wallet
+
   const identityRegistry = NativeFuturePassIdentityRegistry__factory.connect(
     sdk.FUTUREPASS_REGISTRAR,
-    C.wallet
+    wallet
   )
 
   const dynamodbClient = new DynamoDB.DocumentClient()
@@ -112,55 +113,16 @@ async function main() {
     return x
   }
 
-  async function createFuturePassIdentity(
-    requestId: string,
-    contract: NativeFuturePassIdentityRegistry,
-    eoa: string,
-    nonceManager: NonceManager
-  ) {
-    let actionStart = Date.now()
-    identityProviderBackendLogger.debug(
-      `[POST /login/accept_terms][E][${requestId}] Action start: nonce manager get lock at: ${actionStart}`,
-      {
-        methodName: `${createFuturePassIdentity.name}`,
-      }
-    )
+  const eventEmitter = new EventEmitter()
 
-    return nonceManager.withNonceLock(async (nonce) => {
-      let actionEnd = Date.now()
-      identityProviderBackendLogger.debug(
-        `[POST /login/accept_terms][E][${requestId}] Action end: nonce manager get lock at: ${actionEnd}, duration: ${
-          actionStart - actionEnd
-        } milliseconds`,
-        {
-          methodName: `${nonceManager.withNonceLock.name}`,
-        }
-      )
-
-      // const gasLimit = await contract.estimateGas.create(eoa, {
-      //   nonce,
-      // })
-
-      actionStart = Date.now()
-      identityProviderBackendLogger.debug(
-        `[POST /login/accept_terms][E][${requestId}] Action start: create fp on chain at: ${actionStart}`,
-        {
-          methodName: `${nonceManager.withNonceLock.name}`,
-        }
-      )
-      const tx = await contract.create(eoa, { nonce })
-      await tx.wait()
-      actionEnd = Date.now()
-      identityProviderBackendLogger.debug(
-        `[POST /login/accept_terms][E][${requestId}] Action end: create fp on chain at: ${actionEnd}, duration: ${
-          actionStart - actionEnd
-        } milliseconds`,
-        {
-          methodName: `${nonceManager.withNonceLock.name}`,
-        }
-      )
-    })
-  }
+  const futurepassCreationQueue = new FuturepassCreationQueue(
+    C.redisClient,
+    wallet.privateKey,
+    C.TRN_RPCURL_WEBSOCKET,
+    identityProviderBackendLogger,
+    parseInt(C.FP_CREATION_BATCH_SIZE)
+  )
+  const redisSubscriber = new RedisSubscribers(C.redisClient, eventEmitter)
 
   const getDelegatedAccountLinkedFuturepassResponse = async (
     eoa: sdk.Address
@@ -257,6 +219,7 @@ async function main() {
     return delegatedAccountLinkedEoasR.right
   }
 
+  // todo move the fvAdapter def for better project structure
   const fvAdapter: FVAdapter = {
     updateUserData: async (user: FVUser) => {
       await userDB.updateUserData(user.sub, user)
@@ -444,44 +407,55 @@ async function main() {
     async findUserProfileBySub(sub: FVSub): Promise<FVUserProfile | null> {
       return userDB.findUserProfileBySub(sub)
     },
-    async findOrCreateSmartAccount(
-      requestId: string,
-      eoa: ETHAddress
-    ): Promise<FVSmartAccount> {
+    async requestFuturepassCreation(eoa: ETHAddress): Promise<void> {
       const actionStart = Date.now()
       identityProviderBackendLogger.debug(
-        `[POST /login/accept_terms][E][${requestId}] Action start: get fp at: ${actionStart}`,
+        `[POST /login/accept_terms][E][${eoa}] Action start: get fp at: ${actionStart}`,
         {
-          methodName: `${fvAdapter.findOrCreateSmartAccount.name}`,
+          methodName: `${fvAdapter.requestFuturepassCreation.name}`,
         }
       )
-      let accountAddress = await safeIdentityOf(eoa)
       const actionEnd = Date.now()
       identityProviderBackendLogger.debug(
-        `[POST /login/accept_terms][E][${requestId}] Action end: get fp ends at: ${actionEnd}, duration: ${
+        `[POST /login/accept_terms][E][${eoa}] Action end: get fp ends at: ${actionEnd}, duration: ${
           actionStart - actionEnd
         } milliseconds`,
         {
-          methodName: `${fvAdapter.findOrCreateSmartAccount.name}`,
+          methodName: `${fvAdapter.requestFuturepassCreation.name}`,
         }
       )
 
-      if (accountAddress == null) {
-        await createFuturePassIdentity(
-          requestId,
-          identityRegistry,
-          eoa,
-          C.nonceManager
-        )
+      const accountAddress = await safeIdentityOf(eoa)
+      if (accountAddress) {
+        return
       }
-      accountAddress = await safeIdentityOf(eoa)
-      if (accountAddress == null) {
-        // this should not happen, but, alas, it will.
-        throw new Error(
-          'failed to create account on-chain (identityOf still returns 0x00..00))'
-        )
-      }
-      return accountAddress
+      await new Promise((resolve, reject) => {
+        const eventHandler = (data) => {
+          const { eoa: _eoa } = JSON.parse(data)
+          if (_eoa === eoa) {
+            resolve(true)
+            eventEmitter.off(
+              REDIS_FUTUREPASS_CREATED_CHANNEL_NAME,
+              eventHandler
+            )
+          }
+        }
+        eventEmitter.on(REDIS_FUTUREPASS_CREATED_CHANNEL_NAME, eventHandler)
+
+        setTimeout(() => {
+          eventEmitter.off(REDIS_FUTUREPASS_CREATED_CHANNEL_NAME, eventHandler)
+          reject(Error('FP_CREATION_TIMEOUT'))
+        }, 300000)
+
+        futurepassCreationQueue
+          .addToQueue(eoa)
+          .catch(() =>
+            identityProviderBackendLogger.error(
+              'error_adding_eoa_to_redis_queue',
+              4007001
+            )
+          )
+      })
     },
     async findOrCreateCustodialAccount(
       sub: FVSub
@@ -497,8 +471,7 @@ async function main() {
       return ethers.utils.computeAddress(publicKey)
     },
   }
-
-  const oidcProvider = await createOIDCRoutes(server, {
+  const config = {
     issuer: ISSUER_ALT,
     sessionSecret: C.SESSION_SECRET,
     redis: C.redisClient,
@@ -519,7 +492,9 @@ async function main() {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the output is untyped, however, it fits the JWKS interface (standard)
     jwks: keystore.toJSON(true) as JWKS,
     safeIdentityOf,
-  })
+  }
+
+  const oidcProvider = await createOIDCRoutes(server, config)
 
   server.get('/', (req, res) => {
     //this is the one just used for health checking
@@ -738,6 +713,31 @@ async function main() {
 
   // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
   server.use(oidcProvider.callback())
+
+  await redisSubscriber.start()
+  futurepassCreationQueue
+    .startQueue()
+    .catch((err) =>
+      identityProviderBackendLogger.error(
+        `queue initialization failed ${err.message}`,
+        4007000
+      )
+    )
+
+  const cleanUpTasks = async () => {
+    await futurepassCreationQueue.unLockQueue()
+  }
+
+  // Listen for server stopping errors
+  server.on('err', cleanUpTasks)
+  server.on('close', cleanUpTasks)
+
+  // Listen for SIGINT (Ctrl+C) signal
+  process.on('SIGINT', cleanUpTasks)
+
+  // Listen for SIGTERM (kill) signal
+  process.on('SIGTERM', cleanUpTasks)
+
   server.listen(port)
 
   identityProviderBackendLogger.info(`[ ready ] on ${C.ORIGIN}`)

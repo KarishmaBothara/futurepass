@@ -17,11 +17,6 @@ import {
 import { TwilioSmsOtpService } from '../src/services/otp/TwilioSmsOtpService'
 import { parseClientRedirectUrls } from './common'
 import { createMailer } from './services/mailer/email'
-import {
-  MemoryNonceStore,
-  NonceManager,
-  RedisNonceStore,
-} from './services/nonceManager/NonceManager'
 import { EmailOtpService } from './services/otp/EmailOtpService'
 import { KeyStore } from './types'
 
@@ -222,7 +217,9 @@ export const config = (() => {
     get ASSET_REGISTRY_QUEST_EVENT_APIKEY() {
       return sdk.io.fromEnv('ASSET_REGISTRY_QUEST_EVENT_APIKEY')
     },
-
+    get FP_CREATION_BATCH_SIZE() {
+      return sdk.io.fromEnv('FP_CREATION_BATCH_SIZE')
+    },
     // wellknown clients
     get wellKnownClients() {
       const response_types: ResponseType[] = ['id_token', 'code', 'none']
@@ -287,8 +284,10 @@ export const config = (() => {
 
     // variables based services
     get redisClient() {
-      const redisClient =
-        REDIS_URL == null ? null : new Redis(REDIS_URL, { keyPrefix: 'oidc:' })
+      if (!REDIS_URL) {
+        throw new Error('REDIS_URL not set')
+      }
+      const redisClient = new Redis(REDIS_URL, { keyPrefix: 'oidc:' })
 
       return redisClient
     },
@@ -351,14 +350,6 @@ export const config = (() => {
         from: SEND_GRID_FROM_EMAIL,
         templateId: SEND_GRID_TEMPLATE_ID,
       })
-    },
-    get nonceManager() {
-      return new NonceManager(
-        this.wallet,
-        this.redisClient != null
-          ? new RedisNonceStore(this.redisClient)
-          : new MemoryNonceStore()
-      )
     },
   }
 })()

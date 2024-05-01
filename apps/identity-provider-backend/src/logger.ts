@@ -151,6 +151,7 @@ const CodeDescriptions: Record<string, string> = {
   4006022: 'Event for registration_delete.error',
   4006023: 'Event for registration_update.error',
 
+  4007000: 'Futurepass creation queue',
   // ... (Other code descriptions)
 }
 

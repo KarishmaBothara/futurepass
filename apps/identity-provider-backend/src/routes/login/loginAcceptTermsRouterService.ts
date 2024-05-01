@@ -410,7 +410,8 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           methodName: `${this.findOrCreateUser.name}`,
         }
       )
-      await this.config.fv.findOrCreateSmartAccount(requestId, eoa)
+      await this.config.fv.requestFuturepassCreation(eoa)
+
       const actionEnd = Date.now()
       identityProviderBackendLogger.debug(
         `[POST /login/accept_terms][E][${requestId}] Action end: create fp ends at: ${actionEnd}, duration: ${
