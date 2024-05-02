@@ -227,6 +227,9 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
       // TODO: show error
     } finally {
       setLoading(false)
+      setIsRedirecting(false)
+      setOtpSent(false)
+      setErrorMessage(null)
     }
   }, [email, code, setLoading, setCodeValidationError])
 
