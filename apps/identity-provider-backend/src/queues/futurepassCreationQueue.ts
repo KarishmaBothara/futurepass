@@ -11,7 +11,7 @@ export class FuturepassCreationQueue {
   private keyring = new Keyring({ type: 'ethereum' })
   private keyPair = this.keyring.addFromSeed(hexToU8a(this.privateKey))
   private queueKey = 'futurepass_creation_queue'
-  private singleInstanceLock = 'force_single_instance_queue_v3'
+  private singleInstanceLock = 'force_single_instance_queue'
   private retryLimit = 50
   private retryCount = 0
   private initialRetryDelay = 100
@@ -115,7 +115,7 @@ export class FuturepassCreationQueue {
       }
 
       if (!batchOfEoas.length) {
-        return
+        continue
       }
 
       const performBatchRetries = 5

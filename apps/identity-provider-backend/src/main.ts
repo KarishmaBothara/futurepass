@@ -452,9 +452,9 @@ async function main() {
 
         futurepassCreationQueue
           .addToQueue(eoa)
-          .catch(() =>
+          .catch((err) =>
             identityProviderBackendLogger.error(
-              'error_adding_eoa_to_redis_queue',
+              `error_adding_eoa_to_redis_queue - ${err.message}`,
               4007001
             )
           )
@@ -730,6 +730,7 @@ async function main() {
 
   const cleanUpTasks = async () => {
     await futurepassCreationQueue.unLockQueue()
+    process.exit(1)
   }
 
   // Listen for server stopping errors
