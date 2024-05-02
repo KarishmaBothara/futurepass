@@ -73,6 +73,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
   } = props
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
+  const [customClientState, setCustomClientState] =
+    React.useState<unknown>(null)
 
   //pass the error to user
   const [error, setError] = React.useState<Error | null>(null)
@@ -203,6 +205,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
       if (adapter == null) {
         throw new Error('login adapter is required')
       }
+
+      setCustomClientState(opts?.customClientState)
 
       const loginMethod = opts?.loginMethod
 
@@ -349,6 +353,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
               setIsNoMetamaskInstalledModalOpen(true)
             }
             handleLogin={login}
+            customClientState={customClientState}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>

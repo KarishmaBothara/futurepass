@@ -54,6 +54,7 @@ export type Props = {
   ) => Promise<void>
   handleNoMetamaskInstalled: () => void
   handleLogin: LoginFn
+  customClientState?: unknown
 }
 
 const ConnectWalletModal = ({
@@ -61,6 +62,7 @@ const ConnectWalletModal = ({
   handleConnect,
   handleNoMetamaskInstalled,
   handleLogin,
+  customClientState,
 }: Props): JSX.Element => {
   const [isConnecting, setConnecting] = React.useState(false)
   const [showInfo, setShowInfo] = React.useState(false)
@@ -114,7 +116,13 @@ const ConnectWalletModal = ({
   )
 
   const handleCustodialLogin = React.useCallback(
-    (type: 'email' | 'social', targetSSO?: 'google' | 'facebook') => {
+    (
+      custodialLoginMethod: {
+        type: 'email' | 'social'
+        targetSSO?: 'google' | 'facebook'
+      },
+      custodialClientState?: unknown
+    ) => {
       // this adapter is never used, but for type checking only
       const adapter: ILoginAdapter = {
         async connect() {
@@ -129,13 +137,18 @@ const ConnectWalletModal = ({
       }
 
       const loginMethod: LoginMethod | undefined =
-        type === 'email'
+        custodialLoginMethod.type === 'email'
           ? { type: 'email' }
-          : type === 'social' && targetSSO != null
-          ? { type: 'social', targetSSO }
+          : custodialLoginMethod.type === 'social' &&
+            custodialLoginMethod.targetSSO != null
+          ? { type: 'social', targetSSO: custodialLoginMethod.targetSSO }
           : undefined
 
-      handleLogin({ adapter, loginMethod })
+      handleLogin({
+        adapter,
+        loginMethod,
+        customClientState: custodialClientState,
+      })
     },
     [handleLogin]
   )
@@ -302,7 +315,12 @@ const ConnectWalletModal = ({
                 size="medium"
                 style={{ width: 150 }}
                 startIcon={<IconFactory name="GoogleLogo" />}
-                onClick={() => handleCustodialLogin('social', 'google')}
+                onClick={() =>
+                  handleCustodialLogin(
+                    { type: 'social', targetSSO: 'google' },
+                    customClientState
+                  )
+                }
                 disabled={!isCustodialLoginEnabled}
               >
                 Google
@@ -313,7 +331,12 @@ const ConnectWalletModal = ({
                 size="medium"
                 style={{ width: 150 }}
                 startIcon={<IconFactory name="FacebookLogo" />}
-                onClick={() => handleCustodialLogin('social', 'facebook')}
+                onClick={() =>
+                  handleCustodialLogin(
+                    { type: 'social', targetSSO: 'facebook' },
+                    customClientState
+                  )
+                }
                 disabled={!isCustodialLoginEnabled}
               >
                 Facebook
@@ -325,7 +348,7 @@ const ConnectWalletModal = ({
                 size="medium"
                 startIcon={<IconFont name="email" />}
                 onClick={() => {
-                  handleCustodialLogin('email')
+                  handleCustodialLogin({ type: 'email' }, customClientState)
                 }}
               >
                 Continue with email
