@@ -1,6 +1,5 @@
 import { Typography } from '@futureverse/component-library'
 import * as React from 'react'
-import { getDefaultNetworkAsset } from '../builtInTokens'
 import {
   AppHost,
   InteractiveSignRequest,
@@ -12,7 +11,6 @@ import ConfirmCancelButtons from './ConfirmCancelButtons'
 import DAppProfile from './DAppProfile'
 import Header from './Header'
 import TransactionData from './TransactionData'
-import TransactionFee from './TransactionFee'
 import TransactionParams from './TransactionParams'
 
 interface TransferProps {
@@ -26,7 +24,6 @@ export const KnownContractTransaction: React.FC<{
   props: TransferProps
 }> = ({ props }) => {
   const { setIsLoading, request, transactionInfo, appHost } = props
-  const feeToken = getDefaultNetworkAsset(transactionInfo.network)
   return (
     <div className={styles['container']}>
       <Header setView={null} view={null} showInfo={false} />
@@ -44,7 +41,6 @@ export const KnownContractTransaction: React.FC<{
                 You are transacting with {transactionInfo.contractAddress}
                 address
               </Typography>
-              <TransactionFee fee={transactionInfo.fee} feeToken={feeToken} />
             </div>
           }
           dataTabComponent={

@@ -1,21 +1,19 @@
+import { Typography } from '@futureverse/component-library'
 import * as React from 'react'
-import styles from '../styles/index.module.css'
+import { useNftMetadata } from '../hooks'
 import {
   AppHost,
   InteractiveSignRequest,
   NftTransfer as NftTransferType,
 } from '../interfaces/interfaces'
-import Header from './Header'
-import TransactionFee from './TransactionFee'
+import styles from '../styles/index.module.css'
+import TabLayout from './base/TabLayout'
+import ConfirmCancelButtons from './ConfirmCancelButtons'
 import DAppProfile from './DAppProfile'
+import Header from './Header'
+import ToAddress from './ToAddress'
 import TransactionData from './TransactionData'
 import TransactionParams from './TransactionParams'
-import ConfirmCancelButtons from './ConfirmCancelButtons'
-import TabLayout from './base/TabLayout'
-import ToAddress from './ToAddress'
-import { getDefaultNetworkAsset } from '../builtInTokens'
-import { Typography } from '@futureverse/component-library'
-import { useNftMetadata } from '../hooks'
 
 interface NftTransferProps {
   setIsLoading: (isLoading: boolean) => void
@@ -32,13 +30,11 @@ export const NftTransfer: React.FC<{ props: NftTransferProps }> = ({
   const { setIsLoading, request, transactionInfo, view, setView, appHost } =
     props
 
-  const { data: nftData, isLoading: isNFTLoading } = useNftMetadata(
+  const { data: nftData } = useNftMetadata(
     transactionInfo.transaction.chainId,
     transactionInfo.contractAddress,
     transactionInfo.tokenId.toString()
   )
-
-  const feeToken = getDefaultNetworkAsset(transactionInfo.network)
 
   return (
     <div className={styles['container']}>
@@ -48,7 +44,7 @@ export const NftTransfer: React.FC<{ props: NftTransferProps }> = ({
         <div className={styles['mediumSpacedColumn']}>
           {nftData != null && (
             <img
-              src={nftData?.data.nft.metadata.properties.image}
+              src={nftData.data.nft.metadata.properties.image}
               alt="nftImage"
               height={80}
               width={80}
@@ -70,7 +66,6 @@ export const NftTransfer: React.FC<{ props: NftTransferProps }> = ({
                   : 'You are transferring this asset from your wallet to the following address:'}
               </Typography>
               <ToAddress address={transactionInfo.to} />
-              <TransactionFee fee={transactionInfo.fee} feeToken={feeToken} />
             </div>
           }
           dataTabComponent={

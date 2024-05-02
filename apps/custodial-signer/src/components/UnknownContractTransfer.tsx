@@ -1,19 +1,18 @@
+import { Typography } from '@futureverse/component-library'
 import * as React from 'react'
-import styles from '../styles/index.module.css'
 import {
   AppHost,
   InteractiveSignRequest,
   UnknownTransfer,
 } from '../interfaces/interfaces'
-import Header from './Header'
-import TransactionFee from './TransactionFee'
+import styles from '../styles/index.module.css'
+import TabLayout from './base/TabLayout'
+import ConfirmCancelButtons from './ConfirmCancelButtons'
 import DAppProfile from './DAppProfile'
+import Header from './Header'
 import TransactionData from './TransactionData'
 import TransactionParams from './TransactionParams'
-import ConfirmCancelButtons from './ConfirmCancelButtons'
-import TabLayout from './base/TabLayout'
-import { getDefaultNetworkAsset } from '../builtInTokens'
-import { Typography } from '@futureverse/component-library'
+
 interface TransferProps {
   setIsLoading: (isLoading: boolean) => void
   request: InteractiveSignRequest
@@ -26,7 +25,6 @@ export const UnknownContractTransfer: React.FC<{
 }> = ({ props }) => {
   const { setIsLoading, request, transactionInfo, appHost } = props
 
-  const feeToken = getDefaultNetworkAsset(transactionInfo.network)
   return (
     <div className={styles['container']}>
       <Header setView={null} view={null} showInfo={false} />
@@ -43,7 +41,6 @@ export const UnknownContractTransfer: React.FC<{
               >
                 Unrecognised contract.
               </Typography>
-              <TransactionFee fee={transactionInfo.fee} feeToken={feeToken} />
             </div>
           }
           dataTabComponent={

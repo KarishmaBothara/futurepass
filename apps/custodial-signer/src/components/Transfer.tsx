@@ -1,6 +1,9 @@
-import * as React from 'react'
+import { IconFont, Typography } from '@futureverse/component-library'
+import { styled } from '@mui/material'
 import Image from 'next/image'
-import styles from '../styles/index.module.css'
+import * as React from 'react'
+import { getDefaultNetworkAssetAddress } from '../builtInTokens'
+import { useGenericTokenMetadata } from '../hooks'
 import {
   AppHost,
   InteractiveSignRequest,
@@ -8,24 +11,16 @@ import {
   BaseTransfer,
   TokenApprove,
 } from '../interfaces/interfaces'
-import Header from './Header'
-import TransactionFee from './TransactionFee'
+import styles from '../styles/index.module.css'
+import { isRootNetwork } from '../utils'
+import TabLayout from './base/TabLayout'
+import ConfirmCancelButtons from './ConfirmCancelButtons'
 import DAppProfile from './DAppProfile'
+import Header from './Header'
+import ToAddress from './ToAddress'
 import TokenAmount from './TokenAmount'
 import TransactionData from './TransactionData'
 import TransactionParams from './TransactionParams'
-import ConfirmCancelButtons from './ConfirmCancelButtons'
-import ToAddress from './ToAddress'
-import { isRootNetwork } from '../utils'
-import TabLayout from './base/TabLayout'
-import {
-  findToken,
-  getDefaultNetworkAsset,
-  getDefaultNetworkAssetAddress,
-} from '../builtInTokens'
-import { IconFont, Typography } from '@futureverse/component-library'
-import { styled } from '@mui/material'
-import { useGenericTokenMetadata } from '../hooks'
 
 // Icon ends up to the right for some reason so adjust here
 const StyledIconFont = styled(IconFont)`
@@ -63,8 +58,6 @@ export const Transfer: React.FC<{ props: TransferProps }> = ({ props }) => {
       ? getDefaultNetworkAssetAddress(transactionInfo.network)
       : transactionInfo.contractAddress
   )
-
-  const feeToken = getDefaultNetworkAsset(transactionInfo.network)
 
   return (
     <div className={styles['container']}>
@@ -111,7 +104,6 @@ export const Transfer: React.FC<{ props: TransferProps }> = ({ props }) => {
                     : transactionInfo.to
                 }
               />
-              <TransactionFee fee={transactionInfo.fee} feeToken={feeToken} />
             </div>
           }
           dataTabComponent={
