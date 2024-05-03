@@ -1,4 +1,4 @@
-import express, { Router, Request, Response } from 'express'
+import express, { Request, Response, Router } from 'express'
 import * as t from 'io-ts'
 import Provider from 'oidc-provider'
 import * as CO from '../../../common'
@@ -29,14 +29,14 @@ export default class LoginEmailRouterController extends RouterController {
       const otpCallbackRequest = CO.hush(OtpCallbackRequest.decode(req.body))
 
       if (otpCallbackRequest != null) {
-        const sendOtpResponse = await emailOtpService.sendOtp(
+        const { otp, timestampOfNextRetry } = await emailOtpService.sendOtp(
           otpCallbackRequest.email
         )
 
-        if (sendOtpResponse.otp == null) {
+        if (otp == null) {
           return res.status(200).json({
             isOtpGenerated: false,
-            retryRemainingTime: sendOtpResponse.retryRemainingTime,
+            timestampOfNextRetry,
           })
         }
 
@@ -46,10 +46,7 @@ export default class LoginEmailRouterController extends RouterController {
           'POST'
         )
 
-        await this.config.mailer.sendEmail(
-          otpCallbackRequest.email,
-          sendOtpResponse.otp
-        )
+        await this.config.mailer.sendEmail(otpCallbackRequest.email, otp)
 
         identityProviderBackendLogger.streamApiData(
           `Calling Mailer API to send email`,
@@ -61,7 +58,7 @@ export default class LoginEmailRouterController extends RouterController {
 
         return res.status(200).json({
           isOtpGenerated: true,
-          retryRemainingTime: sendOtpResponse.retryRemainingTime,
+          timestampOfNextRetry,
         })
       }
 
@@ -103,7 +100,7 @@ export default class LoginEmailRouterController extends RouterController {
       )
 
       if (!verifyOTPResult.isVerified) {
-        return res.status(401).json({ error: verifyOTPResult.message })
+        return res.status(401).json(verifyOTPResult)
       }
 
       const redirectTo = await loginEmailRouterService.checkUserAndRedirect(

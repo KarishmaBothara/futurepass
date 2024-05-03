@@ -1,21 +1,17 @@
 import { GenerateOtpResponse, VerifyOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
-import {
-  OtpRateLimiter,
-  SendOTPAction,
-  VerifyOTPAction,
-} from './OtpRateLimiter'
+import { OtpRateLimiter } from './OtpRateLimiter'
 
-const RATE_LIMITER_NAMESPACE = 'email:otp'
+const RATE_LIMITER_NAMESPACE = 'rateLimiter:email:otp'
 const RATE_LIMITER_MAX_RETRY = 5
 const RATE_LIMITER_DURATION = 1000 * 60 * 60 * 24
 
 const EMAIL_SEND_OTP_RETRIES = Object.freeze({
-  1: 300,
-  2: 300,
-  3: 300,
+  1: 10,
+  2: 20,
+  3: 30,
   4: 300,
-  5: 300,
+  5: 600,
   6: 60 * 60 * 24,
 })
 
@@ -27,6 +23,8 @@ const EMAIL_VERIFY_OTP_RETRIES = Object.freeze({
   5: 60,
   6: 60 * 60 * 24,
 })
+
+// TODO: Change this to inject Rate Limiter as a dependency it's not an extension of that class
 export class EmailOtpService extends OtpRateLimiter {
   _otpStorage: IOTPStorage
 
@@ -56,106 +54,94 @@ export class EmailOtpService extends OtpRateLimiter {
    *
    */
   async sendOtp(email: string): Promise<GenerateOtpResponse> {
-    const identifierActionNextRetryTime = await this.getNextRetryTime(
-      email,
-      SendOTPAction
-    )
-    const identifierNextRetryTime = await this.getIdentifierNextRetryTime(email)
+    const { timestampOfNextRetry, canRetry: canRetrySending } =
+      await this.getTimestampOfNextRetry(email, 'sendOtp')
 
-    if (identifierActionNextRetryTime === 0 && identifierNextRetryTime === 0) {
+    if (canRetrySending) {
       // user is allowed to send otp immediately
       const otp = Math.floor(Math.random() * 1000000)
         .toString()
         .padStart(6, '0')
-      await this._otpStorage.setOTP(email, otp)
+      await this._otpStorage.setEmailOtp(email, otp)
+      const newlySetTimestampOfNextRetry = await this.setTimestampOfNextRetry(
+        email,
+        'sendOtp'
+      )
 
-      await this.resetVerifyRetryTime(email)
+      console.log(
+        `sending OTP, otp=${otp}, newlySetTimestampOfNextRetry=${newlySetTimestampOfNextRetry}`
+      )
 
       return {
         otp,
-        retryRemainingTime: await this.getNextRetryRemainingTime(
-          email,
-          SendOTPAction
-        ),
+        timestampOfNextRetry: newlySetTimestampOfNextRetry,
       }
     }
 
+    console.log(`can't send OTP, timestampOfNextRetry=${timestampOfNextRetry}`)
+
     return {
       otp: null,
-      retryRemainingTime:
-        identifierNextRetryTime > 0
-          ? Math.ceil((identifierNextRetryTime - Date.now()) / 1000)
-          : Math.ceil((identifierActionNextRetryTime - Date.now()) / 1000),
+      timestampOfNextRetry,
     }
   }
 
   async verifyOtp(email: string, otp: string): Promise<VerifyOtpResponse> {
-    const identifierActionNextRetryTime = await this.getNextRetryTime(
+    const { timestampOfNextRetry, canRetry: canRetryVerifying } =
+      await this.getTimestampOfNextRetry(email, 'verifyOtp')
+
+    const newlySetTimestampOfNextRetry = await this.setTimestampOfNextRetry(
       email,
-      VerifyOTPAction
+      'verifyOtp'
     )
 
-    if (identifierActionNextRetryTime === 0) {
+    if (canRetryVerifying) {
       // user is allowed to verify otp immediately
-      const savedOTP = await this._otpStorage.getOTP(email)
-      if (savedOTP === otp) {
-        await this._otpStorage.removeOTP(email)
+      const savedOtp = await this._otpStorage.getEmailOtp(email)
+
+      if (savedOtp === otp) {
+        await this._otpStorage.removeEmailOtp(email)
+
+        /*
+         * On successful verification we clear the remaining timestamps
+         * to ensure that if the user logs out and wants to log back in,
+         * they don't need to wait.
+         */
+        await this.deleteTimestampOfNextRetry(email, 'sendOtp')
+        await this.deleteTimestampOfNextRetry(email, 'verifyOtp')
         return {
           isVerified: true,
-          message: 'code valid',
+          errorType: undefined,
+          timestampOfNextRetry: undefined,
         }
       }
 
-      const retryRemainingTime = await this.getNextRetryRemainingTime(
-        email,
-        VerifyOTPAction
-      )
+      let errorType:
+        | 'codeIncorrect'
+        | 'revalidateTimeout'
+        | 'codeNoLongerValid'
+        | undefined
+      if (otp.length !== 6 || savedOtp !== otp) {
+        errorType = 'codeIncorrect'
+      } else if (newlySetTimestampOfNextRetry >= Date.now()) {
+        errorType = 'revalidateTimeout'
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- condition left for readability
+      } else if (savedOtp == null) {
+        errorType = 'codeNoLongerValid'
+      }
 
-      let message = ''
-      if (otp.length !== 6) message = 'Incorrect code entered'
-      else if (savedOTP == null) message = 'Password is no longer valid'
-      else if (savedOTP !== otp) message = 'Incorrect one-time password entered'
-
-      if (message.length > 0) {
-        return {
-          isVerified: false,
-          message: `${message}. ${this.createRetryMessage(
-            retryRemainingTime
-          )} `,
-        }
+      return {
+        isVerified: false,
+        errorType,
+        timestampOfNextRetry: newlySetTimestampOfNextRetry,
       }
     }
 
     return {
       isVerified: false,
-      message: this.createRetryMessage(
-        Math.ceil((identifierActionNextRetryTime - Date.now()) / 1000)
-      ),
+      errorType: 'revalidateTimeout',
+      timestampOfNextRetry,
     }
-  }
-
-  private createRetryMessage(retryRemainingTime: number): string {
-    if (retryRemainingTime === 0) {
-      return 'Please retry'
-    }
-    return `Please retry in ${this.formatTimeSimplified(retryRemainingTime)}`
-  }
-
-  private formatTimeSimplified(seconds: number) {
-    const hours = Math.floor(seconds / 3600)
-    seconds %= 3600
-    const minutes = Math.floor(seconds / 60)
-    const remainingSeconds = seconds % 60
-
-    if (hours > 0) {
-      return hours + (hours === 1 ? ' hour' : ' hours')
-    }
-
-    if (minutes > 0) {
-      return minutes + (minutes === 1 ? ' minute' : ' minutes')
-    }
-
-    return remainingSeconds + (remainingSeconds === 1 ? ' second' : ' seconds')
   }
 
   /**

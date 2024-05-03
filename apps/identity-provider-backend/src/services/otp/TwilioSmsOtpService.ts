@@ -4,19 +4,18 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return -- the lint issue all comes form the twilio api call which we can trust */
 
 import { createHash } from 'crypto'
+
 import { Address } from '@futureverse/experience-sdk'
 import * as t from 'io-ts'
 import TwilioSDK from 'twilio'
-
 import { hush } from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { SendOtpResponse } from './IOtp'
 import { IOTPStorage } from './IOtpStorage'
-
-import { OtpRateLimiter, SendOTPAction } from './OtpRateLimiter'
+import { OtpRateLimiter } from './OtpRateLimiter'
 
 const STORAGE_KEY = '2fa:sms:verified'
-const RATELIMITER_NAMESPACE = '2af:sms:phonenumber'
+const RATELIMITER_NAMESPACE = 'sms:otp'
 const RATELIMITER_MAX_RETRY = 5
 const RATELIMITER_DURATION = 1000 * 60 * 60 * 24
 
@@ -25,7 +24,7 @@ const TWILIO_RATE_LIMIT_INTERVAL_SECONDS = 24 * 60 * 60
 const TWILIO_RATE_LIMIT_MAX_PER_INTERVAL = 20
 
 export class TwilioSmsOtpService extends OtpRateLimiter {
-  _otpStorage
+  _otpStorage: IOTPStorage
   private _twilioClient
   private _twilioSmsServiceId
   private _twilioRateLimitSid
@@ -135,7 +134,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     const now = Date.now()
     const nextRetryTime = await this.getNextRetryTime(
       validPhoneNumber,
-      SendOTPAction
+      'sendOtp'
     )
 
     if (now >= nextRetryTime) {
@@ -179,9 +178,9 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
 
       return {
         isOtpGenerated: true,
-        retryRemainingTime: await this.getNextRetryRemainingTime(
+        retryRemainingTime: await this.getTimeoutUntilNextRetry(
           validPhoneNumber,
-          SendOTPAction
+          'sendOtp'
         ),
       }
     }
@@ -228,7 +227,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     const verifyOtpOption = hush(VerifyOtpOptions.decode(options))
 
     if (verifyOtpOption != null) {
-      await this._otpStorage.setVerifiedOtp(
+      await this._otpStorage.setVerifiedSmsOtp(
         STORAGE_KEY,
         verifyOtpOption.eoa.toLowerCase(),
         JSON.stringify({
@@ -244,7 +243,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     const verifyOtpOption = hush(VerifyOtpOptions.decode(options))
 
     if (verifyOtpOption != null) {
-      const verifiedOtp = await this._otpStorage.getVerifiedOtp(
+      const verifiedOtp = await this._otpStorage.getVerifiedSmsOtp(
         STORAGE_KEY,
         verifyOtpOption.eoa.toLowerCase()
       )

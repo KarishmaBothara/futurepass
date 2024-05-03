@@ -1,8 +1,7 @@
 import { MailService } from '@sendgrid/mail'
-import { Email, OTP } from '../otp/IOtpStorage'
 
 export interface Mailer {
-  sendEmail(email: Email, otp: OTP): Promise<void>
+  sendEmail(email: string, otp: string): Promise<void>
 }
 
 export function createMailer(config: {
@@ -11,7 +10,7 @@ export function createMailer(config: {
   templateId: string
 }): Mailer {
   return {
-    async sendEmail(email: Email, otp: OTP) {
+    async sendEmail(email: string, otp: string) {
       const mailer = new MailService()
       mailer.setApiKey(config.apiKey)
       await mailer.send({

@@ -1,57 +1,60 @@
 import Redis from 'ioredis'
 
-export type OTP = string
-export type Email = string
-
 export interface IOTPStorage {
-  setOTP(email: Email, otp: OTP): Promise<void>
-  getOTP(email: Email): Promise<OTP | null>
-  removeOTP(email: Email): Promise<void>
-  setVerifiedOtp(key: string, field: string, otp: OTP): Promise<void>
-  getVerifiedOtp(key: string, field: string): Promise<OTP | null>
+  setEmailOtp(email: string, otp: string): Promise<void>
+  getEmailOtp(email: string): Promise<string | null>
+  removeEmailOtp(email: string): Promise<void>
+  setVerifiedSmsOtp(key: string, field: string, otp: string): Promise<void>
+  getVerifiedSmsOtp(key: string, field: string): Promise<string | null>
 }
 
 export const EXPIRE_IN = 5 * 60 // 5 minutes
 
+// TODO: Split this into one Email and one SMS class, they have no overlap
 export class RedisOTPStorage implements IOTPStorage {
   private readonly redisClient: Redis
   constructor(redisClient: Redis) {
     this.redisClient = redisClient
   }
-  private key(email: Email) {
-    return `OTP:${email}`
+  private key(email: string) {
+    return `otp:${email}`
   }
 
-  public async setOTP(email: Email, otp: OTP) {
+  public async setEmailOtp(email: string, otp: string) {
     await this.redisClient.set(this.key(email), otp, 'EX', EXPIRE_IN)
   }
 
-  public async getOTP(email: Email): Promise<OTP | null> {
-    return (await this.redisClient.get(this.key(email))) ?? null
+  public async getEmailOtp(email: string): Promise<string | null> {
+    return await this.redisClient.get(this.key(email))
   }
-  public async removeOTP(email: Email): Promise<void> {
+
+  public async removeEmailOtp(email: string): Promise<void> {
     await this.redisClient.del(this.key(email))
   }
 
-  public async setVerifiedOtp(
+  public async setVerifiedSmsOtp(
     key: string,
     field: string,
     value: string
   ): Promise<void> {
     await this.redisClient.set(`${key}:${field}`, value, 'EX', EXPIRE_IN)
   }
-  public async getVerifiedOtp(key: string, field: string): Promise<OTP | null> {
-    return (await this.redisClient.get(`${key}:${field}`)) ?? null
+
+  public async getVerifiedSmsOtp(
+    key: string,
+    field: string
+  ): Promise<string | null> {
+    return await this.redisClient.get(`${key}:${field}`)
   }
 }
 
 // In-memory storage for OTPs
 export class MemoryOTPStorage implements IOTPStorage {
-  private store: Record<Email, OTP> = {}
+  private store: Record<string, string> = {}
   private retryStorage: Record<string, number> = {}
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
-  public async setOTP(email: Email, otp: OTP) {
+  public async setEmailOtp(email: string, otp: string) {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[email] could be undefined at runtime
     if (this.store[email] == null) {
       this.store[email] = otp
@@ -64,19 +67,19 @@ export class MemoryOTPStorage implements IOTPStorage {
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
-  public async getOTP(email: Email): Promise<OTP | null> {
+  public async getEmailOtp(email: string): Promise<string | null> {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[email] could be undefined at runtime
     return this.store[email] ?? null
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
-  public async removeOTP(email: Email): Promise<void> {
+  public async removeEmailOtp(email: string): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- it is safe to delete since we know email is the key of this.store
     delete this.store[email]
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
-  public async setVerifiedOtp(
+  public async setVerifiedSmsOtp(
     key: string,
     field: string,
     value: string
@@ -94,7 +97,10 @@ export class MemoryOTPStorage implements IOTPStorage {
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await -- async make function compitable with the interface
-  public async getVerifiedOtp(key: string, field: string): Promise<OTP | null> {
+  public async getVerifiedSmsOtp(
+    key: string,
+    field: string
+  ): Promise<string | null> {
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- this.store[`${key}:${field}`] could be undefined at runtime
     return this.store[`${key}:${field}`] ?? null
   }

@@ -1,6 +1,7 @@
 import * as t from 'io-ts'
 import { IOTPStorage } from './IOtpStorage'
 
+// TODO: this has to be split up as well
 export interface IOtp {
   _otpStorage: IOTPStorage
   sendOtp(
@@ -27,7 +28,7 @@ export type SendOtpResponse = t.TypeOf<typeof SendOtpResponse>
 export const GenerateOtpResponse = t.type(
   {
     otp: t.union([t.string, t.null]),
-    retryRemainingTime: t.number,
+    timestampOfNextRetry: t.number,
   },
   'GenerateOtpResponse'
 )
@@ -36,7 +37,13 @@ export type GenerateOtpResponse = t.TypeOf<typeof GenerateOtpResponse>
 export const VerifyOtpResponse = t.type(
   {
     isVerified: t.boolean,
-    message: t.string,
+    errorType: t.union([
+      t.undefined,
+      t.literal('codeNoLongerValid'),
+      t.literal('codeIncorrect'),
+      t.literal('revalidateTimeout'),
+    ]),
+    timestampOfNextRetry: t.union([t.number, t.undefined]),
   },
   'VerifyOtpResponse'
 )
