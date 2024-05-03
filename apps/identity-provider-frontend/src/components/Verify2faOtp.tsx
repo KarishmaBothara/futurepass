@@ -134,7 +134,7 @@ const Verify2faOtp = ({
             isInvalidCode={verifyEmailOtpErrorMessage != null}
           >
             <Icon icon="Info" size={12} />
-            <p>{verifyEmailOtpErrorMessage}</p>
+            <p style={{ maxWidth: '300px' }}>{verifyEmailOtpErrorMessage}</p>
           </StyledErrorMessageContainer>
         </div>
 
