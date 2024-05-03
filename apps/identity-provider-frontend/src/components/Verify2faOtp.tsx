@@ -9,10 +9,9 @@ type Props = {
   otp: string[]
   isLoading: boolean
   connectInfo: string
-  otpValidationError: string | null
-  retryRemainingTime: number
-  isOtpSentBtnDisabled: boolean
-  areMaxAttemptsReached: boolean
+  verifyEmailOtpErrorMessage: string | undefined
+  retryRemainingTime: string
+  areMaxAttemptsReached?: boolean
   onVerifyCode: () => void
   sendNewCode: () => void
   setOtp: React.Dispatch<React.SetStateAction<string[]>>
@@ -24,18 +23,17 @@ const Verify2faOtp = ({
   connectInfo,
   otp,
   isLoading,
-  otpValidationError = null,
+  verifyEmailOtpErrorMessage,
   retryRemainingTime,
-  isOtpSentBtnDisabled,
   areMaxAttemptsReached,
   onVerifyCode,
   sendNewCode,
   setOtp,
   onCancel,
 }: Props): JSX.Element => {
-  const [otpEdited, setOtpEdited] = React.useState(false)
+  const [wasOtpReentered, setWasOtpReentered] = React.useState(false)
 
-  const isButtonDisabled = React.useMemo(() => {
+  const isOtpReadyToBeVerified = React.useMemo(() => {
     return (
       otp.filter((x) => x.trim() !== '').length < CODE_MAX_LENGTH ||
       areMaxAttemptsReached
@@ -52,7 +50,7 @@ const Verify2faOtp = ({
       const newCode = [...otp]
       newCode[idx] = value.slice(-1)
       setOtp(newCode)
-      setOtpEdited(true)
+      setWasOtpReentered(true)
 
       if (value.length === CODE_MAX_LENGTH) {
         setOtp(value.split(''))
@@ -102,11 +100,11 @@ const Verify2faOtp = ({
   )
 
   React.useEffect(() => {
-    if (!isButtonDisabled && !isLoading && otpEdited) {
+    if (!isOtpReadyToBeVerified && !isLoading && wasOtpReentered) {
       onVerifyCode()
-      setOtpEdited(false)
+      setWasOtpReentered(false)
     }
-  }, [isButtonDisabled, otpEdited, isLoading, onVerifyCode])
+  }, [isOtpReadyToBeVerified, wasOtpReentered, isLoading, onVerifyCode])
 
   return (
     <StyledContainer>
@@ -126,17 +124,17 @@ const Verify2faOtp = ({
                 onChange={onChange(index)}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                isInvalidCode={otpValidationError != null}
+                isInvalidCode={verifyEmailOtpErrorMessage != null}
                 onKeyDown={onKeyDown(index)}
               />
             ))}
           </StyledDigitInputContainer>
 
           <StyledErrorMessageContainer
-            isInvalidCode={otpValidationError != null}
+            isInvalidCode={verifyEmailOtpErrorMessage != null}
           >
             <Icon icon="Info" size={12} />
-            <p>{otpValidationError}</p>
+            <p>{verifyEmailOtpErrorMessage}</p>
           </StyledErrorMessageContainer>
         </div>
 
@@ -146,9 +144,9 @@ const Verify2faOtp = ({
               Did not receive a code ?
               {type === 'email' && ' Please check junk email'}
             </p>
-            <button onClick={sendNewCode} disabled={isOtpSentBtnDisabled}>
-              {retryRemainingTime > 0
-                ? `Resend code in ${retryRemainingTime} seconds`
+            <button onClick={sendNewCode} disabled={retryRemainingTime !== ''}>
+              {retryRemainingTime !== ''
+                ? `Resend code in ${retryRemainingTime}`
                 : `Resend`}
             </button>{' '}
           </StyledResendButtonContainer>

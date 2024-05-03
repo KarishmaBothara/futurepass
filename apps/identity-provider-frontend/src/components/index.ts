@@ -11,24 +11,21 @@ import MetaMaskBrowserPrompt from './MetaMaskBrowserPrompt'
 import MetamaskInstallPrompt from './MetamaskInstallPrompt'
 import ProgressIndicator from './ProgressIndicator'
 import SocialLoginButtons from './SocialLoginButtons'
-import VerifyOTP, { CODE_MAX_LENGTH } from './VerifyOtp'
 import Web3Login from './Web3Login'
 
 export {
-  Icon,
-  Button,
-  Input,
-  VerifyOTP,
-  FutureverseLogo,
-  ProgressIndicator,
-  SocialLoginButtons,
-  FuturePassInfo,
-  Error,
   BraveBrowserPrompt,
+  Button,
+  CustomNetworkWarning,
+  Error,
+  FuturePassInfo,
+  FutureverseLogo,
+  Icon,
+  Input,
+  Layout,
   MetaMaskBrowserPrompt,
   MetamaskInstallPrompt,
-  CustomNetworkWarning,
+  ProgressIndicator,
+  SocialLoginButtons,
   Web3Login,
-  Layout,
-  CODE_MAX_LENGTH,
 }

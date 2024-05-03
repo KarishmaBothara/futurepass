@@ -1,18 +1,19 @@
-import { InputField, Button } from '@futureverse/component-library'
+import { Button, InputField } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
-import { useSearchParams, useNavigate } from 'react-router-dom'
-import { getOtpErrorMessage, E164PhoneNumber, hush } from '../common'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { E164PhoneNumber, getOtpErrorMessage, hush } from '../common'
 import { useKeyTrigger } from '../hooks'
 import { styled } from '../styles'
 import TwoFactorAuthSMSVerifyOTP from './Verify2faOtp'
-import { ProgressIndicator, CODE_MAX_LENGTH } from '.'
+import { ProgressIndicator } from '.'
 
 type Props = {
   eoa: string
 }
 
+export const CODE_MAX_LENGTH = 6
 const emptyOtpArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
 
 const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
@@ -204,9 +205,8 @@ const TwoFactorAuthSMSLogin = ({ eoa }: Props): JSX.Element => {
         type="phone"
         otp={otp}
         connectInfo={phoneNumber}
-        otpValidationError={otpValidationError}
-        retryRemainingTime={retryRemainingTime}
-        isOtpSentBtnDisabled={isOtpSentBtnDisabled}
+        verifyEmailOtpErrorMessage={otpValidationError ?? undefined}
+        retryRemainingTime={retryRemainingTime.toString()}
         areMaxAttemptsReached={areMaxAttemptsReached}
         isLoading={isLoading}
         setOtp={setOtp}

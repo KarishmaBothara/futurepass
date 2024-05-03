@@ -1,47 +1,73 @@
-import { InputField, Button } from '@futureverse/component-library'
+import { Button, InputField } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
+import { formatDuration, intervalToDuration } from 'date-fns'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { getOtpErrorMessage, hush } from '../../common'
-import { CODE_MAX_LENGTH, ProgressIndicator } from '../../components'
+import { hush } from '../../common'
+import { ProgressIndicator } from '../../components'
 import Verify2faOtp from '../../components/Verify2faOtp'
 import { useKeyTrigger } from '../../hooks'
 import { styled } from '../../styles'
+
+// TODO: Should be moved somewhere in the SDK because it's copied from the backend code
+const VerifyOtpResponse = t.type(
+  {
+    isVerified: t.boolean,
+    errorType: t.union([
+      t.undefined,
+      t.literal('codeNoLongerValid'),
+      t.literal('codeIncorrect'),
+      t.literal('revalidateTimeout'),
+    ]),
+    timestampOfNextRetry: t.union([t.number, t.undefined]),
+  },
+  'VerifyOtpResponse'
+)
+type VerifyOtpResponse = t.TypeOf<typeof VerifyOtpResponse>
 
 type Props = {
   enableCustodialSupport: boolean
 }
 
+// TODO: export it up
+export const CODE_MAX_LENGTH = 6
 const emptyCodeArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
 
 const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
+  const navigate = useNavigate()
+  const [URLSearchParams] = useSearchParams()
+  const hint = URLSearchParams.get('hint')
+  const target = URLSearchParams.get('target')
+
   const [loginHint, setLoginHint] = React.useState<
     'email' | 'social' | undefined
   >(undefined)
   const [targetSSO, setTargetSSO] = React.useState<
     'google' | 'facebook' | undefined
   >(undefined)
-
-  const navigate = useNavigate()
-
-  const [isOtpSentBtnDisabled, setIsOtpSentBtnDisabled] = React.useState(true)
-  const [retryRemainingTime, setRetryRemainingTime] = React.useState(0)
-  const [areMaxAttemptsReached, setAreMaxAttemptsReached] =
-    React.useState(false)
+  const [timestampOfNextEmailOtpRetry, setTimestampOfNextEmailOtpRetry] =
+    React.useState(0)
+  const [
+    formattedTimeUntilNextEmailOtpRetry,
+    setFormattedTimeUntilNextEmailOtpRetry,
+  ] = React.useState('')
   const [email, setEmail] = React.useState('')
-  const [isOTPSent, setOtpSent] = React.useState(false)
-  const [loading, setLoading] = React.useState(false)
-  const [code, setCode] = React.useState<string[]>(emptyCodeArray)
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null)
-  const [codeValidationError, setCodeValidationError] = React.useState<
-    string | null
-  >(null)
-  const [URLSearchParams] = useSearchParams()
-
+  const [isEmailOtpSent, setIsEmailOtpSent] = React.useState(false)
+  const [isLoading, setIsLoading] = React.useState(false)
+  const [emailOtpToVerify, setEmailOtpToVerify] =
+    React.useState<string[]>(emptyCodeArray)
+  const [sendEmailOtpErrorType, setSendEmailOtpErrorType] = React.useState<
+    undefined | 'invalidEmail' | 'resendTimeout' | 'generic'
+  >(undefined)
+  const [verifyEmailOtpErrorType, setVerifyEmailOtpErrorType] = React.useState<
+    | undefined
+    | 'codeNoLongerValid'
+    | 'revalidateTimeout'
+    | 'codeIncorrect'
+    | 'generic'
+  >(undefined)
   const [isRedirecting, setIsRedirecting] = React.useState<boolean>(false)
-  const hint = URLSearchParams.get('hint')
-  const target = URLSearchParams.get('target')
 
   React.useEffect(() => {
     if (hint === 'social') {
@@ -59,23 +85,6 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
       setLoginHint('email')
     }
   }, [hint, target])
-
-  React.useEffect(() => {
-    const validEmail = hush(t.Email.decode(email))
-
-    if (retryRemainingTime > 0) {
-      const timer = setTimeout(() => {
-        setRetryRemainingTime(retryRemainingTime - 1)
-      }, 1000)
-
-      return () => {
-        clearTimeout(timer)
-      }
-    } else {
-      setIsOtpSentBtnDisabled(validEmail == null)
-      return
-    }
-  }, [email, retryRemainingTime])
 
   React.useEffect(() => {
     if (!enableCustodialSupport) {
@@ -100,20 +109,50 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     }
   }, [enableCustodialSupport, loginHint, targetSSO])
 
-  const onEmailSubmit = React.useCallback(async () => {
-    try {
-      if (retryRemainingTime > 0) return
-      setCodeValidationError(null)
-      setCode(emptyCodeArray)
-      setIsOtpSentBtnDisabled(true)
-      const validEmail = hush(t.Email.decode(email))
-
-      if (validEmail == null) {
-        setErrorMessage('Invalid email address.')
+  React.useEffect(() => {
+    function updateRetryCountdown() {
+      if (Date.now() >= timestampOfNextEmailOtpRetry) {
+        setFormattedTimeUntilNextEmailOtpRetry('')
+        setSendEmailOtpErrorType(undefined)
+        setVerifyEmailOtpErrorType(undefined)
+        clearInterval(retryCountdownInterval)
         return
       }
 
-      setLoading(true)
+      const durationBetweenNowAndTimestamp = intervalToDuration({
+        start: Date.now(),
+        end: timestampOfNextEmailOtpRetry,
+      })
+
+      setFormattedTimeUntilNextEmailOtpRetry(
+        formatDuration({
+          days: durationBetweenNowAndTimestamp.days,
+          hours: durationBetweenNowAndTimestamp.hours,
+          minutes: durationBetweenNowAndTimestamp.minutes,
+          seconds: durationBetweenNowAndTimestamp.seconds,
+        })
+      )
+    }
+
+    const retryCountdownInterval = setInterval(updateRetryCountdown, 1000)
+
+    return () => clearInterval(retryCountdownInterval)
+  }, [email, formattedTimeUntilNextEmailOtpRetry, timestampOfNextEmailOtpRetry])
+
+  const onEmailSubmit = React.useCallback(async () => {
+    try {
+      if (Date.now() < timestampOfNextEmailOtpRetry) return
+      setVerifyEmailOtpErrorType(undefined)
+      setSendEmailOtpErrorType(undefined)
+      setEmailOtpToVerify(emptyCodeArray)
+      const validEmail = hush(t.Email.decode(email))
+
+      if (validEmail == null) {
+        setSendEmailOtpErrorType('invalidEmail')
+        return
+      }
+
+      setIsLoading(true)
       const res = await fetch('/login/email', {
         method: 'POST',
         headers: {
@@ -121,66 +160,49 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         },
         body: JSON.stringify({ email }),
       })
+
       if (res.status === 200) {
         const emailOtpResponse = t
-          .type({ isOtpGenerated: t.boolean, retryRemainingTime: t.number })
+          .type({ isOtpGenerated: t.boolean, timestampOfNextRetry: t.number })
           .decode(await res.json())
 
         if (E.isRight(emailOtpResponse)) {
+          setTimestampOfNextEmailOtpRetry(
+            emailOtpResponse.right.timestampOfNextRetry
+          )
           if (emailOtpResponse.right.isOtpGenerated) {
             setEmail(email)
-            setOtpSent(true)
-            setRetryRemainingTime(emailOtpResponse.right.retryRemainingTime)
+            setIsEmailOtpSent(true)
           } else {
-            setErrorMessage(
-              `Fail to send the one-time password, please retry in ${emailOtpResponse.right.retryRemainingTime} seconds`
-            )
+            setSendEmailOtpErrorType('resendTimeout')
             return
           }
         }
-      } else if (res.status === 429) {
-        const signInR = t
-          .type({ error: t.string, code: t.union([t.number, t.undefined]) })
-          .decode(await res.json())
-
-        if (E.isRight(signInR)) {
-          setCodeValidationError(signInR.right.error)
-
-          if (signInR.right.code === 60203) {
-            setAreMaxAttemptsReached(true)
-          }
-        }
       }
 
-      setErrorMessage(`Fail to send the one-time password, please try again`)
+      setSendEmailOtpErrorType('generic')
       return
     } catch (e) {
       // TODO: show error
+      setSendEmailOtpErrorType('generic')
     } finally {
-      setLoading(false)
+      setIsLoading(false)
     }
-  }, [
-    email,
-    retryRemainingTime,
-    setOtpSent,
-    setEmail,
-    setCodeValidationError,
-    setLoading,
-  ])
+  }, [email, timestampOfNextEmailOtpRetry])
 
   const verifyEmail = React.useCallback(async () => {
     try {
-      setLoading(true)
-      setCodeValidationError(null)
-      const otp = code.join('').toString()
+      setIsLoading(true)
+      setVerifyEmailOtpErrorType(undefined)
+      const otp = emailOtpToVerify.join('').toString()
 
       if (otp.length < CODE_MAX_LENGTH) {
-        setLoading(false)
-        setCodeValidationError('Please enter 6-digit code')
+        setIsLoading(false)
+        setVerifyEmailOtpErrorType('codeIncorrect')
         return
       }
 
-      const signInRes = await fetch('/login/email/verify', {
+      const emailOtpVerifyResponse = await fetch('/login/email/verify', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -188,72 +210,80 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         body: JSON.stringify({ email, otp }),
       })
 
-      if (signInRes.status === 200) {
-        const signInR = t
+      // TODO: This is a mess, the response type is completely different if it's 200 or 401 or 429
+      // Fix it!
+      if (emailOtpVerifyResponse.status === 200) {
+        const emailOtpVerifyResponseBodyR = t
           .type({ redirectTo: t.string })
-          .decode(await signInRes.json())
+          .decode(await emailOtpVerifyResponse.json())
 
-        if (E.isLeft(signInR)) {
-          setCodeValidationError(getOtpErrorMessage(signInR))
+        if (E.isLeft(emailOtpVerifyResponseBodyR)) {
+          setVerifyEmailOtpErrorType('generic')
           return
         }
 
         setIsRedirecting(true)
-        window.location.href = signInR.right.redirectTo
-      } else if (signInRes.status === 429) {
-        const signInR = t
-          .type({ error: t.string, code: t.union([t.number, t.undefined]) })
-          .decode(await signInRes.json())
+        window.location.href = emailOtpVerifyResponseBodyR.right.redirectTo
+      } else if (emailOtpVerifyResponse.status === 401) {
+        const emailOtpVerifyResponseBodyR = VerifyOtpResponse.decode(
+          await emailOtpVerifyResponse.json()
+        )
 
-        if (E.isRight(signInR)) {
-          setCodeValidationError(signInR.right.error)
-
-          if (signInR.right.code === 60202) {
-            setAreMaxAttemptsReached(true)
-          }
-          return
-        }
-      } else if (signInRes.status === 401) {
-        const signInR = t
-          .type({ error: t.string, code: t.union([t.number, t.undefined]) })
-          .decode(await signInRes.json())
-
-        if (E.isRight(signInR)) {
-          setCodeValidationError(signInR.right.error)
+        if (E.isRight(emailOtpVerifyResponseBodyR)) {
+          setVerifyEmailOtpErrorType(
+            emailOtpVerifyResponseBodyR.right.errorType
+          )
+          setTimestampOfNextEmailOtpRetry(
+            emailOtpVerifyResponseBodyR.right.timestampOfNextRetry ?? 0
+          )
         }
         return
       }
     } catch (e) {
       // TODO: show error
     } finally {
-      setLoading(false)
-      setIsRedirecting(false)
-      setOtpSent(false)
-      setErrorMessage(null)
+      setIsLoading(false)
     }
-  }, [email, code, setLoading, setCodeValidationError])
-
-  const isInvalidCode = React.useMemo(() => {
-    return (
-      codeValidationError != null &&
-      codeValidationError === 'Password is no longer valid'
-    )
-  }, [codeValidationError])
+  }, [email, emailOtpToVerify, setIsLoading])
 
   const onVerifyOTP = React.useCallback(() => {
-    if (isInvalidCode) {
+    if (verifyEmailOtpErrorType === 'codeNoLongerValid') {
       void onEmailSubmit()
     } else {
       void verifyEmail()
     }
-  }, [verifyEmail, isInvalidCode, onEmailSubmit])
+  }, [verifyEmailOtpErrorType, onEmailSubmit, verifyEmail])
 
   useKeyTrigger({
     key: 'Enter',
-    onKeyDown: isOTPSent ? onVerifyOTP : onEmailSubmit,
+    onKeyDown: isEmailOtpSent ? onVerifyOTP : onEmailSubmit,
   })
 
-  if (loading || isRedirecting) {
+  const sendEmailOtpErrorMessage = React.useMemo(() => {
+    switch (sendEmailOtpErrorType) {
+      case 'generic':
+        return 'Something went wrong, please try again.'
+      case 'invalidEmail':
+        return 'Invalid email address.'
+      case 'resendTimeout':
+        return `Please wait ${formattedTimeUntilNextEmailOtpRetry} before trying again.`
+    }
+  }, [sendEmailOtpErrorType, formattedTimeUntilNextEmailOtpRetry])
+
+  const verifyEmailOtpErrorMessage = React.useMemo(() => {
+    switch (verifyEmailOtpErrorType) {
+      case 'codeIncorrect':
+        return 'Incorrect one-time password entered.'
+      case 'codeNoLongerValid':
+        return 'One-time password is no longer valid.'
+      case 'revalidateTimeout':
+        return `Please wait ${formattedTimeUntilNextEmailOtpRetry} before trying again.`
+      case 'generic':
+        return 'Something went wrong, please try again.'
+    }
+  }, [verifyEmailOtpErrorType, formattedTimeUntilNextEmailOtpRetry])
+
+  if (isLoading || isRedirecting) {
     return (
       <div className="page">
         <ProgressIndicator
@@ -264,15 +294,15 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     )
   }
 
-  if (isOTPSent) {
+  if (isEmailOtpSent) {
     return (
       <div className="page">
         <Verify2faOtp
           type="email"
           connectInfo={email}
-          otp={code}
-          setOtp={setCode}
-          isLoading={loading}
+          otp={emailOtpToVerify}
+          setOtp={setEmailOtpToVerify}
+          isLoading={isLoading}
           sendNewCode={() => {
             void onEmailSubmit()
           }}
@@ -280,10 +310,8 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
           onCancel={() => {
             navigate(-1)
           }}
-          areMaxAttemptsReached={areMaxAttemptsReached}
-          retryRemainingTime={retryRemainingTime}
-          isOtpSentBtnDisabled={isOtpSentBtnDisabled}
-          otpValidationError={codeValidationError}
+          retryRemainingTime={formattedTimeUntilNextEmailOtpRetry}
+          verifyEmailOtpErrorMessage={verifyEmailOtpErrorMessage}
         />
       </div>
     )
@@ -300,16 +328,16 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
             name="email"
             label="Enter your email address"
             value={email}
-            error={errorMessage != null}
-            helperText={errorMessage}
+            error={sendEmailOtpErrorType != null}
+            helperText={sendEmailOtpErrorMessage}
             sx={{
               '& .MuiOutlinedInput-root.Mui-error': {
                 background: 'transparent',
               },
             }}
             onChange={(e) => {
-              if (errorMessage != null) {
-                setErrorMessage(null)
+              if (sendEmailOtpErrorMessage != null) {
+                setSendEmailOtpErrorType(undefined)
               }
               setEmail(e.target.value)
             }}
