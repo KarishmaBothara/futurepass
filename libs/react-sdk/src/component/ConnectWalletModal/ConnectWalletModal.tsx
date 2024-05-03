@@ -89,6 +89,7 @@ const ConnectWalletModal = ({
   const isIpad = /(iPad)/i.test(userAgent)
   const isMobile = isIphone || isAndroid || isIpad
   const isMetamask = isMobile && userAgent.includes('MetaMaskMobile')
+  const isInstagramBrowser = /(Instagram)/i.test(userAgent)
 
   const handleConnectWallet = React.useCallback(
     async (connectId: ConnectorId) => {
@@ -307,6 +308,36 @@ const ConnectWalletModal = ({
               }
             )}
           </Box>
+        ) : isInstagramBrowser ? (
+          <Box display="flex" flexDirection="column" gap={2}>
+            <Button
+              variant="contained"
+              size="medium"
+              startIcon={<IconFactory name="FacebookLogo" />}
+              onClick={() =>
+                handleCustodialLogin({
+                  type: 'social',
+                  targetSSO: 'facebook',
+                })
+              }
+              disabled={!isCustodialLoginEnabled}
+            >
+              Facebook
+            </Button>
+            <Button
+              variant={'contained'}
+              size="medium"
+              startIcon={<IconFont name="email" />}
+              onClick={() => {
+                handleCustodialLogin({
+                  type: 'email',
+                })
+              }}
+              disabled={!isCustodialLoginEnabled}
+            >
+              Email
+            </Button>
+          </Box>
         ) : (
           <>
             <Box display="flex" justifyContent="center" gap={2} width="100%">
@@ -350,6 +381,7 @@ const ConnectWalletModal = ({
                 onClick={() => {
                   handleCustodialLogin({ type: 'email' }, customClientState)
                 }}
+                disabled={!isCustodialLoginEnabled}
               >
                 Continue with email
               </Button>
