@@ -68,6 +68,9 @@ export class EmailOtpService extends OtpRateLimiter {
         'sendOtp'
       )
 
+      // A new code warrants new retries, so we clear the old timeout
+      await this.clearTimestampOfNextRetry(email, 'verifyOtp')
+
       console.log(
         `sending OTP, otp=${otp}, newlySetTimestampOfNextRetry=${newlySetTimestampOfNextRetry}`
       )
@@ -107,8 +110,8 @@ export class EmailOtpService extends OtpRateLimiter {
          * to ensure that if the user logs out and wants to log back in,
          * they don't need to wait.
          */
-        await this.deleteTimestampOfNextRetry(email, 'sendOtp')
-        await this.deleteTimestampOfNextRetry(email, 'verifyOtp')
+        await this.clearTimestampOfNextRetry(email, 'sendOtp')
+        await this.clearTimestampOfNextRetry(email, 'verifyOtp')
         return {
           isVerified: true,
           errorType: undefined,

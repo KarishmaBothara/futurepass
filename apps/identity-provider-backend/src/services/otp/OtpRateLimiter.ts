@@ -39,6 +39,7 @@ export abstract class OtpRateLimiter implements IOtp {
   // TODO: these should not be allowed to be undefined
   private _redisClient: Redis
   private _rateLimiter: RateLimiter
+  private rateLimiterNamespace: string
   private sendRetryTimeouts: Record<number, number>
   private verifyRetryTimeouts: Record<number, number>
 
@@ -60,6 +61,7 @@ export abstract class OtpRateLimiter implements IOtp {
       duration,
       namespace,
     })
+    this.rateLimiterNamespace = namespace
     this.sendRetryTimeouts =
       customSendRetryTimeouts ?? DEFAULT_SEND_RETRY_TIMEOUTS
     this.verifyRetryTimeouts =
@@ -207,7 +209,12 @@ export abstract class OtpRateLimiter implements IOtp {
     }
   }
 
-  protected async deleteTimestampOfNextRetry(
+  /**
+   * Clears the OTP timestamp and rate limiter entry of the next retry.
+   * @param identifier of the record (email or phone number)
+   * @param action the type of action (sendOtp or verifyOtp)
+   */
+  protected async clearTimestampOfNextRetry(
     identifier: string,
     action: Action
   ) {
@@ -215,6 +222,10 @@ export abstract class OtpRateLimiter implements IOtp {
     await this._redisClient.hdel(
       TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
       hashedIdentifier
+    )
+
+    await this._redisClient.del(
+      `${this.rateLimiterNamespace}:${hashedIdentifier}`
     )
   }
 
