@@ -1,7 +1,6 @@
 import { EventEmitter } from 'events'
 import * as path from 'path'
 import * as sdk from '@futureverse/experience-sdk'
-import { NativeFuturePassIdentityRegistry__factory } from '@futureverse/identity-contract-bindings'
 import { DynamoDB } from 'aws-sdk'
 import bodyParser from 'body-parser'
 import cookieParser from 'cookie-parser'
@@ -55,11 +54,10 @@ import {
   JwsVerifiedTokenPayload,
   RedirectionPayload,
 } from './types'
-import { isJwtFormat } from './utils'
+import { isJwtFormat, safeIdentityOf } from './utils'
 import { REDIS_FUTUREPASS_CREATED_CHANNEL_NAME } from './utils/constants'
 
 donenvExpand.expand(dotenv.config())
-const nullAddress = '0x0000000000000000000000000000000000000000'
 
 // XXX In order to make calls to the foundation API we must issue tokens from an
 //     origin that is accessible to the foundation server. This rules out
@@ -97,24 +95,11 @@ async function main() {
 
   const wallet = C.wallet
 
-  const identityRegistry = NativeFuturePassIdentityRegistry__factory.connect(
-    sdk.FUTUREPASS_REGISTRAR,
-    wallet
-  )
-
   const dynamodbClient = new DynamoDB.DocumentClient()
 
   const userDB = C.isDevelopment
     ? new MemoryFVUserStorage()
     : new DynamodbFVUserStorage(dynamodbClient)
-
-  async function safeIdentityOf(eoa: string): Promise<string | null> {
-    const x = await identityRegistry.futurepassOf(eoa)
-    if (x === nullAddress) {
-      return null
-    }
-    return x
-  }
 
   const eventEmitter = new EventEmitter()
 

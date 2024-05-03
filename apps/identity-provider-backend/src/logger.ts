@@ -329,8 +329,10 @@ class IdentityProviderBackendLogger {
     const apiMessage = responseCode
       ? `[${method}][${type}][responseCode:${responseCode}][duration:${duration}]${message}`
       : `[${method}][${type}]${message}`
-    this.logger.info(this.createStreamData(apiMessage, code))
 
+    if (!C.config.isDevelopment && this.isStreaming(code)) {
+      this.logger.info(this.createStreamData(apiMessage, code))
+    }
     return currentTime
   }
 

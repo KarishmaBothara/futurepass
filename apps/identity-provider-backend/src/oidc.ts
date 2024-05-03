@@ -17,6 +17,7 @@ import { Mailer } from './services/mailer/email'
 import { getLogoutSource } from './session/end'
 import { getLogoutSuccessSource } from './session/end/success'
 import { custodianOf, FVAdapter, FVSub } from './types'
+import { safeIdentityOf } from './utils'
 import type { DefaultPolicy, OIDCProvider } from './oidc-types'
 
 import type {
@@ -139,6 +140,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
             chainId: config.chainId,
             custodian: custodianOf(user.sub),
             email: profile?.email,
+            futurepass: await safeIdentityOf(user.eoa),
           }
         },
       }
@@ -206,7 +208,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
       },
     },
     claims: {
-      openid: ['sub', 'eoa', 'custodian', 'chainId', 'email'],
+      openid: ['sub', 'eoa', 'custodian', 'chainId', 'email', 'futurepass'],
     },
     pkce: {
       methods: ['S256', 'plain'],

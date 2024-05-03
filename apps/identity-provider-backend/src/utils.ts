@@ -1,4 +1,7 @@
+import * as sdk from '@futureverse/experience-sdk'
+import { NativeFuturePassIdentityRegistry__factory } from '@futureverse/identity-contract-bindings'
 import { deriveAddress } from 'ripple-keypairs'
+import { config as C } from './serverConfig'
 
 export const isJwtFormat = (token: string): boolean => {
   // Regular expression to match JWT format
@@ -12,4 +15,20 @@ export const deriveRAddress = (publicKey: string): string => {
   return deriveAddress(
     publicKey.toLowerCase().startsWith('0x') ? publicKey.slice(2) : publicKey
   )
+}
+
+export const nullAddress = '0x0000000000000000000000000000000000000000'
+
+export const identityRegistry =
+  NativeFuturePassIdentityRegistry__factory.connect(
+    sdk.FUTUREPASS_REGISTRAR,
+    C.wallet
+  )
+
+export async function safeIdentityOf(eoa: string): Promise<string | null> {
+  const x = await identityRegistry.futurepassOf(eoa)
+  if (x === nullAddress) {
+    return null
+  }
+  return x
 }
