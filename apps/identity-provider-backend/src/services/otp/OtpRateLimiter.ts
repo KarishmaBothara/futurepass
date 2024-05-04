@@ -21,10 +21,10 @@ const DEFAULT_SEND_RETRY_TIMEOUTS = Object.freeze({
 
 const DEFAULT_VERIFY_RETRY_TIMEOUTS = Object.freeze({
   1: 0,
-  2: 0,
-  3: 0,
+  2: 15,
+  3: 30,
   4: 60,
-  5: 600,
+  5: 300,
   6: 60 * 60 * 24,
 } as const)
 

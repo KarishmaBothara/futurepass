@@ -20,7 +20,6 @@ export const VerifyOtpResponse = t.type(
       t.literal('codeIncorrect'),
       t.literal('revalidateTimeout'),
     ]),
-    action: t.union([t.literal('sendOtp'), t.literal('verifyOtp')]),
     timestampOfNextRetry: t.union([t.number, t.undefined]),
   },
   'VerifyOtpResponse'
@@ -163,7 +162,14 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     function updateRetryCountdown() {
       if (Date.now() >= timestampOfNextVerifyEmailOtpRetry) {
         setFormattedTimeUntilNextVerifyEmailOtpRetry('')
-        setVerifyEmailOtpErrorType(undefined)
+
+        if (
+          verifyEmailOtpErrorType === 'codeIncorrect' ||
+          verifyEmailOtpErrorType === 'revalidateTimeout'
+        ) {
+          // For other error types we want the error message to remain visible even after timer runs out
+          setVerifyEmailOtpErrorType(undefined)
+        }
         clearInterval(retryCountdownInterval)
         return
       }
@@ -190,13 +196,14 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     email,
     formattedTimeUntilNextVerifyEmailOtpRetry,
     timestampOfNextVerifyEmailOtpRetry,
+    verifyEmailOtpErrorType,
   ])
 
   const onEmailSubmit = React.useCallback(async () => {
     if (Date.now() < timestampOfNextSendEmailOtpRetry) return
 
     try {
-      // A new code warrants new retries, so we clear the old timeout
+      // A new otp warrants new retries, so we clear the old timeout
       setVerifyEmailOtpErrorType(undefined)
       setTimestampOfNextVerifyEmailOtpRetry(0)
 
@@ -225,7 +232,6 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
         const emailOtpResponse = t
           .type({
             isOtpGenerated: t.boolean,
-            action: t.union([t.literal('sendOtp'), t.literal('verifyOtp')]),
             timestampOfNextRetry: t.number,
           })
           .decode(await res.json())
@@ -260,6 +266,8 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     try {
       setIsLoading(true)
       setVerifyEmailOtpErrorType(undefined)
+      setTimestampOfNextVerifyEmailOtpRetry(0)
+
       const otp = emailOtpToVerify.join('').toString()
 
       if (otp.length < CODE_MAX_LENGTH) {
@@ -312,17 +320,9 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     }
   }, [email, emailOtpToVerify, timestampOfNextVerifyEmailOtpRetry])
 
-  const onVerifyOTP = React.useCallback(() => {
-    if (verifyEmailOtpErrorType === 'codeNoLongerValid') {
-      void onEmailSubmit()
-    } else {
-      void verifyEmail()
-    }
-  }, [verifyEmailOtpErrorType, onEmailSubmit, verifyEmail])
-
   useKeyTrigger({
     key: 'Enter',
-    onKeyDown: isEmailOtpSent ? onVerifyOTP : onEmailSubmit,
+    onKeyDown: isEmailOtpSent ? verifyEmail : onEmailSubmit,
   })
 
   const sendEmailOtpErrorMessage = React.useMemo(() => {
@@ -340,12 +340,12 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     switch (verifyEmailOtpErrorType) {
       case 'codeIncorrect':
         return timestampOfNextVerifyEmailOtpRetry !== 0
-          ? `Incorrect one-time password entered. Please wait ${formattedTimeUntilNextVerifyEmailOtpRetry} before verifying again.`
+          ? `Incorrect code entered. Please wait ${formattedTimeUntilNextVerifyEmailOtpRetry} before entering again.`
           : undefined
       case 'codeNoLongerValid':
-        return 'One-time password is no longer valid.'
+        return 'C is no longer valid, please request a new one.'
       case 'revalidateTimeout':
-        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before verifying again.`
+        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before entering code again.`
       case 'generic':
         return 'Something went wrong, please try again.'
     }
@@ -376,10 +376,8 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
           otp={emailOtpToVerify}
           setOtp={setEmailOtpToVerify}
           isLoading={isLoading}
-          sendNewCode={() => {
-            void onEmailSubmit()
-          }}
-          onVerifyCode={onVerifyOTP}
+          sendNewCode={onEmailSubmit}
+          onVerifyCode={verifyEmail}
           onCancel={() => {
             navigate(-1)
           }}
