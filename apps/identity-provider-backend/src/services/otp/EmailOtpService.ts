@@ -124,13 +124,13 @@ export class EmailOtpService extends OtpRateLimiter {
         | 'revalidateTimeout'
         | 'codeNoLongerValid'
         | undefined
-      if (otp.length !== 6 || savedOtp !== otp) {
+      if (savedOtp == null) {
+        errorType = 'codeNoLongerValid'
+      } else if (otp.length !== 6 || savedOtp !== otp) {
         errorType = 'codeIncorrect'
       } else if (newlySetTimestampOfNextRetry >= Date.now()) {
         errorType = 'revalidateTimeout'
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- condition left for readability
-      } else if (savedOtp == null) {
-        errorType = 'codeNoLongerValid'
       }
 
       return {

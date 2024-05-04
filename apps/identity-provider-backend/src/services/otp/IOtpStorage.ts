@@ -8,7 +8,7 @@ export interface IOTPStorage {
   getVerifiedSmsOtp(key: string, field: string): Promise<string | null>
 }
 
-export const EXPIRE_IN = 5 * 60 // 5 minutes
+export const OTP_EXPIRES_IN = 5 * 60 // 5 minutes
 
 // TODO: Split this into one Email and one SMS class, they have no overlap
 export class RedisOTPStorage implements IOTPStorage {
@@ -21,7 +21,7 @@ export class RedisOTPStorage implements IOTPStorage {
   }
 
   public async setEmailOtp(email: string, otp: string) {
-    await this.redisClient.set(this.key(email), otp, 'EX', EXPIRE_IN)
+    await this.redisClient.set(this.key(email), otp, 'EX', OTP_EXPIRES_IN)
   }
 
   public async getEmailOtp(email: string): Promise<string | null> {
@@ -37,7 +37,7 @@ export class RedisOTPStorage implements IOTPStorage {
     field: string,
     value: string
   ): Promise<void> {
-    await this.redisClient.set(`${key}:${field}`, value, 'EX', EXPIRE_IN)
+    await this.redisClient.set(`${key}:${field}`, value, 'EX', OTP_EXPIRES_IN)
   }
 
   public async getVerifiedSmsOtp(
@@ -62,7 +62,7 @@ export class MemoryOTPStorage implements IOTPStorage {
       setTimeout(() => {
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- it is safe to delete since we know email is the key of this.store
         delete this.store[email]
-      }, EXPIRE_IN * 1000)
+      }, OTP_EXPIRES_IN * 1000)
     }
   }
 
@@ -92,7 +92,7 @@ export class MemoryOTPStorage implements IOTPStorage {
       setTimeout(() => {
         // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- it is safe to delete since we know storeKey is the key of this.store
         delete this.store[storeKey]
-      }, EXPIRE_IN * 1000)
+      }, OTP_EXPIRES_IN * 1000)
     }
   }
 
