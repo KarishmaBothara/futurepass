@@ -1,9 +1,9 @@
 import * as t from 'io-ts'
-import { IOTPStorage } from './IOtpStorage'
+import { IOtpStorage } from './IOtpStorage'
 
 // TODO: this has to be split up as well
 export interface IOtp {
-  _otpStorage: IOTPStorage
+  _otpStorage: IOtpStorage
   sendOtp(
     sendOtpTo: string,
     clientIp: string | null
@@ -19,7 +19,7 @@ export interface IOtp {
 export const SendOtpResponse = t.type(
   {
     isOtpGenerated: t.boolean,
-    retryRemainingTime: t.number,
+    timestampOfNextRetry: t.number,
   },
   'SendOtpResponse'
 )
