@@ -1,21 +1,44 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment -- the lint issue all comes form the twilio api call which we can trust */
-/* eslint-disable @typescript-eslint/no-unsafe-call -- the lint issue all comes form the twilio api call which we can trust */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access -- the lint issue all comes form the twilio api call which we can trust */
-/* eslint-disable @typescript-eslint/no-unsafe-return -- the lint issue all comes form the twilio api call which we can trust */
-
 import { createHash } from 'crypto'
 
 import { Address } from '@futureverse/experience-sdk'
 import * as t from 'io-ts'
 import TwilioSDK from 'twilio'
+import * as TwilioClient from 'twilio/lib/rest/Twilio'
 import { hush } from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { SendOtpResponse } from './IOtp'
-import { IOTPStorage } from './IOtpStorage'
+import { IOtpStorage } from './IOtpStorage'
 import { OtpRateLimiter } from './OtpRateLimiter'
 
-const STORAGE_KEY = '2fa:sms:verified'
-const RATELIMITER_NAMESPACE = 'sms:otp'
+export const VerifyOtpOptions = t.type(
+  {
+    eoa: Address,
+  },
+  'VerifyOtpOptions'
+)
+export type VerifyOtpOptions = t.TypeOf<typeof VerifyOtpOptions>
+
+/**
+ * Custom Error which complies with the errors thrown from the Twilio service.
+ */
+class SmsOtpServiceError extends Error {
+  code: number
+  constructor(code: number, message: string) {
+    super(message)
+    this.code = code
+    // Set the prototype explicitly.
+    Object.setPrototypeOf(this, SmsOtpServiceError.prototype)
+    // Optionally, capture the stack trace.
+  }
+}
+
+export const SmsOtpServiceErrorType = t.strict({
+  message: t.string,
+  code: t.number,
+})
+export type SmsOtpServiceErrorType = t.TypeOf<typeof SmsOtpServiceErrorType>
+
+const RATELIMITER_NAMESPACE = 'rateLimiter:sms:otp'
 const RATELIMITER_MAX_RETRY = 5
 const RATELIMITER_DURATION = 1000 * 60 * 60 * 24
 
@@ -23,14 +46,14 @@ const TWILIO_RATE_LIMIT_UNIQUE_NAME = 'user_ip_address_and_ph_number_hash'
 const TWILIO_RATE_LIMIT_INTERVAL_SECONDS = 24 * 60 * 60
 const TWILIO_RATE_LIMIT_MAX_PER_INTERVAL = 20
 
-export class TwilioSmsOtpService extends OtpRateLimiter {
-  _otpStorage: IOTPStorage
-  private _twilioClient
-  private _twilioSmsServiceId
-  private _twilioRateLimitSid
+export class SmsOtpService extends OtpRateLimiter {
+  _otpStorage: IOtpStorage
+  private _twilioClient: TwilioClient
+  private _twilioSmsServiceId: string
+  private _twilioRateLimitSid: string | undefined
 
   constructor(
-    otpStorage: IOTPStorage,
+    otpStorage: IOtpStorage,
     twilioAccountId: string,
     twilioAuthToken: string,
     twilioSmsServiceId: string
@@ -72,7 +95,7 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
         .rateLimits(this._twilioRateLimitSid)
         .buckets.list({ limit: 1 })
 
-      const bucket = existingBuckets[0]
+      const bucket = existingBuckets.length > 0 ? existingBuckets[0] : null
       if (bucket == null) {
         identityProviderBackendLogger.info(
           'creating rate bucket limit bucket for Twilio'
@@ -103,7 +126,8 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
           })
       }
       identityProviderBackendLogger.info('finished: init rate limit for Twilio')
-    } catch (e) {
+    } catch (e: unknown) {
+      // TODO: Should we throw here and not start the service whatsoever?
       identityProviderBackendLogger.error(
         `Failed to init rate limit for Twilio`,
         4004507,
@@ -119,25 +143,22 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     clientIp: string | null
   ): Promise<SendOtpResponse> {
     const validPhoneNumber = await this.lookupPhoneNumber(phoneNumber)
+    console.log('🚀 ~ validPhoneNumber:', validPhoneNumber)
 
     if (validPhoneNumber == null) {
-      return {
-        isOtpGenerated: false,
-        retryRemainingTime: 0,
-      }
+      throw new SmsOtpServiceError(400, 'Invalid phone number')
     }
 
     if (clientIp == null) {
+      console.log('🚀 ~ clientIp:', clientIp)
       throw new Error('clientIp is required to send otp')
     }
 
-    const now = Date.now()
-    const nextRetryTime = await this.getNextRetryTime(
-      validPhoneNumber,
-      'sendOtp'
-    )
+    const { timestampOfNextRetry, canRetry: canRetrySending } =
+      await this.getTimestampOfNextRetry(validPhoneNumber, 'sendOtp')
+    console.log('🚀 ~ canRetrySending:', canRetrySending)
 
-    if (now >= nextRetryTime) {
+    if (canRetrySending) {
       // https://www.twilio.com/docs/verify/api/verification
       const requestStartTime = identityProviderBackendLogger.streamApiData(
         `Calling Twilio API to send otp`,
@@ -165,32 +186,36 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
         `Calling Twilio API to send otp`,
         4004503,
         'GET',
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- we know that smsVerificationResponse.valid is a string
         smsVerificationResponse.status,
         requestStartTime
       )
+
+      const newlySetTimestampOfNextRetry = await this.setTimestampOfNextRetry(
+        validPhoneNumber,
+        'sendOtp'
+      )
+
+      // TODO: When does this happen?
       if (smsVerificationResponse.status !== 'pending') {
         return {
           isOtpGenerated: false,
-          retryRemainingTime: 0,
+          timestampOfNextRetry: 0,
         }
       }
 
       return {
         isOtpGenerated: true,
-        retryRemainingTime: await this.getTimeoutUntilNextRetry(
-          validPhoneNumber,
-          'sendOtp'
-        ),
+        timestampOfNextRetry: newlySetTimestampOfNextRetry,
       }
     }
 
     return {
       isOtpGenerated: false,
-      retryRemainingTime: Math.ceil((nextRetryTime - now) / 1000),
+      timestampOfNextRetry,
     }
   }
 
+  // TODO: Document that there's no rate limiting on SMS verification
   async verifyOtp(
     phoneNumber: string,
     code: string,
@@ -215,7 +240,6 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
       `Calling Twilio API to verify otp`,
       4004504,
       'GET',
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- we know that lookupResponse.valid is a string
       smsVerificationCheckResponse.status,
       requestStartTime
     )
@@ -227,14 +251,21 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     const verifyOtpOption = hush(VerifyOtpOptions.decode(options))
 
     if (verifyOtpOption != null) {
-      await this._otpStorage.setVerifiedSmsOtp(
-        STORAGE_KEY,
+      await this._otpStorage.setOtp(
         verifyOtpOption.eoa.toLowerCase(),
         JSON.stringify({
           verifiedSmsOTPSid: smsVerificationCheckResponse.sid,
-        })
+        }),
+        'sms'
       )
     }
+
+    /*
+     * On successful verification we clear the remaining timestamp
+     * to ensure that if the user logs out and wants to log back in,
+     * they don't need to wait.
+     */
+    await this.clearTimestampOfNextRetry(validPhoneNumber, 'sendOtp')
 
     return smsVerificationCheckResponse.sid
   }
@@ -243,14 +274,12 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     const verifyOtpOption = hush(VerifyOtpOptions.decode(options))
 
     if (verifyOtpOption != null) {
-      const verifiedOtp = await this._otpStorage.getVerifiedSmsOtp(
-        STORAGE_KEY,
-        verifyOtpOption.eoa.toLowerCase()
+      const verifiedOtp = await this._otpStorage.getOtp(
+        verifyOtpOption.eoa.toLowerCase(),
+        'sms'
       )
-
       return verifiedOtp != null
     }
-
     return true
   }
 
@@ -268,10 +297,9 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
       .fetch()
 
     identityProviderBackendLogger.streamApiData(
-      `Calling Twilio API to lookup phone number`,
+      `Called Twilio API to lookup phone number`,
       4004505,
       'GET',
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- we know that lookupResponse.valid is a boolean
       lookupResponse.valid ? 'valid' : 'invalid',
       requestStartTime
     )
@@ -283,16 +311,3 @@ export class TwilioSmsOtpService extends OtpRateLimiter {
     return lookupResponse.phoneNumber
   }
 }
-
-export const VerifyOtpOptions = t.type(
-  {
-    eoa: Address,
-  },
-  'VerifyOtpOptions'
-)
-export type VerifyOtpOptions = t.TypeOf<typeof VerifyOtpOptions>
-
-/* eslint-enable @typescript-eslint/no-unsafe-assignment -- the lint issue all comes form the twilio api call which we can trust */
-/* eslint-enable @typescript-eslint/no-unsafe-call -- the lint issue all comes form the twilio api call which we can trust */
-/* eslint-enable @typescript-eslint/no-unsafe-member-access -- the lint issue all comes form the twilio api call which we can trust */
-/* eslint-enable @typescript-eslint/no-unsafe-return -- the lint issue all comes form the twilio api call which we can trust */

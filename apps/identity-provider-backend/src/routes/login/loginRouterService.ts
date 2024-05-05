@@ -410,7 +410,8 @@ export default class LoginRouterService extends RouterService {
       | { type: 'XRPL'; publicKey: string }
   ) {
     if (C.isDevelopment) {
-      return false
+      // FIXME: change this back to false
+      return true
     }
 
     if (req.type === 'Ethereum') {
@@ -456,10 +457,10 @@ export default class LoginRouterService extends RouterService {
   }
 
   private async isTwoFactorAuthVerified(eoa: sdk.Address) {
-    if (C.twilioService == null) {
+    if (C.smsOtpService == null) {
       return false
     }
 
-    return C.twilioService.isOtpVerified({ eoa })
+    return C.smsOtpService.isOtpVerified({ eoa })
   }
 }

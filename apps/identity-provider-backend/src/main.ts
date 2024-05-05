@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser'
 import dotenv from 'dotenv'
 import donenvExpand from 'dotenv-expand'
 import * as ethers from 'ethers'
-import express, { Request, Response, NextFunction } from 'express'
+import express, { NextFunction, Request, Response } from 'express'
 
 import useragent from 'express-useragent'
 import { either as E } from 'fp-ts'
@@ -24,14 +24,14 @@ import { JWKS } from 'oidc-provider'
 
 import { DynamoDBAdapter } from '../src/adapters/DynamodbAdapter'
 import {
-  MemoryOTPStorage,
-  RedisOTPStorage,
+  MemoryOtpStorage,
+  RedisOtpStorage,
 } from '../src/services/otp/IOtpStorage'
 import * as CO from './common'
 import * as FoundationAPI from './foundation-api'
 import {
-  FRONTEND_CSP_DIRECTIVES,
   formActionDirectiveDefaultSrcList,
+  FRONTEND_CSP_DIRECTIVES,
 } from './frontendCspDirectives'
 import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
@@ -476,8 +476,8 @@ async function main() {
     hostname: C.ORIGIN,
     otpStorage:
       C.redisClient == null
-        ? new MemoryOTPStorage()
-        : new RedisOTPStorage(C.redisClient),
+        ? new MemoryOtpStorage()
+        : new RedisOtpStorage(C.redisClient),
     wellKnownClients: C.wellKnownClients,
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the output is untyped, however, it fits the JWKS interface (standard)
     jwks: keystore.toJSON(true) as JWKS,

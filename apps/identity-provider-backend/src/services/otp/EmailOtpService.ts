@@ -1,5 +1,5 @@
 import { GenerateOtpResponse, VerifyOtpResponse } from './IOtp'
-import { IOTPStorage } from './IOtpStorage'
+import { IOtpStorage } from './IOtpStorage'
 import { OtpRateLimiter } from './OtpRateLimiter'
 
 const RATE_LIMITER_NAMESPACE = 'rateLimiter:email:otp'
@@ -26,9 +26,9 @@ const EMAIL_VERIFY_OTP_RETRIES = Object.freeze({
 
 // TODO: Change this to inject Rate Limiter as a dependency it's not an extension of that class
 export class EmailOtpService extends OtpRateLimiter {
-  _otpStorage: IOTPStorage
+  _otpStorage: IOtpStorage
 
-  constructor(otpStorage: IOTPStorage) {
+  constructor(otpStorage: IOtpStorage) {
     super(
       RATE_LIMITER_NAMESPACE,
       RATE_LIMITER_MAX_RETRY,
@@ -62,7 +62,7 @@ export class EmailOtpService extends OtpRateLimiter {
       const otp = Math.floor(Math.random() * 1000000)
         .toString()
         .padStart(6, '0')
-      await this._otpStorage.setEmailOtp(email, otp)
+      await this._otpStorage.setOtp(email, otp, 'email')
       const newlySetTimestampOfNextRetry = await this.setTimestampOfNextRetry(
         email,
         'sendOtp'
@@ -100,10 +100,10 @@ export class EmailOtpService extends OtpRateLimiter {
 
     if (canRetryVerifying) {
       // user is allowed to verify otp immediately
-      const savedOtp = await this._otpStorage.getEmailOtp(email)
+      const savedOtp = await this._otpStorage.getOtp(email, 'email')
 
       if (savedOtp === otp) {
-        await this._otpStorage.removeEmailOtp(email)
+        await this._otpStorage.deleteOtp(email, 'email')
 
         /*
          * On successful verification we clear the remaining timestamps

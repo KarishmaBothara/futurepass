@@ -7,13 +7,13 @@ import {
   SendOtpResponse,
   VerifyOtpResponse,
 } from './IOtp'
-import { IOTPStorage } from './IOtpStorage'
+import { IOtpStorage } from './IOtpStorage'
 
 // These can be overriden in the constructor if needed.
 const DEFAULT_SEND_RETRY_TIMEOUTS = Object.freeze({
-  1: 10,
-  2: 20,
-  3: 30,
+  1: 60,
+  2: 90,
+  3: 120,
   4: 300,
   5: 600,
   6: 60 * 60 * 24,
@@ -33,7 +33,7 @@ const TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY = 'otp:timestampOfNextRetry'
 type Action = 'sendOtp' | 'verifyOtp'
 
 export abstract class OtpRateLimiter implements IOtp {
-  abstract _otpStorage: IOTPStorage
+  abstract _otpStorage: IOtpStorage
 
   // TODO: Make these truly private with #
   // TODO: these should not be allowed to be undefined
@@ -110,55 +110,6 @@ export abstract class OtpRateLimiter implements IOtp {
     return timeoutsMapping[retryTimeoutKey]
   }
 
-  /**
-   * Calculates the time remaining until next OTP retry (i.e. when the next OTP can be sent).
-   * @param identifier of the record (e.g. email or phone number)
-   * @param action the type of action (e.g. sendOtp or verifyOtp)
-   * @returns
-   */
-  protected async getTimeoutUntilNextRetry(
-    identifier: string,
-    action: Action
-  ): Promise<number> {
-    const hashedIdentifier = this.hashIdentifier(identifier, action)
-
-    const rateLimit = await this._rateLimiter.get({
-      id: hashedIdentifier,
-    })
-    console.log(
-      '🚀 ~ rateLimit:',
-      rateLimit.remaining,
-      rateLimit.reset,
-      rateLimit.total
-    )
-
-    let remainingTimeUntilNextRetry: number
-    if (rateLimit.remaining > 0) {
-      remainingTimeUntilNextRetry = this.getRetryTimeout(
-        rateLimit.total - rateLimit.remaining + 1,
-        action
-      )
-    } else {
-      remainingTimeUntilNextRetry = this.getRetryTimeout(0, action)
-
-      await this._redisClient.set(
-        identifier,
-        Date.now() + remainingTimeUntilNextRetry * 1000,
-        'EX',
-        remainingTimeUntilNextRetry
-      )
-    }
-
-    const nextRetryTime = Date.now() + remainingTimeUntilNextRetry * 1000
-    await this._redisClient.hset(
-      TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
-      hashedIdentifier,
-      nextRetryTime
-    )
-
-    return remainingTimeUntilNextRetry
-  }
-
   protected async setTimestampOfNextRetry(
     identifier: string,
     action: Action
@@ -176,12 +127,9 @@ export abstract class OtpRateLimiter implements IOtp {
 
     const timestampOfNextRetry = Date.now() + nextRetryTimeout * 1000
 
-    // Clear the previous timestamp before setting a new one
-    // await this._redisClient.hdel(
-    //   TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
-    //   hashedIdentifier
-    // )
-
+    /**
+     * No need to clear the previous timestamp first as the keys in Redis are overwritten on new set.
+     */
     await this._redisClient.hset(
       TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
       hashedIdentifier,
@@ -227,74 +175,5 @@ export abstract class OtpRateLimiter implements IOtp {
     await this._redisClient.del(
       `${this.rateLimiterNamespace}:${hashedIdentifier}`
     )
-  }
-
-  /**
-   *
-   * @param identifier
-   * @param action
-   *
-   * @returns 0 or a future timestamp in milliseconds
-   *          - 0 : user can retry immediately
-   *          - future timestamp : user can retry after this timestamp
-   *
-   */
-  protected async getNextRetryTime(
-    identifier: string,
-    action: Action
-  ): Promise<number> {
-    if (this._redisClient == null) {
-      // this should only happens on local development
-      return 0
-    }
-
-    const hashedIdentifier = this.hashIdentifier(identifier, action)
-    const savedNextRetryTime = parseInt(
-      (await this._redisClient.hget(
-        TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
-        hashedIdentifier
-      )) ?? '0'
-    )
-    console.log(
-      '🚀 ~ savedNextRetryTime:',
-      savedNextRetryTime,
-      `next:retry${hashedIdentifier}`
-    )
-
-    const nextRetryTime = isNaN(savedNextRetryTime) ? 0 : savedNextRetryTime
-
-    const now = Date.now()
-
-    if (now < nextRetryTime) {
-      // handle the case that the nextRetryTime is a future timestamp
-
-      return nextRetryTime
-    } else {
-      // handle the case that the nextRetryTime is a past timestamp
-
-      return 0
-    }
-  }
-
-  /**
-   *
-   * @param identifier
-   * @returns 0 or a future timestamp in milliseconds
-   *          - 0 : identifier is not locked, user can retry immediately
-   *          - future timestamp : identifier is locked, user can retry after this timestamp
-   */
-  protected async getIdentifierNextRetryTime(
-    identifier: string
-  ): Promise<number> {
-    if (this._redisClient == null) {
-      // this should only happens on local development
-      return 0
-    }
-
-    const savedNextRetryTime = parseInt(
-      (await this._redisClient.get(identifier)) ?? '0'
-    )
-
-    return isNaN(savedNextRetryTime) ? 0 : savedNextRetryTime
   }
 }

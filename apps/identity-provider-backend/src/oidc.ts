@@ -5,7 +5,7 @@ import { either as E } from 'fp-ts'
 import { Redis } from 'ioredis'
 
 import wildcard from 'wildcard'
-import { IOTPStorage } from '../src/services/otp/IOtpStorage'
+import { IOtpStorage } from '../src/services/otp/IOtpStorage'
 import { startEventListening } from './eventListener'
 import { getGenericErrorScreen } from './genericErrorScreen'
 import { identityProviderBackendLogger } from './logger'
@@ -54,7 +54,7 @@ export type OIDCRoutesConfig = {
   sessionSecret: string
   hostname: string
   csrfSecret: string
-  otpStorage: IOTPStorage
+  otpStorage: IOtpStorage
   jwks: JWKS
   wellKnownClients: {
     signer: ClientMetadata

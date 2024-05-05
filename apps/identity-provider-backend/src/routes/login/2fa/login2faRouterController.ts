@@ -1,21 +1,34 @@
-import express, { Router, Request, Response } from 'express'
+import express, { Request, Response, Router } from 'express'
 
 import { either as E } from 'fp-ts'
 import * as t from 'io-ts'
 import Provider from 'oidc-provider'
 
-import { TwilioSmsOtpService } from '../../../../src/services/otp/TwilioSmsOtpService'
+import { getClientIp } from 'request-ip'
 import * as CO from '../../../common'
 import { identityProviderBackendLogger } from '../../../logger'
 import * as M from '../../../middleware'
 import { OIDCRoutesConfig } from '../../../oidc'
 import { config as C } from '../../../serverConfig'
+import {
+  SmsOtpService,
+  SmsOtpServiceErrorType,
+} from '../../../services/otp/SmsOtpService'
 
 import { RouterController } from '../../routerController'
 import Login2faRouterService from './login2faRouterService'
-import { getClientIp } from 'request-ip'
 
-const twilioSmsOtpService: TwilioSmsOtpService | null = C.twilioService
+const OtpSmsCallbackRequest = t.type({
+  phoneNumber: t.string,
+})
+
+const OtpSmsVerifyCallbackRequest = t.type({
+  phoneNumber: t.string,
+  otp: t.string,
+  eoa: t.string,
+})
+
+const smsOtpService: SmsOtpService | null = C.smsOtpService
 
 export default class Login2faRouterController extends RouterController {
   private readonly login2faRouter: Router = express.Router()
@@ -33,34 +46,37 @@ export default class Login2faRouterController extends RouterController {
       OtpSmsCallbackRequest.decode(req.body)
     )
 
-    if (
-      twilioSmsOtpService != null &&
-      otpSmsCallbackRequest?.phoneNumber != null
-    ) {
+    if (smsOtpService != null && otpSmsCallbackRequest?.phoneNumber != null) {
       try {
-        const sendOtpResponse = await twilioSmsOtpService.sendOtp(
+        const sendOtpResponse = await smsOtpService.sendOtp(
           otpSmsCallbackRequest.phoneNumber,
           C.isDevelopment ? C.LOCALHOST_IP : getClientIp(req)
         )
+        console.log('🚀 ~ otpSmsCallback ~ sendOtpResponse:', sendOtpResponse)
+
+        // TODO: instead of sending timestampOfNextRetry as body we could use the HTTP headers
         return res.status(200).json(sendOtpResponse)
       } catch (e: unknown) {
-        const error = t.type({ code: t.number }).decode(e)
+        const error = SmsOtpServiceErrorType.decode(e)
         if (E.isRight(error)) {
-          if (error.right.code === 60203) {
-            //https://www.twilio.com/docs/errors/60203
-            //Max send attempts reached
-            return res.status(429).json({
-              // TODO: we need to replace this code with our onw one instead of using the twilio code
-              // our code here is 4004103
-              code: 60203,
-              error:
-                'Verification attempts exceeded. Please wait 10 minutes before trying again. ',
-            })
+          switch (error.right.code) {
+            case 400:
+              return res.status(400).json({
+                error: error.right.message,
+              })
+            // TODO: these error codes and returns types are inconsistent throughout our services - fix it!
+            case 60203:
+              // https://www.twilio.com/docs/errors/60203 - Max send attempts reached
+              return res.status(429).json({
+                code: 4004103,
+                error:
+                  'Verification attempts maximum exceeded. Please wait 10 minutes before trying again. ',
+              })
           }
         }
 
         identityProviderBackendLogger.error(
-          `failed to send otp with twilio, ${JSON.stringify(e)}`,
+          `Failed to send otp with twilio, ${JSON.stringify(e)}`,
           4004103,
           {
             methodName: `${this.otpSmsCallback.name}`,
@@ -84,15 +100,15 @@ export default class Login2faRouterController extends RouterController {
         OtpSmsVerifyCallbackRequest.decode(req.body)
       )
 
-      if (twilioSmsOtpService != null && otpSmsVerifyCallbackRequest != null) {
-        const verifySmsOTPSid = await twilioSmsOtpService.verifyOtp(
+      if (smsOtpService != null && otpSmsVerifyCallbackRequest != null) {
+        const verifySmsOtpSid = await smsOtpService.verifyOtp(
           otpSmsVerifyCallbackRequest.phoneNumber,
           otpSmsVerifyCallbackRequest.otp,
           {
             eoa: otpSmsVerifyCallbackRequest.eoa,
           }
         )
-        if (verifySmsOTPSid != null) {
+        if (verifySmsOtpSid != null) {
           return res.status(200).json({
             redirectTo: await login2faRouterService.checkUserAndRedirect(
               {
@@ -103,22 +119,22 @@ export default class Login2faRouterController extends RouterController {
               res
             ),
           })
+        } else {
+          // The code is invalid
+          return res.status(401).json({})
         }
       }
 
-      return res.status(429).json({ error: 'invalid code' })
+      res.status(500).json({})
     } catch (e: unknown) {
       const error = t.type({ code: t.number }).decode(e)
       if (E.isRight(error)) {
         if (error.right.code === 60202) {
-          //https://www.twilio.com/docs/errors/60202
-          //Max check attempts reached
+          // https://www.twilio.com/docs/errors/60202 - Max check attempts reached
           return res.status(429).json({
-            // TODO: we need to replace this code with our onw one instead of using the twilio code
-            // our code here is 4004103
             code: 4004104,
             error:
-              'Verification attempts exceeded. Please wait 10 minutes before trying again. ',
+              'Verification attempts maximum exceeded. Please wait 10 minutes before trying again. ',
           })
         }
       }
@@ -155,13 +171,3 @@ export default class Login2faRouterController extends RouterController {
     return this.login2faRouter
   }
 }
-
-const OtpSmsCallbackRequest = t.type({
-  phoneNumber: t.string,
-})
-
-const OtpSmsVerifyCallbackRequest = t.type({
-  phoneNumber: t.string,
-  otp: t.string,
-  eoa: t.string,
-})

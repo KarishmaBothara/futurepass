@@ -11,13 +11,13 @@ import * as t from 'io-ts'
 import { Redis } from 'ioredis'
 import { ClientMetadata, ResponseType } from 'oidc-provider'
 import {
-  MemoryOTPStorage,
-  RedisOTPStorage,
+  MemoryOtpStorage,
+  RedisOtpStorage,
 } from '../src/services/otp/IOtpStorage'
-import { TwilioSmsOtpService } from '../src/services/otp/TwilioSmsOtpService'
 import { parseClientRedirectUrls } from './common'
 import { createMailer } from './services/mailer/email'
 import { EmailOtpService } from './services/otp/EmailOtpService'
+import { SmsOtpService } from './services/otp/SmsOtpService'
 import { KeyStore } from './types'
 
 export const config = (() => {
@@ -317,16 +317,17 @@ export const config = (() => {
 
       return rateLimiter
     },
-    get twilioService() {
-      let twilioSmsOtpService: TwilioSmsOtpService | null = null
+    get smsOtpService() {
+      let twilioSmsOtpService: SmsOtpService | null = null
 
-      if (!this.isDevelopment) {
+      // FIXME: change this back to !this.isDevelopment
+      if (this.isDevelopment) {
         const otpStorage =
           this.redisClient == null
-            ? new MemoryOTPStorage()
-            : new RedisOTPStorage(this.redisClient)
+            ? new MemoryOtpStorage()
+            : new RedisOtpStorage(this.redisClient)
 
-        twilioSmsOtpService = new TwilioSmsOtpService(
+        twilioSmsOtpService = new SmsOtpService(
           otpStorage,
           TWILIO_ACCCOUNT_SID,
           TWILIO_AUTH_TOKEN,
@@ -339,8 +340,8 @@ export const config = (() => {
     get emailOtpService() {
       const otpStorage =
         this.redisClient == null
-          ? new MemoryOTPStorage()
-          : new RedisOTPStorage(this.redisClient)
+          ? new MemoryOtpStorage()
+          : new RedisOtpStorage(this.redisClient)
 
       return new EmailOtpService(otpStorage)
     },
