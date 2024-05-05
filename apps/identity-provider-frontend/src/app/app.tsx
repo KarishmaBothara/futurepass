@@ -4,7 +4,6 @@ import { FutureverseThemeProvider } from '@futureverse/component-library'
 import * as sdk from '@futureverse/experience-sdk'
 import { LoggerProvider } from '@futureverse/stateboss'
 import * as L from '@sylo/logger'
-import * as React from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 
 import {
@@ -27,7 +26,7 @@ import Index from '../pages'
 import FVLogin from '../pages/fvlogin'
 import FVLogout from '../pages/fvlogout'
 import TwoFactorAuthSms from '../pages/login/auth/sms'
-import Custodial from '../pages/login/custodial'
+import CustodialAuth from '../pages/login/CustodialAuth'
 import Terms from '../pages/login/terms'
 import ManageClients from '../pages/manageclients'
 import UnsupportedBrowser from '../pages/unsupported-browser'
@@ -82,11 +81,15 @@ function App() {
     },
     {
       path: '/login/social',
-      element: <Custodial enableCustodialSupport={enableCustodialSupport} />,
+      element: (
+        <CustodialAuth enableCustodialSupport={enableCustodialSupport} />
+      ),
     },
     {
       path: '/login/email',
-      element: <Custodial enableCustodialSupport={enableCustodialSupport} />,
+      element: (
+        <CustodialAuth enableCustodialSupport={enableCustodialSupport} />
+      ),
     },
     {
       path: '/login/terms',

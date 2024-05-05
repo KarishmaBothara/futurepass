@@ -1,11 +1,7 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { CookieStorage } from 'cookie-storage'
+import { formatDuration, intervalToDuration } from 'date-fns'
 import * as E from 'fp-ts/lib/Either'
-import * as t from 'io-ts'
-
-interface OTPErrorObject {
-  error: string
-}
 
 export function hush<A, B>(v: E.Either<A, B> | null): B | null {
   if (v == null || E.isLeft(v)) return null
@@ -21,29 +17,13 @@ export function a2hex(str: string) {
   return arr.join('')
 }
 
-export const capitalizeFirstLetter = (str: string): string => {
+export function capitalizeFirstLetter(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1)
 }
 
-export const getOtpErrorMessage = <T extends OTPErrorObject>(
-  e: E.Left<t.Errors>
-): string => {
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- e.left could be undefined at runtime
-  const errorObject = e.left[0]?.context[0]?.actual
-  if (isErrorObject<T>(errorObject)) {
-    return errorObject.error
-  } else {
-    return String(errorObject)
-  }
-}
-
-function isErrorObject<T extends OTPErrorObject>(obj: unknown): obj is T {
-  return obj != null && typeof obj === 'object' && 'error' in obj
-}
-
-export const parseClientRedirectUrls = (
+export function parseClientRedirectUrls(
   configuredRedirectUrls: string
-): string[] => {
+): string[] {
   const urlArray = configuredRedirectUrls.split(',')
 
   const validURLs: string[] = []
@@ -62,4 +42,36 @@ export const parseClientRedirectUrls = (
 export const getLaunchDarklyHash = () => {
   const cookieStorage = new CookieStorage()
   return cookieStorage.getItem('ld_hash') ?? undefined
+}
+
+export function createIntervalCountdown(
+  timestampOfNextRetry: number,
+  clearState: () => void,
+  setFormattedDuration: (formattedDuration: string) => void
+) {
+  function updateRetryCountdown() {
+    if (Date.now() >= timestampOfNextRetry) {
+      clearState()
+      clearInterval(retryCountdownInterval)
+      return
+    }
+
+    const durationBetweenNowAndTimestamp = intervalToDuration({
+      start: Date.now(),
+      end: timestampOfNextRetry,
+    })
+
+    setFormattedDuration(
+      formatDuration({
+        days: durationBetweenNowAndTimestamp.days,
+        hours: durationBetweenNowAndTimestamp.hours,
+        minutes: durationBetweenNowAndTimestamp.minutes,
+        seconds: durationBetweenNowAndTimestamp.seconds,
+      })
+    )
+  }
+
+  const retryCountdownInterval = setInterval(updateRetryCountdown, 1000)
+
+  return () => clearInterval(retryCountdownInterval)
 }

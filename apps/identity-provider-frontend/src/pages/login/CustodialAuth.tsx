@@ -1,12 +1,11 @@
 import { Button, InputField } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
-import { formatDuration, intervalToDuration } from 'date-fns'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { hush } from '../../common'
+import { createIntervalCountdown, hush } from '../../common'
 import { ProgressIndicator } from '../../components'
-import Verify2faOtp from '../../components/Verify2faOtp'
+import VerifyOtp from '../../components/OtpVerification/VerifyOtp'
 import { useKeyTrigger } from '../../hooks'
 import { styled } from '../../styles'
 
@@ -34,18 +33,23 @@ type Props = {
 export const CODE_MAX_LENGTH = 6
 const emptyCodeArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
 
-const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
+const CustodialAuth = ({ enableCustodialSupport }: Props): JSX.Element => {
   const navigate = useNavigate()
   const [URLSearchParams] = useSearchParams()
   const hint = URLSearchParams.get('hint')
   const target = URLSearchParams.get('target')
-
   const [loginHint, setLoginHint] = React.useState<
     'email' | 'social' | undefined
   >(undefined)
   const [targetSSO, setTargetSSO] = React.useState<
     'google' | 'facebook' | undefined
   >(undefined)
+
+  const [email, setEmail] = React.useState('')
+  const [isEmailOtpSent, setIsEmailOtpSent] = React.useState(false)
+  const [isLoading, setIsLoading] = React.useState(false)
+  const [emailOtpToVerify, setEmailOtpToVerify] =
+    React.useState<string[]>(emptyCodeArray)
   const [
     timestampOfNextSendEmailOtpRetry,
     setTimestampOfNextSendEmailOtpRetry,
@@ -62,11 +66,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     formattedTimeUntilNextVerifyEmailOtpRetry,
     setFormattedTimeUntilNextVerifyEmailOtpRetry,
   ] = React.useState('')
-  const [email, setEmail] = React.useState('')
-  const [isEmailOtpSent, setIsEmailOtpSent] = React.useState(false)
-  const [isLoading, setIsLoading] = React.useState(false)
-  const [emailOtpToVerify, setEmailOtpToVerify] =
-    React.useState<string[]>(emptyCodeArray)
+
   const [sendEmailOtpErrorType, setSendEmailOtpErrorType] = React.useState<
     undefined | 'invalidEmail' | 'resendTimeout' | 'generic'
   >(undefined)
@@ -122,84 +122,74 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   /**
    * SendOtp Countdown Timer
    */
-  React.useEffect(() => {
-    function updateRetryCountdown() {
-      if (Date.now() >= timestampOfNextSendEmailOtpRetry) {
-        setFormattedTimeUntilNextSendEmailOtpRetry('')
-        setSendEmailOtpErrorType(undefined)
-        clearInterval(retryCountdownInterval)
-        return
-      }
-
-      const durationBetweenNowAndTimestamp = intervalToDuration({
-        start: Date.now(),
-        end: timestampOfNextSendEmailOtpRetry,
-      })
-
-      setFormattedTimeUntilNextSendEmailOtpRetry(
-        formatDuration({
-          days: durationBetweenNowAndTimestamp.days,
-          hours: durationBetweenNowAndTimestamp.hours,
-          minutes: durationBetweenNowAndTimestamp.minutes,
-          seconds: durationBetweenNowAndTimestamp.seconds,
-        })
-      )
-    }
-
-    const retryCountdownInterval = setInterval(updateRetryCountdown, 1000)
-
-    return () => clearInterval(retryCountdownInterval)
-  }, [
-    email,
-    formattedTimeUntilNextSendEmailOtpRetry,
-    timestampOfNextSendEmailOtpRetry,
-  ])
+  React.useEffect(
+    () =>
+      createIntervalCountdown(
+        timestampOfNextSendEmailOtpRetry,
+        () => {
+          setFormattedTimeUntilNextSendEmailOtpRetry('')
+          setSendEmailOtpErrorType(undefined)
+        },
+        setFormattedTimeUntilNextSendEmailOtpRetry
+      ),
+    [timestampOfNextSendEmailOtpRetry]
+  )
 
   /**
    * VerifyOtp Countdown Timer
    */
-  React.useEffect(() => {
-    function updateRetryCountdown() {
-      if (Date.now() >= timestampOfNextVerifyEmailOtpRetry) {
-        setFormattedTimeUntilNextVerifyEmailOtpRetry('')
+  React.useEffect(
+    () =>
+      createIntervalCountdown(
+        timestampOfNextVerifyEmailOtpRetry,
+        () => {
+          setFormattedTimeUntilNextVerifyEmailOtpRetry('')
 
-        if (
-          verifyEmailOtpErrorType === 'codeIncorrect' ||
-          verifyEmailOtpErrorType === 'revalidateTimeout'
-        ) {
-          // For other error types we want the error message to remain visible even after timer runs out
-          setVerifyEmailOtpErrorType(undefined)
-        }
-        clearInterval(retryCountdownInterval)
-        return
-      }
+          if (
+            verifyEmailOtpErrorType === 'codeIncorrect' ||
+            verifyEmailOtpErrorType === 'revalidateTimeout'
+          ) {
+            // For other error types we want the error message to remain visible even after timer runs out
+            setVerifyEmailOtpErrorType(undefined)
+          }
+        },
+        setFormattedTimeUntilNextVerifyEmailOtpRetry
+      ),
+    [timestampOfNextVerifyEmailOtpRetry, verifyEmailOtpErrorType]
+  )
 
-      const durationBetweenNowAndTimestamp = intervalToDuration({
-        start: Date.now(),
-        end: timestampOfNextVerifyEmailOtpRetry,
-      })
-
-      setFormattedTimeUntilNextVerifyEmailOtpRetry(
-        formatDuration({
-          days: durationBetweenNowAndTimestamp.days,
-          hours: durationBetweenNowAndTimestamp.hours,
-          minutes: durationBetweenNowAndTimestamp.minutes,
-          seconds: durationBetweenNowAndTimestamp.seconds,
-        })
-      )
+  const sendEmailOtpErrorMessage = React.useMemo(() => {
+    switch (sendEmailOtpErrorType) {
+      case 'generic':
+        return 'Something went wrong, please try again.'
+      case 'invalidEmail':
+        return 'Invalid email address.'
+      case 'resendTimeout':
+        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before requesting again.`
     }
+  }, [sendEmailOtpErrorType, formattedTimeUntilNextSendEmailOtpRetry])
 
-    const retryCountdownInterval = setInterval(updateRetryCountdown, 1000)
-
-    return () => clearInterval(retryCountdownInterval)
+  const verifyEmailOtpErrorMessage = React.useMemo(() => {
+    switch (verifyEmailOtpErrorType) {
+      case 'codeIncorrect':
+        return timestampOfNextVerifyEmailOtpRetry !== 0
+          ? `Incorrect code entered. Please wait ${formattedTimeUntilNextVerifyEmailOtpRetry} before entering again.`
+          : undefined
+      case 'codeNoLongerValid':
+        return 'Code is no longer valid, please request a new one.'
+      case 'revalidateTimeout':
+        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before entering code again.`
+      case 'generic':
+        return 'Something went wrong, please try again.'
+    }
   }, [
-    email,
-    formattedTimeUntilNextVerifyEmailOtpRetry,
-    timestampOfNextVerifyEmailOtpRetry,
     verifyEmailOtpErrorType,
+    timestampOfNextVerifyEmailOtpRetry,
+    formattedTimeUntilNextVerifyEmailOtpRetry,
+    formattedTimeUntilNextSendEmailOtpRetry,
   ])
 
-  const onEmailSubmit = React.useCallback(async () => {
+  const submitEmail = React.useCallback(async () => {
     if (Date.now() < timestampOfNextSendEmailOtpRetry) return
 
     try {
@@ -260,7 +250,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
     }
   }, [email, timestampOfNextSendEmailOtpRetry])
 
-  const verifyEmail = React.useCallback(async () => {
+  const verifyEmailOtp = React.useCallback(async () => {
     if (Date.now() < timestampOfNextVerifyEmailOtpRetry) return
 
     try {
@@ -322,39 +312,8 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
 
   useKeyTrigger({
     key: 'Enter',
-    onKeyDown: isEmailOtpSent ? verifyEmail : onEmailSubmit,
+    onKeyDown: isEmailOtpSent ? verifyEmailOtp : submitEmail,
   })
-
-  const sendEmailOtpErrorMessage = React.useMemo(() => {
-    switch (sendEmailOtpErrorType) {
-      case 'generic':
-        return 'Something went wrong, please try again.'
-      case 'invalidEmail':
-        return 'Invalid email address.'
-      case 'resendTimeout':
-        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before requesting again.`
-    }
-  }, [sendEmailOtpErrorType, formattedTimeUntilNextSendEmailOtpRetry])
-
-  const verifyEmailOtpErrorMessage = React.useMemo(() => {
-    switch (verifyEmailOtpErrorType) {
-      case 'codeIncorrect':
-        return timestampOfNextVerifyEmailOtpRetry !== 0
-          ? `Incorrect code entered. Please wait ${formattedTimeUntilNextVerifyEmailOtpRetry} before entering again.`
-          : undefined
-      case 'codeNoLongerValid':
-        return 'C is no longer valid, please request a new one.'
-      case 'revalidateTimeout':
-        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before entering code again.`
-      case 'generic':
-        return 'Something went wrong, please try again.'
-    }
-  }, [
-    verifyEmailOtpErrorType,
-    timestampOfNextVerifyEmailOtpRetry,
-    formattedTimeUntilNextVerifyEmailOtpRetry,
-    formattedTimeUntilNextSendEmailOtpRetry,
-  ])
 
   if (isLoading || isRedirecting) {
     return (
@@ -370,20 +329,20 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
   if (isEmailOtpSent) {
     return (
       <div className="page">
-        <Verify2faOtp
+        <VerifyOtp
           type="email"
           connectInfo={email}
           otp={emailOtpToVerify}
           setOtp={setEmailOtpToVerify}
           isLoading={isLoading}
-          sendNewCode={onEmailSubmit}
-          onVerifyCode={verifyEmail}
+          sendNewCode={submitEmail}
+          onVerifyCode={verifyEmailOtp}
           onCancel={() => {
             navigate(-1)
           }}
           // TODO: rename this
-          retryRemainingTime={formattedTimeUntilNextSendEmailOtpRetry}
-          verifyEmailOtpErrorMessage={verifyEmailOtpErrorMessage}
+          formattedTimeUntilNextRetry={formattedTimeUntilNextSendEmailOtpRetry}
+          errorMessage={verifyEmailOtpErrorMessage}
         />
       </div>
     )
@@ -424,7 +383,7 @@ const Custodial = ({ enableCustodialSupport }: Props): JSX.Element => {
           >
             Back
           </Button>
-          <Button variant="contained" onClick={onEmailSubmit}>
+          <Button variant="contained" onClick={submitEmail}>
             Continue
           </Button>
         </StyledInputButtonContainer>
@@ -483,4 +442,4 @@ const StyledInputButtonContainer = styled('div', {
     width: '100%',
   },
 })
-export default Custodial
+export default CustodialAuth

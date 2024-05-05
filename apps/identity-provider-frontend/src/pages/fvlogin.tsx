@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-no-useless-fragment -- '' */
 import React from 'react'
 import { BraveBrowserPrompt, MetaMaskBrowserPrompt } from '../components'
-import Custodial from './login/custodial'
+import CustodialAuth from './login/CustodialAuth'
 
 export default function FVLogin() {
   const [isBraveBrowser, setIsBraveBrowser] = React.useState<boolean>(
@@ -34,7 +34,7 @@ export default function FVLogin() {
           <BraveBrowserPrompt onContinue={skipBraveBrowserPrompt} />
         </div>
       ) : (
-        <Custodial enableCustodialSupport={false} />
+        <CustodialAuth enableCustodialSupport={false} />
       )}
     </>
   )

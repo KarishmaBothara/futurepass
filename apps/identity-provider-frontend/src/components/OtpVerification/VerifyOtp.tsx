@@ -1,16 +1,16 @@
 import * as React from 'react'
-import { keyframes, styled } from '../styles'
-import { Button, Icon } from '.'
+import { Button, Icon } from '..'
+import { keyframes, styled } from '../../styles'
 
 export const CODE_MAX_LENGTH = 6
 
 type Props = {
-  type: 'phone' | 'email'
+  type: 'sms' | 'email'
   otp: string[]
   isLoading: boolean
   connectInfo: string
-  verifyEmailOtpErrorMessage: string | undefined
-  retryRemainingTime: string
+  errorMessage?: string
+  formattedTimeUntilNextRetry: string
   areMaxAttemptsReached?: boolean
   onVerifyCode: () => void
   sendNewCode: () => void
@@ -18,13 +18,13 @@ type Props = {
   onCancel: () => void
 }
 
-const Verify2faOtp = ({
+const VerifyOtp = ({
   type,
   connectInfo,
   otp,
   isLoading,
-  verifyEmailOtpErrorMessage,
-  retryRemainingTime,
+  errorMessage,
+  formattedTimeUntilNextRetry,
   areMaxAttemptsReached,
   onVerifyCode,
   sendNewCode,
@@ -33,12 +33,12 @@ const Verify2faOtp = ({
 }: Props): JSX.Element => {
   const [wasOtpReentered, setWasOtpReentered] = React.useState(false)
 
-  const isOtpReadyToBeVerified = React.useMemo(() => {
-    return (
-      otp.filter((x) => x.trim() !== '').length < CODE_MAX_LENGTH ||
-      areMaxAttemptsReached
-    )
-  }, [otp, areMaxAttemptsReached])
+  const isOtpReadyToBeVerified = React.useMemo(
+    () =>
+      otp.filter((x) => x.trim() !== '').length >= CODE_MAX_LENGTH &&
+      !areMaxAttemptsReached,
+    [otp, areMaxAttemptsReached]
+  )
 
   const onChange = React.useCallback(
     (idx: number) => (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,8 +57,10 @@ const Verify2faOtp = ({
       }
 
       if (value !== '') {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that nextElementSibling exists and it is a html input element
-        ;(event.target.nextElementSibling as HTMLInputElement | null)?.focus()
+        const nextElementSibling = event.target.nextElementSibling
+        if (nextElementSibling instanceof HTMLInputElement) {
+          nextElementSibling.focus()
+        }
       }
     },
     [otp, setOtp]
@@ -100,7 +102,7 @@ const Verify2faOtp = ({
   )
 
   React.useEffect(() => {
-    if (!isOtpReadyToBeVerified && !isLoading && wasOtpReentered) {
+    if (isOtpReadyToBeVerified && !isLoading && wasOtpReentered) {
       onVerifyCode()
       setWasOtpReentered(false)
     }
@@ -110,7 +112,7 @@ const Verify2faOtp = ({
     <StyledContainer>
       <StyledContents>
         <h1>
-          {type === 'phone' ? 'SMS verification required' : 'Verify your email'}
+          {type === 'sms' ? 'SMS verification required' : 'Verify your email'}
         </h1>
         <p>Enter the 6 digit code sent to {connectInfo}</p>
 
@@ -124,17 +126,15 @@ const Verify2faOtp = ({
                 onChange={onChange(index)}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                isInvalidCode={verifyEmailOtpErrorMessage != null}
+                isInvalidCode={errorMessage != null}
                 onKeyDown={onKeyDown(index)}
               />
             ))}
           </StyledDigitInputContainer>
 
-          <StyledErrorMessageContainer
-            isInvalidCode={verifyEmailOtpErrorMessage != null}
-          >
+          <StyledErrorMessageContainer isInvalidCode={errorMessage != null}>
             <Icon icon="Info" size={12} />
-            <p style={{ maxWidth: '300px' }}>{verifyEmailOtpErrorMessage}</p>
+            <p>{errorMessage}</p>
           </StyledErrorMessageContainer>
         </div>
 
@@ -144,9 +144,12 @@ const Verify2faOtp = ({
               Did not receive a code ?
               {type === 'email' && ' Please check junk email'}
             </p>
-            <button onClick={sendNewCode} disabled={retryRemainingTime !== ''}>
-              {retryRemainingTime !== ''
-                ? `Resend code in ${retryRemainingTime}`
+            <button
+              onClick={sendNewCode}
+              disabled={formattedTimeUntilNextRetry !== ''}
+            >
+              {formattedTimeUntilNextRetry !== ''
+                ? `Resend code in ${formattedTimeUntilNextRetry}`
                 : `Resend`}
             </button>{' '}
           </StyledResendButtonContainer>
@@ -252,6 +255,9 @@ const StyledErrorMessageContainer = styled('div', {
       },
     },
   },
+  '& > p': {
+    maxWidth: '300px',
+  },
 })
 
 const StyledDigitInputContainer = styled('div', {
@@ -287,4 +293,4 @@ const StyledInputButtonContainer = styled('div', {
   },
 })
 
-export default Verify2faOtp
+export default VerifyOtp
