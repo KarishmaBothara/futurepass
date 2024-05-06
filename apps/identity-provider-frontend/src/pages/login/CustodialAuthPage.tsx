@@ -313,6 +313,9 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
       setVerifyEmailOtpErrorType('generic')
     } finally {
       setIsLoading(false)
+      setIsRedirecting(false)
+      setIsEmailOtpSent(false)
+      setVerifyEmailOtpErrorType(undefined)
     }
   }, [email, emailOtpToVerify, timestampOfNextVerifyEmailOtpRetry])
 
