@@ -25,11 +25,11 @@ import { environment } from '../environments/environment'
 import Index from '../pages'
 
 import FVLogin from '../pages/fvlogin'
+import FVLogout from '../pages/fvlogout'
 import TwoFactorAuthSms from '../pages/login/auth/sms'
 import Custodial from '../pages/login/custodial'
 import Terms from '../pages/login/terms'
 import ManageClients from '../pages/manageclients'
-import Signout from '../pages/signout'
 import UnsupportedBrowser from '../pages/unsupported-browser'
 import { globalStyles } from '../styles'
 
@@ -97,8 +97,8 @@ function App() {
       element: <TwoFactorAuthSms />,
     },
     {
-      path: '/signout',
-      element: <Signout />,
+      path: '/fvlogout',
+      element: <FVLogout />,
     },
     {
       path: '/manageclients',
