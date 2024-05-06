@@ -313,9 +313,6 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
       setVerifyEmailOtpErrorType('generic')
     } finally {
       setIsLoading(false)
-      setIsRedirecting(false)
-      setIsEmailOtpSent(false)
-      setVerifyEmailOtpErrorType(undefined)
     }
   }, [email, emailOtpToVerify, timestampOfNextVerifyEmailOtpRetry])
 
@@ -395,7 +392,10 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
           <Button
             variant="contained"
             onClick={requestSendEmailOtp}
-            disabled={timestampOfNextSendEmailOtpRetry > Date.now()}
+            disabled={
+              timestampOfNextSendEmailOtpRetry > Date.now() &&
+              sendEmailOtpErrorType != null
+            }
           >
             Continue
           </Button>
