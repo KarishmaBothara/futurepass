@@ -6,35 +6,11 @@ const RATE_LIMITER_NAMESPACE = 'rateLimiter:email:otp'
 const RATE_LIMITER_MAX_RETRY = 5
 const RATE_LIMITER_DURATION = 1000 * 60 * 60 * 24
 
-const EMAIL_SEND_OTP_RETRIES = Object.freeze({
-  1: 10,
-  2: 20,
-  3: 30,
-  4: 300,
-  5: 600,
-  6: 60 * 60 * 24,
-})
-
-const EMAIL_VERIFY_OTP_RETRIES = Object.freeze({
-  1: 0,
-  2: 0,
-  3: 15,
-  4: 30,
-  5: 60,
-  6: 60 * 60 * 24,
-})
-
 export class EmailOtpRateLimiter extends OtpRateLimiter {
   readonly _otpStorage: IOtpStorage
 
   constructor(otpStorage: IOtpStorage) {
-    super(
-      RATE_LIMITER_NAMESPACE,
-      RATE_LIMITER_MAX_RETRY,
-      RATE_LIMITER_DURATION,
-      EMAIL_SEND_OTP_RETRIES,
-      EMAIL_VERIFY_OTP_RETRIES
-    )
+    super(RATE_LIMITER_NAMESPACE, RATE_LIMITER_MAX_RETRY, RATE_LIMITER_DURATION)
     this._otpStorage = otpStorage
   }
 

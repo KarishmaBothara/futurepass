@@ -50,10 +50,6 @@ export abstract class OtpRateLimiter implements IOtpRateLimiter {
     customSendRetryTimeouts?: Record<number, number>,
     customVerifyRetryTimeouts?: Record<number, number>
   ) {
-    if (C.redisClient == null) {
-      throw new Error('redisClient cannot be null')
-    }
-
     this.#_redisClient = C.redisClient
     this.#_rateLimiter = new RateLimiter({
       db: C.redisClient,

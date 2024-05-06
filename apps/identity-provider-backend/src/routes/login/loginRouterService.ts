@@ -410,8 +410,7 @@ export default class LoginRouterService extends RouterService {
       | { type: 'XRPL'; publicKey: string }
   ) {
     if (C.isDevelopment) {
-      // FIXME: change this back to false
-      return true
+      return false
     }
 
     if (req.type === 'Ethereum') {
