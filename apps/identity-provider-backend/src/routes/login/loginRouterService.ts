@@ -457,10 +457,10 @@ export default class LoginRouterService extends RouterService {
   }
 
   private async isTwoFactorAuthVerified(eoa: sdk.Address) {
-    if (C.smsOtpService == null) {
+    if (C.smsOtpRateLimiter == null) {
       return false
     }
 
-    return C.smsOtpService.isOtpVerified({ eoa })
+    return C.smsOtpRateLimiter.isOtpVerified({ eoa })
   }
 }

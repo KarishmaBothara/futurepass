@@ -389,7 +389,11 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
           >
             Back
           </Button>
-          <Button variant="contained" onClick={requestSendEmailOtp}>
+          <Button
+            variant="contained"
+            onClick={requestSendEmailOtp}
+            disabled={timestampOfNextSendEmailOtpRetry > Date.now()}
+          >
             Continue
           </Button>
         </StyledInputButtonContainer>

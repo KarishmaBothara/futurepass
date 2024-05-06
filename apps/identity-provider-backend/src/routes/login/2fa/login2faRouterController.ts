@@ -42,9 +42,12 @@ export default class Login2faRouterController extends RouterController {
       OtpSmsCallbackRequest.decode(req.body)
     )
 
-    if (C.smsOtpService != null && otpSmsCallbackRequest?.phoneNumber != null) {
+    if (
+      C.smsOtpRateLimiter != null &&
+      otpSmsCallbackRequest?.phoneNumber != null
+    ) {
       try {
-        const sendOtpResponse = await C.smsOtpService.sendOtp(
+        const sendOtpResponse = await C.smsOtpRateLimiter.sendOtp(
           otpSmsCallbackRequest.phoneNumber,
           C.isDevelopment ? C.LOCALHOST_IP : getClientIp(req)
         )
@@ -53,12 +56,12 @@ export default class Login2faRouterController extends RouterController {
           return res
             .status(200)
             .set('Retry-After', sendOtpResponse.timestampOfNextRetry.toString())
-            .send()
+            .json({})
         } else {
           return res
             .status(429)
             .set('Retry-After', sendOtpResponse.timestampOfNextRetry.toString())
-            .send()
+            .json({})
         }
       } catch (e: unknown) {
         const error = SmsOtpServiceErrorType.decode(e)
@@ -112,8 +115,8 @@ export default class Login2faRouterController extends RouterController {
         OtpSmsVerifyCallbackRequest.decode(req.body)
       )
 
-      if (C.smsOtpService != null && otpSmsVerifyCallbackRequest != null) {
-        const verifyOtpResponse = await C.smsOtpService.verifyOtp(
+      if (C.smsOtpRateLimiter != null && otpSmsVerifyCallbackRequest != null) {
+        const verifyOtpResponse = await C.smsOtpRateLimiter.verifyOtp(
           otpSmsVerifyCallbackRequest.phoneNumber,
           otpSmsVerifyCallbackRequest.otp,
           {
@@ -133,11 +136,11 @@ export default class Login2faRouterController extends RouterController {
           })
         } else {
           // The code is invalid
-          return res.status(401).send()
+          return res.status(401).json({})
         }
       }
 
-      res.status(500).send()
+      res.status(500).json({})
     } catch (e: unknown) {
       const error = SmsOtpServiceErrorType.decode(e)
       if (E.isRight(error)) {
@@ -166,7 +169,7 @@ export default class Login2faRouterController extends RouterController {
         }
       )
 
-      res.status(500).send()
+      res.status(500).json({})
       return
     }
   }

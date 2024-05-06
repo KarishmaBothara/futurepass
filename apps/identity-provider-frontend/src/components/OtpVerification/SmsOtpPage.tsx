@@ -307,7 +307,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         </Button>
         <Button
           variant="contained"
-          disabled={timestampOfNextSendSmsOtpRetry > Date.now()}
+          disabled={!E164PhoneNumber.is(phoneNumber)}
           onClick={() => {
             void requestSendSmsOtp()
           }}

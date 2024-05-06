@@ -35,15 +35,14 @@ export default class LoginEmailRouterController extends RouterController {
       const otpCallbackRequest = hush(OtpCallbackRequest.decode(req.body))
 
       if (otpCallbackRequest != null) {
-        const { otp, timestampOfNextRetry } = await C.emailOtpService.sendOtp(
-          otpCallbackRequest.email
-        )
+        const { otp, timestampOfNextRetry } =
+          await C.emailOtpRateLimiter.sendOtp(otpCallbackRequest.email)
 
         if (otp == null) {
           return res
             .status(429)
             .set('Retry-After', timestampOfNextRetry.toString())
-            .send()
+            .json({})
         }
 
         const mailerRequestStartTime =
@@ -69,7 +68,7 @@ export default class LoginEmailRouterController extends RouterController {
         return res
           .status(200)
           .set('Retry-After', timestampOfNextRetry.toString())
-          .send()
+          .json({})
       }
 
       return res.status(500).redirect('/error')
@@ -99,10 +98,10 @@ export default class LoginEmailRouterController extends RouterController {
       const verifyCallbackRequest = hush(VerifyCallbackRequest.decode(req.body))
 
       if (!verifyCallbackRequest) {
-        return res.status(500).send()
+        return res.status(500).json({})
       }
 
-      const verifyOtpResult = await C.emailOtpService.verifyOtp(
+      const verifyOtpResult = await C.emailOtpRateLimiter.verifyOtp(
         verifyCallbackRequest.email,
         verifyCallbackRequest.otp
       )

@@ -318,8 +318,8 @@ export const config = (() => {
 
       return rateLimiter
     },
-    get smsOtpService() {
-      let twilioSmsOtpService: SmsOtpRateLimiter | null = null
+    get smsOtpRateLimiter() {
+      let smsOtpRateLimiter: SmsOtpRateLimiter | null = null
 
       // FIXME: change this back to !this.isDevelopment
       if (this.isDevelopment) {
@@ -328,7 +328,7 @@ export const config = (() => {
             ? new MemoryOtpStorage()
             : new RedisOtpStorage(this.redisClient)
 
-        twilioSmsOtpService = new SmsOtpRateLimiter(
+        smsOtpRateLimiter = new SmsOtpRateLimiter(
           otpStorage,
           TWILIO_ACCCOUNT_SID,
           TWILIO_AUTH_TOKEN,
@@ -336,9 +336,9 @@ export const config = (() => {
         )
       }
 
-      return twilioSmsOtpService
+      return smsOtpRateLimiter
     },
-    get emailOtpService() {
+    get emailOtpRateLimiter() {
       const otpStorage =
         this.redisClient == null
           ? new MemoryOtpStorage()

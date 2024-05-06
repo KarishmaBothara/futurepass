@@ -574,7 +574,6 @@ async function main() {
     identityProviderFrontendPrivateRoutes,
     frontendCSP,
     createLaunchdarklyHash,
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     async (req, res) => {
       // this middleware ensures that no one can access the frontend directly
       // the frontend pages are only vilid through redirection
@@ -639,7 +638,6 @@ async function main() {
     }
   )
 
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
   server.post(identityProviderFrontendProxiesRoutes, async (req, res) => {
     const verifiedCookies = CO.hush(RedirectionPayload.decode(req.cookies))
     if (verifiedCookies != null) {
@@ -690,6 +688,9 @@ async function main() {
         })
 
         res.status(response.status)
+        response.headers.forEach((value, key) => {
+          res.setHeader(key, value)
+        })
         return res.send(await response.json())
       } catch (err) {
         identityProviderBackendLogger.error(`${JSON.stringify(err)}`, 4004800)
@@ -702,7 +703,6 @@ async function main() {
     })
   })
 
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
   server.use(oidcProvider.callback())
 
   await redisSubscriber.start()
