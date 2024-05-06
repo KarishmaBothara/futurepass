@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express'
 import * as t from 'io-ts'
+import { identityProviderBackendLogger } from '../logger'
 import { config as C } from '../serverConfig'
 import LaunchdarklyService from '../services/launchDarkly/LaunchDarkly'
 
@@ -47,5 +48,12 @@ export async function custodialAuthBlocker(
   if (allowedClientIds.includes(clientId)) {
     return next()
   }
+
+  identityProviderBackendLogger.error(
+    `Custodial auth request blocked for clientId: ${clientId} `,
+    4008000,
+    JSON.stringify({ loginHint, clientId, allowedClientIds })
+  )
+
   return res.redirect('/error')
 }
