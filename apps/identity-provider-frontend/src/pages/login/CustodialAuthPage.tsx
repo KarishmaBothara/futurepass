@@ -121,14 +121,14 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
    */
   React.useEffect(
     () =>
-      createIntervalCountdown(
-        timestampOfNextSendEmailOtpRetry,
-        () => {
+      createIntervalCountdown({
+        timestampOfNextRetry: timestampOfNextSendEmailOtpRetry,
+        clearState: () => {
           setFormattedTimeUntilNextSendEmailOtpRetry('')
           setSendEmailOtpErrorType(undefined)
         },
-        setFormattedTimeUntilNextSendEmailOtpRetry
-      ),
+        setFormattedDuration: setFormattedTimeUntilNextSendEmailOtpRetry,
+      }),
     [timestampOfNextSendEmailOtpRetry]
   )
 
@@ -137,9 +137,9 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
    */
   React.useEffect(
     () =>
-      createIntervalCountdown(
-        timestampOfNextVerifyEmailOtpRetry,
-        () => {
+      createIntervalCountdown({
+        timestampOfNextRetry: timestampOfNextVerifyEmailOtpRetry,
+        clearState: () => {
           setFormattedTimeUntilNextVerifyEmailOtpRetry('')
 
           if (
@@ -150,8 +150,8 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
             setVerifyEmailOtpErrorType(undefined)
           }
         },
-        setFormattedTimeUntilNextVerifyEmailOtpRetry
-      ),
+        setFormattedDuration: setFormattedTimeUntilNextVerifyEmailOtpRetry,
+      }),
     [timestampOfNextVerifyEmailOtpRetry, verifyEmailOtpErrorType]
   )
 

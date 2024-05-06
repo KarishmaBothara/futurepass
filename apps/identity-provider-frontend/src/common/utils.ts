@@ -44,11 +44,15 @@ export const getLaunchDarklyHash = () => {
   return cookieStorage.getItem('ld_hash') ?? undefined
 }
 
-export function createIntervalCountdown(
-  timestampOfNextRetry: number,
-  clearState: () => void,
+export function createIntervalCountdown({
+  timestampOfNextRetry,
+  clearState,
+  setFormattedDuration,
+}: {
+  timestampOfNextRetry: number
+  clearState: () => void
   setFormattedDuration: (formattedDuration: string) => void
-) {
+}) {
   function updateRetryCountdown() {
     if (Date.now() >= timestampOfNextRetry) {
       clearState()

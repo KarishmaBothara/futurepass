@@ -59,14 +59,14 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
    */
   React.useEffect(
     () =>
-      createIntervalCountdown(
-        timestampOfNextSendSmsOtpRetry,
-        () => {
+      createIntervalCountdown({
+        timestampOfNextRetry: timestampOfNextSendSmsOtpRetry,
+        clearState: () => {
           setFormattedTimeUntilNextSendSmsOtpRetry('')
           setSendSmsOtpErrorType(undefined)
         },
-        setFormattedTimeUntilNextSendSmsOtpRetry
-      ),
+        setFormattedDuration: setFormattedTimeUntilNextSendSmsOtpRetry,
+      }),
     [timestampOfNextSendSmsOtpRetry]
   )
 
