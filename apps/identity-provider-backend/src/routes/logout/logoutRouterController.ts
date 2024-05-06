@@ -19,7 +19,7 @@ export default class LogoutRouterController extends RouterController {
           res.clearCookie(token)
         })
 
-        return res.redirect(`/signout`)
+        return res.sendStatus(200)
       })
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
@@ -34,7 +34,7 @@ export default class LogoutRouterController extends RouterController {
   }
 
   public getRouter() {
-    this.logoutRouter.get('/', this.logoutCallback.bind(this))
+    this.logoutRouter.post('/', this.logoutCallback.bind(this))
 
     return this.logoutRouter
   }
