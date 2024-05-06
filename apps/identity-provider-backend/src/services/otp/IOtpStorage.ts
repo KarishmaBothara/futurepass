@@ -11,38 +11,38 @@ export interface IOtpStorage {
 export const OTP_EXPIRES_IN = 5 * 60 // 5 minutes
 
 export class RedisOtpStorage implements IOtpStorage {
-  private readonly redisClient: Redis
+  readonly #redisClient: Redis
   constructor(redisClient: Redis) {
-    this.redisClient = redisClient
+    this.#redisClient = redisClient
   }
 
-  private key(key: string, type: OtpType) {
+  #key(key: string, type: OtpType) {
     return `otp:${type}:${key}`
   }
 
   public async setOtp(key: string, otp: string, type: OtpType) {
-    await this.redisClient.set(this.key(key, type), otp, 'EX', OTP_EXPIRES_IN)
+    await this.#redisClient.set(this.#key(key, type), otp, 'EX', OTP_EXPIRES_IN)
   }
 
   public async getOtp(key: string, type: OtpType): Promise<string | null> {
-    return await this.redisClient.get(this.key(key, type))
+    return await this.#redisClient.get(this.#key(key, type))
   }
 
   public async deleteOtp(key: string, type: OtpType): Promise<void> {
-    await this.redisClient.del(this.key(key, type))
+    await this.#redisClient.del(this.#key(key, type))
   }
 }
 
 export class MemoryOtpStorage implements IOtpStorage {
-  private store: Map<string, string> = new Map()
+  readonly #store: Map<string, string> = new Map()
 
   public async setOtp(email: string, otp: string): Promise<void> {
     return new Promise<void>((resolve) => {
-      if (!this.store.has(email)) {
-        this.store.set(email, otp)
+      if (!this.#store.has(email)) {
+        this.#store.set(email, otp)
 
         setTimeout(() => {
-          this.store.delete(email)
+          this.#store.delete(email)
           resolve()
         }, OTP_EXPIRES_IN * 1000)
       } else {
@@ -52,11 +52,11 @@ export class MemoryOtpStorage implements IOtpStorage {
   }
 
   public async getOtp(email: string): Promise<string | null> {
-    return Promise.resolve(this.store.get(email) ?? null)
+    return Promise.resolve(this.#store.get(email) ?? null)
   }
 
   public async deleteOtp(email: string): Promise<void> {
-    this.store.delete(email)
+    this.#store.delete(email)
     return Promise.resolve()
   }
 }

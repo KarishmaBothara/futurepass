@@ -13,7 +13,7 @@ import { config as C } from '../../../serverConfig'
 import {
   SmsOtpService,
   SmsOtpServiceErrorType,
-} from '../../../services/otp/SmsOtpService'
+} from '../../../services/otp/SmsOtpRateLimiter'
 
 import { RouterController } from '../../routerController'
 import Login2faRouterService from './login2faRouterService'
@@ -52,7 +52,6 @@ export default class Login2faRouterController extends RouterController {
           otpSmsCallbackRequest.phoneNumber,
           C.isDevelopment ? C.LOCALHOST_IP : getClientIp(req)
         )
-        console.log('🚀 ~ otpSmsCallback ~ sendOtpResponse:', sendOtpResponse)
 
         // TODO: instead of sending timestampOfNextRetry as body we could use the HTTP headers
         return res.status(200).json(sendOtpResponse)

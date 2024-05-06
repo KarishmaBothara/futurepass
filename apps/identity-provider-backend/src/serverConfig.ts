@@ -16,8 +16,8 @@ import {
 } from '../src/services/otp/IOtpStorage'
 import { parseClientRedirectUrls } from './common'
 import { createMailer } from './services/mailer/email'
-import { EmailOtpService } from './services/otp/EmailOtpService'
-import { SmsOtpService } from './services/otp/SmsOtpService'
+import { EmailOtpRateLimiter } from './services/otp/EmailOtpRateLimiter'
+import { SmsOtpService } from './services/otp/SmsOtpRateLimiter'
 import { KeyStore } from './types'
 
 export const config = (() => {
@@ -220,6 +220,7 @@ export const config = (() => {
     get FP_CREATION_BATCH_SIZE() {
       return sdk.io.fromEnv('FP_CREATION_BATCH_SIZE')
     },
+
     // wellknown clients
     get wellKnownClients() {
       const response_types: ResponseType[] = ['id_token', 'code', 'none']
@@ -343,7 +344,7 @@ export const config = (() => {
           ? new MemoryOtpStorage()
           : new RedisOtpStorage(this.redisClient)
 
-      return new EmailOtpService(otpStorage)
+      return new EmailOtpRateLimiter(otpStorage)
     },
     get mailer() {
       return createMailer({

@@ -1,8 +1,7 @@
 import * as t from 'io-ts'
 import { IOtpStorage } from './IOtpStorage'
 
-// TODO: this has to be split up as well
-export interface IOtp {
+export interface IOtpRateLimiter {
   _otpStorage: IOtpStorage
   sendOtp(
     sendOtpTo: string,
@@ -13,9 +12,10 @@ export interface IOtp {
     otp: string,
     options?: unknown
   ): Promise<string | null | VerifyOtpResponse>
-  isOtpVerified(options?: unknown): Promise<boolean>
 }
-
+/**
+ * Used by the SmsOtpService which sends the OTPs.
+ */
 export const SendOtpResponse = t.type(
   {
     isOtpGenerated: t.boolean,
@@ -25,6 +25,9 @@ export const SendOtpResponse = t.type(
 )
 export type SendOtpResponse = t.TypeOf<typeof SendOtpResponse>
 
+/**
+ * Used by the SmsOtpService which only generates the OTPs.
+ */
 export const GenerateOtpResponse = t.type(
   {
     otp: t.union([t.string, t.null]),

@@ -1,4 +1,4 @@
-import { GenerateOtpResponse, VerifyOtpResponse } from './IOtp'
+import { GenerateOtpResponse, VerifyOtpResponse } from './IOtpRateLimiter'
 import { IOtpStorage } from './IOtpStorage'
 import { OtpRateLimiter } from './OtpRateLimiter'
 
@@ -18,15 +18,14 @@ const EMAIL_SEND_OTP_RETRIES = Object.freeze({
 const EMAIL_VERIFY_OTP_RETRIES = Object.freeze({
   1: 0,
   2: 0,
-  3: 0,
-  4: 60,
+  3: 15,
+  4: 30,
   5: 60,
   6: 60 * 60 * 24,
 })
 
-// TODO: Change this to inject Rate Limiter as a dependency it's not an extension of that class
-export class EmailOtpService extends OtpRateLimiter {
-  _otpStorage: IOtpStorage
+export class EmailOtpRateLimiter extends OtpRateLimiter {
+  readonly _otpStorage: IOtpStorage
 
   constructor(otpStorage: IOtpStorage) {
     super(
@@ -41,16 +40,15 @@ export class EmailOtpService extends OtpRateLimiter {
 
   /**
    *
-   * @param email
-   * @returns otp
-   * @returns retryRemainingTime
+   * Generates the OTP but doesn't send it to the user. The sending is handled by
+   * the LoginEmailRouterController. The internal rate limiting is used.
    *
-   * This method generates the otp only but doesn't actually send the otp to user
-   * There 2 reasons why we keep using this function name
-   * 1, EmailOtpService extends OtpRateLimiter. OtpRateLimiter is an interface defines all the name of abstract methods. If we want to change the name here, we change everything
-   * 2, EmailOtpService is migrated from a legacy implementation otp.ts. We want to follow the legacy naming convention
+   * We use this name because EmailOtpRateLimiter extends OtpRateLimiter. OtpRateLimiter is an interface and
+   * defines all the names of the abstract methods. From the end developer perspective, this is what this
+   * function does and the rest are implementation details.
    *
-   * The actual send otp operation happens in LoginEmailRouterController.ts
+   * @param {string} email - The email to send the OTP to.
+   * @returns {Promise<GenerateOtpResponse>} - Generated OTP and the timestampOfNextRetry.
    *
    */
   async sendOtp(email: string): Promise<GenerateOtpResponse> {
@@ -58,7 +56,6 @@ export class EmailOtpService extends OtpRateLimiter {
       await this.getTimestampOfNextRetry(email, 'sendOtp')
 
     if (canRetrySending) {
-      // user is allowed to send otp immediately
       const otp = Math.floor(Math.random() * 1000000)
         .toString()
         .padStart(6, '0')
@@ -71,17 +68,11 @@ export class EmailOtpService extends OtpRateLimiter {
       // A new code warrants new retries, so we clear the old timeout
       await this.clearTimestampOfNextRetry(email, 'verifyOtp')
 
-      console.log(
-        `sending OTP, otp=${otp}, newlySetTimestampOfNextRetry=${newlySetTimestampOfNextRetry}`
-      )
-
       return {
         otp,
         timestampOfNextRetry: newlySetTimestampOfNextRetry,
       }
     }
-
-    console.log(`can't send OTP, timestampOfNextRetry=${timestampOfNextRetry}`)
 
     return {
       otp: null,
@@ -89,6 +80,12 @@ export class EmailOtpService extends OtpRateLimiter {
     }
   }
 
+  /**
+   * Verifies the OTP (One-Time Password) provided for a given email address. The internal rate limiting is used.
+   * @param {string} email - The email address for which the OTP is being verified.
+   * @param {string} otp - The OTP to be verified.
+   * @returns {Promise<VerifyOtpResponse>} A promise that resolves to a verification response object.
+   */
   async verifyOtp(email: string, otp: string): Promise<VerifyOtpResponse> {
     const { timestampOfNextRetry, canRetry: canRetryVerifying } =
       await this.getTimestampOfNextRetry(email, 'verifyOtp')
@@ -130,7 +127,6 @@ export class EmailOtpService extends OtpRateLimiter {
         errorType = 'codeIncorrect'
       } else if (newlySetTimestampOfNextRetry >= Date.now()) {
         errorType = 'revalidateTimeout'
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- condition left for readability
       }
 
       return {
@@ -145,12 +141,5 @@ export class EmailOtpService extends OtpRateLimiter {
       errorType: 'revalidateTimeout',
       timestampOfNextRetry,
     }
-  }
-
-  /**
-   *  this function is not used at this moment
-   */
-  async isOtpVerified(): Promise<boolean> {
-    return Promise.resolve(true)
   }
 }

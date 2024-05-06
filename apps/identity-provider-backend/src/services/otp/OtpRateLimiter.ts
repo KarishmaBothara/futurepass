@@ -1,12 +1,14 @@
+import { createHash } from 'crypto'
+
 import RateLimiter from 'async-ratelimiter'
 import { Redis } from 'ioredis'
 import { config as C } from '../../serverConfig'
 import {
   GenerateOtpResponse,
-  IOtp,
+  IOtpRateLimiter,
   SendOtpResponse,
   VerifyOtpResponse,
-} from './IOtp'
+} from './IOtpRateLimiter'
 import { IOtpStorage } from './IOtpStorage'
 
 // These can be overriden in the constructor if needed.
@@ -32,16 +34,14 @@ const TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY = 'otp:timestampOfNextRetry'
 
 type Action = 'sendOtp' | 'verifyOtp'
 
-export abstract class OtpRateLimiter implements IOtp {
+export abstract class OtpRateLimiter implements IOtpRateLimiter {
   abstract _otpStorage: IOtpStorage
 
-  // TODO: Make these truly private with #
-  // TODO: these should not be allowed to be undefined
-  private _redisClient: Redis
-  private _rateLimiter: RateLimiter
-  private rateLimiterNamespace: string
-  private sendRetryTimeouts: Record<number, number>
-  private verifyRetryTimeouts: Record<number, number>
+  readonly #_redisClient: Redis
+  readonly #_rateLimiter: RateLimiter
+  readonly #rateLimiterNamespace: string
+  readonly #sendRetryTimeouts: Record<number, number>
+  readonly #verifyRetryTimeouts: Record<number, number>
 
   constructor(
     namespace: string,
@@ -54,17 +54,17 @@ export abstract class OtpRateLimiter implements IOtp {
       throw new Error('redisClient cannot be null')
     }
 
-    this._redisClient = C.redisClient
-    this._rateLimiter = new RateLimiter({
+    this.#_redisClient = C.redisClient
+    this.#_rateLimiter = new RateLimiter({
       db: C.redisClient,
       max: maxRetry,
       duration,
       namespace,
     })
-    this.rateLimiterNamespace = namespace
-    this.sendRetryTimeouts =
+    this.#rateLimiterNamespace = namespace
+    this.#sendRetryTimeouts =
       customSendRetryTimeouts ?? DEFAULT_SEND_RETRY_TIMEOUTS
-    this.verifyRetryTimeouts =
+    this.#verifyRetryTimeouts =
       customVerifyRetryTimeouts ?? DEFAULT_VERIFY_RETRY_TIMEOUTS
   }
 
@@ -77,17 +77,14 @@ export abstract class OtpRateLimiter implements IOtp {
     otp: string,
     options?: unknown
   ): Promise<string | null | VerifyOtpResponse>
-  abstract isOtpVerified(options?: unknown): Promise<boolean>
 
   /**
    * Hashes the identifier with action to obscure Redis keys.
    */
-  private hashIdentifier(identifier: string, action?: string): string {
-    // FIXME: just for testing
-    return `${identifier}:${action ?? 'no-action'}`
-    // return createHash('sha256')
-    //   .update(action != null ? `${identifier}:${action}` : identifier)
-    //   .digest('hex')
+  #hashIdentifier(identifier: string, action?: string): string {
+    return createHash('sha256')
+      .update(action != null ? `${identifier}:${action}` : identifier)
+      .digest('hex')
   }
 
   /**
@@ -95,9 +92,9 @@ export abstract class OtpRateLimiter implements IOtp {
    * @param retryTimeoutKey if out of bounds, the function will return the value of largest key
    * @param action the type of action (e.g. sendOtp or verifyOtp)
    */
-  getRetryTimeout(retryTimeoutKey: number, action: Action): number {
+  protected getRetryTimeout(retryTimeoutKey: number, action: Action): number {
     const timeoutsMapping =
-      action === 'sendOtp' ? this.sendRetryTimeouts : this.verifyRetryTimeouts
+      action === 'sendOtp' ? this.#sendRetryTimeouts : this.#verifyRetryTimeouts
 
     const maxMappingKey = parseInt(
       Object.keys(timeoutsMapping).sort().slice(-1).at(0) ?? '6'
@@ -110,13 +107,19 @@ export abstract class OtpRateLimiter implements IOtp {
     return timeoutsMapping[retryTimeoutKey]
   }
 
+  /**
+   * Sets the timestamp of the next retry. Use this after sending a code.
+   * @param identifier of the record (email or phone number)
+   * @param action the type of action (sendOtp or verifyOtp)
+   * @returns the newly set timestamp of the next retry.
+   */
   protected async setTimestampOfNextRetry(
     identifier: string,
     action: Action
   ): Promise<number> {
-    const hashedIdentifier = this.hashIdentifier(identifier, action)
+    const hashedIdentifier = this.#hashIdentifier(identifier, action)
 
-    const rateLimit = await this._rateLimiter.get({
+    const rateLimit = await this.#_rateLimiter.get({
       id: hashedIdentifier,
     })
 
@@ -130,7 +133,7 @@ export abstract class OtpRateLimiter implements IOtp {
     /**
      * No need to clear the previous timestamp first as the keys in Redis are overwritten on new set.
      */
-    await this._redisClient.hset(
+    await this.#_redisClient.hset(
       TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
       hashedIdentifier,
       timestampOfNextRetry
@@ -139,13 +142,19 @@ export abstract class OtpRateLimiter implements IOtp {
     return timestampOfNextRetry
   }
 
+  /**
+   * Use this to retrieve the currently set timestamp of the next retry.
+   * @param identifier of the record (email or phone number)
+   * @param action the type of action (sendOtp or verifyOtp)
+   * @returns the newly set timestamp of the next retry and a canRetry flag indicating whether a new code can be sent.
+   */
   protected async getTimestampOfNextRetry(
     identifier: string,
     action: Action
   ): Promise<{ timestampOfNextRetry: number; canRetry: boolean }> {
-    const hashedIdentifier = this.hashIdentifier(identifier, action)
+    const hashedIdentifier = this.#hashIdentifier(identifier, action)
     const timestampOfNextRetry = parseInt(
-      (await this._redisClient.hget(
+      (await this.#_redisClient.hget(
         TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
         hashedIdentifier
       )) ?? '0'
@@ -166,14 +175,14 @@ export abstract class OtpRateLimiter implements IOtp {
     identifier: string,
     action: Action
   ) {
-    const hashedIdentifier = this.hashIdentifier(identifier, action)
-    await this._redisClient.hdel(
+    const hashedIdentifier = this.#hashIdentifier(identifier, action)
+    await this.#_redisClient.hdel(
       TIMESTAMP_OF_NEXT_RETRY_REDIS_KEY,
       hashedIdentifier
     )
 
-    await this._redisClient.del(
-      `${this.rateLimiterNamespace}:${hashedIdentifier}`
+    await this.#_redisClient.del(
+      `${this.#rateLimiterNamespace}:${hashedIdentifier}`
     )
   }
 }

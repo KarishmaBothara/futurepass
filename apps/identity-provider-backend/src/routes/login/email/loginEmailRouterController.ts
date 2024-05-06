@@ -6,12 +6,12 @@ import { identityProviderBackendLogger } from '../../../logger'
 import * as M from '../../../middleware'
 import { OIDCRoutesConfig } from '../../../oidc'
 import { config as C } from '../../../serverConfig'
-import { EmailOtpService } from '../../../services/otp/EmailOtpService'
+import { EmailOtpRateLimiter } from '../../../services/otp/EmailOtpRateLimiter'
 
 import { RouterController } from '../../routerController'
 import LoginEmailRouterService from './loginEmailRouterService'
 
-const emailOtpService: EmailOtpService = C.emailOtpService
+const emailOtpService: EmailOtpRateLimiter = C.emailOtpService
 
 export default class LoginEmailRouterController extends RouterController {
   private readonly loginEmailRouter: Router = express.Router()

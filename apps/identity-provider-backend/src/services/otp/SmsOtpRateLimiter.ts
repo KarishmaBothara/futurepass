@@ -6,9 +6,17 @@ import TwilioSDK from 'twilio'
 import * as TwilioClient from 'twilio/lib/rest/Twilio'
 import { hush } from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
-import { SendOtpResponse } from './IOtp'
+import { SendOtpResponse } from './IOtpRateLimiter'
 import { IOtpStorage } from './IOtpStorage'
 import { OtpRateLimiter } from './OtpRateLimiter'
+
+const RATELIMITER_NAMESPACE = 'rateLimiter:sms:otp'
+const RATELIMITER_MAX_RETRY = 5
+const RATELIMITER_DURATION = 1000 * 60 * 60 * 24
+
+const TWILIO_RATE_LIMIT_UNIQUE_NAME = 'user_ip_address_and_ph_number_hash'
+const TWILIO_RATE_LIMIT_INTERVAL_SECONDS = 24 * 60 * 60
+const TWILIO_RATE_LIMIT_MAX_PER_INTERVAL = 20
 
 export const VerifyOtpOptions = t.type(
   {
@@ -21,14 +29,12 @@ export type VerifyOtpOptions = t.TypeOf<typeof VerifyOtpOptions>
 /**
  * Custom Error which complies with the errors thrown from the Twilio service.
  */
-class SmsOtpServiceError extends Error {
+class SmsOtpRateLimiter extends Error {
   code: number
   constructor(code: number, message: string) {
     super(message)
     this.code = code
-    // Set the prototype explicitly.
-    Object.setPrototypeOf(this, SmsOtpServiceError.prototype)
-    // Optionally, capture the stack trace.
+    Object.setPrototypeOf(this, SmsOtpRateLimiter.prototype)
   }
 }
 
@@ -38,19 +44,11 @@ export const SmsOtpServiceErrorType = t.strict({
 })
 export type SmsOtpServiceErrorType = t.TypeOf<typeof SmsOtpServiceErrorType>
 
-const RATELIMITER_NAMESPACE = 'rateLimiter:sms:otp'
-const RATELIMITER_MAX_RETRY = 5
-const RATELIMITER_DURATION = 1000 * 60 * 60 * 24
-
-const TWILIO_RATE_LIMIT_UNIQUE_NAME = 'user_ip_address_and_ph_number_hash'
-const TWILIO_RATE_LIMIT_INTERVAL_SECONDS = 24 * 60 * 60
-const TWILIO_RATE_LIMIT_MAX_PER_INTERVAL = 20
-
 export class SmsOtpService extends OtpRateLimiter {
   _otpStorage: IOtpStorage
-  private _twilioClient: TwilioClient
-  private _twilioSmsServiceId: string
-  private _twilioRateLimitSid: string | undefined
+  #_twilioClient: TwilioClient
+  #_twilioSmsServiceId: string
+  #_twilioRateLimitSid: string | undefined
 
   constructor(
     otpStorage: IOtpStorage,
@@ -60,17 +58,16 @@ export class SmsOtpService extends OtpRateLimiter {
   ) {
     super(RATELIMITER_NAMESPACE, RATELIMITER_MAX_RETRY, RATELIMITER_DURATION)
     this._otpStorage = otpStorage
-    this._twilioClient = TwilioSDK(twilioAccountId, twilioAuthToken)
-    this._twilioSmsServiceId = twilioSmsServiceId
-    void this.initRateLimit()
+    this.#_twilioClient = TwilioSDK(twilioAccountId, twilioAuthToken)
+    this.#_twilioSmsServiceId = twilioSmsServiceId
+    void this.#initTwilioRateLimiter()
   }
 
-  // Create/Update rate limit for the verification service
-  async initRateLimit() {
+  async #initTwilioRateLimiter() {
     try {
       identityProviderBackendLogger.info('started: init rate limit for Twilio')
-      const allRateLimits = await this._twilioClient.verify.v2
-        .services(this._twilioSmsServiceId)
+      const allRateLimits = await this.#_twilioClient.verify.v2
+        .services(this.#_twilioSmsServiceId)
         .rateLimits.list({ limit: 100 })
 
       const existingRateLimit = allRateLimits.find(
@@ -79,20 +76,20 @@ export class SmsOtpService extends OtpRateLimiter {
 
       if (existingRateLimit == null) {
         identityProviderBackendLogger.info('Creating rate limit for Twilio')
-        const newRateLimit = await this._twilioClient.verify.v2
-          .services(this._twilioSmsServiceId)
+        const newRateLimit = await this.#_twilioClient.verify.v2
+          .services(this.#_twilioSmsServiceId)
           .rateLimits.create({
             description: 'Futurepass SMS 2FA Rate Limit',
             uniqueName: TWILIO_RATE_LIMIT_UNIQUE_NAME,
           })
-        this._twilioRateLimitSid = newRateLimit.sid
+        this.#_twilioRateLimitSid = newRateLimit.sid
       } else {
-        this._twilioRateLimitSid = existingRateLimit.sid
+        this.#_twilioRateLimitSid = existingRateLimit.sid
       }
 
-      const existingBuckets = await this._twilioClient.verify.v2
-        .services(this._twilioSmsServiceId)
-        .rateLimits(this._twilioRateLimitSid)
+      const existingBuckets = await this.#_twilioClient.verify.v2
+        .services(this.#_twilioSmsServiceId)
+        .rateLimits(this.#_twilioRateLimitSid)
         .buckets.list({ limit: 1 })
 
       const bucket = existingBuckets.length > 0 ? existingBuckets[0] : null
@@ -100,9 +97,9 @@ export class SmsOtpService extends OtpRateLimiter {
         identityProviderBackendLogger.info(
           'creating rate bucket limit bucket for Twilio'
         )
-        await this._twilioClient.verify.v2
-          .services(this._twilioSmsServiceId)
-          .rateLimits(this._twilioRateLimitSid)
+        await this.#_twilioClient.verify.v2
+          .services(this.#_twilioSmsServiceId)
+          .rateLimits(this.#_twilioRateLimitSid)
           .buckets.create({
             max: TWILIO_RATE_LIMIT_MAX_PER_INTERVAL,
             interval: TWILIO_RATE_LIMIT_INTERVAL_SECONDS,
@@ -116,9 +113,9 @@ export class SmsOtpService extends OtpRateLimiter {
         identityProviderBackendLogger.info(
           'updating rate limit bucket for Twilio'
         )
-        await this._twilioClient.verify.v2
-          .services(this._twilioSmsServiceId)
-          .rateLimits(this._twilioRateLimitSid)
+        await this.#_twilioClient.verify.v2
+          .services(this.#_twilioSmsServiceId)
+          .rateLimits(this.#_twilioRateLimitSid)
           .buckets(bucket.sid)
           .update({
             max: TWILIO_RATE_LIMIT_MAX_PER_INTERVAL,
@@ -127,7 +124,6 @@ export class SmsOtpService extends OtpRateLimiter {
       }
       identityProviderBackendLogger.info('finished: init rate limit for Twilio')
     } catch (e: unknown) {
-      // TODO: Should we throw here and not start the service whatsoever?
       identityProviderBackendLogger.error(
         `Failed to init rate limit for Twilio`,
         4004507,
@@ -135,28 +131,62 @@ export class SmsOtpService extends OtpRateLimiter {
           error: e,
         }
       )
+      // Throwing on purpose - this should not happen and the IDP Backend shouldn't run without the Twilio rate limiter
+      throw new Error('Failed to init rate limit for Twilio')
     }
   }
 
+  /**
+   * Checks if the phone number is valid using Twilio's lookup: https://www.twilio.com/docs/lookup/v2-api.
+   * @param {string} phoneNumber - The user's phone number.
+   * @returns {Promise<string | null>} - A valid phone number, null otherwise.
+   */
+  async #lookupPhoneNumber(phoneNumber: string): Promise<string | null> {
+    const requestStartTime = identityProviderBackendLogger.streamApiData(
+      `Calling Twilio API to lookup phone number`,
+      4004505,
+      'GET'
+    )
+
+    const lookupResponse = await this.#_twilioClient.lookups.v2
+      .phoneNumbers(phoneNumber)
+      .fetch()
+
+    identityProviderBackendLogger.streamApiData(
+      `Called Twilio API to lookup phone number`,
+      4004505,
+      'GET',
+      lookupResponse.valid ? 'valid' : 'invalid',
+      requestStartTime
+    )
+
+    return lookupResponse.valid ? lookupResponse.phoneNumber : null
+  }
+
+  /**
+   * Sends an OTP (One-Time Password) to the specified phone number. It uses the internal rate limiter alongside the Twilio one.
+   * @param {string} phoneNumber - The phone number to which the OTP will be sent.
+   * @param {string | null} clientIp - The client IP address. Required for sending the OTP.
+   * @returns {Promise<SendOtpResponse>} A promise that resolves to a response object indicating whether the OTP was successfully sent.
+   * @throws {SmsOtpRateLimiter} Thrown if the phone number is invalid.
+   * @throws {Error} Thrown if clientIp is null.
+   */
   async sendOtp(
     phoneNumber: string,
     clientIp: string | null
   ): Promise<SendOtpResponse> {
-    const validPhoneNumber = await this.lookupPhoneNumber(phoneNumber)
-    console.log('🚀 ~ validPhoneNumber:', validPhoneNumber)
+    const validPhoneNumber = await this.#lookupPhoneNumber(phoneNumber)
 
     if (validPhoneNumber == null) {
-      throw new SmsOtpServiceError(400, 'Invalid phone number')
+      throw new SmsOtpRateLimiter(400, 'Invalid phone number')
     }
 
     if (clientIp == null) {
-      console.log('🚀 ~ clientIp:', clientIp)
       throw new Error('clientIp is required to send otp')
     }
 
     const { timestampOfNextRetry, canRetry: canRetrySending } =
       await this.getTimestampOfNextRetry(validPhoneNumber, 'sendOtp')
-    console.log('🚀 ~ canRetrySending:', canRetrySending)
 
     if (canRetrySending) {
       // https://www.twilio.com/docs/verify/api/verification
@@ -165,13 +195,13 @@ export class SmsOtpService extends OtpRateLimiter {
         4004503,
         'POST'
       )
-      const smsVerificationResponse = await this._twilioClient.verify.v2
-        .services(this._twilioSmsServiceId)
+      const smsVerificationResponse = await this.#_twilioClient.verify.v2
+        .services(this.#_twilioSmsServiceId)
         .verifications.create({
           to: validPhoneNumber,
           channel: 'sms',
           rateLimits:
-            this._twilioRateLimitSid != null
+            this.#_twilioRateLimitSid != null
               ? {
                   [TWILIO_RATE_LIMIT_UNIQUE_NAME]: `${clientIp}:${createHash(
                     'sha256'
@@ -195,7 +225,6 @@ export class SmsOtpService extends OtpRateLimiter {
         'sendOtp'
       )
 
-      // TODO: When does this happen?
       if (smsVerificationResponse.status !== 'pending') {
         return {
           isOtpGenerated: false,
@@ -215,13 +244,20 @@ export class SmsOtpService extends OtpRateLimiter {
     }
   }
 
-  // TODO: Document that there's no rate limiting on SMS verification
+  /**
+   * Verifies the OTP (One-Time Password) sent to the specified phone number.
+   * There is no internal rate limiting on verification, only the Twilio Rate Limiter is used.
+   * @param {string} phoneNumber - The phone number for which the OTP is being verified.
+   * @param {string} code - The OTP code to be verified.
+   * @param {unknown} [options] - Additional options for OTP verification. (Optional)
+   * @returns {Promise<string | null>} A promise that resolves to a string or null. Returns a string representing the verification result if successful, or null if the phone number is invalid or the OTP verification fails.
+   */
   async verifyOtp(
     phoneNumber: string,
     code: string,
     options?: unknown
   ): Promise<string | null> {
-    const validPhoneNumber = await this.lookupPhoneNumber(phoneNumber)
+    const validPhoneNumber = await this.#lookupPhoneNumber(phoneNumber)
 
     if (validPhoneNumber == null) {
       return null
@@ -232,8 +268,8 @@ export class SmsOtpService extends OtpRateLimiter {
       4004504,
       'GET'
     )
-    const smsVerificationCheckResponse = await this._twilioClient.verify.v2
-      .services(this._twilioSmsServiceId)
+    const smsVerificationCheckResponse = await this.#_twilioClient.verify.v2
+      .services(this.#_twilioSmsServiceId)
       .verificationChecks.create({ to: validPhoneNumber, code })
 
     identityProviderBackendLogger.streamApiData(
@@ -270,6 +306,11 @@ export class SmsOtpService extends OtpRateLimiter {
     return smsVerificationCheckResponse.sid
   }
 
+  /**
+   * Checks if the OTP (One-Time Password) is verified.
+   * @param {unknown} [options] - Additional options for OTP verification. (Optional)
+   * @returns {Promise<boolean>} A promise that resolves to a boolean value. Returns true if the OTP is verified, or false otherwise. If no options are provided, it returns true by default.
+   */
   async isOtpVerified(options?: unknown): Promise<boolean> {
     const verifyOtpOption = hush(VerifyOtpOptions.decode(options))
 
@@ -281,33 +322,5 @@ export class SmsOtpService extends OtpRateLimiter {
       return verifiedOtp != null
     }
     return true
-  }
-
-  private async lookupPhoneNumber(phoneNumber: string): Promise<string | null> {
-    // check if it is a valid phone number user twilio lookup v2 api
-    // https://www.twilio.com/docs/lookup/v2-api
-    const requestStartTime = identityProviderBackendLogger.streamApiData(
-      `Calling Twilio API to lookup phone number`,
-      4004505,
-      'GET'
-    )
-
-    const lookupResponse = await this._twilioClient.lookups.v2
-      .phoneNumbers(phoneNumber)
-      .fetch()
-
-    identityProviderBackendLogger.streamApiData(
-      `Called Twilio API to lookup phone number`,
-      4004505,
-      'GET',
-      lookupResponse.valid ? 'valid' : 'invalid',
-      requestStartTime
-    )
-
-    if (!lookupResponse.valid) {
-      return null
-    }
-
-    return lookupResponse.phoneNumber
   }
 }
