@@ -29,22 +29,22 @@ export type VerifyOtpOptions = t.TypeOf<typeof VerifyOtpOptions>
 /**
  * Custom Error which complies with the errors thrown from the Twilio service.
  */
-class SmsOtpRateLimiter extends Error {
+class SmsOtpRateLimiterError extends Error {
   code: number
   constructor(code: number, message: string) {
     super(message)
     this.code = code
-    Object.setPrototypeOf(this, SmsOtpRateLimiter.prototype)
+    Object.setPrototypeOf(this, SmsOtpRateLimiterError.prototype)
   }
 }
 
-export const SmsOtpServiceErrorType = t.strict({
+export const SmsOtpServiceErrorType = t.type({
   message: t.string,
   code: t.number,
 })
 export type SmsOtpServiceErrorType = t.TypeOf<typeof SmsOtpServiceErrorType>
 
-export class SmsOtpService extends OtpRateLimiter {
+export class SmsOtpRateLimiter extends OtpRateLimiter {
   _otpStorage: IOtpStorage
   #_twilioClient: TwilioClient
   #_twilioSmsServiceId: string
@@ -168,7 +168,7 @@ export class SmsOtpService extends OtpRateLimiter {
    * @param {string} phoneNumber - The phone number to which the OTP will be sent.
    * @param {string | null} clientIp - The client IP address. Required for sending the OTP.
    * @returns {Promise<SendOtpResponse>} A promise that resolves to a response object indicating whether the OTP was successfully sent.
-   * @throws {SmsOtpRateLimiter} Thrown if the phone number is invalid.
+   * @throws {SmsOtpRateLimiterError} Thrown if the phone number is invalid.
    * @throws {Error} Thrown if clientIp is null.
    */
   async sendOtp(
@@ -178,7 +178,7 @@ export class SmsOtpService extends OtpRateLimiter {
     const validPhoneNumber = await this.#lookupPhoneNumber(phoneNumber)
 
     if (validPhoneNumber == null) {
-      throw new SmsOtpRateLimiter(400, 'Invalid phone number')
+      throw new SmsOtpRateLimiterError(400, 'Invalid phone number')
     }
 
     if (clientIp == null) {
@@ -228,7 +228,7 @@ export class SmsOtpService extends OtpRateLimiter {
       if (smsVerificationResponse.status !== 'pending') {
         return {
           isOtpGenerated: false,
-          timestampOfNextRetry: 0,
+          timestampOfNextRetry: newlySetTimestampOfNextRetry,
         }
       }
 

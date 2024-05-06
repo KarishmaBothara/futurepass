@@ -9,7 +9,7 @@ import { useKeyTrigger } from '../../hooks'
 import { keyframes, styled } from '../../styles'
 import VerifyOtp from './VerifyOtp'
 
-// TODO: This type is duplicated from IDP Backend - move to internal shared lib once we have it
+// TODO: This type is adapted from IDP Backend - move to internal shared lib once we have it
 /**
  * Used by the SmsOtpService which sends the OTPs.
  */
@@ -87,7 +87,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     }
   }, [sendSmsOtpErrorType])
 
-  const submitPhoneNumber = React.useCallback(async () => {
+  const requestSendSmsOtp = React.useCallback(async () => {
     if (Date.now() < timestampOfNextSendSmsOtpRetry) return
 
     const phoneNumberR = E164PhoneNumber.decode(phoneNumber)
@@ -104,35 +104,52 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
 
       setIsLoading(true)
 
-      const res = await fetch(`${window.location.pathname}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ phoneNumber }),
-      })
+      const requestSendSmsOtpResponse = await fetch(
+        `${window.location.pathname}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ phoneNumber }),
+        }
+      )
+      const retryAfterHeader = parseInt(
+        requestSendSmsOtpResponse.headers.get('Retry-After') ?? '0'
+      )
 
-      switch (res.status) {
+      switch (requestSendSmsOtpResponse.status) {
         case 200: {
-          const smsOtpResponse = SendOtpResponse.decode(await res.json())
-          if (E.isRight(smsOtpResponse)) {
-            setIsSmsOtpSent(smsOtpResponse.right.isOtpGenerated)
-            setPhoneNumber(phoneNumber)
-            setTimestampOfNextSendSmsOtpRetry(
-              smsOtpResponse.right.timestampOfNextRetry
-            )
+          setTimestampOfNextSendSmsOtpRetry(retryAfterHeader)
+          setPhoneNumber(phoneNumber)
+          setIsSmsOtpSent(true)
+          return
+        }
+
+        case 400: {
+          const requestSendSmsOtpResponseR = t
+            .type({
+              error: t.literal('Invalid phone number'),
+            })
+            .decode(requestSendSmsOtpResponse)
+
+          if (E.isRight(requestSendSmsOtpResponseR)) {
+            setSendSmsOtpErrorType('invalidPhoneNumber')
           } else {
             setSendSmsOtpErrorType('generic')
           }
-          break
-        }
-        case 400: {
-          setSendSmsOtpErrorType('invalidPhoneNumber')
           return
         }
+
         case 429: {
+          setTimestampOfNextSendSmsOtpRetry(retryAfterHeader)
           setSendSmsOtpErrorType('maxAttemptsReached')
-          break
+          return
+        }
+
+        default: {
+          setSendSmsOtpErrorType('generic')
+          return
         }
       }
     } catch (e) {
@@ -142,55 +159,65 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     }
   }, [timestampOfNextSendSmsOtpRetry, phoneNumber])
 
-  const verifySmsOtp = React.useCallback(async () => {
+  const requrestVerifySmsOtp = React.useCallback(async () => {
     try {
       setIsLoading(true)
       setSendSmsOtpErrorType(undefined)
-      const onetimePassword = smsOtpToVerify.join('').toString()
+      const otp = smsOtpToVerify.join('').toString()
 
-      if (onetimePassword.length < CODE_MAX_LENGTH) {
+      if (otp.length < CODE_MAX_LENGTH) {
         setIsLoading(false)
         setSendSmsOtpErrorType('wrongCodeLength')
         return
       }
 
-      const res = await fetch(`${window.location.pathname}/verify`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          phoneNumber,
-          otp: onetimePassword,
-          eoa,
-          nonce,
-        }),
-      })
+      const requestVerifySmsOtpResponse = await fetch(
+        `${window.location.pathname}/verify`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            phoneNumber,
+            otp,
+            eoa,
+            nonce,
+          }),
+        }
+      )
+      const retryAfterHeader = parseInt(
+        requestVerifySmsOtpResponse.headers.get('Retry-After') ?? '0'
+      )
 
-      switch (res.status) {
+      switch (requestVerifySmsOtpResponse.status) {
         case 200: {
-          const signInR = t
+          const requestVerifySmsOtpResponseR = t
             .type({ redirectTo: t.string })
-            .decode(await res.json())
+            .decode(await requestVerifySmsOtpResponse.json())
 
-          if (E.isLeft(signInR)) {
+          if (E.isLeft(requestVerifySmsOtpResponseR)) {
             setSendSmsOtpErrorType('generic')
             return
           }
 
-          window.location.href = signInR.right.redirectTo
+          window.location.href = requestVerifySmsOtpResponseR.right.redirectTo
           return
         }
+
         case 401: {
           setIsLoading(false)
           setSendSmsOtpErrorType('incorrectCode')
           return
         }
+
         case 429: {
           setIsLoading(false)
+          setTimestampOfNextSendSmsOtpRetry(retryAfterHeader)
           setSendSmsOtpErrorType('maxAttemptsReached')
           return
         }
+
         case 500: {
           setIsLoading(false)
           setSendSmsOtpErrorType('generic')
@@ -208,7 +235,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
 
   useKeyTrigger({
     key: 'Enter',
-    onKeyDown: isSmsOtpSent ? verifySmsOtp : submitPhoneNumber,
+    onKeyDown: isSmsOtpSent ? requrestVerifySmsOtp : requestSendSmsOtp,
   })
 
   if (isLoading) {
@@ -226,8 +253,8 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         areMaxAttemptsReached={sendSmsOtpErrorType === 'maxAttemptsReached'}
         isLoading={isLoading}
         setOtp={setSmsOtpToVerify}
-        onSendNewCode={submitPhoneNumber}
-        onVerifyCode={verifySmsOtp}
+        onSendNewCode={requestSendSmsOtp}
+        onVerifyCode={requrestVerifySmsOtp}
         onCancel={() => {
           setIsSmsOtpSent(false)
         }}
@@ -282,7 +309,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
           variant="contained"
           disabled={timestampOfNextSendSmsOtpRetry > Date.now()}
           onClick={() => {
-            void submitPhoneNumber()
+            void requestSendSmsOtp()
           }}
         >
           Next

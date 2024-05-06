@@ -17,7 +17,7 @@ import {
 import { parseClientRedirectUrls } from './common'
 import { createMailer } from './services/mailer/email'
 import { EmailOtpRateLimiter } from './services/otp/EmailOtpRateLimiter'
-import { SmsOtpService } from './services/otp/SmsOtpRateLimiter'
+import { SmsOtpRateLimiter } from './services/otp/SmsOtpRateLimiter'
 import { KeyStore } from './types'
 
 export const config = (() => {
@@ -319,7 +319,7 @@ export const config = (() => {
       return rateLimiter
     },
     get smsOtpService() {
-      let twilioSmsOtpService: SmsOtpService | null = null
+      let twilioSmsOtpService: SmsOtpRateLimiter | null = null
 
       // FIXME: change this back to !this.isDevelopment
       if (this.isDevelopment) {
@@ -328,7 +328,7 @@ export const config = (() => {
             ? new MemoryOtpStorage()
             : new RedisOtpStorage(this.redisClient)
 
-        twilioSmsOtpService = new SmsOtpService(
+        twilioSmsOtpService = new SmsOtpRateLimiter(
           otpStorage,
           TWILIO_ACCCOUNT_SID,
           TWILIO_AUTH_TOKEN,

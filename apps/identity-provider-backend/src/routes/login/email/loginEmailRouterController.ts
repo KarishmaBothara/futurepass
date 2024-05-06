@@ -1,106 +1,119 @@
 import express, { Request, Response, Router } from 'express'
 import * as t from 'io-ts'
 import Provider from 'oidc-provider'
-import * as CO from '../../../common'
+import { hush } from '../../../common'
 import { identityProviderBackendLogger } from '../../../logger'
 import * as M from '../../../middleware'
 import { OIDCRoutesConfig } from '../../../oidc'
 import { config as C } from '../../../serverConfig'
-import { EmailOtpRateLimiter } from '../../../services/otp/EmailOtpRateLimiter'
 
 import { RouterController } from '../../routerController'
 import LoginEmailRouterService from './loginEmailRouterService'
 
-const emailOtpService: EmailOtpRateLimiter = C.emailOtpService
+const OtpCallbackRequest = t.type({
+  email: t.string,
+})
+
+const VerifyCallbackRequest = t.type({
+  email: t.string,
+  otp: t.string,
+})
 
 export default class LoginEmailRouterController extends RouterController {
-  private readonly loginEmailRouter: Router = express.Router()
-  private provider: Provider
-  private config: OIDCRoutesConfig
+  readonly #loginEmailRouter: Router = express.Router()
+  #oidcProvider: Provider
+  #oidcRoutesConfig: OIDCRoutesConfig
 
   constructor(provider: Provider, config: OIDCRoutesConfig) {
     super()
-    this.provider = provider
-    this.config = config
+    this.#oidcProvider = provider
+    this.#oidcRoutesConfig = config
   }
 
-  private async otpCallback(req: Request, res: Response) {
+  async #sendEmailOtpCallback(req: Request, res: Response) {
     try {
-      const otpCallbackRequest = CO.hush(OtpCallbackRequest.decode(req.body))
+      const otpCallbackRequest = hush(OtpCallbackRequest.decode(req.body))
 
       if (otpCallbackRequest != null) {
-        const { otp, timestampOfNextRetry } = await emailOtpService.sendOtp(
+        const { otp, timestampOfNextRetry } = await C.emailOtpService.sendOtp(
           otpCallbackRequest.email
         )
 
         if (otp == null) {
-          return res.status(200).json({
-            isOtpGenerated: false,
-            timestampOfNextRetry,
-          })
+          return res
+            .status(429)
+            .set('Retry-After', timestampOfNextRetry.toString())
+            .send()
         }
 
-        const requestStartTime = identityProviderBackendLogger.streamApiData(
-          `Calling Mailer API to send email`,
-          4004506,
-          'POST'
+        const mailerRequestStartTime =
+          identityProviderBackendLogger.streamApiData(
+            `Calling Mailer API to send email`,
+            4004506,
+            'POST'
+          )
+
+        await this.#oidcRoutesConfig.mailer.sendEmail(
+          otpCallbackRequest.email,
+          otp
         )
 
-        await this.config.mailer.sendEmail(otpCallbackRequest.email, otp)
-
         identityProviderBackendLogger.streamApiData(
-          `Calling Mailer API to send email`,
+          `Called Mailer API to send email`,
           4004506,
           'POST',
           '200',
-          requestStartTime
+          mailerRequestStartTime
         )
 
-        return res.status(200).json({
-          isOtpGenerated: true,
-          timestampOfNextRetry,
-        })
+        return res
+          .status(200)
+          .set('Retry-After', timestampOfNextRetry.toString())
+          .send()
       }
 
       return res.status(500).redirect('/error')
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
-        `Failed to login with Email, failed to generate otp ${JSON.stringify(
+        `Failed to login with email, failed to generate otp ${JSON.stringify(
           e
         )}`,
         2003240,
         {
-          methodName: `${this.otpCallback.name}`,
+          methodName: `${this.#sendEmailOtpCallback.name}`,
         }
       )
       return res.status(500).redirect('/error')
     }
   }
 
-  private async verifyCallback(req: Request, res: Response) {
+  async #verifyEmailOtpCallback(req: Request, res: Response) {
     try {
-      identityProviderBackendLogger.info(`otp verification attempt`, req.body)
+      identityProviderBackendLogger.info(`verifyEmailOtpCallback `, req.body)
 
       const loginEmailRouterService = new LoginEmailRouterService(
-        this.provider,
-        this.config
+        this.#oidcProvider,
+        this.#oidcRoutesConfig
       )
 
-      const verifyCallbackRequest = CO.hush(
-        VerifyCallbackRequest.decode(req.body)
-      )
+      const verifyCallbackRequest = hush(VerifyCallbackRequest.decode(req.body))
 
       if (!verifyCallbackRequest) {
-        return res.status(401).json({ error: 'invalid request' })
+        return res.status(500).send()
       }
 
-      const verifyOTPResult = await emailOtpService.verifyOtp(
+      const verifyOtpResult = await C.emailOtpService.verifyOtp(
         verifyCallbackRequest.email,
         verifyCallbackRequest.otp
       )
 
-      if (!verifyOTPResult.isVerified) {
-        return res.status(401).json(verifyOTPResult)
+      if (!verifyOtpResult.isVerified) {
+        return res
+          .status(401)
+          .set('Retry-After', verifyOtpResult.timestampOfNextRetry?.toString())
+          .json({
+            errorType: verifyOtpResult.errorType,
+          })
       }
 
       const redirectTo = await loginEmailRouterService.checkUserAndRedirect(
@@ -113,9 +126,9 @@ export default class LoginEmailRouterController extends RouterController {
       )
 
       if (!redirectTo.startsWith('/')) {
-        // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
+        // If loginRedirectUri starts with '/', it's because the login failed because a successful login must redirect user back to the experience
         identityProviderBackendLogger.stream(
-          `Successfully Email login ${redirectTo}`,
+          `Successfully logged in with email, redirectTo=${redirectTo}`,
           2003001
         )
       }
@@ -125,10 +138,10 @@ export default class LoginEmailRouterController extends RouterController {
       })
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
-        `Failed to login with Email, failed to verify otp ${JSON.stringify(e)}`,
+        `Failed to login with email, failed to verify otp ${JSON.stringify(e)}`,
         2003241,
         {
-          methodName: `${this.verifyCallback.name}`,
+          methodName: `${this.#verifyEmailOtpCallback.name}`,
         }
       )
       return res.status(500).redirect('/error')
@@ -136,24 +149,15 @@ export default class LoginEmailRouterController extends RouterController {
   }
 
   public override getRouter() {
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginEmailRouter.all('/otp/verify', M.originVerifier)
+    this.#loginEmailRouter.all('/otp/verify', M.originVerifier)
 
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginEmailRouter.post('/otp', this.otpCallback.bind(this))
+    this.#loginEmailRouter.post('/otp', this.#sendEmailOtpCallback.bind(this))
 
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginEmailRouter.post('/otp/verify', this.verifyCallback.bind(this))
+    this.#loginEmailRouter.post(
+      '/otp/verify',
+      this.#verifyEmailOtpCallback.bind(this)
+    )
 
-    return this.loginEmailRouter
+    return this.#loginEmailRouter
   }
 }
-
-const OtpCallbackRequest = t.type({
-  email: t.string,
-})
-
-const VerifyCallbackRequest = t.type({
-  email: t.string,
-  otp: t.string,
-})

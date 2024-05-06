@@ -9,17 +9,15 @@ import VerifyOtp from '../../components/OtpVerification/VerifyOtp'
 import { useKeyTrigger } from '../../hooks'
 import { styled } from '../../styles'
 
-// TODO: Should be moved somewhere in the SDK because it's copied from the backend code
+// TODO: Should be moved somewhere in the SDK because it's adapted from the backend code
 export const VerifyOtpResponse = t.type(
   {
-    isVerified: t.boolean,
     errorType: t.union([
       t.undefined,
       t.literal('codeNoLongerValid'),
       t.literal('codeIncorrect'),
       t.literal('revalidateTimeout'),
     ]),
-    timestampOfNextRetry: t.union([t.number, t.undefined]),
   },
   'VerifyOtpResponse'
 )
@@ -29,9 +27,8 @@ type Props = {
   enableCustodialSupport: boolean
 }
 
-// TODO: export it up
-export const CODE_MAX_LENGTH = 6
-const emptyCodeArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
+export const OTP_CODE_MAX_LENGTH = 6
+const emptyCodeArray = Array.from({ length: OTP_CODE_MAX_LENGTH }, () => '')
 
 const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
   const navigate = useNavigate()
@@ -189,7 +186,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
     formattedTimeUntilNextSendEmailOtpRetry,
   ])
 
-  const submitEmail = React.useCallback(async () => {
+  const requestSendEmailOtp = React.useCallback(async () => {
     if (Date.now() < timestampOfNextSendEmailOtpRetry) return
 
     try {
@@ -210,7 +207,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
 
       setIsLoading(true)
 
-      const res = await fetch('/login/email', {
+      const requestSendEmailOtpResponse = await fetch('/login/email', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -218,39 +215,38 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
         body: JSON.stringify({ email }),
       })
 
-      if (res.status === 200) {
-        const emailOtpResponse = t
-          .type({
-            isOtpGenerated: t.boolean,
-            timestampOfNextRetry: t.number,
-          })
-          .decode(await res.json())
+      const retryAfterHeader = parseInt(
+        requestSendEmailOtpResponse.headers.get('Retry-After') ?? '0'
+      )
 
-        if (E.isRight(emailOtpResponse)) {
-          setTimestampOfNextSendEmailOtpRetry(
-            emailOtpResponse.right.timestampOfNextRetry
-          )
-          if (emailOtpResponse.right.isOtpGenerated) {
-            setEmail(email)
-            setIsEmailOtpSent(true)
-          } else {
-            setSendEmailOtpErrorType('resendTimeout')
-            return
-          }
+      switch (requestSendEmailOtpResponse.status) {
+        case 200: {
+          setTimestampOfNextSendEmailOtpRetry(retryAfterHeader)
+          setEmail(email)
+          setIsEmailOtpSent(true)
+          return
+        }
+
+        case 429: {
+          setTimestampOfNextSendEmailOtpRetry(retryAfterHeader)
+          setSendEmailOtpErrorType('resendTimeout')
+          return
+        }
+
+        case 500:
+        default: {
+          setSendEmailOtpErrorType('generic')
+          return
         }
       }
-
-      setSendEmailOtpErrorType('generic')
-      return
     } catch (e) {
-      // TODO: show error
       setSendEmailOtpErrorType('generic')
     } finally {
       setIsLoading(false)
     }
   }, [email, timestampOfNextSendEmailOtpRetry])
 
-  const verifyEmailOtp = React.useCallback(async () => {
+  const requestVerifyEmailOtp = React.useCallback(async () => {
     if (Date.now() < timestampOfNextVerifyEmailOtpRetry) return
 
     try {
@@ -260,51 +256,61 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
 
       const otp = emailOtpToVerify.join('').toString()
 
-      if (otp.length < CODE_MAX_LENGTH) {
+      if (otp.length < OTP_CODE_MAX_LENGTH) {
         setIsLoading(false)
         setVerifyEmailOtpErrorType('codeIncorrect')
         return
       }
 
-      const emailOtpVerifyResponse = await fetch('/login/email/verify', {
+      const requestVerifyEmailOtpResponse = await fetch('/login/email/verify', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ email, otp }),
       })
+      const retryAfterHeader = parseInt(
+        requestVerifyEmailOtpResponse.headers.get('Retry-After') ?? '0'
+      )
 
-      // TODO: This is a mess, the response type is completely different if it's 200 or 401 or 429
-      // Fix it!
-      if (emailOtpVerifyResponse.status === 200) {
-        const emailOtpVerifyResponseBodyR = t
-          .type({ redirectTo: t.string })
-          .decode(await emailOtpVerifyResponse.json())
+      switch (requestVerifyEmailOtpResponse.status) {
+        case 200: {
+          const emailOtpVerifyResponseBodyR = t
+            .type({ redirectTo: t.string })
+            .decode(await requestVerifyEmailOtpResponse.json())
 
-        if (E.isLeft(emailOtpVerifyResponseBodyR)) {
-          setVerifyEmailOtpErrorType('generic')
+          if (E.isLeft(emailOtpVerifyResponseBodyR)) {
+            setVerifyEmailOtpErrorType('generic')
+            return
+          }
+
+          setIsRedirecting(true)
+          window.location.href = emailOtpVerifyResponseBodyR.right.redirectTo
           return
         }
 
-        setIsRedirecting(true)
-        window.location.href = emailOtpVerifyResponseBodyR.right.redirectTo
-      } else if (emailOtpVerifyResponse.status === 401) {
-        const emailOtpVerifyResponseBodyR = VerifyOtpResponse.decode(
-          await emailOtpVerifyResponse.json()
-        )
+        case 401: {
+          const emailOtpVerifyResponseBodyR = VerifyOtpResponse.decode(
+            await requestVerifyEmailOtpResponse.json()
+          )
 
-        if (E.isRight(emailOtpVerifyResponseBodyR)) {
-          setVerifyEmailOtpErrorType(
-            emailOtpVerifyResponseBodyR.right.errorType
-          )
-          setTimestampOfNextVerifyEmailOtpRetry(
-            emailOtpVerifyResponseBodyR.right.timestampOfNextRetry ?? 0
-          )
+          if (E.isRight(emailOtpVerifyResponseBodyR)) {
+            setVerifyEmailOtpErrorType(
+              emailOtpVerifyResponseBodyR.right.errorType
+            )
+            setTimestampOfNextVerifyEmailOtpRetry(retryAfterHeader)
+          }
+          return
         }
-        return
+
+        case 500:
+        default: {
+          setVerifyEmailOtpErrorType('generic')
+          return
+        }
       }
     } catch (e) {
-      // TODO: show error
+      setVerifyEmailOtpErrorType('generic')
     } finally {
       setIsLoading(false)
     }
@@ -312,7 +318,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
 
   useKeyTrigger({
     key: 'Enter',
-    onKeyDown: isEmailOtpSent ? verifyEmailOtp : submitEmail,
+    onKeyDown: isEmailOtpSent ? requestVerifyEmailOtp : requestSendEmailOtp,
   })
 
   if (isLoading || isRedirecting) {
@@ -335,8 +341,8 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
           otp={emailOtpToVerify}
           setOtp={setEmailOtpToVerify}
           isLoading={isLoading}
-          onSendNewCode={submitEmail}
-          onVerifyCode={verifyEmailOtp}
+          onSendNewCode={requestSendEmailOtp}
+          onVerifyCode={requestVerifyEmailOtp}
           onCancel={() => {
             navigate(-1)
           }}
@@ -383,7 +389,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
           >
             Back
           </Button>
-          <Button variant="contained" onClick={submitEmail}>
+          <Button variant="contained" onClick={requestSendEmailOtp}>
             Continue
           </Button>
         </StyledInputButtonContainer>
