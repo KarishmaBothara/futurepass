@@ -4,25 +4,23 @@ import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon, ProgressIndicator } from '..'
-import { createIntervalCountdown } from '../../common'
+import { E164PhoneNumber, createIntervalCountdown } from '../../common'
 import { useKeyTrigger } from '../../hooks'
 import { keyframes, styled } from '../../styles'
-import TwoFactorAuthSMSVerifyOTP from './VerifyOtp'
+import VerifyOtp from './VerifyOtp'
 
-const E164PhoneNumberRegExp = new RegExp(/^\+[1-9]\d{1,14}$/)
-
-interface E164PhoneNumberBrand {
-  readonly E164PhoneNumber: unique symbol
-}
-
-export const E164PhoneNumber = t.brand(
-  t.string,
-  (s: string): s is t.Branded<string, E164PhoneNumberBrand> =>
-    E164PhoneNumberRegExp.test(s),
-  'E164PhoneNumber'
+// TODO: This type is duplicated from IDP Backend - move to internal shared lib once we have it
+/**
+ * Used by the SmsOtpService which sends the OTPs.
+ */
+export const SendOtpResponse = t.type(
+  {
+    isOtpGenerated: t.boolean,
+    timestampOfNextRetry: t.number,
+  },
+  'SendOtpResponse'
 )
-
-export type E164PhoneNumber = t.TypeOf<typeof E164PhoneNumber>
+export type SendOtpResponse = t.TypeOf<typeof SendOtpResponse>
 
 type Props = {
   eoa: string
@@ -51,9 +49,9 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     | undefined
     | 'invalidPhoneNumber'
     | 'maxAttemptsReached'
-    | 'wrongLength'
+    | 'wrongCodeLength'
     | 'generic'
-    | 'codeIncorrect'
+    | 'incorrectCode'
   >(undefined)
 
   /**
@@ -80,9 +78,9 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         return 'Invalid phone number, please use the +112345678 format.'
       case 'maxAttemptsReached':
         return 'Verification attempts maximum exceeded, please wait 10 minutes before trying again.'
-      case 'wrongLength':
-        return 'Please enter 6-digit code'
-      case 'codeIncorrect':
+      case 'wrongCodeLength':
+        return 'Please enter 6-digit code.'
+      case 'incorrectCode':
         return `Incorrect code entered, please try again.`
       default:
         return undefined
@@ -91,6 +89,12 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
 
   const submitPhoneNumber = React.useCallback(async () => {
     if (Date.now() < timestampOfNextSendSmsOtpRetry) return
+
+    const phoneNumberR = E164PhoneNumber.decode(phoneNumber)
+    if (E.isLeft(phoneNumberR)) {
+      setSendSmsOtpErrorType('invalidPhoneNumber')
+      return
+    }
 
     try {
       setSendSmsOtpErrorType(undefined)
@@ -110,12 +114,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
 
       switch (res.status) {
         case 200: {
-          const smsOtpResponse = t
-            .type({
-              isOtpGenerated: t.boolean,
-              timestampOfNextRetry: t.number,
-            })
-            .decode(await res.json())
+          const smsOtpResponse = SendOtpResponse.decode(await res.json())
           if (E.isRight(smsOtpResponse)) {
             setIsSmsOtpSent(smsOtpResponse.right.isOtpGenerated)
             setPhoneNumber(phoneNumber)
@@ -151,7 +150,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
 
       if (onetimePassword.length < CODE_MAX_LENGTH) {
         setIsLoading(false)
-        setSendSmsOtpErrorType('wrongLength')
+        setSendSmsOtpErrorType('wrongCodeLength')
         return
       }
 
@@ -184,7 +183,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         }
         case 401: {
           setIsLoading(false)
-          setSendSmsOtpErrorType('codeIncorrect')
+          setSendSmsOtpErrorType('incorrectCode')
           return
         }
         case 429: {
@@ -218,7 +217,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
 
   if (isSmsOtpSent && phoneNumber != null) {
     return (
-      <TwoFactorAuthSMSVerifyOTP
+      <VerifyOtp
         type="sms"
         otp={smsOtpToVerify}
         connectInfo={phoneNumber}
@@ -227,7 +226,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         areMaxAttemptsReached={sendSmsOtpErrorType === 'maxAttemptsReached'}
         isLoading={isLoading}
         setOtp={setSmsOtpToVerify}
-        sendNewCode={submitPhoneNumber}
+        onSendNewCode={submitPhoneNumber}
         onVerifyCode={verifySmsOtp}
         onCancel={() => {
           setIsSmsOtpSent(false)

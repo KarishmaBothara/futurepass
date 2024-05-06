@@ -33,7 +33,7 @@ type Props = {
 export const CODE_MAX_LENGTH = 6
 const emptyCodeArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
 
-const CustodialAuth = ({ enableCustodialSupport }: Props): JSX.Element => {
+const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
   const navigate = useNavigate()
   const [URLSearchParams] = useSearchParams()
   const hint = URLSearchParams.get('hint')
@@ -335,7 +335,7 @@ const CustodialAuth = ({ enableCustodialSupport }: Props): JSX.Element => {
           otp={emailOtpToVerify}
           setOtp={setEmailOtpToVerify}
           isLoading={isLoading}
-          sendNewCode={submitEmail}
+          onSendNewCode={submitEmail}
           onVerifyCode={verifyEmailOtp}
           onCancel={() => {
             navigate(-1)
@@ -442,4 +442,4 @@ const StyledInputButtonContainer = styled('div', {
     width: '100%',
   },
 })
-export default CustodialAuth
+export default CustodialAuthPage

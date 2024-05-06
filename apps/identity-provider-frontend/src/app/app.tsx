@@ -26,7 +26,7 @@ import Index from '../pages'
 import FVLogin from '../pages/fvlogin'
 import FVLogout from '../pages/fvlogout'
 import TwoFactorAuthSms from '../pages/login/auth/sms'
-import CustodialAuth from '../pages/login/CustodialAuth'
+import CustodialAuthPage from '../pages/login/CustodialAuthPage'
 import Terms from '../pages/login/terms'
 import ManageClients from '../pages/manageclients'
 import UnsupportedBrowser from '../pages/unsupported-browser'
@@ -82,13 +82,13 @@ function App() {
     {
       path: '/login/social',
       element: (
-        <CustodialAuth enableCustodialSupport={enableCustodialSupport} />
+        <CustodialAuthPage enableCustodialSupport={enableCustodialSupport} />
       ),
     },
     {
       path: '/login/email',
       element: (
-        <CustodialAuth enableCustodialSupport={enableCustodialSupport} />
+        <CustodialAuthPage enableCustodialSupport={enableCustodialSupport} />
       ),
     },
     {

@@ -13,7 +13,7 @@ type Props = {
   formattedTimeUntilNextRetry: string
   areMaxAttemptsReached?: boolean
   onVerifyCode: () => void
-  sendNewCode: () => void
+  onSendNewCode: () => void
   setOtp: React.Dispatch<React.SetStateAction<string[]>>
   onCancel: () => void
 }
@@ -27,7 +27,7 @@ const VerifyOtp = ({
   formattedTimeUntilNextRetry,
   areMaxAttemptsReached,
   onVerifyCode,
-  sendNewCode,
+  onSendNewCode,
   setOtp,
   onCancel,
 }: Props): JSX.Element => {
@@ -92,10 +92,10 @@ const VerifyOtp = ({
         const newCode = [...otp]
         newCode[idx - 1] = ''
         setOtp(newCode)
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- it is safe since we know that previousElementSibling exists and it is a html input element
-        const previousInput = event.currentTarget
-          .previousElementSibling as HTMLInputElement | null
-        previousInput?.focus()
+        const previousInput = event.currentTarget.previousElementSibling
+        if (previousInput instanceof HTMLInputElement) {
+          previousInput.focus()
+        }
       }
     },
     [otp, setOtp]
@@ -145,7 +145,7 @@ const VerifyOtp = ({
               {type === 'email' && ' Please check junk email'}
             </p>
             <button
-              onClick={sendNewCode}
+              onClick={onSendNewCode}
               disabled={formattedTimeUntilNextRetry !== ''}
             >
               {formattedTimeUntilNextRetry !== ''
