@@ -1,6 +1,7 @@
 import { Environment, ENVIRONMENTS } from '@futureverse/experience-sdk'
 import { CookieStorage } from 'cookie-storage'
 import { jwtDecode } from 'jwt-decode'
+import * as _ from 'lodash'
 import {
   AsyncStorage,
   ErrorResponse,
@@ -198,8 +199,19 @@ export class FutureverseAuthClient {
       this.stopIdTokenRenewTimer()
     }
 
-    this.userSession = this._sessionFromUser(user)
-    this.userState = userState
+    const newUserSession = this._sessionFromUser(user)
+    const newUserState = userState
+
+    if (
+      this.userSession != null &&
+      _.isEqual(this.userSession, newUserSession) &&
+      _.isEqual(this.userState, newUserState)
+    ) {
+      return this.userSession
+    } else {
+      this.userSession = newUserSession
+      this.userState = newUserState
+    }
 
     this._userStateHandler.forEach((handler) => {
       handler(this.userState, this.userSession)
