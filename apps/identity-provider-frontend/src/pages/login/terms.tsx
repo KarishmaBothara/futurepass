@@ -145,17 +145,26 @@ export default function Terms(props: Props) {
             Newton, Auckland 1010, New Zealand, or to experiences hosted in the
             web3 environments (as the context requires).{' '}
           </p>
-          <p id="4531a8d3-9de5-4a01-ad8e-1a4fa2317898" className="">
-            <strong>Early Access Version</strong>: We are currently rolling out
-            an Early Access Version of FuturePass while we continue to build on
-            the existing FuturePass functionalities. Certain FuturePass
-            functions referred to in these Terms (such as Dashboards and
-            Permissions) are not currently available – but we are working on
-            operationalizing these (and other) FuturePass functions to improve
-            your FuturePass user experience in the future.
+          <p id="3755ee41-d2d6-4e47-8615-c75bc6b255f3" className="">
+            FuturePass functionality is continually being built and refined.
+            Some FuturePass functions referred to in these Terms (such as
+            Permissions) may not be available – we are working on
+            operationalizing new features to improve your FuturePass user
+            experience.
           </p>
-          <p id="d6b62922-bb08-4738-be11-8da1227a282d" className=""></p>
-
+          <p id="fc7fae2a-16a0-443f-a5a6-0ff80a737c0b" className="">
+            <strong>
+              By accessing or using our Website, you acknowledge that you have
+              read and accepted these Terms. We may update or replace these
+              Terms from time to time by publishing a new version on our Website
+              and have no obligation to notify you of any changes. We recommend
+              that you periodically review these Terms for changes. By accessing
+              or using the Website after the “Last updated” date at the bottom
+              of these Terms, you will be deemed to have accepted the updated
+              Terms. If you don&apos;t agree to the updated Terms, you must stop
+              accessing and using the Website.
+            </strong>
+          </p>
           <ol
             type="1"
             id="8f89edcc-731f-46d0-a177-156e103e6149"
@@ -251,9 +260,18 @@ export default function Terms(props: Props) {
                   AI Protocol
                 </li>
                 <li>
-                  <strong>Tickets</strong> means proof of paid entry the gives
-                  the ability and access to{' '}
-                  <u>enter into a paid event or experience.</u>
+                  <strong>Tickets</strong> means proof of paid entry that gives
+                  the ability and access to enter into a paid event or
+                  experience.
+                </li>
+                <li>
+                  <strong>Quest Rewards</strong> is recognition that you have
+                  successfully participated in FutureScore Quest or other
+                  activity.
+                </li>
+                <li>
+                  <strong>ROOT token</strong> or <strong>$ROOT</strong> is The
+                  Root Network security and governance token.
                 </li>
               </ol>
               <p id="c75c31bc-92f3-4bf0-b7aa-1cd18a217368" className=""></p>
@@ -360,12 +378,12 @@ export default function Terms(props: Props) {
                         start={1}
                       >
                         <li>
-                          either login using your Google account or by entering
-                          a 6-digit code sent to your email address. In this
-                          scenario your Google credentials or email will
-                          authorize access to a private key for your Primary
-                          Wallet generated and stored by Futureverse in the
-                          Futureverse Vault; and
+                          either login using your Google account, Facebook login
+                          or by entering a 6-digit code sent to your email
+                          address. In this scenario your Google credentials,
+                          Facebook login or email will authorize access to a
+                          private key for your Primary Wallet generated and
+                          stored by Futureverse in the Futureverse Vault; and
                         </li>
                         <li>
                           agree to these Terms and read the Risk Disclosure
@@ -481,10 +499,9 @@ export default function Terms(props: Props) {
                 <li>
                   <strong>Dashboard features: </strong>additional and/or amended
                   FuturePass management features may be available through the
-                  Dashboard from time to time, including as we launch the
-                  Dashboard and Permissions functions. Any updates will not
-                  affect your ability to manage your Stuff, Primary Wallet, and
-                  Permissioned Wallet(s).
+                  Dashboard from time to time. Any updates will not affect your
+                  ability to manage your Stuff, Primary Wallet, and Permissioned
+                  Wallet(s).
                 </li>
               </ol>
             </li>
@@ -498,9 +515,9 @@ export default function Terms(props: Props) {
                 start={1}
               >
                 <li>
-                  Permissions are not currently available in the launch version
+                  Permissions are not currently available in the current version
                   of your FuturePass – we are working to roll out this
-                  functionality soon.
+                  functionality.
                 </li>
                 <li>
                   Permissions allow you to control how your FuturePass is
@@ -762,6 +779,109 @@ export default function Terms(props: Props) {
                   sanctions or trade embargoes which are binding on us, or where
                   we may otherwise be restricted from doing so by any relevant
                   law or rule.
+                </li>
+                <li>
+                  All ROOT rewards gained by participating in the Services or
+                  Quests will be transferred to you by CNZFV Limited. By
+                  proceeding to accept the ROOT rewards transferred to you by
+                  CNZFV Limited, you represent and warrant to us and to the
+                  other Indemnified Persons that:
+                  <ol
+                    type="1"
+                    id="2eda0229-49fa-44bb-87b8-6265db7c132f"
+                    className="numbered-list"
+                    start={1}
+                  >
+                    <li>
+                      You have sufficient understanding of the functionality,
+                      usage, storage, transmission mechanism and knowledge of
+                      cryptographic tokens, cryptographic wallets, blockchain
+                      technology and blockchain-based software systems;
+                    </li>
+                    <li>
+                      You accept all risks associated with the rewards (whether
+                      such risks are disclosed by us or not disclosed and
+                      including all unanticipated risks);
+                    </li>
+                    <li>
+                      You will, upon request and to our collective satisfaction,
+                      provide us (and our affiliates including without
+                      limitation, CNZFV Limited) with due diligence information
+                      to determine your identity, the identity of your
+                      beneficial owners, the source of your collective funds and
+                      the source of your collective wealth;
+                    </li>
+                    <li>
+                      If you are an individual, you are at least 18 years of
+                      age, you have sufficient legal capacity to enter into
+                      claiming the rewards;
+                    </li>
+                    <li>
+                      If you are accepting the issue of ROOT tokens as a
+                      corporate entity, such entity is duly incorporated,
+                      registered and validly existing under the applicable laws
+                      of the jurisdiction in which the entity is established,
+                      and you have the authority and consent to enter into the
+                      reward process;
+                    </li>
+                    <li>
+                      Receiving ROOT tokens is not unlawful or prohibited under
+                      the laws of your jurisdiction or under the laws of any
+                      other jurisdiction to which you may be subject;
+                    </li>
+                    <li>
+                      You will not use ROOT tokens to finance, engage in, or
+                      otherwise support any unlawful activities; and
+                    </li>
+                    <li>
+                      You are completing the token reward process based on your
+                      own independent judgment and on advice from independent
+                      advisors as you have considered necessary.
+                    </li>
+                  </ol>
+                  BY PROCEEDING TO USE THE WEBSITE, THE SERVICES , YOU WARRANT
+                  AND REPRESENT TO US AND TO THE OTHER INDEMNIFIED PERSONS THAT
+                  YOU HAVE READ, UNDERSTOOD AND ACCEPTED ALL TERMS IN THESE
+                  TERMS.ALL OTHER INDEMNIFIED PERSONS WILL HAVE ALL RIGHTS AS
+                  BENEFICIARIES PERMITTED UNDER THE CONTRACT AND COMMERCIAL LAW
+                  ACT 2017, PART 2.IF YOU DO NOT AGREE TO ANY ASPECT OF THESE
+                  TERMS, PLEASE IMMEDIATELY STOP AND DO NOT USE THE WEBSITE OR
+                  PARTICIPATE in QUESTS.
+                </li>
+                <li>
+                  <strong>Quest Rewards Disputes:</strong>
+                  <ol
+                    type="1"
+                    id="53d7cfeb-3805-456d-8688-17d637e8b00a"
+                    className="numbered-list"
+                    start={1}
+                  >
+                    <li>
+                      Any user who believes there is an error in the Quest
+                      Rewards attributed to them must be an active FuturePass
+                      holder to initiate a dispute.
+                    </li>
+                    <li>
+                      A dispute must be submitted in writing to
+                      Support@Futureverse.com or via the Futureverse Discord
+                      #open-a-ticket channel within 30 days of the Quest
+                      closing. The Quest close date is defined by each Quest’s
+                      terms and conditions.
+                    </li>
+                    <li>
+                      Any additional information requested from the user to
+                      investigate and resolve the dispute must be provided
+                      within 7 days. Failure to provide the required information
+                      within this period may result in the closure of the
+                      dispute, with no further action taken.
+                    </li>
+                    <li>
+                      Once a decision has been reached, we will communicate the
+                      outcome to the user. If the dispute is found to be valid,
+                      appropriate actions will be taken to rectify the error,
+                      which may include adjusting rewards accordingly.
+                    </li>
+                  </ol>
                 </li>
               </ol>
             </li>
