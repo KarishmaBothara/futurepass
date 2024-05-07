@@ -26,7 +26,7 @@ module "futureverse-oidc" {
   identity_contract = "0x3d33e2bf871c699E4fdd760a2a222ed98B3e258e"
 
   # 3rd-party idps
-  google_client_id = "583069252020-qubb15gdi4madvs1r2e0q5t4fhqhg9ca.apps.googleusercontent.com"
+  google_client_id = "913547680811-5n0fp27u2mfo6560bghsgkf3alq3oj3b.apps.googleusercontent.com"
 
   facebook_client_id = "773222384748424"
 
