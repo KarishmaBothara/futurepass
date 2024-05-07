@@ -31,7 +31,7 @@ const CONNECT_WALLET_OPTION_LIST: ConnectWalletOption[] = [
     iconType: 'WalletConnect',
     connectorId: 'WalletConnect',
   },
-  { name: 'Xaman', iconType: 'XRP', connectorId: 'Xaman' },
+  // { name: 'Xaman', iconType: 'XRP', connectorId: 'Xaman' },
   { name: 'Coinbase Wallet', iconType: 'Coinbase', connectorId: 'Coinbase' },
 ]
 
