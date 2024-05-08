@@ -29,9 +29,8 @@ export async function custodialAuthBlocker(
     // We better show an error than let the app go to custodial
     // by simply removing client_id or login_hint from URL
     identityProviderBackendLogger.error(
-      `Custodial auth request blocked because clientId or loginHint are missing `,
-      4008000,
-      JSON.stringify({ loginHint, clientId })
+      `Custodial auth request blocked because clientId=${clientId} or loginHint=${loginHint} are missing `,
+      4008000
     )
     return res.redirect('/error')
   }
@@ -97,9 +96,10 @@ export async function custodialAuthBlocker(
   }
 
   identityProviderBackendLogger.error(
-    `Custodial auth request blocked for clientId: ${clientId} `,
-    4008000,
-    JSON.stringify({ loginHint, clientId, allowedClientIds })
+    `Custodial auth request blocked for clientId: ${clientId}, loginHint=${loginHint}, allowedClientIds=${JSON.stringify(
+      allowedClientIds
+    )} `,
+    4008000
   )
 
   return res.redirect('/error')
