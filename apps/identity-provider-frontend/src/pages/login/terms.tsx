@@ -360,13 +360,6 @@ export default function Terms(props: Props) {
                         </li>
                       </ol>
                     </li>
-                  </ol>
-                  <ol
-                    type="1"
-                    id="e0ce64d6-50cf-4977-9067-ed3b16af2b98"
-                    className="numbered-list"
-                    start={2}
-                  >
                     <li>
                       <strong>Custodial</strong>: <strong></strong>to create a
                       FuturePass using a Custodial Primary Wallet you’ll need
@@ -441,7 +434,7 @@ export default function Terms(props: Props) {
             </li>
 
             <li>
-              <strong>Futurepass Dashboard</strong>
+              <strong>FuturePass Dashboard</strong>
               <ol
                 type="1"
                 id="99a1f441-7c57-4ca4-98f3-4cc7ffa84751"
@@ -449,7 +442,7 @@ export default function Terms(props: Props) {
                 start={1}
               >
                 <li>
-                  Access to your Futurepass Dashboard is available at
+                  Access to your FuturePass Dashboard is available at
                   futurepass.futureverse.app.{' '}
                 </li>
                 <li>
@@ -899,7 +892,7 @@ export default function Terms(props: Props) {
                   experience.
                 </li>
                 <li>
-                  Tickets are able to be purchased within the Futurepass
+                  Tickets are able to be purchased within the FuturePass
                   Dashboard with the ASTO token.
                 </li>
                 <li>
@@ -915,7 +908,7 @@ export default function Terms(props: Props) {
                 </li>
                 <li>
                   You can view your ticket balance at any time within the
-                  Futurepass Dashboard
+                  FuturePass Dashboard
                 </li>
               </ol>
               <p id="b7a4e53c-55e2-4e78-bf62-a24051011c73" className="">
@@ -1149,18 +1142,18 @@ export default function Terms(props: Props) {
                   our{' '}
                   <a href="https://futureverse.com/legal/privacy">
                     Privacy Policy
-                  </a>{' '}
-                  in order to comply with the Permissions granted to it for the
-                  purpose of Futureverse Experiences. We do not knowingly
-                  collect Personal Information from children under the age of
-                  18. If you are a parent or guardian and believe your minor
-                  child has provided us with Personal Information without your
-                  consent, please contact us at{' '}
+                  </a>
+                  &nbsp; in order to comply with the Permissions granted to it
+                  for the purpose of Futureverse Experiences. We do not
+                  knowingly collect Personal Information from children under the
+                  age of 18. If you are a parent or guardian and believe your
+                  minor child has provided us with Personal Information without
+                  your consent, please contact us at{' '}
                   <a href="mailto:privacy@futureverse.com">
                     privacy@futureverse.com
-                  </a>{' '}
-                  and we will take steps to delete such Personal Information
-                  from our systems.{' '}
+                  </a>
+                  &nbsp; and we will take steps to delete such Personal
+                  Information from our systems.{' '}
                 </li>
               </ol>
             </li>
