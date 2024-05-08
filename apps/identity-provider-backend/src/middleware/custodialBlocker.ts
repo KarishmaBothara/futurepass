@@ -73,6 +73,8 @@ export async function custodialAuthBlocker(
     ? 'neptune'
     : C.ORIGIN.includes('futureverse.dev') || C.ORIGIN.includes('localhost')
     ? 'development'
+    : C.ORIGIN.includes('futureverse.kiwi')
+    ? 'audit'
     : null
 
   if (!stage) {
