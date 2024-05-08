@@ -35,7 +35,7 @@ export async function custodialAuthBlocker(
     return res.redirect('/error')
   }
 
-  if (loginHint.startsWith('eoa:') || loginHint.startsWith('xrpl:')) {
+  if (loginHint.includes('eoa') || loginHint.includes('xrpl')) {
     return next()
   }
 
