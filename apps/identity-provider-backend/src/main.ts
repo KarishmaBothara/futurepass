@@ -500,12 +500,12 @@ async function main() {
     '/login/auth/sms',
     '/login/social',
     '/login/email',
+    '/fvlogin',
   ]
 
   const identityProviderFrontendPublicRoutes = [
     '/fvlogout',
     '/manageclients',
-    '/fvlogin',
     '/unsupported-browser',
   ]
 
@@ -586,9 +586,11 @@ async function main() {
         }
         verifiedToken = await njose.JWS.createVerify(keystore).verify(token)
       } catch (err) {
-        return res.status(400).send({
-          error: 'The input is not a valid JWT',
-        })
+        identityProviderBackendLogger.error(
+          'The input is not a valid JWT',
+          2005005
+        )
+        return res.status(400).redirect('/error')
       }
 
       const verifiedPayload = CO.hush(
@@ -599,7 +601,8 @@ async function main() {
 
       // Check expiration (exp) claim
       if (verifiedPayload?.exp && Date.now() >= verifiedPayload.exp * 1000) {
-        return res.status(401).send({ error: 'Token has expired' })
+        identityProviderBackendLogger.error('Token has expired', 2005006)
+        return res.status(401).redirect('/error')
       }
 
       if (verifiedPayload != null) {
@@ -621,10 +624,8 @@ async function main() {
         )
       }
 
-      // TODO: it supposes to send an error page instead of api response since it is a redirection page ?
-      return res.status(500).send({
-        error: 'Invalid token',
-      })
+      identityProviderBackendLogger.error('Invalid token', 2005005)
+      return res.status(500).redirect('/error')
     }
   )
 

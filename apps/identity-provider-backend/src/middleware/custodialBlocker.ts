@@ -25,9 +25,15 @@ export async function custodialAuthBlocker(
   const clientId = url.searchParams.get('client_id')
   const loginHint = url.searchParams.get('login_hint')
 
-  if (!clientId || !loginHint) {
+  if (loginHint == null) {
+    // If loginHint is missing, then we can't block the request
+    // because TNL and Raicers are not sending login_hint.
+    return next()
+  }
+
+  if (!clientId) {
     // We better show an error than let the app go to custodial
-    // by simply removing client_id or login_hint from URL
+    // by simply removing client_id from URL
     identityProviderBackendLogger.error(
       `Custodial auth request blocked because clientId=${clientId} or loginHint=${loginHint} are missing `,
       4008000

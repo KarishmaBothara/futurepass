@@ -383,9 +383,13 @@ export default class LoginRouterService extends RouterService {
     const nonce: string | undefined = snowflake.getUniqueID().toString()
 
     const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
+    const exp = Math.floor(Date.now() / 1000) + 3600 // token valid for 1h
 
     const payload = {
+      // we are about to show user the fvlogin page, at this moment we don't know the account so make it undefined, or a hash maybe ?
+      account: 'undefined',
       nonce,
+      exp,
     }
 
     const signedToken = await njose.JWS.createSign(

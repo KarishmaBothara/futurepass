@@ -97,6 +97,8 @@ const CodeDescriptions: Record<string, string> = {
   2005002: 'Client IP is blacklisted',
   2005003: 'Client IP is ratelimited',
   2005004: 'Interaction started for ip',
+  2005005: 'Invalid JWT',
+  2005006: 'Expired JWT',
 
   2005101: 'Failed to verify SIWE message',
 

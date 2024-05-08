@@ -1,7 +1,11 @@
 /* eslint-disable react/jsx-no-useless-fragment -- '' */
 import React from 'react'
-import { BraveBrowserPrompt, MetaMaskBrowserPrompt } from '../components'
-import CustodialAuthPage from './login/CustodialAuthPage'
+import {
+  BraveBrowserPrompt,
+  MetaMaskBrowserPrompt,
+  Web3Login,
+} from '../components'
+// import CustodialAuthPage from './login/CustodialAuthPage'
 
 export default function FVLogin() {
   const [isBraveBrowser, setIsBraveBrowser] = React.useState<boolean>(
@@ -34,7 +38,13 @@ export default function FVLogin() {
           <BraveBrowserPrompt onContinue={skipBraveBrowserPrompt} />
         </div>
       ) : (
-        <CustodialAuthPage enableCustodialSupport={false} />
+        // Only RAICERS app is using fvlogin and it doesn't need the custodial feature
+        // <CustodialAuthPage enableCustodialSupport={false} />
+        <div className="page">
+          <div className="container">
+            <Web3Login onClickEmailButton={() => null} />
+          </div>
+        </div>
       )}
     </>
   )

@@ -25,9 +25,9 @@ export const getLogoutSuccessSource = () => {
       </div>
       <script>
       (function() {
-        var endpoint = '/session/force-logout';
+        var endpoint = '/logout';
         var xhr = new XMLHttpRequest();
-        xhr.open('GET', endpoint, true);
+        xhr.open('POST', endpoint, true);
         xhr.send();
       })();
       </script>
