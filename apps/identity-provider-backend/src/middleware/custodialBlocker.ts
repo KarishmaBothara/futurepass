@@ -17,7 +17,7 @@ export async function custodialAuthBlocker(
   res: Response,
   next: NextFunction
 ) {
-  if (!req.url.startsWith('/auth')) {
+  if (!req.url.startsWith('/auth?')) {
     return next()
   }
 
@@ -76,6 +76,15 @@ export async function custodialAuthBlocker(
     ? 'audit'
     : null
 
+  identityProviderBackendLogger.info(
+    `custodial blocker allowedClientIds=${JSON.stringify(
+      allowedClientIds,
+      null,
+      2
+    )} loginHint=${loginHint} clientId=${clientId} stage=${stage} allowedClientIds[stage]=${JSON.stringify(
+      allowedClientIds != null && stage != null && allowedClientIds[stage]
+    )}`
+  )
   if (!stage) {
     // Same here, in case we can't get the stage from origin, then we should error rather than show
     // custodial to the users too early
