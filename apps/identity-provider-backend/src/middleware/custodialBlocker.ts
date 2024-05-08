@@ -22,30 +22,75 @@ export async function custodialAuthBlocker(
   }
 
   const url = new URL(C.ORIGIN + req.url)
+  const clientId = url.searchParams.get('client_id')
   const loginHint = url.searchParams.get('login_hint')
 
-  if (!loginHint) {
-    return next()
+  if (!clientId || !loginHint) {
+    // We better show an error than let the app go to custodial
+    // by simply removing client_id or login_hint from URL
+    identityProviderBackendLogger.error(
+      `Custodial auth request blocked because clientId or loginHint are missing `,
+      4008000,
+      JSON.stringify({ loginHint, clientId })
+    )
+    return res.redirect('/error')
   }
 
-  const clientId = url.searchParams.get('client_id')
-  if (!clientId) {
+  if (loginHint.startsWith('eoa:') || loginHint.startsWith('xrpl:')) {
     return next()
   }
 
   const launchdarklyService = await LaunchdarklyService.getInstance()
 
   if (!launchdarklyService) {
-    return next()
+    // Same here, in case this is unavailable, then we should error rather than show
+    // custodial to the users too early
+    identityProviderBackendLogger.error(
+      `Custodial auth request blocked because launchDarkly service is unitialised `,
+      4008000
+    )
+    return res.redirect('/error')
   }
+
+  const CustodialAuthEnabledClientIds = t.type({
+    production: t.array(t.string),
+    staging: t.array(t.string),
+    development: t.array(t.string),
+    neptune: t.array(t.string),
+    audit: t.array(t.string),
+  })
+
   const allowedClientIds = await launchdarklyService.variation(
     'custodial-auth-client-ids',
-    t.array(t.string)
+    CustodialAuthEnabledClientIds
   )
-  if (allowedClientIds == null || allowedClientIds.length == 0) {
+
+  const stage = C.ORIGIN.includes('futureverse.app')
+    ? 'production'
+    : C.ORIGIN.includes('futureverse.cloud')
+    ? 'staging'
+    : C.ORIGIN.includes('futureverse.red')
+    ? 'neptune'
+    : C.ORIGIN.includes('futureverse.dev') || C.ORIGIN.includes('localhost')
+    ? 'development'
+    : null
+
+  if (!stage) {
+    // Same here, in case we can't get the stage from origin, then we should error rather than show
+    // custodial to the users too early
+    identityProviderBackendLogger.error(
+      `Custodial auth request blocked because we cannot decode stage from origin `,
+      4008000
+    )
+    return res.redirect('/error')
+  }
+
+  // If none are configured, then all are allowed
+  if (allowedClientIds == null || allowedClientIds[stage].length === 0) {
     return next()
   }
-  if (allowedClientIds.includes(clientId)) {
+
+  if (allowedClientIds[stage].includes(clientId)) {
     return next()
   }
 
