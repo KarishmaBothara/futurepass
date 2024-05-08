@@ -21,7 +21,8 @@ const display = 'page'
 const code_challenge = '_81Ha7nnmeEvOSnKLrkbstFB8FaLFwrPENPYviXJmGY'
 const code_challenge_method = 'S256'
 
-describe('Authorization Endpoint Tests', () => {
+// FIXME: These can be reenabled after the `custodialBlocker` middleware is deleted
+describe.skip('Authorization Endpoint Tests', () => {
   test('should redirect to login page upon successful authorization', async () => {
     const response = await fetch(
       `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(

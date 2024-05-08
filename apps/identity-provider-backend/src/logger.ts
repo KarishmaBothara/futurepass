@@ -260,12 +260,10 @@ class IdentityProviderBackendLogger {
                 }
                 return '[srv={serviceName}][app={appName}][method={methodName}][code={code}]:{msg}:[params={params}]'
               })()
-              break
 
             case 'info':
             default:
               return '[method={methodName}][code={code}]:{msg}'
-              break
           }
         })(),
       },

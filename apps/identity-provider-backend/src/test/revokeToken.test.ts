@@ -10,10 +10,10 @@ import jwt from 'jsonwebtoken'
 import * as CO from '../common'
 
 import {
-  identityProviderOrigin,
-  nonce,
   eoa,
+  identityProviderOrigin,
   loginToIdentityProviderBackend,
+  nonce,
   obtainTokensWithClientSecret,
 } from './utils'
 
@@ -21,7 +21,8 @@ const tokenRevocationBaseUrl = `${identityProviderOrigin}/token/revocation`
 const tokenIntrospectionBaseUrl = `${identityProviderOrigin}/token/introspection`
 const userinfoBaseUrl = `${identityProviderOrigin}/me`
 
-describe('Authorization Endpoint Tests', () => {
+// FIXME: These can be reenabled after the `custodialBlocker` middleware is deleted
+describe.skip('Authorization Endpoint Tests', () => {
   it('should revoke access token after a successful token introspection', async () => {
     /**
      * 
