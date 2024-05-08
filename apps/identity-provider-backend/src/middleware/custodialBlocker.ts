@@ -46,7 +46,7 @@ export async function custodialAuthBlocker(
     // custodial to the users too early
     identityProviderBackendLogger.error(
       `Custodial auth request blocked because launchDarkly service is unitialised `,
-      4008000
+      4005005
     )
     return res.redirect('/error')
   }
@@ -90,7 +90,7 @@ export async function custodialAuthBlocker(
     // custodial to the users too early
     identityProviderBackendLogger.error(
       `Custodial auth request blocked because we cannot decode stage from origin `,
-      4008000
+      4005005
     )
     return res.redirect('/error')
   }
@@ -108,7 +108,7 @@ export async function custodialAuthBlocker(
     `Custodial auth request blocked for clientId: ${clientId}, loginHint=${loginHint}, allowedClientIds=${JSON.stringify(
       allowedClientIds
     )} `,
-    4008000
+    4005005
   )
 
   return res.redirect('/error')

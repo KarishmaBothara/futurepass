@@ -129,6 +129,8 @@ const CodeDescriptions: Record<string, string> = {
   4005003: 'Failed to generate nonce for siwe',
   4005004: 'Failed to verify nonce for siwe',
 
+  4005005: 'Unauthorized custodial access',
+
   4005101: 'Failed to get interaction',
   4005102: 'Bad interaction',
 
@@ -153,7 +155,6 @@ const CodeDescriptions: Record<string, string> = {
 
   4007000: 'Futurepass creation queue',
 
-  4008000: 'Unauthorized custodial access',
   // ... (Other code descriptions)
 }
 
