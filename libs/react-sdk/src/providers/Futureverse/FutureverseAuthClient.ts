@@ -127,7 +127,7 @@ export class FutureverseAuthClient {
     }
 
     this.clearWagmiStorage()
-    window.location.href = `${this.environment.idpURL}/fvlogout`
+    window.location.href = `${this.environment.idpURL}/logout`
   }
 
   private clearWagmiStorage() {

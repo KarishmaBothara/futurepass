@@ -6,7 +6,7 @@ export default function FVLogout() {
 
   React.useEffect(() => {
     async function performLogout() {
-      await fetch('/logout', { method: 'POST' })
+      // await fetch('/logout', { method: 'POST' })
       await disconnectAsync()
       window.localStorage.clear()
       window.location.replace(
