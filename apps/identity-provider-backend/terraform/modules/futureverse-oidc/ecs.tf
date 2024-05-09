@@ -36,16 +36,16 @@ module "fargate" {
     NODE_OPTIONS = "--enable-source-maps"
     NODE_ENV     = "production"
 
-    LOGGER_LEVEL = var.logger_level
-    SEND_GRID_FROM_EMAIL    = var.sendgrid_from_email
-    SEND_GRID_TEMPLATE_ID   = var.sendgrid_template_id
-    FOUNDATION_API_BASE_URL = var.foundation_api_base_url
-    ETH_CHAIN_NAME          = var.eth_chain_name
-    ETH_CHAIN_URL           = var.eth_chain_url
-    ETH_CHAIN_ID            = var.eth_chain_id
-    IDENTITY_CONTRACT       = var.identity_contract
-    GOOGLE_CLIENT_ID        = var.google_client_id
-    FACEBOOK_CLIENT_ID                    = var.facebook_client_id
+    LOGGER_LEVEL                           = var.logger_level
+    SEND_GRID_FROM_EMAIL                   = var.sendgrid_from_email
+    SEND_GRID_TEMPLATE_ID                  = var.sendgrid_template_id
+    FOUNDATION_API_BASE_URL                = var.foundation_api_base_url
+    ETH_CHAIN_NAME                         = var.eth_chain_name
+    ETH_CHAIN_URL                          = var.eth_chain_url
+    ETH_CHAIN_ID                           = var.eth_chain_id
+    IDENTITY_CONTRACT                      = var.identity_contract
+    GOOGLE_CLIENT_ID                       = var.google_client_id
+    FACEBOOK_CLIENT_ID                     = var.facebook_client_id
     OIDC_HOSTNAME                          = var.oidc_hostname
     SIGNER_CLIENT_ID                       = var.signer_client_id
     SIGNER_HOSTNAME                        = var.signer_hostname
@@ -157,7 +157,7 @@ module "fargate" {
       name      = "LAUNCHDARKLY_FRONTEND_SDK_KEY"
       valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:LAUNCHDARKLY_FRONTEND_SDK_KEY::"
     },
-    
+
   ]
 
   target_groups = [
@@ -169,7 +169,7 @@ module "fargate" {
 
   health_check = {
     port = "traffic-port"
-    path = "/"
+    path = "/health"
   }
 
   task_stop_timeout = 90

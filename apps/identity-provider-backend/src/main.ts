@@ -486,9 +486,9 @@ async function main() {
 
   const oidcProvider = await createOIDCRoutes(server, config)
 
-  server.get('/', (req, res) => {
+  server.get('/health', (req, res) => {
     //this is the one just used for health checking
-    return res.send('OK')
+    return res.status(200).send()
   })
 
   server.use(
@@ -504,6 +504,7 @@ async function main() {
   ]
 
   const identityProviderFrontendPublicRoutes = [
+    '/',
     '/fvlogout',
     '/manageclients',
     '/unsupported-browser',
