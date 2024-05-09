@@ -324,7 +324,7 @@ const ConnectWalletModal = ({
             >
               Facebook
             </Button>
-            <Button
+            {/* <Button
               variant={'contained'}
               size="medium"
               startIcon={<IconFont name="email" />}
@@ -336,7 +336,7 @@ const ConnectWalletModal = ({
               disabled={!isCustodialLoginEnabled}
             >
               Email
-            </Button>
+            </Button> */}
           </Box>
         ) : (
           <>
