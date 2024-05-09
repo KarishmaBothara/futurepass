@@ -33,9 +33,9 @@ module "futureverse-oidc" {
   # well-known clients
   signer_client_id    = "signer"
   signer_hostname     = "https://signer.futureverse.app"
-  signer_redirect_uri = "https://signer.futureverse.app/api/auth/callback"
+  signer_redirect_uri = "https://signer.futureverse.app/api/auth/callback/fv"
   demo_client_id      = "demo"
-  demo_redirect_uri   = "https://identity-demo.futureverse.app/api/auth/callback"
+  demo_redirect_uri   = "https://identity-demo.futureverse.app/api/auth/callback/fv"
   #dashboard_hostname  = "https://futurepass-preview.futureverse.cloud"
   dashboard_hostname     = "https://futurepass.futureverse.app,https://futurepass-preview.futureverse.cloud"
   dashboard_client_id    = "dashboard"
