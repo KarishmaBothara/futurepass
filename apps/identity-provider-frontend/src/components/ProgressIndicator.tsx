@@ -34,6 +34,7 @@ const StyledContainer = styled('div', {
 
   '& > p': {
     paddingLeft: '$extraLarge',
+    paddingRight: '$extraLarge',
     fontFamily: '$ObjektivMk1Thin',
     color: '$colorTertiary',
     fontSize: '$fontMedium',

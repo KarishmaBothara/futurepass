@@ -1,4 +1,5 @@
 import * as sdk from '@futureverse/experience-sdk'
+import { Box } from '@mui/material'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
@@ -6,7 +7,6 @@ import { SiweMessage } from 'siwe'
 import { useAccount, useConnect, useDisconnect, useSignMessage } from 'wagmi'
 import { a2hex } from '../common'
 import { styled } from '../styles'
-
 import {
   Button,
   CustomNetworkWarning,
@@ -15,24 +15,47 @@ import {
   Icon,
   MetamaskInstallPrompt,
   ProgressIndicator,
-  SocialLoginButtons,
 } from '.'
 
 export type ConnectorType = 'metamask' | 'walletconnect' | 'coinbasewallet'
+
+function getConnectorName(connectorType: ConnectorType): string {
+  switch (connectorType) {
+    case 'metamask':
+      return 'MetaMask/EVM'
+    case 'walletconnect':
+      return 'WalletConnect'
+    case 'coinbasewallet':
+      return 'Coinbase Wallet'
+  }
+}
 
 type Props = {
   onClickEmailButton: () => void
 }
 
+const detectInstalledWeb3Wallets = () => {
+  return {
+    isMetamaskDetected: !!window.ethereum?.isMetaMask,
+    isCoinbaseWalletDetected:
+      window.ethereum?.isCoinbaseWallet ??
+      !!window.ethereum?.providers?.some(
+        (provider) => provider.isCoinbaseWallet
+      ),
+  }
+}
+
 const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
   const { connectAsync, connectors } = useConnect()
+  const { isMetamaskDetected, isCoinbaseWalletDetected } =
+    detectInstalledWeb3Wallets()
+  const [isWeb3Login, setIsWeb3Login] = React.useState<boolean>(true)
 
-  // const { chain } = useNetwork()
+  const [isConnectingTo, setConnectingTo] =
+    React.useState<ConnectorType | null>(null)
+
   const { disconnect } = useDisconnect()
   const { signMessageAsync } = useSignMessage()
-  const [loading, setLoading] = React.useState(false)
-  const [showAlternativeWalletOption, setShowAlternativeWalletOption] =
-    React.useState(false)
   const [error, setError] = React.useState(false)
   const [showInstallConnector, setShowInstallConnector] =
     React.useState<ConnectorType | null>(null)
@@ -55,6 +78,7 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
 
       if (connector == null) return
       try {
+        setConnectingTo(connectorType)
         if (connector.id === 'walletConnect' && customNetworksConfirmed)
           return setShowNetworkWarning(true)
 
@@ -67,6 +91,8 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
         ) {
           setShowInstallConnector(connectorType)
         }
+      } finally {
+        setConnectingTo(null)
       }
     },
     [connectAsync, setShowInstallConnector, connectors]
@@ -86,8 +112,6 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
   const signIn = React.useCallback(
     async (address: `0x${string}` | undefined) => {
       try {
-        setLoading(true)
-
         const csrfToken = await getCsrfToken()
         if (E.isLeft(csrfToken)) {
           // TODO: show error when UI will be ready.
@@ -114,7 +138,10 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': csrfToken.right.nonce,
           },
-          body: JSON.stringify({ message: JSON.stringify(message), signature }),
+          body: JSON.stringify({
+            message: JSON.stringify(message),
+            signature,
+          }),
         })
 
         const signInRedirect = t
@@ -151,127 +178,157 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
 
   if (showInstallConnector != null) {
     return (
-      <MetamaskInstallPrompt
-        connectorType={showInstallConnector}
-        onClickGoback={() => setShowInstallConnector(null)}
-      />
+      <div className="container">
+        <MetamaskInstallPrompt
+          connectorType={showInstallConnector}
+          onClickGoback={() => setShowInstallConnector(null)}
+        />
+      </div>
     )
   }
 
   if (showInfo) {
-    return <FuturePassInfo onClick={() => setShowInfo((state) => !state)} />
+    return (
+      <div className="container">
+        <FuturePassInfo onClick={() => setShowInfo((state) => !state)} />
+      </div>
+    )
   }
 
   if (showNetworkWarning) {
-    return <CustomNetworkWarning onClick={onNetworkWarningClick} />
+    return (
+      <div className="container">
+        <CustomNetworkWarning onClick={onNetworkWarningClick} />
+      </div>
+    )
   }
 
   if (error) {
     return (
-      <StyledErrorContainer>
-        <StyledErrorTitleContainer>
-          <Icon
-            className="icon-right"
-            icon="Warning"
-            size={32}
-            color="colorPrimary"
-          />
-          <h1>We ran into a problem</h1>
-        </StyledErrorTitleContainer>
-        <StyledTextContainer>
-          <p>
-            There was a problem logging into your Futureverse account. Please
-            try again or go back.
-          </p>
-        </StyledTextContainer>
-        <StyledButtonGroup>
-          <Button
-            hideBorder={true}
-            text="Go back"
-            gap={8}
-            fontSize={14}
-            iconBackgroundSize={24}
-            buttonType="roundPrimary"
-            onClick={() => {
-              disconnect()
-              setError(false)
-              setLoading(false)
-            }}
-          />
-          <Button
-            text="Try again"
-            gap={8}
-            fontSize={14}
-            iconBackgroundSize={24}
-            buttonType="roundPrimary"
-            onClick={() => void signIn(address)}
-          />
-        </StyledButtonGroup>
-        <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
-      </StyledErrorContainer>
+      <div className="container">
+        <StyledErrorContainer>
+          <StyledErrorTitleContainer>
+            <Icon
+              className="icon-right"
+              icon="Warning"
+              size={32}
+              color="colorPrimary"
+            />
+            <h1>We ran into a problem</h1>
+          </StyledErrorTitleContainer>
+          <StyledTextContainer>
+            <p>
+              There was a problem logging into your Futureverse account. Please
+              try again or go back.
+            </p>
+          </StyledTextContainer>
+          <StyledButtonGroup>
+            <Button
+              hideBorder={true}
+              text="Go back"
+              gap={8}
+              fontSize={14}
+              iconBackgroundSize={24}
+              buttonType="roundPrimary"
+              onClick={() => {
+                disconnect()
+                setError(false)
+                setConnectingTo(null)
+              }}
+            />
+            <Button
+              text="Try again"
+              gap={8}
+              fontSize={14}
+              iconBackgroundSize={24}
+              buttonType="roundPrimary"
+              onClick={() => void signIn(address)}
+            />
+          </StyledButtonGroup>
+          <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
+        </StyledErrorContainer>
+      </div>
     )
   }
 
-  if (loading) {
+  if (isConnectingTo != null) {
     return (
       <ProgressIndicator
-        title="Waiting for wallet..."
-        text="Sign message in your wallet to continue."
+        title={`Continue with ${getConnectorName(isConnectingTo)}`}
+        text="Please accept the connection request in your wallet."
       />
     )
   }
 
-  if (showAlternativeWalletOption) {
+  // custodial options
+  if (!isWeb3Login) {
     return (
-      <StyledAlternateWalletContainer>
+      <StyledConnectContainer>
         <StyledTextContainer>
           <h1>Begin your journey.</h1>
         </StyledTextContainer>
-        <StyledAlternateWalletButtonGroup>
-          <StyledLabel>Select alternative wallet</StyledLabel>
-          <Button
-            text="Coinbase Wallet"
-            icon="CoinBase"
-            gap={8}
-            fontSize={14}
-            iconSize={24}
-            iconBackgroundSize={24}
-            buttonType="walletButton"
-            onClick={() => void connectWallet('coinbasewallet')}
-          />
+        <StyledWalletButtonGroup></StyledWalletButtonGroup>
+
+        <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
+          <StyledTextContainer>
+            <p>Alternatively</p>
+          </StyledTextContainer>
 
           <Button
-            text="Back"
+            text={
+              isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'
+            }
+            icon="Wallet"
+            comingSoon={true}
             gap={8}
-            hideBorder={true}
-            fontSize={14}
-            iconSize={24}
+            iconSize={30}
+            width={300}
+            hideBorder
             iconBackgroundSize={24}
-            buttonType="walletButton"
-            onClick={() => setShowAlternativeWalletOption(false)}
+            buttonType="roundPrimaryWallet"
+            onClick={() => void setIsWeb3Login((s) => !s)}
           />
-        </StyledAlternateWalletButtonGroup>
-        <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
-      </StyledAlternateWalletContainer>
+        </Box>
+
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          width="100%"
+          mt={4}
+        >
+          <FVLogo>Powered by </FVLogo>
+          <Icon
+            icon={'FutureverseLogo'}
+            size={25}
+            css={{
+              position: 'relative',
+            }}
+            onClick={() => setShowInfo(true)}
+          />
+        </Box>
+      </StyledConnectContainer>
     )
   }
 
+  // non-custodial options
   return (
-    <StyledContainer>
+    <StyledConnectContainer>
       <StyledTextContainer>
         <h1>Begin your journey.</h1>
       </StyledTextContainer>
-      <StyledLabel>Connect your wallet.</StyledLabel>
       <StyledWalletButtonGroup>
         {!isMobile && (
           <Button
             text="MetaMask"
+            subText={isMetamaskDetected ? 'Installed' : undefined}
             icon="MetamaskColor"
             gap={8}
-            fontSize={14}
-            iconSize={24}
+            width={300}
+            iconSize={30}
             iconBackgroundSize={26}
             buttonType="walletButton"
+            hideBorder
             onClick={() => void connectWallet('metamask')}
           />
         )}
@@ -280,64 +337,76 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
           text="WalletConnect"
           icon="WalletconnectBlue"
           gap={8}
-          fontSize={14}
-          iconSize={24}
+          iconSize={30}
+          width={300}
           iconBackgroundSize={24}
+          hideBorder
           buttonType="walletButton"
           onClick={() => void connectWallet('walletconnect', true)}
         />
 
-        {!isMobile && (
-          <Button
-            text="Select other"
-            gap={8}
-            fontSize={14}
-            iconSize={24}
-            iconBackgroundSize={24}
-            buttonType="walletButton"
-            useHoverColor="colorSecondary"
-            onClick={() => setShowAlternativeWalletOption(true)}
-          />
-        )}
+        <Button
+          text="Coinbase Wallet"
+          subText={isCoinbaseWalletDetected ? 'Installed' : undefined}
+          icon="CoinBase"
+          gap={8}
+          iconSize={30}
+          width={300}
+          hideBorder
+          iconBackgroundSize={24}
+          buttonType="walletButton"
+          onClick={() => void connectWallet('coinbasewallet')}
+        />
       </StyledWalletButtonGroup>
-      <SocialLoginButtons
-        enableCustodialSupport={false}
-        loginType="email"
-        onClick={onClickEmailButton}
-      />
-      <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
-    </StyledContainer>
+
+      <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
+        <StyledTextContainer>
+          <p>Alternatively</p>
+        </StyledTextContainer>
+
+        <Button
+          text={
+            isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'
+          }
+          icon="Wallet"
+          comingSoon={true}
+          gap={8}
+          iconSize={30}
+          width={300}
+          hideBorder
+          iconBackgroundSize={24}
+          buttonType="roundPrimaryWallet"
+          onClick={() => void setIsWeb3Login((s) => !s)}
+        />
+      </Box>
+
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        width="100%"
+        mt={4}
+      >
+        <FVLogo>Powered by </FVLogo>
+        <Icon
+          icon={'FutureverseLogo'}
+          size={25}
+          css={{
+            position: 'relative',
+          }}
+          onClick={() => setShowInfo(true)}
+        />
+      </Box>
+    </StyledConnectContainer>
   )
 }
 
-const StyledContainer = styled('div', {
-  flexContainerJustifyAlign: 'space-between',
-  alignItems: 'center',
-  flexDirection: 'column',
-  gap: '$extraLarge',
-  width: '100%',
-  height: '100%',
-  paddingInline: '48px',
-  flexGrow: 1,
-
-  '@sm': {
-    paddingInline: 'unset',
-  },
-})
-
-const StyledAlternateWalletContainer = styled('div', {
-  flexContainerJustifyAlign: 'flex-start',
-  alignItems: 'center',
-  flexDirection: 'column',
-  gap: '$large',
-  width: '100%',
-  height: '100%',
-  paddingInline: '48px',
-  flexGrow: 1,
-
-  '@sm': {
-    paddingInline: 'unset',
-  },
+const StyledConnectContainer = styled('div', {
+  maxWidth: '600px',
+  border: '2px solid #4b4b4b',
+  borderRadius: 8,
+  padding: 20,
+  boxSizing: 'border-box',
 })
 
 const StyledErrorContainer = styled('div', {
@@ -358,15 +427,16 @@ const StyledTextContainer = styled('section', {
   display: 'flex',
   flexDirection: 'column',
   textAlign: 'center',
-  fontFamily: '$ObjektivMk1Thin',
+  fontFamily: '$ObjektivMk1Medium',
   gap: '$normal',
   marginBlockEnd: '4px',
 
   '& > h1': {
-    fontSize: '$fontExtraLarge',
+    fontSize: '1.125rem',
     color: '$colorPrimary',
-    fontWeight: 250,
-    lineHeight: 1.2,
+    fontWeight: 700,
+    lineHeight: 1.665,
+    marginBottom: '$large',
     '@sm': {
       fontSize: '$fontLarge',
     },
@@ -374,10 +444,13 @@ const StyledTextContainer = styled('section', {
 
   '& > p': {
     maxWidth: '500px',
-    fontFamily: '$ObjektivMk1Thin',
     color: '$colorTertiary',
-    fontSize: '$fontMedium',
-    lineHeight: 1.48,
+    fontFamily: '$ObjektivMk1Medium',
+    fontWeight: 400,
+    fontSize: '0.75rem',
+    lineHeight: '1.11rem',
+    letterSpacing: '0.03333rem',
+    marginTop: 20,
 
     '@sm': {
       maxWidth: '296px',
@@ -390,21 +463,7 @@ const StyledWalletButtonGroup = styled('div', {
   flexDirection: 'column',
   width: '100%',
   gap: '$extraSmall',
-})
-
-const StyledAlternateWalletButtonGroup = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  gap: '32px',
-})
-
-const StyledLabel = styled('p', {
-  textAlign: 'center',
-  fontFamily: '$ObjektivMk1Thin',
-  color: '$colorTertiary',
-  fontSize: '$fontMedium',
-  lineHeight: 1.48,
+  alignItems: 'center',
 })
 
 const StyledButtonGroup = styled('div', {
@@ -443,6 +502,15 @@ const StyledErrorTitleContainer = styled('div', {
       fontSize: '$fontLarge',
     },
   },
+})
+
+const FVLogo = styled('div', {
+  fontFamily: '$ObjektivMk1Medium',
+  fontWeight: 400,
+  fontSize: '0.75rem',
+  lineHeight: '1.11rem',
+  letterSpacing: '0.03333em',
+  color: '#7E7E7E',
 })
 
 export default Web3Login

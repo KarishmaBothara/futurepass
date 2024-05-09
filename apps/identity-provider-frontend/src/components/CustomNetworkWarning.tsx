@@ -25,7 +25,6 @@ const CustomNetworkWarning = ({ onClick }: Props): JSX.Element => {
           />
           <Button
             iconPosition="left"
-            buttonType="roundPrimaryWallet"
             iconSize={24}
             text="My Wallet Supports Custom Networks"
             gap={8}

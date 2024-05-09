@@ -5,6 +5,7 @@ import {
   MetaMaskBrowserPrompt,
   Web3Login,
 } from '../components'
+
 // import CustodialAuthPage from './login/CustodialAuthPage'
 
 export default function FVLogin() {
@@ -41,9 +42,7 @@ export default function FVLogin() {
         // Only RAICERS app is using fvlogin and it doesn't need the custodial feature
         // <CustodialAuthPage enableCustodialSupport={false} />
         <div className="page">
-          <div className="container">
-            <Web3Login onClickEmailButton={() => null} />
-          </div>
+          <Web3Login onClickEmailButton={() => null} />
         </div>
       )}
     </>

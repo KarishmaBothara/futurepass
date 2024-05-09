@@ -3,6 +3,7 @@ import Icon, { IconType } from './Icon'
 
 type Props = {
   text: string
+  subText?: string
   color?: keyof typeof config.theme.colors
   backgroundColor?: keyof typeof config.theme.colors
   iconBackgroundColor?: keyof typeof config.theme.colors
@@ -62,6 +63,7 @@ const colorCss = {
 const Button = ({
   color,
   text,
+  subText,
   icon,
   backgroundColor,
   iconPosition = 'left',
@@ -118,18 +120,41 @@ const Button = ({
             backgroundSize={iconBackgroundSize}
             size={iconSize}
             css={{
-              position: buttonType === 'walletButton' ? 'absolute' : 'relative',
+              position: 'relative',
             }}
           />
         )}
-        <span
-          style={{
-            fontSize,
-            color: color != null ? config.theme.colors[color] : undefined,
-          }}
-        >
-          {text}
-        </span>
+
+        {buttonType === 'walletButton' ? (
+          subText != null ? (
+            <StyledText>
+              <div>{text}</div>
+              <div>{subText}</div>
+            </StyledText>
+          ) : (
+            <span
+              style={{
+                fontSize,
+                color: color != null ? config.theme.colors[color] : undefined,
+              }}
+            >
+              {text}
+            </span>
+          )
+        ) : (
+          <span
+            style={{
+              fontSize,
+              color: color != null ? config.theme.colors[color] : undefined,
+            }}
+          >
+            {text}
+          </span>
+        )}
+
+        {buttonType === 'walletButton' && (
+          <Icon icon={'ChevronRight'} size={14} />
+        )}
       </StyledContents>
     </StyledButton>
   )
@@ -181,8 +206,12 @@ const StyledButton = styled('button', {
 
       roundPrimaryWallet: {
         color: '$colorPrimary',
-        padding: '12px 24px 12px 24px',
+        padding: '8px 20px 8px 20px',
         lineHeight: 1.1,
+
+        '&:hover': {
+          backgroundColor: '$colorTertiary',
+        },
       },
 
       walletButton: {
@@ -195,8 +224,6 @@ const StyledButton = styled('button', {
           color: '$colorTertiary',
         },
         '&:active': {
-          backgroundColor: '$colorPrimary',
-          color: '$colorBrand',
           transition: 'none',
         },
         '&:disabled': {
@@ -214,7 +241,33 @@ const StyledButton = styled('button', {
           borderRadius: 0,
           width: 'auto',
         },
+        '&  div div:first-child': {
+          textAlign: 'left',
+          marginLeft: '$small',
+          fontFamily: '$ObjektivMk1Medium',
+          fontSize: '0.875rem',
+          fontWeight: 700,
+          lineHeight: '1.05rem',
+          letterSpacing: '0.02857em',
+        },
+        '&  div div:last-child': {
+          textAlign: 'left',
+          marginLeft: '$small',
+          fontFamily: '$ObjektivMk1Medium',
+          fontSize: '0.75rem',
+          color: '#7E7E7E',
+        },
         '&  span': {
+          width: '100%',
+          textAlign: 'left',
+          marginLeft: '$small',
+          fontFamily: '$ObjektivMk1Medium',
+          fontSize: '0.875rem',
+          fontWeight: 700,
+          lineHeight: '1.05rem',
+          letterSpacing: '0.02857em',
+        },
+        '&  div': {
           width: '100%',
         },
       },
@@ -245,6 +298,10 @@ const StyledContents = styled('div', {
       },
     },
   },
+})
+const StyledText = styled('div', {
+  flex: 1,
+  flexDirection: 'column',
 })
 
 export default Button

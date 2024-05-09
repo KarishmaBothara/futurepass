@@ -61,7 +61,7 @@ const client = createClient({
         projectId: walletConnectProjectId,
       },
     }),
-    new CoinbaseWalletConnector({ chains, options: { appName: 'FVpass' } }),
+    new CoinbaseWalletConnector({ chains, options: { appName: 'FuturePass' } }),
   ],
   provider,
   webSocketProvider,
