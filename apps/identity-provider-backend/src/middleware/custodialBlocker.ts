@@ -43,8 +43,8 @@ export async function custodialAuthBlocker(
 
   if (
     loginHint.includes('eoa') ||
-    loginHint.includes('xrpl') ||
-    loginHint.toLowerCase().startsWith('0x')
+    loginHint.includes('xrpl')
+    // || loginHint.toLowerCase().startsWith('0x')
   ) {
     return next()
   }
