@@ -251,64 +251,64 @@ const ConnectWalletModal = ({
         </Typography>
         {isWeb3Login ? (
           <Box display="flex" flexDirection="column" width={311} gap={2}>
-            {CONNECT_WALLET_OPTION_LIST.map(
-              ({ name, iconType, connectorId }) => {
-                const isWalletInstalled =
-                  connectorId === 'MetaMask'
-                    ? isWebMetaMaskDetected
-                    : connectorId === 'Coinbase'
-                    ? isCoinbaseWalletDetected
-                    : false
+            {CONNECT_WALLET_OPTION_LIST.filter(
+              (walletOption) => walletOption.name !== 'MetaMask' || !isMobile
+            ).map(({ name, iconType, connectorId }) => {
+              const isWalletInstalled =
+                connectorId === 'MetaMask'
+                  ? isWebMetaMaskDetected
+                  : connectorId === 'Coinbase'
+                  ? isCoinbaseWalletDetected
+                  : false
 
-                return (
-                  <CustomButton
-                    key={name}
-                    fullWidth
-                    variant="text"
-                    startIcon={<IconFactory width={32} name={iconType} />}
-                    onClick={() => {
-                      /* On mobile, we can't detect if MetaMask is installed so we deep link the app - it either opens or leads the user to the AppStore's MetaMask page. */
-                      if (
-                        connectorId === 'MetaMask' &&
-                        !isMobile &&
-                        !isWalletInstalled
-                      ) {
-                        handleNoMetamaskInstalled()
-                      } else {
-                        setSelectedWallet({ name, iconType, connectorId })
-                        void handleConnectWallet(connectorId)
-                      }
-                    }}
+              return (
+                <CustomButton
+                  key={name}
+                  fullWidth
+                  variant="text"
+                  startIcon={<IconFactory width={32} name={iconType} />}
+                  onClick={() => {
+                    /* On mobile, we can't detect if MetaMask is installed so we deep link the app - it either opens or leads the user to the AppStore's MetaMask page. */
+                    if (
+                      connectorId === 'MetaMask' &&
+                      !isMobile &&
+                      !isWalletInstalled
+                    ) {
+                      handleNoMetamaskInstalled()
+                    } else {
+                      setSelectedWallet({ name, iconType, connectorId })
+                      void handleConnectWallet(connectorId)
+                    }
+                  }}
+                >
+                  <Box
+                    display="flex"
+                    flexDirection="row"
+                    justifyContent="space-between"
+                    paddingLeft={1}
+                    width="100%"
                   >
                     <Box
                       display="flex"
-                      flexDirection="row"
-                      justifyContent="space-between"
-                      paddingLeft={1}
-                      width="100%"
+                      flexDirection="column"
+                      justifyContent="center"
                     >
-                      <Box
-                        display="flex"
-                        flexDirection="column"
-                        justifyContent="center"
-                      >
-                        <Typography variant="button">{name}</Typography>
-                        {isWalletInstalled && (
-                          <Typography
-                            textAlign="start"
-                            variant="caption"
-                            color="text.secondary"
-                          >
-                            Installed
-                          </Typography>
-                        )}
-                      </Box>
-                      <IconFont name="chevron_right" />
+                      <Typography variant="button">{name}</Typography>
+                      {isWalletInstalled && (
+                        <Typography
+                          textAlign="start"
+                          variant="caption"
+                          color="text.secondary"
+                        >
+                          Installed
+                        </Typography>
+                      )}
                     </Box>
-                  </CustomButton>
-                )
-              }
-            )}
+                    <IconFont name="chevron_right" />
+                  </Box>
+                </CustomButton>
+              )
+            })}
           </Box>
         ) : isInstagramBrowser ? (
           <Box display="flex" flexDirection="column" gap={2}>
