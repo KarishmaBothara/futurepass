@@ -60,7 +60,7 @@ module "futureverse-oidc" {
   evm_chain_id                           = 1
 
   # rate limit
-  captcha_ip_rate_limit_threshold = 5
+  captcha_ip_rate_limit_threshold = 100
   captcha_ip_rate_limit_duration  = 43200000 // 1000 * 60 * 60 * 12
 
   # twilio
