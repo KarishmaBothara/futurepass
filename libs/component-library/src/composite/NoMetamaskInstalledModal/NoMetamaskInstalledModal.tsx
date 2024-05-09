@@ -1,9 +1,9 @@
 import { Box, Divider } from '@mui/material'
-import Button from '../../atom/Button/Button'
-import IconFactory from '../../atom/IconFactory/IconFactory'
-import IconFont from '../../atom/IconFont/IconFont'
-import Typography from '../../atom/Typography/Typography'
-import Modal from '../Modal/Modal'
+import { Button } from '../../atom/Button/Button'
+import { IconFactory } from '../../atom/IconFactory/IconFactory'
+import { IconFont } from '../../atom/IconFont/IconFont'
+import { Typography } from '../../atom/Typography/Typography'
+import { Modal } from '../Modal/Modal'
 
 type Props = {
   handleGoBack: () => void

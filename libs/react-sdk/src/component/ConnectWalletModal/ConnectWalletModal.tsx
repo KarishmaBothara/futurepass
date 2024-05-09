@@ -37,7 +37,7 @@ const CONNECT_WALLET_OPTION_LIST: ConnectWalletOption[] = [
 
 const detectInstalledWeb3Wallets = () => {
   return {
-    isMetamaskDetected: !!window.ethereum?.isMetaMask,
+    isWebMetaMaskDetected: !!window.ethereum?.isMetaMask,
     isCoinbaseWalletDetected:
       window.ethereum?.isCoinbaseWallet ??
       !!window.ethereum?.providers?.some(
@@ -68,18 +68,16 @@ const ConnectWalletModal = ({
   const [showInfo, setShowInfo] = React.useState(false)
   const [selectedWallet, setSelectedWallet] =
     React.useState<ConnectWalletOption | null>(null)
-
   const [xamanPayload, setXamanPayload] = React.useState<CreatedPayload | null>(
     null
   )
-
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
 
-  const { isMetamaskDetected, isCoinbaseWalletDetected } =
+  const { isWebMetaMaskDetected, isCoinbaseWalletDetected } =
     detectInstalledWeb3Wallets()
   const [isWeb3Login, setIsWeb3Login] = React.useState(
-    isMetamaskDetected || isCoinbaseWalletDetected
+    isWebMetaMaskDetected || isCoinbaseWalletDetected
   )
 
   const isBrowser = typeof window !== 'undefined'
@@ -88,7 +86,6 @@ const ConnectWalletModal = ({
   const isIphone = /(iPhone|iPod)/i.test(userAgent)
   const isIpad = /(iPad)/i.test(userAgent)
   const isMobile = isIphone || isAndroid || isIpad
-  const isMetamask = isMobile && userAgent.includes('MetaMaskMobile')
   const isInstagramBrowser = /(Instagram)/i.test(userAgent)
 
   const handleConnectWallet = React.useCallback(
@@ -258,7 +255,7 @@ const ConnectWalletModal = ({
               ({ name, iconType, connectorId }) => {
                 const isWalletInstalled =
                   connectorId === 'MetaMask'
-                    ? isMetamask || isMetamaskDetected
+                    ? isWebMetaMaskDetected
                     : connectorId === 'Coinbase'
                     ? isCoinbaseWalletDetected
                     : false
@@ -270,7 +267,12 @@ const ConnectWalletModal = ({
                     variant="text"
                     startIcon={<IconFactory width={32} name={iconType} />}
                     onClick={() => {
-                      if (connectorId === 'MetaMask' && !isWalletInstalled) {
+                      /* On mobile, we can't detect if MetaMask is installed so we deep link the app - it either opens or leads the user to the AppStore's MetaMask page. */
+                      if (
+                        connectorId === 'MetaMask' &&
+                        !isMobile &&
+                        !isWalletInstalled
+                      ) {
                         handleNoMetamaskInstalled()
                       } else {
                         setSelectedWallet({ name, iconType, connectorId })
