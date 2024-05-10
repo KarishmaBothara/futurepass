@@ -100,7 +100,7 @@ function App() {
       element: <TwoFactorAuthSms />,
     },
     {
-      path: '/fvlogout',
+      path: '/logout',
       element: <FVLogout />,
     },
     {

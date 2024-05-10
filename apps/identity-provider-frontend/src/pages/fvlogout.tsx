@@ -6,9 +6,13 @@ export default function FVLogout() {
 
   React.useEffect(() => {
     async function performLogout() {
-      // await fetch('/logout', { method: 'POST' })
+      // clear the idp-f
       await disconnectAsync()
       window.localStorage.clear()
+
+      // clear idp-b
+      await fetch('/logout', { method: 'POST', credentials: 'same-origin' })
+
       window.location.replace(
         document.referrer === window.location.href
           ? window.location.origin
