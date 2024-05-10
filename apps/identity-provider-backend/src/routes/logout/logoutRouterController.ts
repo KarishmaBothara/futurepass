@@ -14,13 +14,20 @@ export default class LogoutRouterController extends RouterController {
       // 2. remove frontend logout page
 
       req.session.destroy(() => {
-        ;['connect.sid', '_session', '_session.legacy'].forEach((token) => {
-          // res.cookie(token, null, { expires: new Date() })
-          res.clearCookie(token)
+        ;[
+          { cookieName: 'connect.sid', cookieOptions: { path: '/' } },
+          { cookieName: '_session', cookieOptions: { path: '/' } },
+          { cookieName: '_session.sig', cookieOptions: { path: '/' } },
+          { cookieName: '_session.legacy', cookieOptions: { path: '/' } },
+          { cookieName: '_session.legacy.sig', cookieOptions: { path: '/' } },
+          { cookieName: '_interaction', cookieOptions: { path: '/login' } },
+          { cookieName: '_interaction.sig', cookieOptions: { path: '/login' } },
+        ].forEach((cookie) => {
+          const { cookieName, cookieOptions } = cookie
+          res.clearCookie(cookieName, cookieOptions)
         })
-
-        // return res.sendStatus(200)
-        return res.redirect(`/fvlogout`)
+        return res.sendStatus(200)
+        // return res.redirect(`/fvlogout`)
       })
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
@@ -35,7 +42,7 @@ export default class LogoutRouterController extends RouterController {
   }
 
   public getRouter() {
-    this.logoutRouter.get('/', this.logoutCallback.bind(this))
+    this.logoutRouter.post('/', this.logoutCallback.bind(this))
 
     return this.logoutRouter
   }

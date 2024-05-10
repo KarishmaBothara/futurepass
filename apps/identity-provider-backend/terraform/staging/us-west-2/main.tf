@@ -59,7 +59,7 @@ module "futureverse-oidc" {
   evm_chain_id                           = 5
 
   # rate limit
-  captcha_ip_rate_limit_threshold = 9998
+  captcha_ip_rate_limit_threshold = 9999
   captcha_ip_rate_limit_duration  = 43200000 // 1000 * 60 * 60 * 12
 
   # twilio
@@ -73,5 +73,5 @@ module "futureverse-oidc" {
   xrpl_json_prc_url = "wss://s.altnet.rippletest.net:51233"
 
   fp_creation_batch_size = 450
-  total_replicas = 3
+  total_replicas         = 3
 }

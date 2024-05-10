@@ -505,7 +505,7 @@ async function main() {
 
   const identityProviderFrontendPublicRoutes = [
     '/',
-    '/fvlogout',
+    '/logout',
     '/manageclients',
     '/unsupported-browser',
   ]
