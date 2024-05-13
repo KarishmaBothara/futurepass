@@ -27,7 +27,6 @@ export default class LogoutRouterController extends RouterController {
           res.clearCookie(cookieName, cookieOptions)
         })
         return res.sendStatus(200)
-        // return res.redirect(`/fvlogout`)
       })
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
