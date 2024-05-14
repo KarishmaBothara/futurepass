@@ -36,6 +36,7 @@
     }
   },
   "dependencies": {
+    "@therootnetwork/extrinsic": "^1.0.5",
     "graphql": "^16.8.1"
   },
   "peerDependencies": {
