@@ -5,7 +5,6 @@ import {
   hush,
 } from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
-import { HexString } from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { decode } from 'xrpl-binary-codec-prerelease'
@@ -19,18 +18,11 @@ import {
 import {
   ConnectorId,
   ILoginAdapter,
-  SignMessageResponse,
   SignMessageCallbacks,
   XamanSignInTxResponse,
 } from '../../interfaces'
 import { deriveAddressFromPublicKey } from '../../util'
 import { XummPkceEventKey, UniversalSdkEventKey } from '../useXamanClient'
-
-const stringToHex = (str: string) =>
-  str
-    .split('')
-    .map((c) => c.charCodeAt(0).toString(16))
-    .join('')
 
 type XamanSignRequestResponse = {
   transactionHex: string
@@ -42,7 +34,13 @@ type XamanPayload =
   | XummPostPayloadBodyBlob
   | XummJsonTransaction
 
-export interface IXamanLoginAdapter extends ILoginAdapter {
+export interface IXamanLoginAdapter {
+  connect: ILoginAdapter['connect']
+  getEthAccount: ILoginAdapter['getEthAccount']
+  signPayload: (
+    payload: XamanPayload,
+    signMessageCallbacks?: SignMessageCallbacks
+  ) => Promise<XamanSignRequestResponse>
   logout: () => Promise<void>
 }
 
@@ -135,46 +133,7 @@ export function useXamanLoginAdapter(
         return rAddress
       },
 
-      signMessage: async (payload): Promise<SignMessageResponse> => {
-        const { connectorId, body } = payload
-        if (connectorId !== 'Xaman') {
-          throw new Error(
-            `Invalid connectorId passed to XamanAdapter.signMessage, expected Xaman`
-          )
-        }
-
-        const signedTx = await signPayload(
-          {
-            txjson: {
-              TransactionType: 'SignIn',
-              Memos: [
-                {
-                  Memo: {
-                    MemoType: stringToHex('extrinsic'),
-                    MemoData: stringToHex(
-                      `${body.genesisHash}:${body.accountNonce}:${body.maxBlockNumber}:0:${body.hashedExtrinsicWithoutPrefix}`
-                    ),
-                  },
-                },
-              ],
-            },
-            custom_meta: {
-              instruction: body.instructions ?? 'Sign Futurepass extrinsic',
-            },
-          },
-          payload.signMessageCallbacks
-        )
-
-        return {
-          signedMessage: decodedOrThrow(
-            HexString.decode(`0x${signedTx.transactionHex}`)
-          ),
-          signature: decodedOrThrow(
-            HexString.decode(`0x${signedTx.signResponseData.TxnSignature}`)
-          ),
-          details: signedTx.signResponseData,
-        }
-      },
+      signPayload,
 
       getEthAccount: async (
         connectorId: ConnectorId,

@@ -1,73 +1,48 @@
 import { JsonRpcSigner } from '@ethersproject/providers'
+import { hush } from '@futureverse/experience-sdk'
 import { ApiPromise } from '@polkadot/api'
-import { SignerOptions } from '@polkadot/api/submittable/types'
 import {
   ApiOptions,
+  SignerOptions,
   SubmittableExtrinsic,
-  SubmittableResultValue,
 } from '@polkadot/api/types'
-import { GenericSignerPayload } from '@polkadot/types'
-import { EventRecord } from '@polkadot/types/interfaces'
 import { BN, hexToU8a } from '@polkadot/util'
-import { blake2AsHex } from '@polkadot/util-crypto'
+import * as t from '@sylo/io-ts'
 import * as L from '@sylo/logger'
 import { getApiOptions, getPublicProvider } from '@therootnetwork/api'
 import '@therootnetwork/api-types'
-import { blake256 } from 'codechain-primitives'
+import {
+  EstimateAction,
+  ExtrinsicEvent,
+  SignDispatcher,
+  XRP_ASSET_ID,
+  createDispatcher,
+  ethereumWalletSigner,
+  feeProxyWrapper,
+  filterExtrinsicEvents,
+  futurepassWrapper,
+  xrplWalletSigner,
+} from '@therootnetwork/extrinsic'
 import { Signer } from 'ethers'
-import { arrayify } from 'ethers/lib/utils.js'
 import * as React from 'react'
 import { useXamanLoginAdapter } from '../hooks/loginAdapters/useXamanLoginAdapter'
 import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
-import {
-  ILoginAdapter,
-  SignMessageResponse,
-  SignMessageCallbacks,
-} from '../interfaces'
+import { HexString, SignMessageCallbacks } from '../interfaces'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
 
-type SignAndSendExtrinsic = {
-  extrinsic: SubmittableExtrinsic<'promise'>
+export type CreateDispatcher = {
+  feeAssetId?: number
+  wrapWithFuturepass?: boolean
   onSignatureSuccess?: () => void
   wagmiOptions?: {
     signerOptions?: Partial<SignerOptions>
     signer?: Signer | JsonRpcSigner
   }
   xamanOptions?: {
+    instruction?: string
     signMessageCallbacks?: SignMessageCallbacks
-    message?: string
   }
-}
-
-// TODO: Should this be in the SDK?
-function filterExtrinsicEvents(
-  events: SubmittableResultValue['events'],
-  names: `${string}.${string}`[]
-): EventRecord[] {
-  if (events == null) {
-    // This should never happen, just for TS sanity
-    throw new Error('Invariant violation: events are null')
-  }
-
-  return events.filter(({ event }) => {
-    // eslint-disable-next-line @typescript-eslint/prefer-string-starts-ends-with, @typescript-eslint/no-unnecessary-condition -- we're checking if the first character exists
-    if (event.section[0] == null) {
-      throw new Error('Invariant violation: ')
-    }
-    const name: `${string}.${string}` = `${
-      event.section[0].toUpperCase() + event.section.slice(1)
-    }.${event.method}`
-
-    return names.includes(name)
-  })
-}
-
-export type Signature = `0x${string}`
-
-export type ExtrinsicPayloads = {
-  ethPayload: Signature
-  trnPayload: GenericSignerPayload
 }
 
 export type SubmittedExtrinsicData = {
@@ -75,10 +50,30 @@ export type SubmittedExtrinsicData = {
   transactionHash: string
 }
 
-const SIGNATURE_REGEX = /^0x[a-fA-F0-9]/
-function isValidSignature(signature: string): signature is Signature {
-  return SIGNATURE_REGEX.test(signature)
+export type Result<T, E = Error> =
+  | { ok: true; value: T }
+  | { ok: false; value: E }
+
+export type TrnDispatcher = {
+  signAndSend: (
+    extrinsic: SubmittableExtrinsic<'promise'>
+  ) => Promise<Result<SubmittedExtrinsicData, Error>>
+  estimate: EstimateAction
 }
+
+export const ProxyOkResult = t.type({
+  ok: t.nullType,
+})
+export const ProxyErrResult = t.type({
+  err: t.type({
+    module: t.type({
+      error: t.string,
+      index: t.number,
+    }),
+  }),
+})
+export const ProxyResult = t.union([ProxyOkResult, ProxyErrResult])
+export type ProxyResult = t.TypeOf<typeof ProxyResult>
 
 export type UseTrnApiImplProps = {
   provider?: ApiOptions['provider']
@@ -90,59 +85,7 @@ function useTrnApiImpl(
 ): {
   trnApi: ApiPromise | null
 
-  /**
-   * Generates two payloads, one for submitting to Root and one for acquiring a signature by signing it with
-   * a connected wallet with the given eoa. We handle the eoa internally as there will only be one connected account
-   * for now.
-   */
-  generateExtrinsicPayloads: ({
-    method,
-    options,
-  }: {
-    method: SubmittableExtrinsic<'promise'>['method']
-    options?: Partial<SignerOptions>
-  }) => Promise<ExtrinsicPayloads>
-
-  /**
-   * Signs an extrinsic payload as a message with the passed Wagmi signer.
-   */
-  signWagmiExtrinsicPayloads: ({
-    extrinsicPayloads,
-    signer,
-  }: {
-    extrinsicPayloads: ExtrinsicPayloads
-    signer: Signer | JsonRpcSigner
-  }) => Promise<Signature>
-
-  signXamanExtrinsic: ({
-    extrinsic,
-    xamanLoginAdapter,
-  }: {
-    extrinsic: SubmittableExtrinsic<'promise'>
-    xamanLoginAdapter: ILoginAdapter
-    callbacks?: SignMessageCallbacks
-  }) => Promise<SignMessageResponse>
-
-  /**
-   * Submits a signed extrinsic.
-   */
-  sendExtrinsic: ({
-    signedExtrinsic,
-  }: {
-    signedExtrinsic: SubmittableExtrinsic<'promise'>
-  }) => Promise<SubmittedExtrinsicData>
-
-  /**
-   * Signs and sends given extrinsic to TRN. The construction and handling of payloads to sign is handled internally based on the
-   * fvSubType of the session. For ease of use the specific args for each signing option are optional but for Wagmi signing the
-   * signer should be defined and for Xaman the onCreated callback should be defined to expose the prepared data.
-   */
-  signAndSendExtrinsic: ({
-    extrinsic,
-    wagmiOptions,
-    xamanOptions,
-    onSignatureSuccess,
-  }: SignAndSendExtrinsic) => Promise<SubmittedExtrinsicData>
+  createTrnDispatcher: (options: CreateDispatcher) => TrnDispatcher
 } {
   const isCreatingTrnApi = React.useRef(false)
   const [trnApi, setTrnApiState] = React.useState<ApiPromise | null>(null)
@@ -182,372 +125,132 @@ function useTrnApiImpl(
     void createApiForNetwork()
   }, [createApiForNetwork, trnApi])
 
-  /**
-   * Generates two payloads, one for submitting to Root and one for acquiring a signature by signing it with
-   * a connected wallet with the given eoa. We handle the eoa internally as there will only be one connected account
-   * for now.
-   *
-   * Currently, this is only used for Wagmi.
-   */
-  const generateExtrinsicPayloads = React.useCallback(
-    async ({
-      method,
-      options,
-    }: {
-      method: SubmittableExtrinsic<'promise'>['method']
-      options?: Partial<SignerOptions>
-    }): Promise<ExtrinsicPayloads> => {
-      if (trnApi == null) {
-        throw new Error('TrnApi is undefined')
-      }
-
-      if (userSession?.eoa == null) {
-        throw new Error('EOA is undefined.')
-      }
-
-      const { header, mortalLength, nonce } =
-        await trnApi.derive.tx.signingInfo(userSession.eoa)
-
-      const eraOptions = {
-        address: userSession.eoa,
-        blockHash: header?.hash,
-        blockNumber: header?.number,
-        era: trnApi.registry.createTypeUnsafe('ExtrinsicEra', [
-          {
-            current: header?.number,
-            period: mortalLength,
-          },
-        ]),
-        genesisHash: trnApi.genesisHash,
-        method,
-        nonce,
-        runtimeVersion: trnApi.runtimeVersion,
-        signedExtensions: trnApi.registry.signedExtensions,
-        version: trnApi.extrinsicVersion,
-        ...options,
-      }
-
-      // TODO: can we remove these as casts?
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- code from Trn team examples, we're assuming it is correct.
-      const payload = trnApi.registry.createTypeUnsafe('SignerPayload', [
-        eraOptions,
-      ]) as unknown as GenericSignerPayload
-      const { data } = payload.toRaw()
-      const hashed = data.length > (256 + 1) * 2 ? blake2AsHex(data) : data
-      const ethPayload = blake2AsHex(hashed)
-
-      return {
-        ethPayload,
-        trnPayload: payload,
-      }
-    },
-    [trnApi, userSession?.eoa]
-  )
-
-  /**
-   * Generates the extrinsic using the XRPL pallet.
-   */
-  const generateXrplExtrinsic = React.useCallback(
+  const createTrnDispatcher = React.useCallback(
     ({
-      extrinsic,
-      signatureAndMessage,
-    }: {
-      extrinsic: SubmittableExtrinsic<'promise'>
-      signatureAndMessage: SignMessageResponse
-    }) => {
-      if (trnApi == null) {
-        throw new Error('TrnApi is undefined')
-      }
-      const details = signatureAndMessage.details
-      if (details == null) {
-        throw new Error('Xaman signature details are undefined')
-      }
-
-      return trnApi.tx.xrpl.transact(
-        signatureAndMessage.signedMessage,
-        signatureAndMessage.signature,
-        extrinsic
-      )
-    },
-    [trnApi]
-  )
-
-  /**
-   * Signs an extrinsic payload as a message with the passed Wagmi signer.
-   */
-  const signWagmiExtrinsicPayloads = React.useCallback(
-    async ({
-      extrinsicPayloads,
-      signer,
-    }: {
-      extrinsicPayloads: ExtrinsicPayloads
-      signer: Signer | JsonRpcSigner
-    }) => {
-      const signature = await signer.signMessage(
-        arrayify(extrinsicPayloads.ethPayload)
-      )
-
-      if (!isValidSignature(signature)) {
-        throw new Error('Expected signature to start with "0x"')
-      }
-
-      return signature
-    },
-    []
-  )
-
-  /**
-   * Signs the extrinsic as per XRPL pallet requirements.
-   */
-  const signXamanExtrinsic = React.useCallback(
-    async ({
-      extrinsic,
-      xamanLoginAdapter,
-      message,
-      signMessageCallbacks,
-    }: {
-      extrinsic: SubmittableExtrinsic<'promise'>
-      xamanLoginAdapter: ILoginAdapter
-      message?: string
-      signMessageCallbacks?: SignMessageCallbacks
-    }) => {
-      if (trnApi == null) {
-        throw new Error('TrnApi is undefined')
-      }
-
-      const eoa = userSession?.eoa
-      if (eoa == null) {
-        throw new Error('EOA is undefined')
-      }
-
-      const genesisHash = trnApi.genesisHash.toHex().slice(2)
-      const maxBlockNumber = String(+(await trnApi.query.system.number()) + 20)
-      const hashedExtrinsicWithoutPrefix = blake256(
-        extrinsic.toHex().slice(6)
-      ).toString()
-      const accountNonce = (
-        await trnApi.query.system.account(eoa)
-      ).nonce.toString()
-
-      const signature = await xamanLoginAdapter.signMessage({
-        connectorId: 'Xaman',
-        body: {
-          accountNonce,
-          genesisHash,
-          hashedExtrinsicWithoutPrefix,
-          maxBlockNumber,
-          instructions: message,
-        },
-        signMessageCallbacks,
-      })
-
-      return signature
-    },
-    [trnApi, userSession?.eoa]
-  )
-
-  /**
-   * Submits a signed extrinsic.
-   */
-  const sendExtrinsic = React.useCallback(
-    async ({
-      signedExtrinsic,
-    }: {
-      signedExtrinsic: SubmittableExtrinsic<'promise'>
-    }) => {
-      if (trnApi == null) {
-        // This should never happen, here for TS sanity
-        throw new Error('Invariant violation: trnApi.current is null')
-      }
-
-      return new Promise<{
-        extrinsicId: string
-        transactionHash: string
-      }>((resolve, reject) => {
-        let unsubscribe: () => void
-        signedExtrinsic
-          .send((result) => {
-            // TODO: how do we remove this cast?
-            const { status, dispatchError, txHash, txIndex, blockNumber } =
-              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- cast needed to access blockNumber
-              result as SubmittableResultValue
-
-            if (!status.isFinalized) return
-
-            /*
-             * Dispatch error correctly signifies an error with the transaction only for non-FuturePass-proxied calls
-             * because they expose errors at the top-level extrinsic
-             */
-            if (dispatchError != null) {
-              if (!dispatchError.isModule) {
-                unsubscribe()
-                return reject(
-                  new Error(
-                    `Extrinsic failed, ${JSON.stringify(
-                      dispatchError.toJSON()
-                    )}`
-                  )
-                )
-              }
-
-              const { section, name, docs } =
-                dispatchError.registry.findMetaError(dispatchError.asModule)
-              unsubscribe()
-              return reject(
-                new Error(
-                  `Extrinsic sending failed, [${section}.${name}]: ${docs.join(
-                    ', '
-                  )}`
-                )
-              )
-            }
-
-            /*
-             * In FuturePass or XRPL proxied calls, we need to check each of the events for an error.
-             */
-            const proxyEvents = filterExtrinsicEvents(result.events, [
-              'Proxy.ProxyExecuted',
-              'Xrpl.XRPLExtrinsicExecuted',
-            ])
-
-            proxyEvents.forEach(({ event }) => {
-              const proxyType = event.section === 'xrpl' ? 'XRPL' : 'FuturePass'
-
-              const [proxyExecutedModule] =
-                // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- until TRN team provides us with better types there's not much we can do here
-                event.data.toJSON() as [
-                  | { ok: null }
-                  | { err: { module: { error: string; index: number } } }
-                ]
-
-              if ('err' in proxyExecutedModule) {
-                const { section, name, docs } = trnApi.registry.findMetaError({
-                  index: new BN(proxyExecutedModule.err.module.index),
-                  error: hexToU8a(proxyExecutedModule.err.module.error),
-                })
-
-                unsubscribe()
-                return reject(
-                  new Error(
-                    `${proxyType} proxied extrinsic sending failed, [${section}.${name}]: ${docs.join(
-                      ', '
-                    )}`
-                  )
-                )
-              }
-            })
-
-            // TODO: Unsure if we should keep listening in this case or if we should reject
-            if (blockNumber == null || txIndex == null) {
-              return
-            }
-            unsubscribe()
-            /**
-             * Construction of extrinsicId. Implementation comes
-             * from the Root Network team.
-             */
-            const blockHash = status.asFinalized.toString()
-            const height = blockNumber.toString().padStart(10, '0')
-            const index = txIndex.toString().padStart(6, '0')
-            const hash = blockHash.slice(2, 7)
-            const extrinsicId = `${height}-${index}-${hash}`
-
-            return resolve({
-              extrinsicId,
-              transactionHash: txHash.toString(),
-            })
-          })
-          .then((unsub) => (unsubscribe = unsub))
-          .catch((error) => reject(error))
-      })
-    },
-    [trnApi]
-  )
-
-  /**
-   * Signs and sends given extrinsic to TRN.
-   */
-  const signAndSendExtrinsic = React.useCallback(
-    async ({
-      extrinsic,
       wagmiOptions,
       xamanOptions,
       onSignatureSuccess,
-    }: SignAndSendExtrinsic): Promise<SubmittedExtrinsicData> => {
-      if (userSession?.eoa == null) {
-        throw new Error('EOA is undefined.')
-      }
-      if (trnApi == null) {
-        throw new Error('TrnApi is undefined')
+      feeAssetId = XRP_ASSET_ID,
+      wrapWithFuturepass = false,
+    }: CreateDispatcher) => {
+      if (trnApi == null || userSession?.eoa == null) {
+        throw new Error(`${trnApi == null ? 'API' : 'User session'} not ready`)
       }
 
-      /**
-       * If the user used Xaman to log in, their `authenticationMethod` will be `xaman` and `xamanAdapter` will be initialised properly.
-       */
+      const create = createDispatcher.bind(null, trnApi, userSession.eoa, [
+        ...(wrapWithFuturepass ? [futurepassWrapper()] : []),
+        ...(feeAssetId !== XRP_ASSET_ID ? [feeProxyWrapper(feeAssetId)] : []),
+      ])
+
+      let dispatcher: SignDispatcher | undefined
+
       if (authenticationMethod === 'xaman') {
-        const { signMessageCallbacks: callbacks, message } = xamanOptions ?? {}
+        dispatcher = create(
+          xrplWalletSigner(async (Memos) => {
+            const { transactionHex, signResponseData } =
+              await contextXamanLoginAdapter.signPayload(
+                {
+                  txjson: {
+                    Memos,
+                    TransactionType: 'SignIn',
+                  },
+                  custom_meta: {
+                    instruction: xamanOptions?.instruction ?? 'Sign extrinsic',
+                  },
+                },
+                xamanOptions?.signMessageCallbacks
+              )
 
-        const signatureAndMessage = await signXamanExtrinsic({
-          extrinsic,
-          xamanLoginAdapter: contextXamanLoginAdapter,
-          signMessageCallbacks: callbacks,
-          message,
-        })
-        onSignatureSuccess?.()
-        const signedXrplExtrinsic = generateXrplExtrinsic({
-          extrinsic,
-          signatureAndMessage,
-        })
-        return await sendExtrinsic({ signedExtrinsic: signedXrplExtrinsic })
+            onSignatureSuccess?.()
+
+            return {
+              signature: signResponseData.TxnSignature,
+              message: transactionHex,
+            }
+          })
+        )
       }
 
-      const { signer, signerOptions } = wagmiOptions ?? {}
+      if (authenticationMethod === 'wagmi') {
+        if (wagmiOptions?.signer == null) {
+          throw new Error('Wagmi signer not provided')
+        }
 
-      if (signer == null) {
-        throw new Error('signer is required when using Wagmi')
+        const signer = wagmiOptions.signer
+
+        dispatcher = create(
+          ethereumWalletSigner(async (message) => {
+            const signature = await signer.signMessage(message)
+            if (!HexString.is(signature)) {
+              throw new Error('Expected signature to start with 0x')
+            }
+            onSignatureSuccess?.()
+
+            return signature
+          }, wagmiOptions.signerOptions)
+        )
       }
 
-      const extrinsicPayloads = await generateExtrinsicPayloads({
-        method: extrinsic.method,
-        options: signerOptions,
-      })
+      if (dispatcher == null) {
+        throw new Error('Unsupported authentication method')
+      }
 
-      const signature = await signWagmiExtrinsicPayloads({
-        extrinsicPayloads,
-        signer,
-      })
+      const signAndSend = dispatcher.signAndSend
 
-      onSignatureSuccess?.()
+      return {
+        estimate: dispatcher.estimate,
+        signAndSend: async (extrinsic: SubmittableExtrinsic<'promise'>) => {
+          const result = await signAndSend(extrinsic)
+          if (!result.ok) return result
 
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- cast needed in order to convince TS data the correct data is available to submit
-      const signedExtrinsic = extrinsic.addSignature(
-        userSession.eoa,
-        signature,
-        extrinsicPayloads.trnPayload.toPayload()
-      ) as SubmittableExtrinsic<'promise'>
+          /*
+           * In FuturePass or XRPL proxied calls, we need to check each of the events for an error.
+           */
+          const proxyEvents = filterExtrinsicEvents(result.value.events, [
+            'proxy.ProxyExecuted',
+            'xrpl.XRPLExtrinsicExecuted',
+          ]).filter((event): event is ExtrinsicEvent => !!event)
 
-      return await sendExtrinsic({ signedExtrinsic })
+          proxyEvents.forEach((event) => {
+            const proxyType = event.name.startsWith('xrpl')
+              ? 'XRPL'
+              : 'FuturePass'
+
+            const proxyResult = hush(ProxyResult.decode(event.data.result))
+
+            if (ProxyErrResult.is(proxyResult)) {
+              const { section, name, docs } = trnApi.registry.findMetaError({
+                index: new BN(proxyResult.err.module.index),
+                error: hexToU8a(proxyResult.err.module.error),
+              })
+
+              return {
+                ok: false,
+                value: new Error(
+                  `${proxyType} proxied extrinsic sending failed, [${section}.${name}]: ${docs.join(
+                    ', '
+                  )}`
+                ),
+              }
+            }
+          })
+
+          return {
+            ok: true as const,
+            value: {
+              extrinsicId: result.value.id,
+              transactionHash: result.value.result.txHash.toString(),
+            },
+          }
+        },
+      }
     },
-    [
-      userSession?.eoa,
-      trnApi,
-      authenticationMethod,
-      signXamanExtrinsic,
-      contextXamanLoginAdapter,
-      generateXrplExtrinsic,
-      sendExtrinsic,
-      generateExtrinsicPayloads,
-      signWagmiExtrinsicPayloads,
-    ]
+    [trnApi, userSession, authenticationMethod, contextXamanLoginAdapter]
   )
 
   return {
     trnApi,
-    generateExtrinsicPayloads,
-    signWagmiExtrinsicPayloads,
-    signXamanExtrinsic,
-    sendExtrinsic,
-    signAndSendExtrinsic,
+    createTrnDispatcher,
   }
 }
 
