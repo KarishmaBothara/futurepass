@@ -7,7 +7,7 @@ import {
 } from '@mui/material'
 import IconFont from '../IconFont/IconFont'
 
-export interface SelectProps extends MuiSelectProps {
+export type SelectProps = MuiSelectProps & {
   helperText?: string
 }
 

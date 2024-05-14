@@ -6,9 +6,11 @@ settings:
 
 overrides:
   '@polkadot/api': 10.9.1
+  '@polkadot/api-base': 10.9.1
   '@polkadot/types': 10.9.1
   '@polkadot/types-codec': 10.9.1
   '@polkadot/util': 12.6.2
+  '@polkadot/util-crypto': 12.6.2
   '@polkadot/keyring': 12.6.2
 
 dependencies:
@@ -49,7 +51,7 @@ dependencies:
     specifier: ^1.9.0
     version: 1.9.0(react-dom@18.2.0)(react@18.2.0)
   '@lapo/asn1js':
-    specifier: ^1.2.4
+    specifier: 1.2.4
     version: 1.2.4
   '@launchdarkly/node-server-sdk':
     specifier: ^9.2.0
@@ -73,7 +75,7 @@ dependencies:
     specifier: 12.6.2
     version: 12.6.2
   '@polkadot/util-crypto':
-    specifier: ^12.6.2
+    specifier: 12.6.2
     version: 12.6.2(@polkadot/util@12.6.2)
   '@sendgrid/mail':
     specifier: ^7.7.0
@@ -11027,7 +11029,7 @@ packages:
       '@polkadot/types': 10.9.1
       '@polkadot/types-codec': 10.9.1
       '@polkadot/util': 12.6.2
-      '@polkadot/util-crypto': ^12.6.2
+      '@polkadot/util-crypto': 12.6.2
       '@therootnetwork/api': ^1.0.8
       '@therootnetwork/api-types': ^1.0.3
       xrpl: ^3.0.0

@@ -3,6 +3,7 @@ import {
   PublicKey,
   decodedOrThrow,
   hush,
+  deriveAddressPair,
 } from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
@@ -21,7 +22,6 @@ import {
   SignMessageCallbacks,
   XamanSignInTxResponse,
 } from '../../interfaces'
-import { deriveAddressFromPublicKey } from '../../util'
 import { XummPkceEventKey, UniversalSdkEventKey } from '../useXamanClient'
 
 type XamanSignRequestResponse = {
@@ -158,15 +158,8 @@ export function useXamanLoginAdapter(
         )
         const signingPubKey = signedTx.signResponseData.SigningPubKey
 
-        if (signingPubKey.startsWith('ED')) {
-          // this is an Ed25519 public key we strip the ED prefix to get the secp256k1 public key
-          // https://xrpl.org/docs/concepts/accounts/cryptographic-keys
+        const [eoa] = deriveAddressPair(signingPubKey)
 
-          // TODO: this is not ideal, and may need to changed when EdDSA would be supported by trn pallet.
-          throw new Error('ED25519 Account is not supported')
-        }
-
-        const eoa = deriveAddressFromPublicKey(`0x${signingPubKey}`, 'ethereum')
         return {
           eoa: decodedOrThrow(Address.decode(eoa)),
           publicKey: decodedOrThrow(PublicKey.decode(signingPubKey)),
