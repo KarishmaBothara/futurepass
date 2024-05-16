@@ -1,4 +1,4 @@
-export * from '@therootnetwork/extrinsic'
+export * from './extrinsic'
 export * from './constants'
 export * from './ethers'
 export * as io from './io'
