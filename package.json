@@ -54,7 +54,7 @@
     "@tanstack/react-query": "^5.8.3",
     "@therootnetwork/api": "1.0.8",
     "@therootnetwork/api-types": "1.0.3",
-    "@therootnetwork/extrinsic": "1.0.5",
+    "@therootnetwork/extrinsic": "1.0.6",
     "@types/body-parser": "^1.19.5",
     "@web3-react/coinbase-wallet": "^8.2.3",
     "@web3-react/core": "^8.2.3",
@@ -275,7 +275,6 @@
   },
   "resolutions": {
     "@polkadot/api": "10.9.1",
-    "@polkadot/api-base": "10.9.1",
     "@polkadot/util-crypto": "12.6.2",
     "@polkadot/types": "10.9.1",
     "@polkadot/types-codec": "10.9.1",

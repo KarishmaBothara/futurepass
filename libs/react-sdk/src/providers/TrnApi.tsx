@@ -1,5 +1,19 @@
+import { arrayify } from '@ethersproject/bytes'
 import { JsonRpcSigner } from '@ethersproject/providers'
-import { hush } from '@futureverse/experience-sdk'
+import {
+  EstimateAction,
+  ExtrinsicEvent,
+  PartialWrapper,
+  SignDispatcher,
+  XRP_ASSET_ID,
+  createDispatcher,
+  ethereumWalletSigner,
+  feeProxyWrapper,
+  filterExtrinsicEvents,
+  futurepassWrapper,
+  hush,
+  xrplWalletSigner,
+} from '@futureverse/experience-sdk'
 import { ApiPromise } from '@polkadot/api'
 import {
   ApiOptions,
@@ -11,29 +25,21 @@ import * as t from '@sylo/io-ts'
 import * as L from '@sylo/logger'
 import { getApiOptions, getPublicProvider } from '@therootnetwork/api'
 import '@therootnetwork/api-types'
-import {
-  EstimateAction,
-  ExtrinsicEvent,
-  SignDispatcher,
-  XRP_ASSET_ID,
-  createDispatcher,
-  ethereumWalletSigner,
-  feeProxyWrapper,
-  filterExtrinsicEvents,
-  futurepassWrapper,
-  xrplWalletSigner,
-} from '@therootnetwork/extrinsic'
 import { Signer } from 'ethers'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useXamanLoginAdapter } from '../hooks/loginAdapters/useXamanLoginAdapter'
 import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
 import { HexString, SignMessageCallbacks } from '../interfaces'
+import { ConcatIfArray } from '../util'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
 
 type CreateDispatcher = {
-  feeAssetId?: number
+  feeOptions?: {
+    assetId: number
+    slippage?: number
+  }
   wrapWithFuturePass?: boolean
   onSignatureSuccess?: () => void
   wagmiOptions?: {
@@ -150,7 +156,7 @@ function useTrnApiImpl(
       wagmiOptions,
       xamanOptions,
       onSignatureSuccess,
-      feeAssetId = XRP_ASSET_ID,
+      feeOptions,
       wrapWithFuturePass = false,
     }: CreateDispatcher) => {
       if (
@@ -165,10 +171,27 @@ function useTrnApiImpl(
         throw new Error(`${trnApi == null ? 'API' : 'User session'} not ready`)
       }
 
-      const create = createDispatcher.bind(null, trnApi, userSession.eoa, [
-        ...(wrapWithFuturePass ? [futurepassWrapper()] : []),
-        ...(feeAssetId !== XRP_ASSET_ID ? [feeProxyWrapper(feeAssetId)] : []),
-      ])
+      const wrappers = new ConcatIfArray<PartialWrapper>()
+        .concatIf(wrapWithFuturePass, futurepassWrapper())
+        .concatIf(
+          !!feeOptions && feeOptions.assetId !== XRP_ASSET_ID,
+          feeProxyWrapper(
+            /* eslint-disable @typescript-eslint/no-non-null-assertion -- checked above */
+            feeOptions!.assetId,
+            {
+              slippage: feeOptions!.slippage,
+              /* eslint-enable @typescript-eslint/no-non-null-assertion -- checked above */
+              isXrplDispatcher: authenticationMethod === 'xaman',
+            }
+          )
+        )
+
+      const create = createDispatcher.bind(
+        null,
+        trnApi,
+        userSession.eoa,
+        wrappers.value
+      )
 
       let dispatcher: SignDispatcher | undefined
 
@@ -195,7 +218,10 @@ function useTrnApiImpl(
               signature: signResponseData.TxnSignature,
               message: transactionHex,
             }
-          })
+          }),
+          {
+            isXrplDispatcher: true,
+          }
         )
       }
 
@@ -208,7 +234,7 @@ function useTrnApiImpl(
 
         dispatcher = create(
           ethereumWalletSigner(async (message) => {
-            const signature = await signer.signMessage(message)
+            const signature = await signer.signMessage(arrayify(message))
             const signatureR = HexString.decode(signature)
             if (E.isLeft(signatureR)) {
               throw new Error('Expected signature to start with 0x')
