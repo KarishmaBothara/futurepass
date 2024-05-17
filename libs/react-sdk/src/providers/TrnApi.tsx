@@ -86,7 +86,7 @@ type UseTrnApiProps = {
 
 type TrnApi = {
   trnApi: ApiPromise | null
-  createTrnDispatcher: (options: CreateDispatcher) => TrnDispatcher | null
+  createTrnDispatcher: (options: CreateDispatcher) => TrnDispatcher
 }
 
 function useTrnApiImpl(
@@ -159,14 +159,6 @@ function useTrnApiImpl(
       feeOptions,
       wrapWithFuturePass = false,
     }: CreateDispatcher) => {
-      if (
-        authenticationMethod === 'fv:email' ||
-        authenticationMethod === 'fv:google' ||
-        authenticationMethod === 'fv:facebook'
-      ) {
-        return null
-      }
-
       if (trnApi == null || userSession?.eoa == null) {
         throw new Error(`${trnApi == null ? 'API' : 'User session'} not ready`)
       }
@@ -225,7 +217,16 @@ function useTrnApiImpl(
         )
       }
 
-      if (authenticationMethod === 'wagmi') {
+      /**
+       * Custodial Signer uses Wagmi with FutureverseConnector as one of the connectors.
+       * This means we can use the same logic for both Wagmi and Custodial transactions.
+       */
+      if (
+        authenticationMethod === 'wagmi' ||
+        authenticationMethod === 'fv:email' ||
+        authenticationMethod === 'fv:google' ||
+        authenticationMethod === 'fv:facebook'
+      ) {
         if (wagmiOptions?.signer == null) {
           throw new Error('Wagmi signer not provided')
         }
