@@ -24,6 +24,7 @@ import {
   xrplWalletSigner,
 } from '@therootnetwork/extrinsic'
 import { Signer } from 'ethers'
+import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useXamanLoginAdapter } from '../hooks/loginAdapters/useXamanLoginAdapter'
 import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
@@ -31,9 +32,9 @@ import { HexString, SignMessageCallbacks } from '../interfaces'
 import { createContainer } from '../util/container'
 import { useFutureverse } from './Futureverse'
 
-export type CreateDispatcher = {
+type CreateDispatcher = {
   feeAssetId?: number
-  wrapWithFuturepass?: boolean
+  wrapWithFuturePass?: boolean
   onSignatureSuccess?: () => void
   wagmiOptions?: {
     signerOptions?: Partial<SignerOptions>
@@ -45,26 +46,24 @@ export type CreateDispatcher = {
   }
 }
 
-export type SubmittedExtrinsicData = {
+type SubmittedExtrinsicData = {
   extrinsicId: string
   transactionHash: string
 }
 
-export type Result<T, E = Error> =
-  | { ok: true; value: T }
-  | { ok: false; value: E }
+type Result<T, E = Error> = { ok: true; value: T } | { ok: false; value: E }
 
-export type TrnDispatcher = {
+type TrnDispatcher = {
   signAndSend: (
     extrinsic: SubmittableExtrinsic<'promise'>
   ) => Promise<Result<SubmittedExtrinsicData, Error>>
   estimate: EstimateAction
 }
 
-export const ProxyOkResult = t.type({
+const ProxyOkResult = t.type({
   ok: t.nullType,
 })
-export const ProxyErrResult = t.type({
+const ProxyErrResult = t.type({
   err: t.type({
     module: t.type({
       error: t.string,
@@ -72,21 +71,22 @@ export const ProxyErrResult = t.type({
     }),
   }),
 })
-export const ProxyResult = t.union([ProxyOkResult, ProxyErrResult])
-export type ProxyResult = t.TypeOf<typeof ProxyResult>
+const ProxyResult = t.union([ProxyOkResult, ProxyErrResult])
+type ProxyResult = t.TypeOf<typeof ProxyResult>
 
-export type UseTrnApiImplProps = {
+type UseTrnApiProps = {
   provider?: ApiOptions['provider']
+}
+
+type TrnApi = {
+  trnApi: ApiPromise | null
+  createTrnDispatcher: (options: CreateDispatcher) => TrnDispatcher | null
 }
 
 function useTrnApiImpl(
   _logger: L.Logger,
-  { provider }: UseTrnApiImplProps
-): {
-  trnApi: ApiPromise | null
-
-  createTrnDispatcher: (options: CreateDispatcher) => TrnDispatcher
-} {
+  { provider }: UseTrnApiProps
+): TrnApi {
   const isCreatingTrnApi = React.useRef(false)
   const [trnApi, setTrnApiState] = React.useState<ApiPromise | null>(null)
 
@@ -125,20 +125,48 @@ function useTrnApiImpl(
     void createApiForNetwork()
   }, [createApiForNetwork, trnApi])
 
+  /**
+   * Creates a TRN transaction dispatcher for Wagmi or Xaman based on the detected authentication method.
+   *
+   * @param {Object} options - The options for creating the dispatcher.
+   * @param {Object} options.wagmiOptions - The options for the Wagmi signer.
+   * @param {Object} options.wagmiOptions.signer - The Wagmi signer instance.
+   * @param {Object} [options.wagmiOptions.signerOptions] - Additional options for the Wagmi signer.
+   * @param {Object} options.xamanOptions - The options for the Xaman signer.
+   * @param {Function} [options.xamanOptions.signMessageCallbacks] - Callbacks for the sign message.
+   * @param {string} [options.xamanOptions.instruction='Sign extrinsic'] - Custom instruction for the Xaman signer.
+   * @param {Function} [options.onSignatureSuccess] - Callback to be called on successful signature.
+   * @param {string} [options.feeAssetId=XRP_ASSET_ID] - The asset ID to be used for fees.
+   * @param {boolean} [options.wrapWithFuturePass=false] - Flag to wrap with Futurepass.
+   *
+   * @returns {Object|null} - Returns the dispatcher object with `estimate` and `signAndSend` methods, or null if the detected authentication method is custodial.
+   *
+   * @throws {Error} - Throws an error if the API or user session is not ready.
+   * @throws {Error} - Throws an error if the Wagmi signer is not provided.
+   * @throws {Error} - Throws an error if the authentication method is unsupported.
+   */
   const createTrnDispatcher = React.useCallback(
     ({
       wagmiOptions,
       xamanOptions,
       onSignatureSuccess,
       feeAssetId = XRP_ASSET_ID,
-      wrapWithFuturepass = false,
+      wrapWithFuturePass = false,
     }: CreateDispatcher) => {
+      if (
+        authenticationMethod === 'fv:email' ||
+        authenticationMethod === 'fv:google' ||
+        authenticationMethod === 'fv:facebook'
+      ) {
+        return null
+      }
+
       if (trnApi == null || userSession?.eoa == null) {
         throw new Error(`${trnApi == null ? 'API' : 'User session'} not ready`)
       }
 
       const create = createDispatcher.bind(null, trnApi, userSession.eoa, [
-        ...(wrapWithFuturepass ? [futurepassWrapper()] : []),
+        ...(wrapWithFuturePass ? [futurepassWrapper()] : []),
         ...(feeAssetId !== XRP_ASSET_ID ? [feeProxyWrapper(feeAssetId)] : []),
       ])
 
@@ -181,12 +209,14 @@ function useTrnApiImpl(
         dispatcher = create(
           ethereumWalletSigner(async (message) => {
             const signature = await signer.signMessage(message)
-            if (!HexString.is(signature)) {
+            const signatureR = HexString.decode(signature)
+            if (E.isLeft(signatureR)) {
               throw new Error('Expected signature to start with 0x')
             }
+
             onSignatureSuccess?.()
 
-            return signature
+            return signatureR.right
           }, wagmiOptions.signerOptions)
         )
       }
@@ -198,7 +228,24 @@ function useTrnApiImpl(
       const signAndSend = dispatcher.signAndSend
 
       return {
+        /**
+         * The fee estimate of the extrinsic.
+         */
         estimate: dispatcher.estimate,
+        /**
+         * Signs and sends a given extrinsic, handling specific proxy events for FuturePass or XRPL.
+         *
+         * @async
+         * @param {SubmittableExtrinsic<'promise'>} extrinsic - The extrinsic to be signed and sent.
+         * @returns {Promise<Object>} The result of the transaction.
+         * @returns {boolean} return.ok - Indicates if the transaction was successful.
+         * @returns {Object} [return.value] - Contains details of the transaction if successful.
+         * @returns {string} return.value.extrinsicId - The ID of the extrinsic.
+         * @returns {string} return.value.transactionHash - The hash of the transaction.
+         * @returns {Error} [return.value] - An error object if the transaction failed.
+         *
+         * @throws {Error} If an error occurs during the signing or sending process.
+         */
         signAndSend: async (extrinsic: SubmittableExtrinsic<'promise'>) => {
           const result = await signAndSend(extrinsic)
           if (!result.ok) return result
