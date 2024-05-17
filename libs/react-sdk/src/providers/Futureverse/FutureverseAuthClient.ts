@@ -100,7 +100,6 @@ export class FutureverseAuthClient {
 
   async logout(opts?: { onBeforeRedirect?: () => Promise<void> }) {
     try {
-      await opts?.onBeforeRedirect?.()
       await this._userManager.revokeTokens(['access_token'])
     } catch (e) {
       // ignore
@@ -124,6 +123,7 @@ export class FutureverseAuthClient {
       // ignore
     } finally {
       await this._userManager.removeUser()
+      await opts?.onBeforeRedirect?.()
     }
 
     this.clearWagmiStorage()
