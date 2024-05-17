@@ -1,4 +1,9 @@
-import { Custodian, Environment, User } from '@futureverse/experience-sdk'
+import {
+  Address,
+  Custodian,
+  Environment,
+  User,
+} from '@futureverse/experience-sdk'
 import {
   getAccessTokenFromRefreshToken,
   isJWTExpired,
@@ -32,11 +37,17 @@ const FVParams = t.strict(
     user: t.strict(
       {
         id: t.string,
-        eoa: t.string,
+        eoa: Address,
         custodian: Custodian,
         chainId: t.number,
       },
       'FVUser'
+    ),
+    profile: t.strict(
+      {
+        futurepass: Address,
+      },
+      'FVProfile'
     ),
   },
   'FVParams'
@@ -47,9 +58,10 @@ const FVJwtFields = t.strict(
   {
     refresh_token: t.optional(t.string),
     access_token: t.optional(t.string),
-    eoa: t.string,
+    eoa: Address,
     custodian: Custodian,
     chainId: t.number,
+    futurepass: Address,
   },
   'FVJwtFields'
 )
@@ -153,7 +165,7 @@ export function createAuthOptions(config: {
                 PathReporter.report(paramsR).join(', ')
             )
           }
-          const { user, account } = paramsR.right
+          const { user, account, profile } = paramsR.right
 
           return {
             ...params.token,
@@ -161,6 +173,7 @@ export function createAuthOptions(config: {
               ...user,
               access_token: account.access_token,
               refresh_token: account.refresh_token,
+              futurepass: profile.futurepass,
             }),
           }
         }
@@ -218,6 +231,7 @@ export function createAuthOptions(config: {
           eoa: fields.eoa,
           chainId: fields.chainId,
           custodian: fields.custodian,
+          futurepass: fields.futurepass,
         }
 
         return {

@@ -8,16 +8,6 @@ export const Custodian = t.union(
 )
 export type Custodian = t.TypeOf<typeof Custodian>
 
-export const User = t.type(
-  {
-    eoa: t.string,
-    chainId: t.number,
-    custodian: Custodian,
-  },
-  'User'
-)
-export type User = t.TypeOf<typeof User>
-
 export const BigNumberC = new t.Type<BigNumber, string, unknown>(
   'BigNumber',
   (s: unknown): s is BigNumber => s instanceof BigNumber,
@@ -108,6 +98,16 @@ export const Address = new t.Type<
 )
 export type Address = t.TypeOf<typeof Address>
 
+export const User = t.type(
+  {
+    eoa: Address,
+    chainId: t.number,
+    custodian: Custodian,
+    futurepass: Address,
+  },
+  'User'
+)
+export type User = t.TypeOf<typeof User>
 export interface AssetIdBrand {
   readonly AssetId: unique symbol
 }

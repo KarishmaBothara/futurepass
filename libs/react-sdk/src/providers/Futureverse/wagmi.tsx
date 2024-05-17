@@ -106,6 +106,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
                     eoa: userSession.eoa,
                     chainId: userSession.chainId,
                     custodian: userSession.custodian,
+                    futurepass: userSession.futurepass,
                   },
                   environment,
                   getProvider(config) {

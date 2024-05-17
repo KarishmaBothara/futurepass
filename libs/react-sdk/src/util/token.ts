@@ -1,4 +1,4 @@
-import { Custodian } from '@futureverse/experience-sdk'
+import { Address, Custodian } from '@futureverse/experience-sdk'
 import { either as E } from 'fp-ts'
 import * as t from 'io-ts'
 import reporter from 'io-ts-reporters'
@@ -7,10 +7,11 @@ import { jwtDecode } from 'jwt-decode'
 const optionalString = t.union([t.string, t.undefined, t.null])
 export const IdTokenC = t.strict(
   {
-    eoa: t.string,
+    eoa: Address,
     sub: t.string,
     custodian: Custodian,
     chainId: t.number,
+    futurepass: Address,
     nonce: optionalString,
     s_hash: optionalString,
     at_hash: optionalString,

@@ -180,6 +180,7 @@ export class FutureverseAuthClient {
       eoa: profile.eoa,
       chainId: profile.chainId,
       custodian: profile.custodian,
+      futurepass: profile.futurepass,
       linked: [{ eoa: profile.eoa, chainId: profile.chainId }],
       user,
     }

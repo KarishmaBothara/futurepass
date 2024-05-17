@@ -3,7 +3,7 @@ import { Chain, Connector, ConnectorData } from 'wagmi'
 import { Environment } from '../constants'
 import { FutureverseSigner } from '../ethers/FutureverseSigner'
 import { FVCustodialClient } from '../rpc'
-import { User } from '../types'
+import { Address, User } from '../types'
 
 type GetProvider = (config?: {
   chainId?: number | undefined
@@ -18,7 +18,7 @@ interface FutureverseConstructorArgs {
 
 // extend 'User' type with silly 0x type for the eoa
 type _User = Omit<User, 'eoa'> & {
-  eoa: `0x${string}`
+  eoa: Address
 }
 
 export class FutureverseConnector extends Connector<
@@ -45,9 +45,10 @@ export class FutureverseConnector extends Connector<
     this.#getProvider = options.getProvider
     this.#user = options.user
       ? {
-          eoa: options.user.eoa as `0x${string}`,
+          eoa: options.user.eoa,
           chainId: options.user.chainId,
           custodian: options.user.custodian,
+          futurepass: options.user.futurepass,
         }
       : null
     this.#signerClient = new FVCustodialClient(
