@@ -229,7 +229,14 @@ function useTrnApiImpl(
 
       return {
         /**
-         * The fee estimate of the extrinsic.
+         * Estimates the fee for an extrinsic.
+         *
+         * @async
+         * @param {Extrinsic} extrinsic - The extrinsic to be estimated.
+         * @param {number|undefined} assetId - The asset ID to be used for fees.
+         * @returns {Promise<bigint>} The estimated fee.
+         *
+         * @throws {Error} If an error occurs during the estimation process.
          */
         estimate: dispatcher.estimate,
         /**
