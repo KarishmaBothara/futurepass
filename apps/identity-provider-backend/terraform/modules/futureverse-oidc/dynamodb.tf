@@ -1,4 +1,5 @@
 resource "aws_dynamodb_table" "futureverse-oauth" {
+  deletion_protection_enabled = true
   name         = "futureverse-oauth"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "modelId"
@@ -45,6 +46,7 @@ resource "aws_dynamodb_table" "futureverse-oauth" {
 }
 
 resource "aws_dynamodb_table" "futureverse-user" {
+  deletion_protection_enabled = true
   name         = "futureverse-user"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "id"
@@ -65,6 +67,7 @@ resource "aws_dynamodb_table" "futureverse-user" {
 
 
 resource "aws_dynamodb_table" "futureverse-quest-completion" {
+  deletion_protection_enabled = true
   name         = "futureverse-quest-completion"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "questId"

@@ -1,5 +1,8 @@
 import { EventEmitter } from 'events'
 import * as path from 'path'
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
+import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb'
+
 import * as sdk from '@futureverse/experience-sdk'
 import { DynamoDB } from 'aws-sdk'
 import bodyParser from 'body-parser'
@@ -33,7 +36,7 @@ import {
   formActionDirectiveDefaultSrcList,
   FRONTEND_CSP_DIRECTIVES,
 } from './frontendCspDirectives'
-import { DynamodbFVUserStorage, MemoryFVUserStorage } from './FVUserStorage'
+import { DynamodbFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
 import { custodialAuthBlocker } from './middleware/custodialBlocker'
 import { instagramBrowserRedirect } from './middleware/instagramBrowserRedirect'
@@ -96,12 +99,21 @@ async function main() {
   })()
 
   const wallet = C.wallet
+  // dynamodb document client for oidc adapter
+  const oidcConfigDynamodbClient = new DynamoDB.DocumentClient({
+    // This is undefined in any environment that is not local
+    endpoint: C.LOCALSTACK_ENDPOINT,
+  })
 
-  const dynamodbClient = new DynamoDB.DocumentClient()
+  // dynamodb document client for oidc config
+  const documentClient = DynamoDBDocument.from(
+    new DynamoDBClient({
+      // This is undefined in any environment that is not local
+      endpoint: C.LOCALSTACK_ENDPOINT,
+    })
+  )
 
-  const userDB = C.isDevelopment
-    ? new MemoryFVUserStorage()
-    : new DynamodbFVUserStorage(dynamodbClient)
+  const userDB = new DynamodbFVUserStorage(documentClient)
 
   const eventEmitter = new EventEmitter()
 
@@ -468,7 +480,11 @@ async function main() {
     adapter: C.isDevelopment
       ? undefined
       : (name) =>
-          new DynamoDBAdapter(name, dynamodbClient, 'futureverse-oauth'),
+          new DynamoDBAdapter(
+            name,
+            oidcConfigDynamodbClient,
+            'futureverse-oauth'
+          ),
     fv: fvAdapter,
     chainId: C.ETH_CHAIN_ID,
     mailer: C.mailer,

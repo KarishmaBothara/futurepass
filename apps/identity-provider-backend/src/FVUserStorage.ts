@@ -1,4 +1,4 @@
-import { DynamoDB } from 'aws-sdk'
+import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb'
 import * as E from 'fp-ts/Either'
 import Redis from 'ioredis'
 import { FVSub, FVUserData, FVUserProfile, UserDB } from './types'
@@ -77,32 +77,28 @@ export class RedisFVUserStorage extends FVUserStorage {
 
 export class DynamodbFVUserStorage extends FVUserStorage {
   private readonly futureverseUserTableName = 'futureverse-user'
-  private readonly dynamodbClient: DynamoDB.DocumentClient
-  constructor(dynamodbClient: DynamoDB.DocumentClient) {
+  private readonly dynamodbClient: DynamoDBDocument
+  constructor(dynamodbClient: DynamoDBDocument) {
     super()
     this.dynamodbClient = dynamodbClient
   }
 
   public async updateUserData(sub: FVSub, user: FVUserData): Promise<void> {
-    await this.dynamodbClient
-      .put({
-        TableName: this.futureverseUserTableName,
-        Item: {
-          id: this.key(sub),
-          ...user,
-        },
-      })
-      .promise()
+    await this.dynamodbClient.put({
+      TableName: this.futureverseUserTableName,
+      Item: {
+        id: this.key(sub),
+        ...user,
+      },
+    })
   }
   public async findUserDataBySub(sub: FVSub): Promise<FVUserData | null> {
-    const user = await this.dynamodbClient
-      .get({
-        TableName: this.futureverseUserTableName,
-        Key: {
-          id: this.key(sub),
-        },
-      })
-      .promise()
+    const user = await this.dynamodbClient.get({
+      TableName: this.futureverseUserTableName,
+      Key: {
+        id: this.key(sub),
+      },
+    })
 
     if (!user.Item) {
       return null
@@ -115,39 +111,33 @@ export class DynamodbFVUserStorage extends FVUserStorage {
     return null
   }
   public async removeUserDataBySub(sub: FVSub): Promise<void> {
-    await this.dynamodbClient
-      .delete({
-        TableName: this.futureverseUserTableName,
-        Key: {
-          id: this.key(sub),
-        },
-      })
-      .promise()
+    await this.dynamodbClient.delete({
+      TableName: this.futureverseUserTableName,
+      Key: {
+        id: this.key(sub),
+      },
+    })
   }
 
   public async updateUserProfile(
     sub: FVSub,
     profile: FVUserProfile
   ): Promise<void> {
-    await this.dynamodbClient
-      .put({
-        TableName: this.futureverseUserTableName,
-        Item: {
-          id: this.profileKey(sub),
-          ...profile,
-        },
-      })
-      .promise()
+    await this.dynamodbClient.put({
+      TableName: this.futureverseUserTableName,
+      Item: {
+        id: this.profileKey(sub),
+        ...profile,
+      },
+    })
   }
   public async findUserProfileBySub(sub: FVSub): Promise<FVUserProfile | null> {
-    const user = await this.dynamodbClient
-      .get({
-        TableName: this.futureverseUserTableName,
-        Key: {
-          id: this.profileKey(sub),
-        },
-      })
-      .promise()
+    const user = await this.dynamodbClient.get({
+      TableName: this.futureverseUserTableName,
+      Key: {
+        id: this.profileKey(sub),
+      },
+    })
 
     if (!user.Item) {
       return null

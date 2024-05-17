@@ -4,19 +4,19 @@ variable "image_tag" {
 }
 
 module "futureverse-oidc" {
-  source = "../../modules/futureverse-oidc"
+  source = "../../../modules/futureverse-oidc"
 
-  repository_id = "588179492154"
+  repository_id = "422036139670"
   image_tag     = var.image_tag
 
   # base config
-  zone_name               = "futureverse.cloud"
-  domain_name             = "login.futureverse.cloud"
-  captcha_domain_name     = "login.futureverse.cloud"
-  oidc_hostname           = "https://login.futureverse.cloud"
-  sendgrid_from_email     = "verify@futureverse.cloud"
+  zone_name               = "futureverse.kiwi"
+  domain_name             = "login.futureverse.kiwi"
+  captcha_domain_name     = "login.futureverse.kiwi"
+  oidc_hostname           = "https://login.futureverse.kiwi"
+  sendgrid_from_email     = "verify@futureverse.kiwi"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
-  foundation_api_base_url = "https://foundation.futureverse.cloud"
+  foundation_api_base_url = "https://foundation.futureverse.kiwi"
   logger_level            = "debug"
 
   # chain config
@@ -26,19 +26,22 @@ module "futureverse-oidc" {
   identity_contract = "0x3d33e2bf871c699E4fdd760a2a222ed98B3e258e"
 
   # 3rd-party idps
-  google_client_id = "913547680811-shr20m6hc29v2dc7garep93kaba4gnkc.apps.googleusercontent.com"
+  google_client_id = "583069252020-qubb15gdi4madvs1r2e0q5t4fhqhg9ca.apps.googleusercontent.com" # same as staging
 
   facebook_client_id = "773222384748424"
 
   # well-known clients
   signer_client_id       = "signer"
-  signer_hostname        = "https://signer.futureverse.cloud"
-  signer_redirect_uri    = "https://signer.futureverse.cloud/api/auth/callback/fv"
+  signer_hostname        = "https://signer.futureverse.kiwi"
+  signer_redirect_uri    = "https://signer.futureverse.kiwi/api/auth/callback/fv"
   demo_client_id         = "demo"
-  demo_redirect_uri      = "https://demo.futureverse.cloud/api/auth/callback/fv"
-  dashboard_hostname     = "https://identity-dashboard.futureverse.cloud"
+  demo_redirect_uri      = "https://demo.futureverse.kiwi/api/auth/callback/fv"
+  dashboard_hostname     = "https://identity-dashboard.futureverse.kiwi"
   dashboard_client_id    = "dashboard"
-  dashboard_redirect_uri = "https://identity-dashboard.futureverse.cloud/login"
+  dashboard_redirect_uri = "https://identity-dashboard.futureverse.kiwi/login"
+
+  # allow using wildcards in the redirect url
+  allow_wildcards = false
 
   # ...
   sacrifice_seekers_contract = "0x8CF70100EE87a3105a4Db1b5a941E3e43B004a94"
@@ -56,22 +59,21 @@ module "futureverse-oidc" {
 
   # Delegated account indexer api base url
   delegated_account_indexer_api_base_url = "https://y4heevnpik.execute-api.us-west-2.amazonaws.com/"
-  evm_chain_id                           = 5
+  evm_chain_id                           = 11155111
 
   # rate limit
   captcha_ip_rate_limit_threshold = 9999
   captcha_ip_rate_limit_duration  = 43200000 // 1000 * 60 * 60 * 12
 
   # twilio
-  twilio_sms_verification_service_id = "VA1b931185e6fc2fff27eb7df25b78a35f"
+  twilio_sms_verification_service_id = "VA9f4f58bd82d67f5244da70edbe949137"
 
   trn_rpc_url_websocket = "wss://porcini.rootnet.app/ws"
   account_linker_api    = "https://jo098ctpr0.execute-api.us-west-2.amazonaws.com"
 
   asset_registry_quest_event_endpoint = "https://p4m8w2ju3d.execute-api.us-west-2.amazonaws.com"
 
-  xrpl_json_prc_url = "wss://s.altnet.rippletest.net:51233"
-
+  xrpl_json_prc_url = "wss://xrplcluster.com"
   fp_creation_batch_size = 450
-  total_replicas         = 3
+  total_replicas = 3
 }

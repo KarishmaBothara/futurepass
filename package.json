@@ -26,6 +26,8 @@
   "private": true,
   "dependencies": {
     "@apollo/client": "^3.8.7",
+    "@aws-sdk/client-dynamodb": "^3.577.0",
+    "@aws-sdk/lib-dynamodb": "^3.577.0",
     "@emotion/react": "~11.10.5",
     "@emotion/styled": "^11.10.5",
     "@ethersproject/abi": "^5.7.0",

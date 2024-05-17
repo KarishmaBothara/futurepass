@@ -4,7 +4,7 @@ variable "image_tag" {
 }
 
 module "futureverse-oidc" {
-  source = "../../modules/futureverse-oidc"
+  source = "../../../modules/futureverse-oidc"
 
   repository_id = "215540320247"
   image_tag     = var.image_tag

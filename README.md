@@ -29,6 +29,11 @@ After cloning the project from the GitHub repository, run the following command 
 pnpm install
 ```
 
+Add `127.0.0.1       localstack-main` to your `/etc/hosts` file
+
+## Dynamodb admin
+Go to `http://localhost:8002` access Dynamodb admin panel
+
 ## Dependencies
 
 The applications within the project rely on the functionalities and resources provided by the libraries section.
