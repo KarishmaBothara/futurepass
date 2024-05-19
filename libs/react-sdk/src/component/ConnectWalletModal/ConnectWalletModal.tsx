@@ -93,10 +93,10 @@ const ConnectWalletModal = ({
       setConnecting(true)
       try {
         await handleConnect(connectId, {
-          onCreated:
-            connectId === 'Xaman'
-              ? (payload) => setXamanPayload(payload)
-              : undefined,
+          ...(connectId === 'Xaman' && {
+            onRejected: () => setConnecting(false),
+            onCreated: (payload) => setXamanPayload(payload),
+          }),
         })
       } catch (error) {
         if (

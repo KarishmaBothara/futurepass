@@ -69,6 +69,7 @@ export const HexString = t.HexString
 export type HexString = t.TypeOf<typeof HexString>
 
 export type SignMessageCallbacks = {
+  onRejected?: () => void
   onCreated?: (createdPayload: CreatedPayload) => void
   onOpened?: () => void
 }

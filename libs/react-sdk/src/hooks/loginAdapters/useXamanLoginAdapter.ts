@@ -62,7 +62,7 @@ export function useXamanLoginAdapter(
         throw new Error('Xaman client not found')
       }
 
-      const { onCreated, onOpened } = signMessageCallbacks ?? {}
+      const { onCreated, onOpened, onRejected } = signMessageCallbacks ?? {}
 
       const { created, resolved } =
         await xamanClient.payload.createAndSubscribe(
@@ -77,31 +77,29 @@ export function useXamanLoginAdapter(
               const signed = hush(t.boolean.decode(eventMessage.data.signed))
 
               if (!signed) {
-                throw new Error('Transaction was rejected')
-              } else {
-                const hexEncodedTransaction = eventMessage.payload.response.hex
-
-                // TODO: confirm this approach works for error handling
-                if (hexEncodedTransaction == null) {
-                  throw new Error(
-                    'Transaction hex data was null after signing.'
-                  )
-                }
-
-                const signRequestResponseValidation =
-                  XamanSignInTxResponse.decode(decode(hexEncodedTransaction))
-
-                if (E.isLeft(signRequestResponseValidation)) {
-                  throw new Error('Failed to decode transaction')
-                }
-
-                const returnData: XamanSignRequestResponse = {
-                  transactionHex: hexEncodedTransaction,
-                  signResponseData: signRequestResponseValidation.right,
-                }
-
-                return returnData
+                return onRejected?.()
               }
+
+              const hexEncodedTransaction = eventMessage.payload.response.hex
+
+              // TODO: confirm this approach works for error handling
+              if (hexEncodedTransaction == null) {
+                throw new Error('Transaction hex data was null after signing.')
+              }
+
+              const signRequestResponseValidation =
+                XamanSignInTxResponse.decode(decode(hexEncodedTransaction))
+
+              if (E.isLeft(signRequestResponseValidation)) {
+                throw new Error('Failed to decode transaction')
+              }
+
+              const returnData: XamanSignRequestResponse = {
+                transactionHex: hexEncodedTransaction,
+                signResponseData: signRequestResponseValidation.right,
+              }
+
+              return returnData
             }
           }
         )

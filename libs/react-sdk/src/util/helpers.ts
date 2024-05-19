@@ -1,5 +1,3 @@
-export * from './token'
-
 export class ConcatIfArray<T> {
   protected items: T[]
 
