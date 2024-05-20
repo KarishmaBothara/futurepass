@@ -186,3 +186,162 @@
   gap: 8px;
   height: 200px;
 }
+
+.custodialContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  height: auto;
+  width: auto;
+  padding-inline: 24px;
+  padding-block: 32px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.buttonContainer {
+  display: flex;
+  flex-direction: row;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.textContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.textContents {
+  color: #000;
+  font-family: 'Objektiv Mk1';
+  font-size: 16px;
+  font-style: normal;
+  line-height: 148%;
+  margin: 0px 0px 12px 0px;
+}
+
+.urlTextContainer {
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--Grey-Grey-300, #e0e0e0);
+  height: 26px;
+}
+
+.urlText {
+  color: #000;
+  font-family: 'Objektiv Mk1';
+  font-size: 12px;
+  font-style: normal;
+  line-height: 148%;
+}
+
+.cancelButton {
+  background: transparent;
+  display: flex;
+  height: 44px;
+  padding: 10px 20px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 32px;
+  border: 1px solid
+    var(--palette-mode-light-palette-system-palette-error-main, #e26060);
+  color: #e26060;
+  cursor: pointer;
+  font-family: 'Objektiv Mk1';
+}
+
+.confirmButton {
+  display: flex;
+  width: 137px;
+  height: 44px;
+  padding: 10px 20px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 32px;
+  border: none;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+  font-family: 'Objektiv Mk1';
+}
+
+@font-face {
+  font-family: 'Objektiv Mk1';
+  src: url('/fonts/ObjektivMk1_W_Bd.woff') format('woff');
+  font-weight: bold;
+  font-style: normal;
+}
+
+/* Loader CSS */
+@keyframes pulsIn {
+  0% {
+    box-shadow: inset 0 0 0 1rem #000;
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    box-shadow: inset 0 0 0 0 #000;
+    opacity: 0;
+  }
+}
+
+@keyframes pulsOut {
+  0%,
+  50% {
+    box-shadow: 0 0 0 0 #000;
+    opacity: 0;
+  }
+
+  100% {
+    box-shadow: 0 0 0 1rem #000;
+    opacity: 1;
+  }
+}
+
+.loaderContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 150px; /* Ensure a minimum height */
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 89px;
+  max-width: 89px;
+  transform: rotate3d(21, 5, 13, 93deg);
+  position: relative;
+}
+
+.loader::before,
+.loader::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  animation: pulsOut 1.8s ease-in-out infinite;
+}
+
+.loader::before {
+  width: 100%;
+  padding-bottom: 100%;
+  box-shadow: inset 0 0 0 1rem #000;
+  animation-name: pulsIn;
+}
+
+.loader::after {
+  width: calc(100% - 2rem);
+  padding-bottom: calc(100% - 2rem);
+  box-shadow: 0 0 0 0 #000;
+}

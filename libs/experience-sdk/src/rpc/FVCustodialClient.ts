@@ -53,7 +53,7 @@ export class FVCustodialClient
       const popup = window.open(
         workerURL + '?request=' + base64UrlEncode(JSON.stringify(payload)),
         'futureverse_wallet',
-        'popup,right=0,width=500,height=800,menubar=no,toolbar=no,location=no,status=0'
+        'popup,right=0,width=290,height=286,menubar=no,toolbar=no,location=no,status=0'
       )
 
       if (popup == null) {
