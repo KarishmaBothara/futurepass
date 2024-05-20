@@ -154,15 +154,17 @@ export default function Terms(props: Props) {
           </p>
           <p id="fc7fae2a-16a0-443f-a5a6-0ff80a737c0b" className="">
             <strong>
-              By accessing or using our Website, you acknowledge that you have
-              read and accepted these Terms. We may update or replace these
-              Terms from time to time by publishing a new version on our Website
-              and have no obligation to notify you of any changes. We recommend
-              that you periodically review these Terms for changes. By accessing
-              or using the Website after the “Last updated” date at the bottom
-              of these Terms, you will be deemed to have accepted the updated
-              Terms. If you don&apos;t agree to the updated Terms, you must stop
-              accessing and using the Website.
+              By accessing or using our Website or FuturePass Application, you
+              acknowledge that you have read and accepted these Terms. We may
+              update or replace these Terms from time to time by publishing a
+              new version on our Website/Application and have no obligation to
+              notify you of any changes. We recommend that you periodically
+              review these Terms for changes. By accessing or using the Website
+              or FuturePass App where these terms and conditions are referred
+              to, after the “Last updated” date at the bottom of these Terms,
+              you will be deemed to have accepted the updated Terms. If you
+              don&apos;t agree to the updated Terms, you must stop accessing and
+              using the Website or Application.
             </strong>
           </p>
           <ol
@@ -702,14 +704,8 @@ export default function Terms(props: Props) {
                   Futureverse ecosystem, community, and Futureverse Experiences.
                 </li>
                 <li>
-                  Quests are entirely voluntary and there is no cost to
-                  participate. You can choose to participate in some Quests and
-                  not others.
-                </li>
-                <li>
-                  Your Dashboard provides oversight of your current FutureScore
-                  and tracks your active, completed, and upcoming FutureScore
-                  Quests.
+                  Quests are entirely voluntary. You can choose to participate
+                  in some Quests and not others.
                 </li>
                 <li>
                   Your Dashboard provides oversight of your current FutureScore
@@ -832,14 +828,14 @@ export default function Terms(props: Props) {
                       advisors as you have considered necessary.
                     </li>
                   </ol>
-                  BY PROCEEDING TO USE THE WEBSITE, THE SERVICES , YOU WARRANT
-                  AND REPRESENT TO US AND TO THE OTHER INDEMNIFIED PERSONS THAT
-                  YOU HAVE READ, UNDERSTOOD AND ACCEPTED ALL TERMS IN THESE
-                  TERMS.ALL OTHER INDEMNIFIED PERSONS WILL HAVE ALL RIGHTS AS
-                  BENEFICIARIES PERMITTED UNDER THE CONTRACT AND COMMERCIAL LAW
-                  ACT 2017, PART 2.IF YOU DO NOT AGREE TO ANY ASPECT OF THESE
-                  TERMS, PLEASE IMMEDIATELY STOP AND DO NOT USE THE WEBSITE OR
-                  PARTICIPATE in QUESTS.
+                  BY PROCEEDING TO USE THE WEBSITE OR APPLICATION, THE SERVICES
+                  , YOU WARRANT AND REPRESENT TO US AND TO THE OTHER INDEMNIFIED
+                  PERSONS THAT YOU HAVE READ, UNDERSTOOD AND ACCEPTED ALL TERMS
+                  IN THESE TERMS. ALL OTHER INDEMNIFIED PERSONS WILL HAVE ALL
+                  RIGHTS AS BENEFICIARIES PERMITTED UNDER THE CONTRACT AND
+                  COMMERCIAL LAW ACT 2017, PART 2. IF YOU DO NOT AGREE TO ANY
+                  ASPECT OF THESE TERMS, PLEASE IMMEDIATELY STOP AND DO NOT USE
+                  THE WEBSITE/APPLICATION OR PARTICIPATE in QUESTS.
                 </li>
                 <li>
                   <strong>Quest Rewards Disputes:</strong>
@@ -855,11 +851,13 @@ export default function Terms(props: Props) {
                       holder to initiate a dispute.
                     </li>
                     <li>
-                      A dispute must be submitted in writing to
-                      Support@Futureverse.com or via the Futureverse Discord
-                      #open-a-ticket channel within 30 days of the Quest
-                      closing. The Quest close date is defined by each Quest’s
-                      terms and conditions.
+                      A dispute must be submitted in writing to{' '}
+                      <a href="mailto:Support@Futureverse.com">
+                        Support@Futureverse.com
+                      </a>{' '}
+                      or via the Futureverse Discord #open-a-ticket channel
+                      within 30 days of the Quest closing. The Quest close date
+                      is defined by each Quest’s terms and conditions.
                     </li>
                     <li>
                       Any additional information requested from the user to
