@@ -29,10 +29,12 @@ After cloning the project from the GitHub repository, run the following command 
 pnpm install
 ```
 
-Add `127.0.0.1       localstack-main` to your `/etc/hosts` file
+## Local DynamoDB
 
-## Dynamodb admin
-Go to `http://localhost:8002` access Dynamodb admin panel
+We use LocalStack to imitate the production environment. Currently, only DynamoDB is launched through LocalStack. To set it up:
+
+1. Add `127.0.0.1       localstack-main` to your `/etc/hosts` file
+2. Go to `http://localhost:8002` access Dynamodb admin panel
 
 ## Dependencies
 
@@ -70,14 +72,7 @@ The branch names should be copied from the `Create Branch` field of Jira tickets
 
 ## Running Identity Provider locally
 
-We created a containerized solution to run the Identity Provider which allows all the developers to utilise the same development environment.
-
-The solution compiles the Identity Provider Frontend, Identity Provider Backend and the local `node_modules` and mounts them in the container. It also starts a backend process to monitor all the source code including the libraries, which ensures that all the changes are immediately reflected in the container, so no rebuilding is required.
-
-To work with this solution:
-
-1. Make sure the `docker-compose` is installed and that the docker daemon is running.
-2. Run the command `pnpm dev:identity-provider`.
+Use the `pnpm dev:identity-provider-backend` to run the backend. This script automatically builds and bundles the IDP-F. If you want to run frontend with a different than default configuration, modify the `./apps/identity-provider-backend/startup.sh` file (`--configuration` option).
 
 Due to the fact that `/dist` folder is mounted into the container, any command that causes the contents of the `/dist` folder to change will affect the development experience.
 
