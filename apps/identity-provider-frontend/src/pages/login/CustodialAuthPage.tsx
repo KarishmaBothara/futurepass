@@ -371,6 +371,9 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
               '& .MuiOutlinedInput-root.Mui-error': {
                 background: 'transparent',
               },
+              '& .MuiOutlinedInput-root input:-webkit-autofill': {
+                WebkitBoxShadow: '0 0 0 100px black inset !important',
+              },
             }}
             onChange={(e) => {
               if (sendEmailOtpErrorMessage != null) {
