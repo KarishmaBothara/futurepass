@@ -415,9 +415,6 @@ const UserEmailAuthenticationMethod = new t.Type<
   (a) => `email:${a.email}`
 )
 
-// const IdpTypes = t.union([t.literal('fv:google'), t.literal('fv:facebook')])
-// type IdpTypes = t.TypeOf<typeof IdpTypes>
-
 export const UserIdpAuthenticationType = t.type({
   method: t.union([t.literal('fv:google'), t.literal('fv:facebook')]),
   email: t.union([t.string, t.undefined]),
