@@ -37,13 +37,7 @@ module.exports = (config) => {
   //   },
   // });
 
-  const plugins = [
-    ...nxConfig.plugins,
-    replace({
-      'process.env.Xaman_Api_Key': process.env.Xaman_Api_Key,
-      preventAssignment: true,
-    }),
-  ]
+  const plugins = [...nxConfig.plugins]
 
   return {
     ...nxConfig,

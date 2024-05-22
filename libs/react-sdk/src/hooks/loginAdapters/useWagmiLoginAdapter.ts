@@ -153,6 +153,7 @@ export function useWagmiLoginAdapter(): {
         return {
           eoa: decodedOrThrow(Address.decode(address)),
           publicKey: null,
+          transaction: null,
         }
       },
     }

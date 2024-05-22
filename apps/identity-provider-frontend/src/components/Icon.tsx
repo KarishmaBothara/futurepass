@@ -19,6 +19,7 @@ export const IconOptions = [
   'WalletconnectBlue',
   'Warning',
   'CoinBase',
+  'Xaman',
 ] as const
 
 export type IconType = (typeof IconOptions)[number]

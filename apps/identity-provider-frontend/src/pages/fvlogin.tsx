@@ -42,7 +42,7 @@ export default function FVLogin() {
         // Only RAICERS app is using fvlogin and it doesn't need the custodial feature
         // <CustodialAuthPage enableCustodialSupport={false} />
         <div className="page">
-          <Web3Login onClickEmailButton={() => null} />
+          <Web3Login />
         </div>
       )}
     </>

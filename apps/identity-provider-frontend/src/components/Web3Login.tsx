@@ -1,12 +1,16 @@
 import * as sdk from '@futureverse/experience-sdk'
+import { useXamanClient, Xaman } from '@futureverse/react-sdk'
 import { Box } from '@mui/material'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { SiweMessage } from 'siwe'
 import { useAccount, useConnect, useDisconnect, useSignMessage } from 'wagmi'
+import { CreatedPayload } from 'xumm-sdk/dist/src/types'
 import { a2hex } from '../common'
+import { environment } from '../environments/environment'
 import { styled } from '../styles'
+import XamanQrCode from './XamanQrCode'
 import {
   Button,
   CustomNetworkWarning,
@@ -17,7 +21,11 @@ import {
   ProgressIndicator,
 } from '.'
 
-export type ConnectorType = 'metamask' | 'walletconnect' | 'coinbasewallet'
+export type ConnectorType =
+  | 'metamask'
+  | 'walletconnect'
+  | 'coinbasewallet'
+  | 'xaman'
 
 function getConnectorName(connectorType: ConnectorType): string {
   switch (connectorType) {
@@ -27,11 +35,9 @@ function getConnectorName(connectorType: ConnectorType): string {
       return 'WalletConnect'
     case 'coinbasewallet':
       return 'Coinbase Wallet'
+    case 'xaman':
+      return 'Xaman'
   }
-}
-
-type Props = {
-  onClickEmailButton: () => void
 }
 
 const detectInstalledWeb3Wallets = () => {
@@ -45,7 +51,9 @@ const detectInstalledWeb3Wallets = () => {
   }
 }
 
-const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
+const XAMAN_API_KEY = environment.NX_PUBLIC_XAMAN_API_KEY
+
+const Web3Login = (): JSX.Element => {
   const { connectAsync, connectors } = useConnect()
   const { isMetamaskDetected, isCoinbaseWalletDetected } =
     detectInstalledWeb3Wallets()
@@ -57,6 +65,10 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
   const { disconnect } = useDisconnect()
   const { signMessageAsync } = useSignMessage()
   const [error, setError] = React.useState(false)
+
+  const [xamanPayload, setXamanPayload] = React.useState<CreatedPayload | null>(
+    null
+  )
   const [showInstallConnector, setShowInstallConnector] =
     React.useState<ConnectorType | null>(null)
   const [showInfo, setShowInfo] = React.useState<boolean>(false)
@@ -70,15 +82,87 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
   const isIpad = /(iPad)/i.test(userAgent)
   const isMobile = isIphone || isAndroid || isIpad
 
+  const xamanErrorHandler = React.useCallback(
+    (_: Error) => {
+      setError(true)
+    },
+    [setError]
+  )
+
+  const { xamanClient } = useXamanClient(XAMAN_API_KEY, {
+    xummPkceEvents: {
+      error: xamanErrorHandler,
+    },
+  })
+  const { xamanLoginAdapter } = Xaman.useXamanLoginAdapter(xamanClient, {
+    xummPkceEventKeys: ['error'],
+  })
+
+  const getCsrfToken = React.useCallback(async (type: 'xrpl' | 'siwe') => {
+    const res = await fetch(`/login/${type}/nonce`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+    const dataR = t.type({ nonce: t.string }).decode(await res.json())
+    return dataR
+  }, [])
+
+  const xamanLogin = React.useCallback(async () => {
+    await xamanLoginAdapter.connect('Xaman')
+    const { eoa, publicKey, transaction } =
+      await xamanLoginAdapter.getEthAccount('Xaman', {
+        onCreated: (payload) => setXamanPayload(payload),
+      })
+
+    if (transaction == null) throw new Error('transaction is null')
+
+    if (publicKey == null) throw new Error('publicKey is null')
+
+    const csrfToken = await getCsrfToken('xrpl')
+    if (E.isLeft(csrfToken)) {
+      setError(true)
+      return
+    }
+
+    const signInRes = await fetch('/login/xrpl/verify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken.right.nonce,
+      },
+      body: JSON.stringify({
+        eoa,
+        transaction,
+        publicKey,
+      }),
+    })
+    const signInRedirect = t
+      .type({ redirectTo: t.string })
+      .decode(await signInRes.json())
+
+    if (E.isLeft(signInRedirect)) {
+      setError(true)
+      return
+    }
+
+    window.location.href = signInRedirect.right.redirectTo
+  }, [getCsrfToken, xamanLoginAdapter])
+
   const connectWallet = React.useCallback(
     async (connectorType: ConnectorType, customNetworksConfirmed?: boolean) => {
-      const connector = connectors.find(
-        (wallet) => wallet.id.toLowerCase() === connectorType
-      )
-
-      if (connector == null) return
       try {
         setConnectingTo(connectorType)
+        if (connectorType === 'xaman') {
+          await xamanLogin()
+          return
+        }
+        const connector = connectors.find(
+          (wallet) => wallet.id.toLowerCase() === connectorType
+        )
+
+        if (connector == null) return
         if (connector.id === 'walletConnect' && customNetworksConfirmed)
           return setShowNetworkWarning(true)
 
@@ -95,24 +179,13 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
         setConnectingTo(null)
       }
     },
-    [connectAsync, setShowInstallConnector, connectors]
+    [connectors, xamanLogin, connectAsync]
   )
-
-  const getCsrfToken = React.useCallback(async () => {
-    const res = await fetch('/login/siwe/nonce', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-    const dataR = t.type({ nonce: t.string }).decode(await res.json())
-    return dataR
-  }, [])
 
   const signIn = React.useCallback(
     async (address: `0x${string}` | undefined) => {
       try {
-        const csrfToken = await getCsrfToken()
+        const csrfToken = await getCsrfToken('siwe')
         if (E.isLeft(csrfToken)) {
           // TODO: show error when UI will be ready.
           return
@@ -252,6 +325,9 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
   }
 
   if (isConnectingTo != null) {
+    if (isConnectingTo === 'xaman' && xamanPayload != null) {
+      return <XamanQrCode payload={xamanPayload} />
+    }
     return (
       <ProgressIndicator
         title={`Continue with ${getConnectorName(isConnectingTo)}`}
@@ -345,6 +421,17 @@ const Web3Login = ({ onClickEmailButton }: Props): JSX.Element => {
           onClick={() => void connectWallet('walletconnect', true)}
         />
 
+        <Button
+          text="Xaman"
+          icon="Xaman"
+          gap={8}
+          iconSize={30}
+          width={300}
+          hideBorder
+          iconBackgroundSize={24}
+          buttonType="walletButton"
+          onClick={() => void connectWallet('xaman')}
+        />
         <Button
           text="Coinbase Wallet"
           subText={isCoinbaseWalletDetected ? 'Installed' : undefined}

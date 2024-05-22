@@ -28,6 +28,9 @@ export const FRONTEND_CSP_DIRECTIVES = Object.freeze({
     'https://*.launchdarkly.com/',
     'https://*.walletconnect.com/',
     'wss://relay.walletconnect.com',
+    'https://oauth2.xumm.app',
+    'https://xumm.app',
+    'wss://xumm.app',
   ],
 })
 

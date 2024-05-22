@@ -14,6 +14,7 @@ import LoginRouterService from './loginRouterService'
 
 import LoginSiweRouterController from './siwe/loginSiweRouterController'
 import LoginSocialRouterController from './social/loginSocialRouterController'
+import LoginXrplRouterController from './xrpl/loginXrplRouterController'
 
 export default class LoginRouterController extends RouterController {
   private readonly loginRouter: Router = express.Router()
@@ -161,6 +162,11 @@ export default class LoginRouterController extends RouterController {
     this.loginRouter.use(
       '/email',
       new LoginEmailRouterController(this.provider, this.config).getRouter()
+    )
+
+    this.loginRouter.use(
+      '/xrpl',
+      new LoginXrplRouterController(this.provider, this.config).getRouter()
     )
 
     return this.loginRouter

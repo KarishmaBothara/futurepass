@@ -48,6 +48,7 @@ module.exports = (config) => {
       Buffer: ['buffer', 'Buffer'],
     })
   )
+  config.resolve.fallback = { stream: require.resolve('stream-browserify') }
   return config
 }
 

@@ -110,6 +110,7 @@ const CodeDescriptions: Record<string, string> = {
   2005006: 'Expired JWT',
 
   2005101: 'Failed to verify SIWE message',
+  2005102: 'Xrpl login error',
 
   4001001: 'Non-custodial account registration',
   4001002: 'Custodial account registration',
@@ -148,6 +149,8 @@ const CodeDescriptions: Record<string, string> = {
   4005004: 'Failed to verify nonce for siwe',
 
   4005005: 'Unauthorized custodial access',
+
+  4005006: 'Failed to verify nonce for xrpl',
 
   4005101: 'Failed to get interaction',
   4005102: 'Bad interaction',

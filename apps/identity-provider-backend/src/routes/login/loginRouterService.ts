@@ -5,6 +5,7 @@ import * as njose from 'node-jose'
 import { Snowflake } from 'nodejs-snowflake'
 import Provider from 'oidc-provider'
 import { SiweMessage } from 'siwe'
+import { verifySignature } from 'verify-xrpl-signature'
 import * as xrpl from 'xrpl'
 import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
@@ -25,6 +26,17 @@ export default class LoginRouterService extends RouterService {
     this.config = config
   }
 
+  /**
+   * Retrieves login_hint from stored Interaction,
+   * If login_hint is not present, redirects user to the frontend wallet selection page that is used for games.
+   * If login_hint is present, it checks the type of login_hint and redirects user to the appropriate login page.
+   *    - If login_hint is of type 'eoa', it validates the signature and log in the user.
+   *    - If login_hint is of type 'xrpl', it validates the signature and log in the user.
+   *
+   * @param req - The Express request object.
+   * @param res - The Express response object.
+   * @returns A promise that resolves to a string representing the login redirect URI.
+   */
   public async getLoginRedirectUri(
     req: Request,
     res: Response
@@ -78,20 +90,62 @@ export default class LoginRouterService extends RouterService {
           )
         } else if (login_hint.startsWith('xrpl:')) {
           const hintParts = login_hint.split(':')
-          if (hintParts.length !== 4) {
+          // soon to be deprecated
+          if (hintParts.length === 4) {
+            const publicKey = hintParts[1]
+            const eoa = hintParts[3]
+            return await this.checkUserAndRedirect(
+              {
+                type: 'xrpl',
+                eoa,
+                publicKey,
+              },
+              req,
+              res
+            )
+          } else if (hintParts.length !== 6) {
+            const publicKey = hintParts[1]
+            const eoa = hintParts[3]
+            const transaction = hintParts[5]
+
+            const signature = verifySignature(transaction)
+            if (!signature.signatureValid) {
+              identityProviderBackendLogger.error(
+                'Signature is not valid',
+                2005102
+              )
+              return '/error'
+            }
+            const derivedRAddress = sdk.deriveAddressPair(publicKey)[1]
+            if (derivedRAddress !== signature.signedBy) {
+              identityProviderBackendLogger.error(
+                'Derived address does not match signed by address',
+                2005102
+              )
+              return '/error'
+            }
+
+            const derivedEoa = sdk.deriveAddressPair(publicKey)[0]
+            if (derivedEoa !== eoa) {
+              identityProviderBackendLogger.error(
+                'Derived EOA does not match provided EOA',
+                2005102
+              )
+              return '/error'
+            }
+
+            return await this.checkUserAndRedirect(
+              {
+                type: 'xrpl',
+                eoa,
+                publicKey,
+              },
+              req,
+              res
+            )
+          } else {
             return '/error'
           }
-          const publicKey = hintParts[1]
-          const eoa = hintParts[3]
-          return await this.checkUserAndRedirect(
-            {
-              type: 'xrpl',
-              eoa,
-              publicKey,
-            },
-            req,
-            res
-          )
         } else {
           const loginHint = login_hint.split(':')
 

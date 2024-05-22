@@ -92,7 +92,11 @@ export type SignMessageFunction = (
 export type GetEthAccountFunction = (
   connectorId: ConnectorId,
   signMessageCallbacks?: SignMessageCallbacks
-) => Promise<{ eoa: SdkAddress; publicKey: PublicKey | null }>
+) => Promise<{
+  eoa: SdkAddress
+  publicKey: PublicKey | null
+  transaction: string | null
+}>
 
 export interface ILoginAdapter {
   /**

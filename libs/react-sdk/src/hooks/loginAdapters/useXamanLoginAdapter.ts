@@ -161,6 +161,7 @@ export function useXamanLoginAdapter(
         return {
           eoa: decodedOrThrow(Address.decode(eoa)),
           publicKey: decodedOrThrow(PublicKey.decode(signingPubKey)),
+          transaction: signedTx.transactionHex,
         }
       },
 

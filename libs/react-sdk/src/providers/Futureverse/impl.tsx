@@ -15,8 +15,8 @@ import { useXamanClient } from '../../hooks/useXamanClient'
 import {
   ConnectorId,
   ILoginAdapter,
-  UserSession,
   SignMessageCallbacks,
+  UserSession,
 } from '../../interfaces'
 
 import {
@@ -30,6 +30,11 @@ import {
 } from './context'
 import { FutureverseAuthClient, UserState } from './FutureverseAuthClient'
 
+const XAMAN_API_KEYS = {
+  production: 'bf2ebdf7-9f18-4c68-bfe3-b647c4da1a9d',
+  development: '5376fa18-f6d8-45d6-98df-cfdbc6b3b62b',
+}
+
 export type LoginMethod =
   | {
       type: 'eoa'
@@ -39,7 +44,7 @@ export type LoginMethod =
   | { type: 'silent'; targetEOA: string | null }
   | { type: 'email' }
   | { type: 'social'; targetSSO: 'google' | 'facebook' }
-  | { type: 'xaman'; publicKey?: string; eoa?: string }
+  | { type: 'xaman'; publicKey?: string; eoa?: string; transaction?: string }
 
 type ProviderProps = React.PropsWithChildren<{
   stage: 'development' | 'production'
@@ -80,6 +85,14 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const [customClientState, setCustomClientState] =
     React.useState<unknown>(null)
 
+  const XamanApiKey = React.useMemo(() => {
+    if (authClient.environment.idpURL === sdk.ENVIRONMENTS.production.idpURL) {
+      return XAMAN_API_KEYS.production
+    } else {
+      return XAMAN_API_KEYS.development
+    }
+  }, [authClient.environment.idpURL])
+
   //pass the error to user
   const [error, setError] = React.useState<Error | null>(null)
   const [xamanEoa, setXamanEoa] = useLocalStorage<sdk.Address | undefined>(
@@ -94,7 +107,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
     [setError]
   )
 
-  const { xamanClient } = useXamanClient('process.env.Xaman_Api_Key', {
+  const { xamanClient } = useXamanClient(XamanApiKey, {
     xummPkceEvents: {
       error: xamanErrorHandler,
     },
@@ -249,7 +262,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
       }
 
       if (method.type === 'xaman') {
-        login_hint = `xrpl:${method.publicKey}:eoa:${method.eoa}`
+        login_hint = `xrpl:${method.publicKey}:eoa:${method.eoa}:transaction:${method.transaction}`
       }
 
       await authClient.login({
@@ -317,12 +330,14 @@ export const FutureverseProvider = (props: ProviderProps) => {
         ) => {
           if (connectorId === 'Xaman') {
             await xamanLoginAdapter.connect(connectorId)
-            const { eoa, publicKey } = await xamanLoginAdapter.getEthAccount(
-              connectorId,
-              signMessageCallbacks
-            )
+            const { eoa, publicKey, transaction } =
+              await xamanLoginAdapter.getEthAccount(
+                connectorId,
+                signMessageCallbacks
+              )
 
             if (publicKey == null) throw new Error('publicKey is null')
+            if (transaction == null) throw new Error('transaction is null')
             setXamanEoa(eoa)
             await loginImpl(
               adapter,
@@ -330,6 +345,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
                 type: 'xaman',
                 publicKey,
                 eoa,
+                transaction,
               },
               opts?.customClientState
             )
