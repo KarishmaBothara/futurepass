@@ -87,6 +87,7 @@ import { ReactComponent as Trophy } from '../../assets/icons/Trophy.svg'
 import { ReactComponent as USDC } from '../../assets/icons/USDC.svg'
 import { ReactComponent as VTX } from '../../assets/icons/VTX.svg'
 import { ReactComponent as WalletConnect } from '../../assets/icons/WalletConnect.svg'
+import { ReactComponent as Xaman } from '../../assets/icons/Xaman.svg'
 import { ReactComponent as XRP } from '../../assets/icons/XRP.svg'
 import { transientPropCheck } from '../../styles/theme/utils'
 
@@ -111,6 +112,7 @@ export type IconName =
   | 'Stake'
   | 'GoogleLogo'
   | 'FacebookLogo'
+  | 'Xaman'
 
 export type IconType =
   | IconName
@@ -206,6 +208,8 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <GoogleLogo />
     case 'FacebookLogo':
       return <FacebookLogo />
+    case 'Xaman':
+      return <Xaman />
     //**The those logos will need to be a PNG because of the nature of it's colour. It has gradients etc**
     //TODO: figure out how to add a common webpack config for Dashboard Next.js & UI-Library Storybook
     case 'wstETH':
