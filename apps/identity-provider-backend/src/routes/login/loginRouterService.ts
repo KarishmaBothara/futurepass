@@ -90,20 +90,7 @@ export default class LoginRouterService extends RouterService {
           )
         } else if (login_hint.startsWith('xrpl:')) {
           const hintParts = login_hint.split(':')
-          // soon to be deprecated
-          if (hintParts.length === 4) {
-            const publicKey = hintParts[1]
-            const eoa = hintParts[3]
-            return await this.checkUserAndRedirect(
-              {
-                type: 'xrpl',
-                eoa,
-                publicKey,
-              },
-              req,
-              res
-            )
-          } else if (hintParts.length !== 6) {
+          if (hintParts.length === 6) {
             const publicKey = hintParts[1]
             const eoa = hintParts[3]
             const transaction = hintParts[5]
