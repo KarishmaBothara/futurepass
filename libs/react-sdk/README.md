@@ -23,10 +23,7 @@ FuturePass is already used in the following experiences:
 
 # Getting Started
 
-Follow the below steps to install and integrate the library in your experience. If you prefer to dive directly into code, the examples and configuration from this document are also available in two demo apps:
-
-- [Experience Demo React App](https://github.com/futureversecom/futureverse-experience-demo)
-- [Experience Demo Next App](https://github.com/futureversecom/futureverse-experience-next-demo)
+Follow the below steps to install and integrate the library in your experience. If you prefer to dive directly into code, the examples and configuration from this document are also available in the [Experience Demo Next App](https://github.com/futureversecom/futureverse-experience-next-demo).
 
 ## Installation
 
@@ -523,7 +520,7 @@ export function useConfigSigner() {
 
 # Xaman Wallet integration
 
-Starting from version `1.0.0` Xaman Wallet is one of the authentication options available to all experiences. The authentication is handled automatically by this SDK. See below for signing and sending transactions.
+Starting from version `1.1.0` Xaman Wallet is one of the authentication options available to all experiences. The authentication is handled automatically by this SDK. See below for signing and sending transactions.
 
 # Asset management
 

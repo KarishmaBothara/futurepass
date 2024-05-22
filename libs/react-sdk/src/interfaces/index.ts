@@ -51,7 +51,7 @@ export type XamanSignMessageParams = {
 }
 
 export const XamanSignInTxResponse = t.type({
-  AccountTxnID: t.string,
+  AccountTxnID: t.optional(t.string),
   SigningPubKey: t.string,
   TxnSignature: t.string,
   Account: t.string,
