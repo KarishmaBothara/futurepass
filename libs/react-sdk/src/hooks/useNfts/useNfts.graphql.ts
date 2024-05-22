@@ -31,7 +31,6 @@ export const GET_NFTS = gql(/* GraphQL */ `
             attributes
             properties
           }
-          tokenIdNumber
           ... on NFT721 {
             owner {
               id

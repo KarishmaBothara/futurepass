@@ -39,6 +39,7 @@ export type Scalars = {
   GenericTokenLocation: { input: any; output: any }
   MetadataAttributes: { input: any; output: any }
   MetadataProperties: { input: any; output: any }
+  MetadataRawAttributes: { input: any; output: any }
 }
 
 export type Account = Node & {
@@ -100,6 +101,7 @@ export type Metadata = Node & {
   attributes: Scalars['MetadataAttributes']['output']
   id: Scalars['ID']['output']
   properties: Scalars['MetadataProperties']['output']
+  rawAttributes?: Maybe<Scalars['MetadataRawAttributes']['output']>
   uri: Scalars['String']['output']
 }
 
@@ -317,7 +319,6 @@ export type NftsQuery = {
             id: string
             tokenId: string
             assetType: string
-            tokenIdNumber?: number | null
             owner: { __typename: 'Account'; id: string; address: any }
             collection: {
               __typename: 'Collection'
@@ -340,7 +341,6 @@ export type NftsQuery = {
             id: string
             tokenId: string
             assetType: string
-            tokenIdNumber?: number | null
             balancesOf?: Array<{
               __typename: 'NFT1155Balance'
               balance: number
@@ -805,10 +805,6 @@ export const NftsDocument = {
                                   },
                                 ],
                               },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'tokenIdNumber' },
                             },
                             {
                               kind: 'InlineFragment',
