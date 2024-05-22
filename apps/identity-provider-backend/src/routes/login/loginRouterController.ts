@@ -40,8 +40,29 @@ export default class LoginRouterController extends RouterController {
         // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
         identityProviderBackendLogger.stream(
           `Successfully login ${loginRedirectUri}`,
-          2003001
+          2003000
         )
+
+        const details = await this.provider.interactionDetails(req, res)
+        const login_hint: string | null = (() => {
+          const o = details.params['login_hint']
+          if (typeof o === 'string') return o
+          return null
+        })()
+
+        if (details.prompt.name === 'login' && login_hint != null) {
+          if (login_hint.startsWith('eoa:')) {
+            identityProviderBackendLogger.stream(
+              `Successfully login with Wagmi ${loginRedirectUri}`,
+              2003002
+            )
+          } else if (login_hint.startsWith('xrpl:')) {
+            identityProviderBackendLogger.stream(
+              `Successfully login with Xaman ${loginRedirectUri}`,
+              2003003
+            )
+          }
+        }
       } else if (loginRedirectUri.startsWith('/error')) {
         // if loginRedirectUri starts with '/error', it means somehow to login failed
         identityProviderBackendLogger.stream(`Failed to login`, 2003201)

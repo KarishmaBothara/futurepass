@@ -67,7 +67,7 @@ export default class LoginGoogleRouterController extends RouterController {
         // if loginRedirectUri starts with '/', it means login failed because a successful login must redirect user back to the experience
         identityProviderBackendLogger.stream(
           `Successfully Google login ${redirectTo}`,
-          2003001
+          2003004
         )
       }
 

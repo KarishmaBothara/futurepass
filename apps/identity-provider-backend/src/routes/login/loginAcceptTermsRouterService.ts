@@ -421,6 +421,43 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           methodName: `${this.findOrCreateUser.name}`,
         }
       )
+
+      switch (sub.type) {
+        case 'eoa':
+          identityProviderBackendLogger.stream(
+            `FP created by Wagmi login: ${JSON.stringify(sub)}`,
+            4001011
+          )
+          break
+        case 'xrpl':
+          identityProviderBackendLogger.stream(
+            `FP created by Xaman login: ${JSON.stringify(sub)}`,
+            4001012
+          )
+          break
+        case 'email':
+          identityProviderBackendLogger.stream(
+            `FP created by Xaman login: ${JSON.stringify(sub)}`,
+            4001015
+          )
+          break
+        case 'idp':
+          if (sub.idp.toLowerCase().includes('google')) {
+            identityProviderBackendLogger.stream(
+              `FP created by Google login: ${JSON.stringify(sub)}`,
+              4001013
+            )
+          } else if (sub.idp.toLowerCase().includes('facebook')) {
+            identityProviderBackendLogger.stream(
+              `FP created by Facebook login: ${JSON.stringify(sub)}`,
+              4001014
+            )
+          }
+          break
+        default:
+          break
+      }
+
       return {
         sub,
         eoa,
@@ -449,6 +486,12 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
 
     /** INTERACTION TO GET THE SUB START ****************************************************************************************/
     const sub = await this.interactionGetSub(req, res, clientIp)
+
+    identityProviderBackendLogger.stream(
+      `user accepts the T&C, sub: ${JSON.stringify(sub)}`,
+      4001003
+    )
+
     /** INTERACTION TO GET THE SUB OVER */
 
     const requestId = `${clientIp}`

@@ -29,7 +29,7 @@ export default class LoginFacebookRouterController extends RouterController {
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Facebook ${JSON.stringify(e)}`,
-        2003230,
+        2003250,
         { methodName: `${this.facebookLogin.name}` }
       )
       return res.status(500).redirect('/error')
@@ -65,7 +65,7 @@ export default class LoginFacebookRouterController extends RouterController {
       if (!redirectTo.startsWith('/')) {
         identityProviderBackendLogger.stream(
           `Successfully Facebook login ${redirectTo}`,
-          2003001
+          2003005
         )
       }
 
@@ -73,7 +73,7 @@ export default class LoginFacebookRouterController extends RouterController {
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Facebook Callback ${JSON.stringify(e)}`,
-        2003231,
+        2003251,
         { methodName: `${this.facebookCallback.name}` }
       )
       return res.status(500).redirect('/error')

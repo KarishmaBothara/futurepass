@@ -128,7 +128,7 @@ export default class LoginEmailRouterController extends RouterController {
         // If loginRedirectUri starts with '/', it's because the login failed because a successful login must redirect user back to the experience
         identityProviderBackendLogger.stream(
           `Successfully logged in with email, redirectTo=${redirectTo}`,
-          2003001
+          2003006
         )
       }
 

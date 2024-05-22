@@ -82,7 +82,14 @@ const CodeDescriptions: Record<string, string> = {
   2002001: 'Successful authorization',
   2002002: 'Failed authorization',
 
-  2003001: 'Successfully login',
+  2003000: 'Successfully login',
+  2003001: 'Successfully login ( Accept T&C and Creating a new FP )',
+  2003002: 'Successfully login ( With Wagmi )',
+  2003003: 'Successfully login ( With Xaman )',
+  2003004: 'Successfully login ( With Google )',
+  2003005: 'Successfully login ( With Facebook )',
+  2003006: 'Successfully login ( With Email )',
+
   2003200: 'Failed to login ( unknown internal server error )',
   2003201: 'Failed to login ( invalid login details )',
   2003202: 'Failed to login ( failed to accept T&C )',
@@ -90,6 +97,8 @@ const CodeDescriptions: Record<string, string> = {
   2003231: 'Failed to login ( with Google Callback )',
   2003240: 'Failed to login ( with Email sending otp )',
   2003241: 'Failed to login ( with Email Callback verifying otp )',
+  2003250: 'Failed to login ( with Facebook )',
+  2003251: 'Failed to login ( with Facebook Callback )',
 
   2004001: 'Failed to logout',
 
@@ -104,6 +113,13 @@ const CodeDescriptions: Record<string, string> = {
 
   4001001: 'Non-custodial account registration',
   4001002: 'Custodial account registration',
+  4001003: 'User accepts T&C',
+  4001011: 'FP created by Wagmi login',
+  4001012: 'FP created by Xaman login',
+  4001013: 'FP created by Google login',
+  4001014: 'FP created by Facebook login',
+  4001015: 'FP created by Email login',
+
   4003001: 'User Agent',
 
   4004101: 'Invalid Account Linker (linked-futurepass) api response',
@@ -210,7 +226,8 @@ export class CodeSystem {
 
 const LogData = t.type({
   serviceName: t.string,
-  appName: t.string,
+  experience: t.string,
+  experienceHost: t.string,
   methodName: t.string,
   code: t.union([t.undefined, t.string]),
   msg: t.string,
@@ -222,7 +239,6 @@ type LogData = t.TypeOf<typeof LogData>
 
 const LogDataInputOptions = t.type({
   serviceName: t.optional(t.string),
-  appName: t.optional(t.string),
   methodName: t.optional(t.string),
   code: t.optional(t.number),
   params: t.optional(t.JsonArray),
@@ -233,9 +249,16 @@ type LogDataInputOptions = t.TypeOf<typeof LogDataInputOptions>
 const loggerLevel = C.config.loggerLevel
 class IdentityProviderBackendLogger {
   private static instance: IdentityProviderBackendLogger | null = null
+  private static experience: string
+  private static experienceHost: string
 
   private constructor() {
     // No need to do anything
+  }
+
+  public setExperience(experience: string, experienceHost: string): void {
+    IdentityProviderBackendLogger.experience = experience
+    IdentityProviderBackendLogger.experienceHost = experienceHost
   }
 
   public static getInstance(): IdentityProviderBackendLogger {
@@ -253,20 +276,21 @@ class IdentityProviderBackendLogger {
       options: {
         colorize: C.config.isDevelopment ? true : false,
         translateTime: true,
-        ignore: 'pid,hostname,serviceName,appName,methodName,code,params,color',
+        ignore:
+          'pid,hostname,serviceName,experience,experienceHost,methodName,code,params,color',
         messageFormat: (() => {
           switch (loggerLevel) {
             case 'debug':
               return (() => {
                 if (C.config.isDevelopment) {
-                  return `{color}[srv={serviceName}][app={appName}][method={methodName}][code={code}]:{msg}:[params={params}]${CUSTOM_COLORS.trace}`
+                  return `{color}[srv={serviceName}][experience={experience}][experienceHost={experienceHost}][method={methodName}][code={code}]:{msg}:[params={params}]${CUSTOM_COLORS.trace}`
                 }
-                return '[srv={serviceName}][app={appName}][method={methodName}][code={code}]:{msg}:[params={params}]'
+                return '[srv={serviceName}][experience={experience}][experienceHost={experienceHost}][method={methodName}][code={code}]:{msg}:[params={params}]'
               })()
 
             case 'info':
             default:
-              return '[method={methodName}][code={code}]:{msg}'
+              return '[experience={experience}][experienceHost={experienceHost}][method={methodName}][code={code}]:{msg}'
           }
         })(),
       },
@@ -376,8 +400,9 @@ class IdentityProviderBackendLogger {
     return {
       msg: message,
 
-      serviceName: logDataInput?.serviceName ?? 'IdentityProviderBackend',
-      appName: logDataInput?.appName ?? '',
+      serviceName: logDataInput?.serviceName ?? 'idp-b',
+      experience: IdentityProviderBackendLogger.experience,
+      experienceHost: IdentityProviderBackendLogger.experienceHost,
       methodName: logDataInput?.methodName ?? 'n/a',
       code: CodeSystem.getCode(logDataInput?.code ?? GENERAL_LOG_CODE, 'Log'),
       params: parameters ?? [],
@@ -390,8 +415,9 @@ class IdentityProviderBackendLogger {
     // We care about the code and message only here but can be extended later
     return {
       msg: message,
-      serviceName: 'IdentityProviderBackend',
-      appName: '',
+      serviceName: 'idp-b',
+      experience: IdentityProviderBackendLogger.experience,
+      experienceHost: IdentityProviderBackendLogger.experienceHost,
       methodName: '',
       code: CodeSystem.getCode(code, 'Streaming'),
       params: [],
