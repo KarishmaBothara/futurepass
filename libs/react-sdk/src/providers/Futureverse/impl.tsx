@@ -9,13 +9,14 @@ import { Dialog } from '@mui/material'
 import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
+import { useLocalStorage } from '../../hooks'
 import { useXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
 import { useXamanClient } from '../../hooks/useXamanClient'
 import {
   ConnectorId,
   ILoginAdapter,
-  SignMessageCallbacks,
   UserSession,
+  SignMessageCallbacks,
 } from '../../interfaces'
 
 import {
@@ -73,12 +74,18 @@ export const FutureverseProvider = (props: ProviderProps) => {
   } = props
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
+
+  const eventTargetRef = React.useRef(new EventTarget())
+
   const [customClientState, setCustomClientState] =
     React.useState<unknown>(null)
 
   //pass the error to user
   const [error, setError] = React.useState<Error | null>(null)
-
+  const [xamanEoa, setXamanEoa] = useLocalStorage<sdk.Address | undefined>(
+    'xamanEoa',
+    undefined
+  )
   //TODO: we can expose those event handlers to user as well
   const xamanErrorHandler = React.useCallback(
     (err: Error) => {
@@ -96,6 +103,68 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const { xamanLoginAdapter } = useXamanLoginAdapter(xamanClient, {
     xummPkceEventKeys: ['error'],
   })
+
+  /**
+   * A React hook callback that attempts to get the Xaman user account with a specified timeout.
+   *
+   * This function returns a promise that races between the resolution of `xamanClient.user.account` and a timeout.
+   * If `xamanClient.user.account` resolves before the timeout, the promise resolves with the user account.
+   * If the timeout occurs first, the promise rejects with an error.
+   *
+   * The reason we need this timeout is because `xamanClient.user.account` doesn't timeout itself
+   *
+   * @param {number} ms - The timeout duration in milliseconds.
+   * @returns {Promise<any>} A promise that resolves with the user account if obtained within the timeout duration, or rejects with an error if the timeout occurs first.
+   */
+
+  const getXamanUserWithTimeout = React.useCallback(
+    async (ms: number) => {
+      return Promise.race([
+        xamanClient.user.account,
+        new Promise((_, reject) => setTimeout(() => reject(new Error()), ms)),
+      ])
+    },
+    [xamanClient.user.account]
+  )
+
+  /**
+   * A React effect that handles the Xaman user authentication process.
+   * This process includes two different steps.
+   * 1. User signs the login request ( by scanning the QR code on desktop or sign directly on mobile using the xaman wallet app)
+   * 2. User sgins the sign-in request
+   *
+   * This effect performs the following actions:
+   * 1. Calls `getXamanUserWithTimeout` with a timeout of 5000ms.
+   * 2. If the user has signed in (i.e., `xamanClient.user.account` exists):
+   *    - If `xamanEoa` is null, the user has not signed the sign-in request. Dispatches an event to start the Xaman login process.
+   *    - Otherwise, if `xamanEoa` is not null, the user has already signed the sign-in request. No action is taken.
+   * 3. If the user has not scanned the QR code, catches the error and displays the login modal UI to start the normal login process.
+   *
+   * Dependencies: None, so this hook must be called only once
+   */
+  React.useEffect(() => {
+    void (async () => {
+      await getXamanUserWithTimeout(5000)
+        .then(() => {
+          // user has already scanned the qr code and signed, since the xamanClient.user.account exist
+          if (xamanEoa == null) {
+            // user has not signed sigin request
+            // send signin request, and updatet the UI
+            eventTargetRef.current.dispatchEvent(new Event('startXamanLogin'))
+          } else {
+            // user has already signed sigin request, since the xamanClient eoa exist in local storage
+            // do nothing
+          }
+
+          return
+        })
+        .catch(() => {
+          // user has not scanned the qr code, we don't care about the error
+          // show login modal UI and start the normal login process
+          return
+        })
+    })()
+  }, [])
 
   const CONSTANTS = sdk.getConstantsForStage(stage)
 
@@ -126,9 +195,10 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const logout: LogoutFn = React.useCallback(
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
       await xamanLoginAdapter.logout()
+      setXamanEoa(undefined)
       await authClient.logout(opts)
     },
-    [authClient, xamanLoginAdapter]
+    [authClient, xamanLoginAdapter, setXamanEoa]
   )
 
   const loginImpl = React.useCallback(
@@ -253,6 +323,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
             )
 
             if (publicKey == null) throw new Error('publicKey is null')
+            setXamanEoa(eoa)
             await loginImpl(
               adapter,
               {
@@ -277,7 +348,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         },
       })
     },
-    [loginImpl, xamanLoginAdapter]
+    [loginImpl, xamanLoginAdapter, setXamanEoa]
   )
 
   const [isNoMetamaskInstalledModalOpen, setIsNoMetamaskInstalledModalOpen] =
@@ -354,6 +425,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
             }
             handleLogin={login}
             customClientState={customClientState}
+            eventTargetRef={eventTargetRef}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>

@@ -55,6 +55,7 @@ export type Props = {
   handleNoMetamaskInstalled: () => void
   handleLogin: LoginFn
   customClientState?: unknown
+  eventTargetRef: React.MutableRefObject<EventTarget>
 }
 
 const ConnectWalletModal = ({
@@ -63,6 +64,7 @@ const ConnectWalletModal = ({
   handleNoMetamaskInstalled,
   handleLogin,
   customClientState,
+  eventTargetRef,
 }: Props): JSX.Element => {
   const [isConnecting, setConnecting] = React.useState(false)
   const [showInfo, setShowInfo] = React.useState(false)
@@ -89,11 +91,11 @@ const ConnectWalletModal = ({
   const isInstagramBrowser = /(Instagram)/i.test(userAgent)
 
   const handleConnectWallet = React.useCallback(
-    async (connectId: ConnectorId) => {
+    async (connectorId: ConnectorId) => {
       setConnecting(true)
       try {
-        await handleConnect(connectId, {
-          ...(connectId === 'Xaman' && {
+        await handleConnect(connectorId, {
+          ...(connectorId === 'Xaman' && {
             onRejected: () => setConnecting(false),
             onCreated: (payload) => setXamanPayload(payload),
           }),
@@ -150,6 +152,23 @@ const ConnectWalletModal = ({
     },
     [handleLogin]
   )
+
+  React.useEffect(() => {
+    eventTargetRef.current.addEventListener(
+      'startXamanLogin',
+      () => {
+        setSelectedWallet({
+          name: 'Xaman',
+          iconType: 'XRP',
+          connectorId: 'Xaman',
+        })
+        void handleConnectWallet('Xaman')
+      },
+      {
+        once: true,
+      }
+    )
+  }, [])
 
   if (unsupportedChainsError) {
     return (
