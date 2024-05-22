@@ -173,7 +173,7 @@ function useTrnApiImpl(
             {
               slippage: feeOptions!.slippage,
               /* eslint-enable @typescript-eslint/no-non-null-assertion -- checked above */
-              isXrplDispatcher: authenticationMethod === 'xaman',
+              isXrplDispatcher: authenticationMethod?.method === 'xaman',
             }
           )
         )
@@ -187,7 +187,7 @@ function useTrnApiImpl(
 
       let dispatcher: SignDispatcher | undefined
 
-      if (authenticationMethod === 'xaman') {
+      if (authenticationMethod?.method === 'xaman') {
         dispatcher = create(
           xrplWalletSigner(async (Memos) => {
             const { transactionHex, signResponseData } =
@@ -225,10 +225,10 @@ function useTrnApiImpl(
        * This means we can use the same logic for both Wagmi and Custodial transactions.
        */
       if (
-        authenticationMethod === 'wagmi' ||
-        authenticationMethod === 'fv:email' ||
-        authenticationMethod === 'fv:google' ||
-        authenticationMethod === 'fv:facebook'
+        authenticationMethod?.method === 'wagmi' ||
+        authenticationMethod?.method === 'fv:email' ||
+        authenticationMethod?.method === 'fv:google' ||
+        authenticationMethod?.method === 'fv:facebook'
       ) {
         if (wagmiOptions?.signer == null) {
           throw new Error('Wagmi signer not provided')
