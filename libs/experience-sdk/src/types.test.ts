@@ -5,6 +5,10 @@ import {
   ChainLocation,
   PublicKey,
   UserAuthenticationMethod,
+  UserXamanAuthenticationType,
+  UserWagmiAuthenticationType,
+  UserEmailAuthenticationType,
+  UserIdpAuthenticationType,
 } from './types'
 import { hush } from './utils'
 
@@ -174,38 +178,91 @@ describe('Public Key', () => {
 describe('User Login Wallet', () => {
   it('it should successfully decode a user sub when login with MM', () => {
     const USER_SUB = 'eoa:0xf61dfb33eb48ab750603741e0653d3341bde342e'
-    const userSubType = hush(UserAuthenticationMethod.decode(USER_SUB))
+    const userWagmiAuthentication = hush(
+      UserAuthenticationMethod.decode(USER_SUB)
+    )
 
-    expect(userSubType).toStrictEqual('wagmi')
+    expect(userWagmiAuthentication).not.toBeNull()
+
+    const userWagmiAuthenticationType = hush(
+      UserWagmiAuthenticationType.decode(userWagmiAuthentication)
+    )
+    expect(userWagmiAuthenticationType).not.toBeNull()
+    expect(userWagmiAuthenticationType?.method).toStrictEqual('wagmi')
+    expect(userWagmiAuthenticationType?.eoa.toLowerCase()).toStrictEqual(
+      '0xf61dfb33eb48ab750603741e0653d3341bde342e'
+    )
   })
 
   it('it should successfully decode a user sub when login with email', () => {
     const USER_SUB = 'email:stress_test_user_v12_1_5844307@test000000.com'
-    const userSubType = hush(UserAuthenticationMethod.decode(USER_SUB))
 
-    expect(userSubType).toStrictEqual('fv:email')
+    const userEmailAuthentication = hush(
+      UserAuthenticationMethod.decode(USER_SUB)
+    )
+
+    expect(userEmailAuthentication).not.toBeNull()
+
+    const userEmailAuthenticationType = hush(
+      UserEmailAuthenticationType.decode(userEmailAuthentication)
+    )
+    expect(userEmailAuthenticationType).not.toBeNull()
+    expect(userEmailAuthenticationType?.method).toStrictEqual('fv:email')
+    expect(userEmailAuthenticationType?.email).toStrictEqual(
+      'stress_test_user_v12_1_5844307@test000000.com'
+    )
   })
 
   it('it should successfully decode a user sub when login with google', () => {
     const USER_SUB = 'idp:google:100278486380070601307'
-    const userSubType = hush(UserAuthenticationMethod.decode(USER_SUB))
 
-    expect(userSubType).toStrictEqual('fv:google')
+    const userIdpAuthentication = hush(
+      UserAuthenticationMethod.decode(USER_SUB)
+    )
+
+    expect(userIdpAuthentication).not.toBeNull()
+
+    const userIpdAuthenticationType = hush(
+      UserIdpAuthenticationType.decode(userIdpAuthentication)
+    )
+    expect(userIpdAuthenticationType).not.toBeNull()
+    expect(userIpdAuthenticationType?.method).toStrictEqual('fv:google')
+    expect(userIpdAuthenticationType?.email).toBeUndefined()
   })
 
   it('it should successfully decode a user user sub when login with facebook', () => {
     const USER_SUB = 'idp:facebook:2414967335363481'
-    const userSubType = hush(UserAuthenticationMethod.decode(USER_SUB))
+    const userIdpAuthentication = hush(
+      UserAuthenticationMethod.decode(USER_SUB)
+    )
 
-    expect(userSubType).toStrictEqual('fv:facebook')
+    expect(userIdpAuthentication).not.toBeNull()
+
+    const userIpdAuthenticationType = hush(
+      UserIdpAuthenticationType.decode(userIdpAuthentication)
+    )
+    expect(userIpdAuthenticationType).not.toBeNull()
+    expect(userIpdAuthenticationType?.method).toStrictEqual('fv:facebook')
+    expect(userIpdAuthenticationType?.email).toBeUndefined()
   })
 
   it('it should successfully decode a user sub when login with xaman', () => {
     const USER_SUB =
-      'xrpl:xaman_signing_public_key:eoa:0xf61dfb33eb48ab750603741e0653d3341bde342e'
-    const userSubType = hush(UserAuthenticationMethod.decode(USER_SUB))
+      'xrpl:035C080E3218FAEF37FFD21F7CD2EFF0E574D0FDCE703E15A590AE84DE42C5BB5F:eoa:0x31127AD7D79Ca721D6ef1E00Bd9E43981caD92C8'
+    const userXamanAuthentication = hush(
+      UserAuthenticationMethod.decode(USER_SUB)
+    )
 
-    expect(userSubType).toStrictEqual('xaman')
+    expect(userXamanAuthentication).not.toBeNull()
+
+    const userXamanAuthenticationType = hush(
+      UserXamanAuthenticationType.decode(userXamanAuthentication)
+    )
+    expect(userXamanAuthenticationType).not.toBeNull()
+    expect(userXamanAuthenticationType?.method).toStrictEqual('xaman')
+    expect(userXamanAuthenticationType?.rAddress).toStrictEqual(
+      'rnJjAa6uJqwkfztFeyxTvxj1NdsCyCNuD7'
+    )
   })
 
   it('it should failed decode a null or undefined user sub', () => {

@@ -1,6 +1,8 @@
+import { deriveAddressPair } from '@therootnetwork/extrinsic'
 import { BigNumber, ethers } from 'ethers'
 import { either as E } from 'fp-ts'
 import * as t from 'io-ts'
+import { hush } from './utils'
 
 export const Custodian = t.union(
   [t.literal('fv'), t.literal('self')],
@@ -386,21 +388,50 @@ export type PublicKey = t.TypeOf<typeof PublicKey>
 
 const isString = (s: unknown): s is string => typeof s === 'string'
 
-const UserEmailAuthenticationMethod = new t.Type<'fv:email', string, unknown>(
+export const UserEmailAuthenticationType = t.type({
+  method: t.literal('fv:email'),
+  email: t.string,
+})
+
+type UserEmailAuthenticationType = t.TypeOf<typeof UserEmailAuthenticationType>
+
+const UserEmailAuthenticationMethod = new t.Type<
+  UserEmailAuthenticationType,
+  string,
+  unknown
+>(
   'UserLoginSubUsingEmail',
-  (i): i is 'fv:email' => i === 'fv:email',
-  (i, c) =>
-    isString(i) && i.startsWith('email:')
-      ? t.success('fv:email')
-      : t.failure(i, c),
-  (a) => a
+  (i): i is UserEmailAuthenticationType => UserEmailAuthenticationType.is(i),
+  (i, c) => {
+    if (isString(i)) {
+      const parts = i.split(':')
+      if (parts[0] === 'email' && parts.length === 2) {
+        return t.success({ method: 'fv:email', email: parts[1] })
+      }
+    }
+
+    return t.failure(i, c)
+  },
+  (a) => `email:${a.email}`
 )
 
-const IdpTypes = t.union([t.literal('fv:google'), t.literal('fv:facebook')])
-type IdpTypes = t.TypeOf<typeof IdpTypes>
-const UserIdpAuthenticationMethod = new t.Type<IdpTypes, string, unknown>(
+// const IdpTypes = t.union([t.literal('fv:google'), t.literal('fv:facebook')])
+// type IdpTypes = t.TypeOf<typeof IdpTypes>
+
+export const UserIdpAuthenticationType = t.type({
+  method: t.union([t.literal('fv:google'), t.literal('fv:facebook')]),
+  email: t.union([t.string, t.undefined]),
+})
+
+type UserIdpAuthenticationType = t.TypeOf<typeof UserIdpAuthenticationType>
+
+const UserIdpAuthenticationMethod = new t.Type<
+  UserIdpAuthenticationType,
+  null,
+  unknown
+>(
   'UserLoginSubUsingIdp',
-  (i): i is IdpTypes => IdpTypes.is(i),
+  (i): i is UserIdpAuthenticationType => UserIdpAuthenticationType.is(i),
   (i, c) => {
     if (isString(i)) {
       const parts = i.split(':')
@@ -410,39 +441,73 @@ const UserIdpAuthenticationMethod = new t.Type<IdpTypes, string, unknown>(
 
       switch (parts[1]) {
         case 'google':
-          return t.success(`fv:google`)
+          return t.success({ method: 'fv:google', email: undefined })
         case 'facebook':
-          return t.success(`fv:facebook`)
+          return t.success({ method: 'fv:facebook', email: undefined })
         default:
           return t.failure(i, c)
       }
     }
     return t.failure(i, c)
   },
-  (a) => a
+  (_) => null // cannot roundtrip since it is impossible to get the google / facebook id
 )
 
-const UserWagmiAthenticationMethod = new t.Type<'wagmi', string, unknown>(
+export const UserWagmiAuthenticationType = t.type({
+  method: t.literal('wagmi'),
+  eoa: Address,
+})
+
+type UserWagmiAuthenticationType = t.TypeOf<typeof UserWagmiAuthenticationType>
+
+const UserWagmiAthenticationMethod = new t.Type<
+  UserWagmiAuthenticationType,
+  string,
+  unknown
+>(
   'UserLoginSubUsingEoa',
-  (i): i is 'wagmi' => i === 'wagmi',
-  (i, c) =>
-    isString(i) && i.startsWith('eoa:') ? t.success('wagmi') : t.failure(i, c),
-  (a) => a
-)
-
-const UserXamanAuthenticationMethod = new t.Type<'xaman', string, unknown>(
-  'UserLoginSubUsingXaman',
-  (i): i is 'xaman' => i === 'xaman',
+  (i): i is UserWagmiAuthenticationType => UserWagmiAuthenticationType.is(i),
   (i, c) => {
     if (isString(i)) {
       const parts = i.split(':')
-      return parts[0] === 'xrpl' && parts.length === 4 && parts[2] === 'eoa'
-        ? t.success('xaman')
-        : t.failure(i, c)
+      if (parts[0] === 'eoa' && parts.length === 2) {
+        const eoa = hush(Address.decode(parts[1]))
+        if (eoa) {
+          return t.success({ method: 'wagmi', eoa })
+        }
+      }
+    }
+
+    return t.failure(i, c)
+  },
+  (a) => `eoa:${a.eoa}`
+)
+
+export const UserXamanAuthenticationType = t.type({
+  method: t.literal('xaman'),
+  rAddress: t.string,
+})
+
+type UserXamanAuthenticationType = t.TypeOf<typeof UserXamanAuthenticationType>
+
+const UserXamanAuthenticationMethod = new t.Type<
+  UserXamanAuthenticationType,
+  null,
+  unknown
+>(
+  'UserLoginSubUsingXaman',
+  (i): i is UserXamanAuthenticationType => UserXamanAuthenticationType.is(i),
+  (i, c) => {
+    if (isString(i)) {
+      const parts = i.split(':')
+      if (parts[0] === 'xrpl' && parts.length === 4 && parts[2] === 'eoa') {
+        const [_, rAddress] = deriveAddressPair(parts[1])
+        return t.success({ method: 'xaman', rAddress })
+      }
     }
     return t.failure(i, c)
   },
-  (a) => a
+  (_) => null // cannot roundtrip since it is impossible to get the public key from a rAddress
 )
 
 export const UserAuthenticationMethod = t.union([
