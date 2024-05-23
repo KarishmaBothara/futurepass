@@ -53,7 +53,11 @@ const detectInstalledWeb3Wallets = () => {
 
 const XAMAN_API_KEY = environment.NX_PUBLIC_XAMAN_API_KEY
 
-const Web3Login = (): JSX.Element => {
+const Web3Login = ({
+  isXamanEnabled,
+}: {
+  isXamanEnabled: boolean
+}): JSX.Element => {
   const { connectAsync, connectors } = useConnect()
   const { isMetamaskDetected, isCoinbaseWalletDetected } =
     detectInstalledWeb3Wallets()
@@ -110,6 +114,9 @@ const Web3Login = (): JSX.Element => {
   }, [])
 
   const xamanLogin = React.useCallback(async () => {
+    if (!isXamanEnabled) {
+      return
+    }
     await xamanLoginAdapter.connect('Xaman')
     const { eoa, publicKey, transaction } =
       await xamanLoginAdapter.getEthAccount('Xaman', {
@@ -148,7 +155,7 @@ const Web3Login = (): JSX.Element => {
     }
 
     window.location.href = signInRedirect.right.redirectTo
-  }, [getCsrfToken, xamanLoginAdapter])
+  }, [getCsrfToken, isXamanEnabled, xamanLoginAdapter])
 
   const connectWallet = React.useCallback(
     async (connectorType: ConnectorType, customNetworksConfirmed?: boolean) => {
@@ -421,17 +428,20 @@ const Web3Login = (): JSX.Element => {
           onClick={() => void connectWallet('walletconnect', true)}
         />
 
-        <Button
-          text="Xaman"
-          icon="Xaman"
-          gap={8}
-          iconSize={30}
-          width={300}
-          hideBorder
-          iconBackgroundSize={24}
-          buttonType="walletButton"
-          onClick={() => void connectWallet('xaman')}
-        />
+        {isXamanEnabled && (
+          <Button
+            text="Xaman"
+            icon="Xaman"
+            gap={8}
+            iconSize={30}
+            width={300}
+            hideBorder
+            iconBackgroundSize={24}
+            buttonType="walletButton"
+            onClick={() => void connectWallet('xaman')}
+          />
+        )}
+
         <Button
           text="Coinbase Wallet"
           subText={isCoinbaseWalletDetected ? 'Installed' : undefined}

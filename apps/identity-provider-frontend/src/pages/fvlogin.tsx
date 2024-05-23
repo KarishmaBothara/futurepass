@@ -1,4 +1,6 @@
 /* eslint-disable react/jsx-no-useless-fragment -- '' */
+import * as E from 'fp-ts/Either'
+import * as t from 'io-ts'
 import React from 'react'
 import {
   BraveBrowserPrompt,
@@ -6,13 +8,40 @@ import {
   Web3Login,
 } from '../components'
 
-// import CustodialAuthPage from './login/CustodialAuthPage'
+function getJWT(token: string) {
+  const base64Payload = token.split('.')[1]
+  const payload = Buffer.from(base64Payload, 'base64')
+  const data: unknown = JSON.parse(payload.toString())
+  const dataR = t.type({ isXamanEnabled: t.boolean }).decode(data)
+  if (E.isLeft(dataR)) {
+    return null
+  }
+  return dataR.right
+}
 
 export default function FVLogin() {
   const [isBraveBrowser, setIsBraveBrowser] = React.useState<boolean>(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-member-access -- ''
     (navigator as any)?.brave?.isBrave?.name === 'isBrave'
   )
+  const [_, setToken] = React.useState<string | null>(null)
+  const [isXamanEnabled, setXamanEnabled] = React.useState<boolean>(true)
+
+  // Backend is passing a JWT as a query parameter that dictates if xaman is enabled or not.,
+  // in following react effect we are decoding the JWT and setting the isXamanEnabled flag.
+  React.useEffect(() => {
+    const url = new URL(window.location.href)
+    const _token = url.searchParams.get('token')
+    if (!_token) {
+      return
+    }
+    setToken(_token)
+
+    const jwt = getJWT(_token)
+    if (jwt) {
+      setXamanEnabled(jwt.isXamanEnabled)
+    }
+  }, [])
 
   const skipBraveBrowserPrompt = () => {
     setIsBraveBrowser(false)
@@ -42,7 +71,7 @@ export default function FVLogin() {
         // Only RAICERS app is using fvlogin and it doesn't need the custodial feature
         // <CustodialAuthPage enableCustodialSupport={false} />
         <div className="page">
-          <Web3Login />
+          <Web3Login isXamanEnabled={isXamanEnabled} />
         </div>
       )}
     </>
