@@ -375,6 +375,19 @@ const BooleanFromString = new t.Type<boolean, string>(
   (output: boolean): string => output.toString()
 )
 
+export const stage = config.ORIGIN.includes('futureverse.app')
+  ? 'production'
+  : config.ORIGIN.includes('futureverse.cloud')
+  ? 'staging'
+  : config.ORIGIN.includes('futureverse.red')
+  ? 'neptune'
+  : config.ORIGIN.includes('futureverse.dev') ||
+    config.ORIGIN.includes('localhost')
+  ? 'development'
+  : config.ORIGIN.includes('futureverse.kiwi')
+  ? 'audit'
+  : null
+
 /* eslint-enable @typescript-eslint/no-unnecessary-condition -- enable the rest */
 /* eslint-enable @typescript-eslint/no-unsafe-assignment -- enable the rest */
 /* eslint-enable @typescript-eslint/no-unsafe-return -- enable the rest */

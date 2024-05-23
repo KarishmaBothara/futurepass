@@ -1,8 +1,8 @@
 import { NextFunction, Request, Response } from 'express'
-import * as t from 'io-ts'
 import { identityProviderBackendLogger } from '../logger'
-import { config as C } from '../serverConfig'
+import { config as C, stage } from '../serverConfig'
 import LaunchdarklyService from '../services/launchDarkly/LaunchDarkly'
+import { FlagVariationsPerEnvironment } from '../types'
 
 /**
  * Middleware function to block custodial auth request from un-authorized clients.
@@ -61,30 +61,10 @@ export async function custodialAuthBlocker(
     return res.redirect('/error')
   }
 
-  const CustodialAuthEnabledClientIds = t.type({
-    production: t.array(t.string),
-    staging: t.array(t.string),
-    development: t.array(t.string),
-    neptune: t.array(t.string),
-    audit: t.array(t.string),
-  })
-
   const allowedClientIds = await launchdarklyService.variation(
     'custodial-auth-client-ids',
-    CustodialAuthEnabledClientIds
+    FlagVariationsPerEnvironment
   )
-
-  const stage = C.ORIGIN.includes('futureverse.app')
-    ? 'production'
-    : C.ORIGIN.includes('futureverse.cloud')
-    ? 'staging'
-    : C.ORIGIN.includes('futureverse.red')
-    ? 'neptune'
-    : C.ORIGIN.includes('futureverse.dev') || C.ORIGIN.includes('localhost')
-    ? 'development'
-    : C.ORIGIN.includes('futureverse.kiwi')
-    ? 'audit'
-    : null
 
   identityProviderBackendLogger.info(
     `custodial blocker allowedClientIds=${JSON.stringify(
@@ -95,6 +75,7 @@ export async function custodialAuthBlocker(
       allowedClientIds != null && stage != null && allowedClientIds[stage]
     )}`
   )
+
   if (!stage) {
     // Same here, in case we can't get the stage from origin, then we should error rather than show
     // custodial to the users too early

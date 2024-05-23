@@ -1,6 +1,7 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { ethers } from 'ethers'
 import { Request, Response } from 'express'
+import * as t from 'io-ts'
 import * as njose from 'node-jose'
 import { Snowflake } from 'nodejs-snowflake'
 import Provider from 'oidc-provider'
@@ -10,8 +11,9 @@ import * as xrpl from 'xrpl'
 import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { OIDCRoutesConfig } from '../../oidc'
-import { config as C } from '../../serverConfig'
-import { FVSub } from '../../types'
+import { config as C, stage } from '../../serverConfig'
+import LaunchdarklyService from '../../services/launchDarkly/LaunchDarkly'
+import { FVSub, FlagVariationsPerEnvironment } from '../../types'
 import { deriveRAddress } from '../../utils'
 import RouterService from '../routerService'
 
@@ -166,8 +168,18 @@ export default class LoginRouterService extends RouterService {
         }
       }
 
+      const clientId = sdk.hush(t.string.decode(details.params.client_id))
+
+      if (clientId == null) {
+        identityProviderBackendLogger.error(
+          `clientId is missing in the request`,
+          2003201
+        )
+        return '/error'
+      }
+
       // this redirects user to the frontend fvlogin page
-      return await this.redirectToFvLoginPage()
+      return await this.redirectToFvLoginPage(clientId)
     }
 
     return '/error'
@@ -420,17 +432,20 @@ export default class LoginRouterService extends RouterService {
     return '/error'
   }
 
-  private async redirectToFvLoginPage() {
+  private async redirectToFvLoginPage(clientId: string) {
     const nonce: string | undefined = snowflake.getUniqueID().toString()
 
     const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
     const exp = Math.floor(Date.now() / 1000) + 3600 // token valid for 1h
+
+    const isXamanEnabled = await this.isXamanEnabled(clientId)
 
     const payload = {
       // we are about to show user the fvlogin page, at this moment we don't know the account so make it undefined, or a hash maybe ?
       account: 'undefined',
       nonce,
       exp,
+      isXamanEnabled,
     }
 
     const signedToken = await njose.JWS.createSign(
@@ -506,5 +521,54 @@ export default class LoginRouterService extends RouterService {
     }
 
     return C.smsOtpRateLimiter.isOtpVerified({ eoa })
+  }
+
+  /**
+   * Checks if Xaman is enabled for the specified client ID based on LaunchDarkly variation.
+   *
+   *
+   * @param clientId - The ID of the client.
+   * @returns A boolean indicating whether Xaman is enabled or not.
+   */
+  private async isXamanEnabled(clientId: string) {
+    const launchdarklyService = await LaunchdarklyService.getInstance()
+
+    if (!launchdarklyService) {
+      identityProviderBackendLogger.error(
+        `Xaman is disabled as launchDarkly service is not initialized`,
+        4004510
+      )
+      return false
+    }
+
+    const disabledClients = await launchdarklyService.variation(
+      'xaman-auth-disabled-client-ids',
+      FlagVariationsPerEnvironment
+    )
+
+    if (!disabledClients) {
+      identityProviderBackendLogger.error(
+        `Xaman is disabled because cannot determine disabled clients from launchDarkly service`,
+        4004511
+      )
+      return false
+    }
+
+    if (!stage) {
+      identityProviderBackendLogger.error(
+        `Xaman is disabled because cannot determine stage from origin`,
+        4005001
+      )
+      return false
+    }
+
+    const disabled = disabledClients[stage].includes(clientId)
+
+    identityProviderBackendLogger.info(
+      `Xaman is ${disabled ? 'disabled' : 'enabled'} for clientId: ${clientId}`,
+      { methodName: `${this.isXamanEnabled.name}` }
+    )
+
+    return !disabled
   }
 }
