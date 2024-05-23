@@ -64,6 +64,7 @@ export const Stage = t.union(
     t.literal('staging'),
     t.literal('audit'),
     t.literal('preview'),
+    t.literal('neptune'),
     t.literal('production'),
   ],
   'stage'
