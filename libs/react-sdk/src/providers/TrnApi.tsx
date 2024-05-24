@@ -196,6 +196,9 @@ function useTrnApiImpl(
                   txjson: {
                     Memos,
                     TransactionType: 'SignIn',
+                    // Confirmed by TRN team - this value is not validated, but is expected to be there
+                    AccountTxnID:
+                      '0000000000000000000000000000000000000000000000000000000000000000',
                   },
                   custom_meta: {
                     instruction: xamanOptions?.instruction ?? 'Sign extrinsic',
