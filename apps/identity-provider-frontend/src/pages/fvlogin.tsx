@@ -7,12 +7,13 @@ import {
   MetaMaskBrowserPrompt,
   Web3Login,
 } from '../components'
+import { useXamanEnabled } from '../hooks'
 
 function getJWT(token: string) {
   const base64Payload = token.split('.')[1]
   const payload = Buffer.from(base64Payload, 'base64')
   const data: unknown = JSON.parse(payload.toString())
-  const dataR = t.type({ isXamanEnabled: t.boolean }).decode(data)
+  const dataR = t.type({ clientId: t.string }).decode(data)
   if (E.isLeft(dataR)) {
     return null
   }
@@ -25,10 +26,12 @@ export default function FVLogin() {
     (navigator as any)?.brave?.isBrave?.name === 'isBrave'
   )
   const [_, setToken] = React.useState<string | null>(null)
-  const [isXamanEnabled, setXamanEnabled] = React.useState<boolean>(true)
+  const [clientId, setClientId] = React.useState<string | null>(null)
 
-  // Backend is passing a JWT as a query parameter that dictates if xaman is enabled or not.,
-  // in following react effect we are decoding the JWT and setting the isXamanEnabled flag.
+  const isXamanEnabled = useXamanEnabled(clientId)
+
+  // Backend is passing a JWT as a query parameter that contains clientId,
+  // in following react effect we are decoding the JWT and setting the clientId state.
   React.useEffect(() => {
     const url = new URL(window.location.href)
     const _token = url.searchParams.get('token')
@@ -39,7 +42,7 @@ export default function FVLogin() {
 
     const jwt = getJWT(_token)
     if (jwt) {
-      setXamanEnabled(jwt.isXamanEnabled)
+      setClientId(jwt.clientId)
     }
   }, [])
 

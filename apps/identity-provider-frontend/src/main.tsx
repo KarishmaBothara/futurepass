@@ -21,6 +21,12 @@ const LAUNCHDARKLY_DEFAULT_CONTEXT = {
     options: {
       hash: getLaunchDarklyHash(),
     },
+    reactOptions: {
+      useCamelCaseFlagKeys: true,
+    },
+    flags: {
+      'disabled-xaman-auth-client-ids': [],
+    },
   })
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- it is safe since we know that the root exists
