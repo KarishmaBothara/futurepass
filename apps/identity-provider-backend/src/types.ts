@@ -328,11 +328,3 @@ export class InvalidStateError extends Error {
     this.name = 'InvalidStateError'
   }
 }
-
-export const FlagVariationsPerEnvironment = t.type({
-  production: t.array(t.string),
-  staging: t.array(t.string),
-  development: t.array(t.string),
-  neptune: t.array(t.string),
-  audit: t.array(t.string),
-})
