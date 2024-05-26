@@ -7,11 +7,3 @@ export const FlagVariationsPerEnvironment = t.type({
   neptune: t.array(t.string),
   audit: t.array(t.string),
 })
-
-export const Stage = t.union([
-  t.literal('production'),
-  t.literal('staging'),
-  t.literal('development'),
-  t.literal('neptune'),
-  t.literal('audit'),
-])

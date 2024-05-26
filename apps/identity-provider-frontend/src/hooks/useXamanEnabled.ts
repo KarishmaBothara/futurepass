@@ -6,15 +6,22 @@ import { FlagVariationsPerEnvironment } from '../types'
 export function useXamanEnabled(clientId: string | null): boolean {
   const { disabledXamanAuthClientIds } = useFlags()
 
-  if (!clientId) return false
+  if (!clientId) {
+    throw new Error('clientId is required')
+  }
 
-  if (!stage) return false
+  if (!stage) {
+    throw new Error('stage is required')
+  }
 
   const disabledClients = sdk.hush(
     FlagVariationsPerEnvironment.decode(disabledXamanAuthClientIds)
   )
 
-  if (!disabledClients) return false
+  if (!disabledClients) {
+    // If the flag is not set, we assume the client is allowed to use Xaman
+    return true
+  }
 
   const currentStageDisabledClients = disabledClients[stage]
 
