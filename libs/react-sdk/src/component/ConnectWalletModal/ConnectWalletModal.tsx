@@ -48,23 +48,25 @@ const detectInstalledWeb3Wallets = () => {
 
 export type Props = {
   isCustodialLoginEnabled: boolean
+  isXamanLoginEnabled: boolean
+  customClientState?: unknown
+  eventTargetRef: React.MutableRefObject<EventTarget>
   handleConnect: (
     connectorId: ConnectorId,
     signMessageCallbacks?: SignMessageCallbacks
   ) => Promise<void>
   handleNoMetamaskInstalled: () => void
   handleLogin: LoginFn
-  customClientState?: unknown
-  eventTargetRef: React.MutableRefObject<EventTarget>
 }
 
 const ConnectWalletModal = ({
   isCustodialLoginEnabled,
+  isXamanLoginEnabled = true,
+  customClientState,
+  eventTargetRef,
   handleConnect,
   handleNoMetamaskInstalled,
   handleLogin,
-  customClientState,
-  eventTargetRef,
 }: Props): JSX.Element => {
   const [isConnecting, setConnecting] = React.useState(false)
   const [showInfo, setShowInfo] = React.useState(false)
@@ -273,6 +275,10 @@ const ConnectWalletModal = ({
             {CONNECT_WALLET_OPTION_LIST.filter(
               (walletOption) => walletOption.name !== 'MetaMask' || !isMobile
             ).map(({ name, iconType, connectorId }) => {
+              if (name === 'Xaman' && !isXamanLoginEnabled) {
+                return
+              }
+
               const isWalletInstalled =
                 connectorId === 'MetaMask'
                   ? isWebMetaMaskDetected

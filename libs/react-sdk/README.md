@@ -133,7 +133,8 @@ Here's the corrected Markdown table:
 | `authClient`              | An instance of FutureverseAuthClient with configured environment and any user state listeners.                                                                                                                   | See below for details.                     |
 | `requiredChains`          | An array of chains your application supports, required by WalletConnect. Defaults to ['ETHEREUM'] if left undefined. When picking chains, mainnet and testnet (Goerli or Porcini) are included.                  | ['ETHEREUM'], ['TRN'], ['ETHEREUM', 'TRN'] |
 | `walletConnectProjectId`  | Obtain it from WalletConnect Cloud, follow the instruction [here](https://docs.walletconnect.com/2.0/cloud/explorer#setting-up-a-new-project)                                                                    |                                            |
-| `isCustodialLoginEnabled` | Set to true if you want to allow Custodial Accounts in your experience. Available only with version `1.0.0` and higher.                                                                                          | boolean                                    |
+| `isCustodialLoginEnabled` | Set to true if you want to allow Custodial Accounts in your experience. Available only with version `1.1.0` and higher.                                                                                          | boolean                                    |
+| `isXamanLoginEnabled`     | Set to true if you want to allow Xaman as an authentication option. Available only with version `1.1.6` and higher                                                                                               | boolean (defaults to `true`)               |
 
 ### `FutureverseAuthClient` configuration
 

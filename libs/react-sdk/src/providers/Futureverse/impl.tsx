@@ -62,9 +62,8 @@ type ProviderProps = React.PropsWithChildren<{
     uri?: string
     cacheConfig?: InMemoryCacheConfig
   }
-
-  // It is used to determine if enabling the custodial login
   isCustodialLoginEnabled?: boolean
+  isXamanLoginEnabled?: boolean
 }>
 
 export const FutureverseProvider = (props: ProviderProps) => {
@@ -76,6 +75,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
     walletConnectProjectId,
     ethereumProviderApiKeys,
     isCustodialLoginEnabled,
+    isXamanLoginEnabled = true,
   } = props
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
@@ -433,6 +433,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
         >
           <ConnectWalletModal
             isCustodialLoginEnabled={!!isCustodialLoginEnabled}
+            isXamanLoginEnabled={!!isXamanLoginEnabled}
             handleConnect={async (connectorId, signMessageCallbacks) => {
               await loginModal?.connect(connectorId, signMessageCallbacks)
             }}
