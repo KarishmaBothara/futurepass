@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  NX_PUBLIC_STAGE: 'development',
+  NX_PUBLIC_STAGE: 'preview',
   NX_PUBLIC_WALLET_CONNECT_PROJECT_ID: '331be4c048c7970d7d955b2226fa67e4',
   NX_PUBLIC_ENABLE_CUSTODIAL_SUPPORT: true,
   NX_PUBLIC_HCAPTCHA_SITE_KEY: '323c4156-a5fd-4f08-a314-298ae0fe5bff',

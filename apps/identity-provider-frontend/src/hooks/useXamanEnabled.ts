@@ -3,12 +3,8 @@ import { useFlags } from 'launchdarkly-react-client-sdk'
 import { stage } from '../constants'
 import { FlagVariationsPerEnvironment } from '../types'
 
-export function useXamanEnabled(clientId: string | null): boolean {
+export function useXamanEnabled(clientId: string): boolean {
   const { disabledXamanAuthClientIds } = useFlags()
-
-  if (!clientId) {
-    throw new Error('clientId is required')
-  }
 
   if (!stage) {
     throw new Error('stage is required')

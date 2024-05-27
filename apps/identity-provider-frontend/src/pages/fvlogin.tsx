@@ -5,6 +5,7 @@ import React from 'react'
 import {
   BraveBrowserPrompt,
   MetaMaskBrowserPrompt,
+  ProgressIndicator,
   Web3Login,
 } from '../components'
 import { useXamanEnabled } from '../hooks'
@@ -20,15 +21,8 @@ function getJWT(token: string) {
   return dataR.right
 }
 
-export default function FVLogin() {
-  const [isBraveBrowser, setIsBraveBrowser] = React.useState<boolean>(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-member-access -- ''
-    (navigator as any)?.brave?.isBrave?.name === 'isBrave'
-  )
-  const [_, setToken] = React.useState<string | null>(null)
+export default function ClientIdWrapper() {
   const [clientId, setClientId] = React.useState<string | null>(null)
-
-  const isXamanEnabled = useXamanEnabled(clientId)
 
   // Backend is passing a JWT as a query parameter that contains clientId,
   // in following react effect we are decoding the JWT and setting the clientId state.
@@ -36,15 +30,37 @@ export default function FVLogin() {
     const url = new URL(window.location.href)
     const _token = url.searchParams.get('token')
     if (!_token) {
-      return
+      throw new Error('Invalid token')
     }
-    setToken(_token)
 
     const jwt = getJWT(_token)
-    if (jwt) {
-      setClientId(jwt.clientId)
+    if (!jwt) {
+      throw new Error('Invalid jwt')
     }
+    if (!jwt.clientId) {
+      throw new Error('Invalid clientId')
+    }
+
+    setClientId(jwt.clientId)
   }, [])
+
+  if (!clientId) {
+    return (
+      <div className="page">
+        <ProgressIndicator />
+      </div>
+    )
+  }
+  return <FVLogin clientId={clientId} />
+}
+
+function FVLogin({ clientId }: { clientId: string }) {
+  const [isBraveBrowser, setIsBraveBrowser] = React.useState<boolean>(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-unsafe-member-access -- ''
+    (navigator as any)?.brave?.isBrave?.name === 'isBrave'
+  )
+
+  const isXamanEnabled = useXamanEnabled(clientId)
 
   const skipBraveBrowserPrompt = () => {
     setIsBraveBrowser(false)
