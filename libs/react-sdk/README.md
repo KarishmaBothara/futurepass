@@ -552,3 +552,8 @@ We recommend using `useTrnApi` hook and following the types and JSDocs for signi
 - Wagmi/Web3 JS
 - TRN /polkadot client
 - Use `useTrnApi` hook and its methods
+
+
+### useTrnApi hook
+A helper hook that can be used to interact with root network.
+refer [useTrnApi](docs/TRN_API.md)
