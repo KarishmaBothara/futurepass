@@ -95,10 +95,9 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
   //pass the error to user
   const [error, setError] = React.useState<Error | null>(null)
-  const [xamanEoa, setXamanEoa] = useLocalStorage<sdk.Address | undefined>(
-    'xamanEoa',
-    undefined
-  )
+  const [xamanEoa, setXamanEoa, removeXamanEoa] = useLocalStorage<
+    sdk.Address | undefined
+  >('xamanEoa', undefined)
   //TODO: we can expose those event handlers to user as well
   const xamanErrorHandler = React.useCallback(
     (err: Error) => {
@@ -208,10 +207,10 @@ export const FutureverseProvider = (props: ProviderProps) => {
   const logout: LogoutFn = React.useCallback(
     async (opts?: { onBeforeRedirect?: () => Promise<void> }) => {
       await xamanLoginAdapter.logout()
-      setXamanEoa(undefined)
+      removeXamanEoa()
       await authClient.logout(opts)
     },
-    [authClient, xamanLoginAdapter, setXamanEoa]
+    [authClient, xamanLoginAdapter, removeXamanEoa]
   )
 
   const loginImpl = React.useCallback(

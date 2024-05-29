@@ -4,7 +4,7 @@ import { Dispatch, SetStateAction, useState } from 'react'
 export function useLocalStorage<T>(
   key: string | undefined,
   initialValue: T
-): [T, Dispatch<SetStateAction<T>>] {
+): [T, Dispatch<SetStateAction<T>>, () => void] {
   const [storedValue, setStoredValue] = useState<T>(() => {
     if (typeof window === 'undefined' || key == null) {
       return initialValue
@@ -36,5 +36,15 @@ export function useLocalStorage<T>(
     }
   }
 
-  return [storedValue, setValue]
+  const removeValue = () => {
+    try {
+      if (typeof window !== 'undefined' && key != null) {
+        window.localStorage.removeItem(key)
+      }
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  return [storedValue, setValue, removeValue]
 }
