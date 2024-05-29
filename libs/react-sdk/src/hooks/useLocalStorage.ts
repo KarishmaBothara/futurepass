@@ -37,12 +37,8 @@ export function useLocalStorage<T>(
   }
 
   const removeValue = () => {
-    try {
-      if (typeof window !== 'undefined' && key != null) {
-        window.localStorage.removeItem(key)
-      }
-    } catch (error) {
-      console.error(error)
+    if (typeof window !== 'undefined' && key != null) {
+      window.localStorage.removeItem(key)
     }
   }
 
