@@ -7,6 +7,7 @@ import * as M from '../../../middleware'
 import { OIDCRoutesConfig } from '../../../oidc'
 import { config as C } from '../../../serverConfig'
 
+import { generateErrorRouteUri } from '../../../utils'
 import { RouterController } from '../../routerController'
 import LoginEmailRouterService from './loginEmailRouterService'
 
@@ -71,7 +72,14 @@ export default class LoginEmailRouterController extends RouterController {
           .json({})
       }
 
-      return res.status(500).redirect('/error')
+      identityProviderBackendLogger.error(
+        `Failed to send otp with Email`,
+        4004106,
+        {
+          methodName: `${this.#sendEmailOtpCallback.name}`,
+        }
+      )
+      return res.status(500).redirect(generateErrorRouteUri(4004106))
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with email, failed to generate otp ${JSON.stringify(
@@ -82,7 +90,7 @@ export default class LoginEmailRouterController extends RouterController {
           methodName: `${this.#sendEmailOtpCallback.name}`,
         }
       )
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2003240))
     }
   }
 
@@ -143,7 +151,7 @@ export default class LoginEmailRouterController extends RouterController {
           methodName: `${this.#verifyEmailOtpCallback.name}`,
         }
       )
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2003241))
     }
   }
 

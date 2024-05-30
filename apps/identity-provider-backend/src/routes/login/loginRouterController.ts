@@ -6,6 +6,7 @@ import { identityProviderBackendLogger } from '../../logger'
 import * as M from '../../middleware'
 import { OIDCRoutesConfig } from '../../oidc'
 import { ApiError } from '../../types'
+import { generateErrorRouteUri } from '../../utils'
 import { RouterController } from '../routerController'
 import Login2faRouterController from './2fa/login2faRouterController'
 import LoginEmailRouterController from './email/loginEmailRouterController'
@@ -78,7 +79,7 @@ export default class LoginRouterController extends RouterController {
           methodName: `${this.loginCallback.name}`,
         }
       )
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2003020))
     }
   }
 

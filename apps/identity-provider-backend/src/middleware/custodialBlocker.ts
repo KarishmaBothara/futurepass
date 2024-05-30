@@ -3,6 +3,7 @@ import * as t from 'io-ts'
 import { identityProviderBackendLogger } from '../logger'
 import { config as C } from '../serverConfig'
 import LaunchdarklyService from '../services/launchDarkly/LaunchDarkly'
+import { generateErrorRouteUri } from '../utils'
 
 /**
  * Middleware function to block custodial auth request from un-authorized clients.
@@ -38,7 +39,7 @@ export async function custodialAuthBlocker(
       `Custodial auth request blocked because clientId=${clientId} or loginHint=${loginHint} are missing `,
       4008000
     )
-    return res.redirect('/error')
+    return res.redirect(generateErrorRouteUri(4008000))
   }
 
   if (
@@ -58,7 +59,7 @@ export async function custodialAuthBlocker(
       `Custodial auth request blocked because launchDarkly service is unitialised `,
       4005005
     )
-    return res.redirect('/error')
+    return res.redirect(generateErrorRouteUri(4005005))
   }
 
   const CustodialAuthEnabledClientIds = t.type({
@@ -102,7 +103,7 @@ export async function custodialAuthBlocker(
       `Custodial auth request blocked because we cannot decode stage from origin `,
       4005005
     )
-    return res.redirect('/error')
+    return res.redirect(generateErrorRouteUri(4005005))
   }
 
   // If none are configured, then all are allowed
@@ -121,5 +122,5 @@ export async function custodialAuthBlocker(
     4005005
   )
 
-  return res.redirect('/error')
+  return res.redirect(generateErrorRouteUri(4005005))
 }

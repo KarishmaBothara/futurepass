@@ -4,6 +4,7 @@ import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
 import { OIDCRoutesConfig } from '../../../../oidc'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
+import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
 import LoginFacebookRouterService from './loginFacebookRouterService'
 
@@ -32,7 +33,7 @@ export default class LoginFacebookRouterController extends RouterController {
         2003250,
         { methodName: `${this.facebookLogin.name}` }
       )
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2003250))
     }
   }
 
@@ -49,7 +50,14 @@ export default class LoginFacebookRouterController extends RouterController {
       const profile = CO.hush(FVUserProfile.decode(req.authInfo))
 
       if (sub == null) {
-        return res.status(500).redirect('/error')
+        identityProviderBackendLogger.error(
+          `Failed to login with Facebook Callback with invalid sub`,
+          4004105,
+          {
+            methodName: `${this.facebookCallback.name}`,
+          }
+        )
+        return res.status(500).redirect(generateErrorRouteUri(4004105))
       }
 
       if (profile != null) {
@@ -76,7 +84,7 @@ export default class LoginFacebookRouterController extends RouterController {
         2003251,
         { methodName: `${this.facebookCallback.name}` }
       )
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2003251))
     }
   }
 

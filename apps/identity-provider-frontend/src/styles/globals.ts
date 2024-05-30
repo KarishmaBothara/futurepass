@@ -600,6 +600,51 @@ const defaultStyles = {
   '.colorQuaternary': {
     color: '$colorQuaternary',
   },
+
+  //For error page
+  '.generic-error-container': {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'column',
+    textAlign: 'center',
+    border: '1px solid #4b4b4b',
+    borderRadius: '8px',
+    padding: '48px 48px',
+    maxWidth: '648px',
+    width: '100%',
+    boxSizing: 'border-box',
+    gap: '32px',
+  },
+
+  '.message-container': {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+  },
+
+  '.title': {
+    fontSize: '30px',
+    marginBlock: '36px',
+    fontWeight: '250',
+  },
+
+  '.subTitle': {
+    fontSize: '16px',
+    color: '#7e7e7e',
+    marginBottom: '80px',
+    fontWeight: '300',
+  },
+
+  '.poweredby': {
+    color: '#767676',
+    fontSize: '12px',
+    marginTop: '24px',
+    display: 'flex',
+    fontWeight: '400',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 }
 
 export const globalStyles = globalCss({

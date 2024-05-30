@@ -1,6 +1,7 @@
 import express, { Router, Request, Response } from 'express'
 
 import { identityProviderBackendLogger } from '../../logger'
+import { generateErrorRouteUri } from '../../utils'
 import { RouterController } from '../routerController'
 
 export default class LogoutRouterController extends RouterController {
@@ -36,7 +37,7 @@ export default class LogoutRouterController extends RouterController {
           methodName: `${this.logoutCallback.name}`,
         }
       )
-      return res.redirect('/error')
+      return res.redirect(generateErrorRouteUri(2004001))
     }
   }
 

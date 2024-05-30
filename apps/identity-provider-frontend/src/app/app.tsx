@@ -19,10 +19,11 @@ import { MetaMaskConnector } from 'wagmi/connectors/metaMask'
 import { WalletConnectConnector } from 'wagmi/connectors/walletConnect'
 import { jsonRpcProvider } from 'wagmi/providers/jsonRpc'
 
-import { Layout } from '../components'
+import { Layout, ErrorContextProvider } from '../components'
 import { environment } from '../environments/environment'
 import Index from '../pages'
 
+import ErrorHandler from '../pages/error'
 import FVLogin from '../pages/fvlogin'
 import FVLogout from '../pages/fvlogout'
 import TwoFactorAuthSms from '../pages/login/auth/sms'
@@ -111,6 +112,10 @@ function App() {
       path: '/unsupported-browser',
       element: <UnsupportedBrowser />,
     },
+    {
+      path: '/error/:errorCode?',
+      element: <ErrorHandler />,
+    },
   ])
 
   return (
@@ -120,15 +125,17 @@ function App() {
         <link rel="icon" href="/image/favicon-96x96.png" />
       </head>
       <main className="app">
-        <LoggerProvider logger={L.consoleLogger}>
-          <FutureverseThemeProvider>
-            <WagmiConfig client={client}>
-              <Layout>
-                <RouterProvider router={router} />
-              </Layout>
-            </WagmiConfig>
-          </FutureverseThemeProvider>
-        </LoggerProvider>
+        <ErrorContextProvider>
+          <LoggerProvider logger={L.consoleLogger}>
+            <FutureverseThemeProvider>
+              <WagmiConfig client={client}>
+                <Layout>
+                  <RouterProvider router={router} />
+                </Layout>
+              </WagmiConfig>
+            </FutureverseThemeProvider>
+          </LoggerProvider>
+        </ErrorContextProvider>
       </main>
     </>
   )

@@ -9,6 +9,7 @@ import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { config as C } from '../../serverConfig'
 import { FVSub, FVUser, HCaptchaResponse } from '../../types'
+import { generateErrorRouteUri } from '../../utils'
 import { ApiError } from '../routeApiError'
 import LoginRouterService from './loginRouterService'
 import type { Interaction } from '../../oidc-types'
@@ -476,7 +477,11 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
   public async acceptTerms(req: Request, res: Response) {
     const acceptTermsRequest = CO.hush(AcceptTermsRequest.decode(req.body))
     if (acceptTermsRequest == null) {
-      return '/error'
+      identityProviderBackendLogger.error(`Failed to accept T&C`, 2003202, {
+        methodName: `${this.verifyClientIp.name}`,
+      })
+
+      return `${generateErrorRouteUri(2003202)}`
     }
 
     const clientIp = C.isDevelopment

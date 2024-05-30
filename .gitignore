@@ -48,3 +48,4 @@ Thumbs.db
 .terraform.lock.hcl
 
 .localstack
+apps/identity-provider-backend/terraform/environments/local/terraform.tfstate

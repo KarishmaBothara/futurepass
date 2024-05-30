@@ -1,7 +1,7 @@
 import BraveBrowserPrompt from './BraveBrowserPrompt'
 import Button from './Button'
 import CustomNetworkWarning from './CustomNetworkWarning'
-import Error from './Error'
+import ErrorContextProvider from './ErrorContextProvider'
 import FuturePassInfo from './FuturePassInfo.'
 import FutureverseLogo from './FutureverseLogo'
 import Icon from './Icon'
@@ -17,7 +17,6 @@ export {
   BraveBrowserPrompt,
   Button,
   CustomNetworkWarning,
-  Error,
   FuturePassInfo,
   FutureverseLogo,
   Icon,
@@ -28,4 +27,5 @@ export {
   ProgressIndicator,
   SocialLoginButtons,
   Web3Login,
+  ErrorContextProvider,
 }

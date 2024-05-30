@@ -1,6 +1,7 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { NativeFuturePassIdentityRegistry__factory } from '@futureverse/identity-contract-bindings'
 import { deriveAddress } from 'ripple-keypairs'
+import { CodeSystem } from './logger'
 import { config as C } from './serverConfig'
 
 export const isJwtFormat = (token: string): boolean => {
@@ -31,4 +32,8 @@ export async function safeIdentityOf(eoa: string): Promise<string | null> {
     return null
   }
   return x
+}
+
+export const generateErrorRouteUri = (errorCode: number) => {
+  return `/error/${CodeSystem.getCode(errorCode, 'Log')}`
 }

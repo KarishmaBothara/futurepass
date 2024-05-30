@@ -5,6 +5,7 @@ import { identityProviderBackendLogger } from '../../../../logger'
 
 import { OIDCRoutesConfig } from '../../../../oidc'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
+import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
 import LoginGoogleRouterService from './loginGoogleRouterService'
 
@@ -33,7 +34,7 @@ export default class LoginGoogleRouterController extends RouterController {
         2003230,
         { methodName: `${this.googleLogin.name}` }
       )
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2003230))
     }
   }
 
@@ -50,7 +51,12 @@ export default class LoginGoogleRouterController extends RouterController {
       const profile = CO.hush(FVUserProfile.decode(req.authInfo))
 
       if (sub == null) {
-        return res.status(500).redirect('/error')
+        identityProviderBackendLogger.error(
+          `Failed to login with Google Callback with invalid sub`,
+          4004105,
+          { methodName: `${this.googleCallback.name}` }
+        )
+        return res.status(500).redirect(generateErrorRouteUri(4004105))
       }
 
       if (profile != null) {
@@ -78,7 +84,7 @@ export default class LoginGoogleRouterController extends RouterController {
         2003231,
         { methodName: `${this.googleCallback.name}` }
       )
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2003231))
     }
   }
 

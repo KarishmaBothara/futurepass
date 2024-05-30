@@ -13,7 +13,7 @@ import { identityProviderBackendLogger } from '../../logger'
 import { OIDCRoutesConfig } from '../../oidc'
 import { config as C } from '../../serverConfig'
 import { FVSub } from '../../types'
-import { deriveRAddress } from '../../utils'
+import { deriveRAddress, generateErrorRouteUri } from '../../utils'
 import RouterService from '../routerService'
 
 const snowflake = new Snowflake()
@@ -102,7 +102,7 @@ export default class LoginRouterService extends RouterService {
                 'Signature is not valid',
                 2005102
               )
-              return '/error'
+              return `${generateErrorRouteUri(2005102)}`
             }
             const derivedRAddress = sdk.deriveAddressPair(publicKey)[1]
             if (derivedRAddress !== signature.signedBy) {
@@ -110,7 +110,7 @@ export default class LoginRouterService extends RouterService {
                 'Derived address does not match signed by address',
                 2005102
               )
-              return '/error'
+              return `${generateErrorRouteUri(2005102)}`
             }
 
             const derivedEoa = sdk.deriveAddressPair(publicKey)[0]
@@ -119,7 +119,7 @@ export default class LoginRouterService extends RouterService {
                 'Derived EOA does not match provided EOA',
                 2005102
               )
-              return '/error'
+              return `${generateErrorRouteUri(2005102)}`
             }
 
             return await this.checkUserAndRedirect(
@@ -132,14 +132,20 @@ export default class LoginRouterService extends RouterService {
               res
             )
           } else {
-            return '/error'
+            identityProviderBackendLogger.error('Invalid login hint', 2005103, {
+              methodName: `${this.getLoginRedirectUri.name}`,
+            })
+            return `${generateErrorRouteUri(2005103)}`
           }
         } else {
           const loginHint = login_hint.split(':')
 
           // we know that the login_hint is formatted as A:B
           if (loginHint.length !== 2) {
-            return '/error'
+            identityProviderBackendLogger.error('Invalid login hint', 2005103, {
+              methodName: `${this.getLoginRedirectUri.name}`,
+            })
+            return `${generateErrorRouteUri(2005103)}`
           }
 
           if (loginHint[0] === 'email') {
@@ -181,7 +187,10 @@ export default class LoginRouterService extends RouterService {
       return await this.redirectToFvLoginPage(clientId)
     }
 
-    return '/error'
+    identityProviderBackendLogger.error('Invalid login promote', 2005104, {
+      methodName: `${this.getLoginRedirectUri.name}`,
+    })
+    return `${generateErrorRouteUri(2005104)}`
   }
 
   public async checkUserAndRedirect(
@@ -211,7 +220,14 @@ export default class LoginRouterService extends RouterService {
         )
         const eoa = CO.hush(sdk.Address.decode(sub.eoa))
         if (eoa == null) {
-          return '/error'
+          identityProviderBackendLogger.error(
+            `Invalid sub eoa: ${sub.eoa}`,
+            4004105,
+            {
+              methodName: `${this.checkUserAndRedirect.name}`,
+            }
+          )
+          return `${generateErrorRouteUri(4004105)}`
         }
 
         const is2faRequired = await this.isTwoFactorAuthRequired({
@@ -240,7 +256,14 @@ export default class LoginRouterService extends RouterService {
         )
         const eoa = CO.hush(sdk.Address.decode(sub.eoa))
         if (eoa == null) {
-          return '/error'
+          identityProviderBackendLogger.error(
+            `Invalid sub eoa: ${sub.eoa}`,
+            4004105,
+            {
+              methodName: `${this.checkUserAndRedirect.name}`,
+            }
+          )
+          return `${generateErrorRouteUri(4004105)}`
         }
 
         const is2faRequired = await this.isTwoFactorAuthRequired({
@@ -296,7 +319,14 @@ export default class LoginRouterService extends RouterService {
             )
           }
 
-          return '/error'
+          identityProviderBackendLogger.error(
+            `Invalid sub idp: ${sub.idp}`,
+            4004105,
+            {
+              methodName: `${this.checkUserAndRedirect.name}`,
+            }
+          )
+          return `${generateErrorRouteUri(4004105)}`
         }
       }
 
@@ -428,7 +458,14 @@ export default class LoginRouterService extends RouterService {
         : redirectUri.concat(`?${tokenQuery}`)
     }
 
-    return '/error'
+    identityProviderBackendLogger.error(
+      `Invalid sub type: ${sub.type}`,
+      4004105,
+      {
+        methodName: `${this.checkUserAndRedirect.name}`,
+      }
+    )
+    return `${generateErrorRouteUri(4004105)}`
   }
 
   private async redirectToFvLoginPage(clientId: string) {

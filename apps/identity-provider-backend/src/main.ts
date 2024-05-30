@@ -59,7 +59,7 @@ import {
   JwsVerifiedTokenPayload,
   RedirectionPayload,
 } from './types'
-import { isJwtFormat, safeIdentityOf } from './utils'
+import { generateErrorRouteUri, isJwtFormat, safeIdentityOf } from './utils'
 import { REDIS_FUTUREPASS_CREATED_CHANNEL_NAME } from './utils/constants'
 
 donenvExpand.expand(dotenv.config())
@@ -526,6 +526,7 @@ async function main() {
     '/logout',
     '/manageclients',
     '/unsupported-browser',
+    '/error/:errorCode?',
   ]
 
   const identityProviderFrontendProxiesRoutes = [
@@ -609,7 +610,7 @@ async function main() {
           'The input is not a valid JWT',
           2005005
         )
-        return res.status(400).redirect('/error')
+        return res.status(400).redirect(generateErrorRouteUri(2005005))
       }
 
       const verifiedPayload = CO.hush(
@@ -621,7 +622,7 @@ async function main() {
       // Check expiration (exp) claim
       if (verifiedPayload?.exp && Date.now() >= verifiedPayload.exp * 1000) {
         identityProviderBackendLogger.error('Token has expired', 2005006)
-        return res.status(401).redirect('/error')
+        return res.status(401).redirect(generateErrorRouteUri(2005006))
       }
 
       if (verifiedPayload != null) {
@@ -644,7 +645,7 @@ async function main() {
       }
 
       identityProviderBackendLogger.error('Invalid token', 2005005)
-      return res.status(500).redirect('/error')
+      return res.status(500).redirect(generateErrorRouteUri(2005005))
     }
   )
 
@@ -686,7 +687,11 @@ async function main() {
           case '/login/email/verify':
             return '/login/email/otp/verify'
           default:
-            return '/error'
+            identityProviderBackendLogger.error(
+              'Invalid frontend proxy url detected',
+              2001104
+            )
+            return `${generateErrorRouteUri(2001104)}`
         }
       })()
 
@@ -749,6 +754,17 @@ async function main() {
 
   // Listen for SIGTERM (kill) signal
   process.on('SIGTERM', cleanUpTasks)
+
+  server.use((err: Error, req: Request, res: Response) => {
+    // we have thrown lots of errors, this error handler middleware ensures that all of them are captured
+    // todo: we should differentiate those errors, but for now we just send user to the error page
+    identityProviderBackendLogger.error(
+      `Captured an error ${err.message}`,
+      4005998
+    )
+
+    return res.status(500).redirect('/error')
+  })
 
   server.listen(port)
 

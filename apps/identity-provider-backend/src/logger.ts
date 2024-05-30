@@ -61,6 +61,7 @@ enum FunctionalitySubCategory {
   API = '04',
   INTERNAL = '05', // this is not in the doc but can be used for utils, codec, ......
   OPENID_EVENT = '06',
+  EVENT_QUEUE = '07',
 }
 
 const categoryMap: { [key in MainCategory]?: string[] } = {
@@ -78,6 +79,7 @@ const CodeDescriptions: Record<string, string> = {
   2001101: 'Failed to validate hCaptcha',
   2001102: 'Failed to validate hCaptcha multiple times',
   2001103: 'Suspicious activity detected',
+  2001104: 'Invalid frontend proxy url detected',
 
   2002001: 'Successful authorization',
   2002002: 'Failed authorization',
@@ -111,6 +113,8 @@ const CodeDescriptions: Record<string, string> = {
 
   2005101: 'Failed to verify SIWE message',
   2005102: 'Xrpl login error',
+  2005103: 'Invalid login hint',
+  2005104: 'Invalid login promote',
 
   4001001: 'Non-custodial account registration',
   4001002: 'Custodial account registration',
@@ -128,6 +132,7 @@ const CodeDescriptions: Record<string, string> = {
   4004103: 'Failed to send otp with twilio service',
   4004104: 'Failed to verify the otp with twilio service',
   4004105: 'Invalid sub',
+  4004106: 'Failed to send otp with Email',
 
   4004501: 'Foundation API -- Create key',
   4004502: 'Foundation API -- Get key',
@@ -156,6 +161,7 @@ const CodeDescriptions: Record<string, string> = {
   4005102: 'Bad interaction',
 
   4005888: 'Invalid error code used',
+  4005998: 'Captured error',
   4005999: 'Unknown system error',
 
   4006000: 'OIDC Provider Error', // https://github.com/panva/node-oidc-provider/blob/main/lib/helpers/errors.js
