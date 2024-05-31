@@ -65,4 +65,4 @@ yalc add $s_b_version
 
 yarn add xrpl-binary-codec-prerelease
 
-yarn dev:dashboard
+yarn dev

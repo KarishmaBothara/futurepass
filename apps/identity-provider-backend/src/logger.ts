@@ -159,6 +159,7 @@ const CodeDescriptions: Record<string, string> = {
 
   4005101: 'Failed to get interaction',
   4005102: 'Bad interaction',
+  4005103: 'Failed to retrieve FuturePass address for a given EOA',
 
   4005888: 'Invalid error code used',
   4005998: 'Captured error',

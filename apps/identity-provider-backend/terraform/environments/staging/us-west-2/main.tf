@@ -56,7 +56,7 @@ module "futureverse-oidc" {
 
   # Delegated account indexer api base url
   delegated_account_indexer_api_base_url = "https://y4heevnpik.execute-api.us-west-2.amazonaws.com/"
-  evm_chain_id                           = 5
+  evm_chain_id                           = 11155111
 
   # rate limit
   captcha_ip_rate_limit_threshold = 9999

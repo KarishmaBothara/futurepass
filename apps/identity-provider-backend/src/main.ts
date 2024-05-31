@@ -17,10 +17,6 @@ import useragent from 'express-useragent'
 import { either as E } from 'fp-ts'
 import helmet from 'helmet'
 
-import * as t from 'io-ts'
-
-import { PathReporter } from 'io-ts/lib/PathReporter'
-
 import * as jose from 'jose'
 import * as njose from 'node-jose'
 import { JWKS } from 'oidc-provider'
@@ -44,13 +40,15 @@ import { instagramBrowserRedirect } from './middleware/instagramBrowserRedirect'
 import { createOIDCRoutes } from './oidc'
 import { FuturepassCreationQueue } from './queues/futurepassCreationQueue'
 import { config as C } from './serverConfig'
+import {
+  getLinkedFuturePassForEoa,
+  getLinkedEoasForFuturePass,
+} from './services/accountIndexer/accountIndexer'
 import LaunchdarklyService from './services/launchDarkly/LaunchDarkly'
 import { RedisSubscribers } from './subscribers/redis'
 
 import {
   ETHAddress,
-  FuturePassAccount,
-  FuturePassForEoaResponse,
   FVAdapter,
   FVCustodialAccount,
   FVSub,
@@ -128,101 +126,6 @@ async function main() {
   )
   const redisSubscriber = new RedisSubscribers(C.redisClient, eventEmitter)
 
-  const getDelegatedAccountLinkedFuturepassResponse = async (
-    eoa: sdk.Address
-  ): Promise<FuturePassForEoaResponse | null> => {
-    const linkedFuturepassUrl = `${C.DELEGATED_ACCOUNT_INDEXER_API_BASE_URL}/api/v1/linked-futurepass?eoa=${C.EVM_CHAIN_ID}:evm:${eoa}`
-
-    const linkedFuturepassR = await sdk.io.fetchDecoded(
-      () => fetch(linkedFuturepassUrl),
-      {
-        200: (raw) => {
-          const r = sdk.io.fromJSONString(FuturePassForEoaResponse, raw)
-          const out: E.Either<
-            string,
-            t.TypeOf<typeof FuturePassForEoaResponse>
-          > = (() => {
-            if (E.isLeft(r)) {
-              identityProviderBackendLogger.warn(
-                `failed to decode delegated account linked-futurepass api response; raw=` +
-                  raw,
-                {
-                  methodName: `${getDelegatedAccountLinkedFuturepassResponse.name}`,
-                  code: 4004700,
-                }
-              )
-              return E.left(PathReporter.report(r).join(', '))
-            }
-            return E.right(r.right)
-          })()
-          return out
-        },
-      }
-    )
-
-    if (E.isLeft(linkedFuturepassR)) {
-      // invalid index response, return to creating new account
-      identityProviderBackendLogger.warn(
-        `invalid delegated account linked-futurepass api response: ${linkedFuturepassR.left}`,
-        {
-          methodName: `${getDelegatedAccountLinkedFuturepassResponse.name}`,
-          code: 4004101,
-        }
-      )
-
-      return null
-    }
-
-    return linkedFuturepassR.right
-  }
-
-  const getDelegatedAccountLinkedEoasResponse = async (
-    futurepass: sdk.Address
-  ): Promise<FuturePassAccount | null> => {
-    const linkedEoaUrl = `${C.DELEGATED_ACCOUNT_INDEXER_API_BASE_URL}/api/v1/linked-eoa?futurepass=${C.ETH_CHAIN_ID}:root:${futurepass}`
-
-    const delegatedAccountLinkedEoasR = await sdk.io.fetchDecoded(
-      () => fetch(linkedEoaUrl),
-      {
-        200: (raw) => {
-          const r = sdk.io.fromJSONString(FuturePassAccount, raw)
-          const out: E.Either<
-            string,
-            t.TypeOf<typeof FuturePassAccount>
-          > = (() => {
-            if (E.isLeft(r)) {
-              identityProviderBackendLogger.warn(
-                `failed to decode delegated account linked-eoa api response; raw=${raw} `,
-                {
-                  methodName: `${getDelegatedAccountLinkedEoasResponse.name}`,
-                  code: 4004700,
-                }
-              )
-              return E.left(PathReporter.report(r).join(', '))
-            }
-            return E.right(r.right)
-          })()
-          return out
-        },
-      }
-    )
-
-    if (E.isLeft(delegatedAccountLinkedEoasR)) {
-      // invalid index response, return to creating new account
-      identityProviderBackendLogger.warn(
-        `invalid delegated account linked-eoa api response: ${delegatedAccountLinkedEoasR.left}`,
-        {
-          methodName: `${getDelegatedAccountLinkedEoasResponse.name}`,
-          code: 4004102,
-        }
-      )
-
-      return null
-    }
-
-    return delegatedAccountLinkedEoasR.right
-  }
-
   // todo move the fvAdapter def for better project structure
   const fvAdapter: FVAdapter = {
     updateUserData: async (user: FVUser) => {
@@ -260,13 +163,14 @@ async function main() {
           // the EOA should not own its own futurepass
           // the EOA must have a linked futurepass
 
-          const delegatedAccountlinkedFuturepassResponse =
-            await getDelegatedAccountLinkedFuturepassResponse(decodedSubEoa)
+          const linkedFuturepassForEoa = await getLinkedFuturePassForEoa(
+            decodedSubEoa
+          )
 
           if (
-            delegatedAccountlinkedFuturepassResponse == null ||
-            delegatedAccountlinkedFuturepassResponse.ownedFuturepass != null ||
-            delegatedAccountlinkedFuturepassResponse.linkedFuturepass == null
+            linkedFuturepassForEoa == null ||
+            linkedFuturepassForEoa.ownedFuturepass != null ||
+            linkedFuturepassForEoa.linkedFuturepass == null
           ) {
             // an delegated EOA has it own futurepass
             // or
@@ -275,18 +179,17 @@ async function main() {
           }
 
           // query all the EOA(s) linked to this futurepass
-          const delegatedAccountLinkedEoasResponse =
-            await getDelegatedAccountLinkedEoasResponse(
-              delegatedAccountlinkedFuturepassResponse.linkedFuturepass
-            )
+          const linkedEoasForFuturePass = await getLinkedEoasForFuturePass(
+            linkedFuturepassForEoa.linkedFuturepass
+          )
 
-          if (delegatedAccountLinkedEoasResponse == null) {
+          if (linkedEoasForFuturePass == null) {
             return null
           }
 
           const ownedEoaUserData = await userDB.findUserDataBySub({
             type: 'eoa',
-            eoa: delegatedAccountLinkedEoasResponse.ownerEoa,
+            eoa: linkedEoasForFuturePass.ownerEoa,
           })
 
           if (ownedEoaUserData == null) {
@@ -296,7 +199,7 @@ async function main() {
           }
 
           // save all the EOA(s) linked to this futurepass to local so next time when user login with delegated EOA, we don't have to query the delegated account indexer
-          delegatedAccountLinkedEoasResponse.linkedEoas.forEach(
+          linkedEoasForFuturePass.linkedEoas.forEach(
             // eslint-disable-next-line @typescript-eslint/no-misused-promises -- the inline func has nothing to do with the promise return
             async (linkedEoa) => {
               // const eoaR = ChainLocationString.decode(linkedEoa.eoa)
@@ -328,7 +231,7 @@ async function main() {
 
             // if finding the user from local, we will still have to double check if the given eoa has either owned fp or linked fp
             const delegatedAccountlinkedFuturepassResponse =
-              await getDelegatedAccountLinkedFuturepassResponse(decodedSubEoa)
+              await getLinkedFuturePassForEoa(decodedSubEoa)
 
             if (
               delegatedAccountlinkedFuturepassResponse == null ||

@@ -1,3 +1,4 @@
+import * as sdk from '@futureverse/experience-sdk'
 import RedisStore from 'connect-redis'
 import { Express } from 'express'
 import session from 'express-session'
@@ -13,13 +14,13 @@ import LoginRouterController from './routes/login/loginRouterController'
 import LogoutRouterController from './routes/logout/logoutRouterController'
 import QuestRouterController from './routes/quests/questRouterController'
 import { config as C } from './serverConfig'
+import { getLinkedFuturePassForEoa } from './services/accountIndexer/accountIndexer'
 import { Mailer } from './services/mailer/email'
 import { getLogoutSource } from './session/end'
 import { getLogoutSuccessSource } from './session/end/success'
 import { custodianOf, FVAdapter, FVSub } from './types'
-import { safeIdentityOf } from './utils'
+import { generateErrorRouteUri, safeIdentityOf } from './utils'
 import type { DefaultPolicy, OIDCProvider } from './oidc-types'
-
 import type {
   AdapterConstructor,
   AdapterFactory,
@@ -134,13 +135,44 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
         accountId: id,
         claims: async () => {
           const profile = await config.fv.findUserProfileBySub(subR.right)
+          const fp = await (async () => {
+            const futurepass = await safeIdentityOf(user.eoa)
+
+            if (futurepass != null) {
+              return futurepass
+            }
+
+            // User could login with the delegated account
+            const eoaR = sdk.Address.decode(user.eoa)
+            if (E.isRight(eoaR)) {
+              const decodedSubEoa = eoaR.right
+
+              const linkedFuturepassForEoa = await getLinkedFuturePassForEoa(
+                decodedSubEoa
+              )
+
+              if (
+                linkedFuturepassForEoa &&
+                linkedFuturepassForEoa.linkedFuturepass
+              ) {
+                return linkedFuturepassForEoa.linkedFuturepass
+              }
+            }
+
+            identityProviderBackendLogger.error(
+              `Failed to retrieve FuturePass address for a given EOA: ${user.eoa}`,
+              4005103,
+              JSON.stringify(ctx)
+            )
+            return generateErrorRouteUri(4005103)
+          })()
           return {
             sub: id,
             eoa: user.eoa,
             chainId: config.chainId,
             custodian: custodianOf(user.sub),
             email: profile?.email,
-            futurepass: await safeIdentityOf(user.eoa),
+            futurepass: fp,
           }
         },
       }
