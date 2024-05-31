@@ -2,7 +2,7 @@ import { Button, InputField } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Icon, ProgressIndicator } from '..'
 import { E164PhoneNumber, createIntervalCountdown } from '../../common'
 import { useKeyTrigger } from '../../hooks'
@@ -31,8 +31,6 @@ const emptyOtpArray = Array.from({ length: CODE_MAX_LENGTH }, () => '')
 
 const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
   const navigate = useNavigate()
-  const [URLSearchParams] = useSearchParams()
-  const nonce = URLSearchParams.get('nonce')
 
   const [phoneNumber, setPhoneNumber] = React.useState<string | null>(null)
   const [isSmsOtpSent, setIsSmsOtpSent] = React.useState(false)
@@ -182,7 +180,6 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
             phoneNumber,
             otp,
             eoa,
-            nonce,
           }),
         }
       )
@@ -231,7 +228,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     } catch (e) {
       setSendSmsOtpErrorType('generic')
     }
-  }, [phoneNumber, eoa, smsOtpToVerify, nonce, setIsLoading])
+  }, [smsOtpToVerify, phoneNumber, eoa])
 
   useKeyTrigger({
     key: 'Enter',

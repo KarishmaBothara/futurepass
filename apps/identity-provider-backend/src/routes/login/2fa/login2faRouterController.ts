@@ -1,3 +1,4 @@
+import * as sdk from '@futureverse/experience-sdk'
 import { addMinutes } from 'date-fns'
 import express, { Request, Response, Router } from 'express'
 
@@ -13,6 +14,7 @@ import { OIDCRoutesConfig } from '../../../oidc'
 import { config as C } from '../../../serverConfig'
 import { SmsOtpServiceErrorType } from '../../../services/otp/SmsOtpRateLimiter'
 
+import { FVSub } from '../../../types'
 import { RouterController } from '../../routerController'
 import Login2faRouterService from './login2faRouterService'
 
@@ -115,6 +117,15 @@ export default class Login2faRouterController extends RouterController {
         OtpSmsVerifyCallbackRequest.decode(req.body)
       )
 
+      const sub = await this.getFVSub(req, res)
+      if (sub == null) {
+        identityProviderBackendLogger.error(
+          'No account info available(sub) on OTP verification',
+          2005005
+        )
+        return res.status(401).json({})
+      }
+
       if (C.smsOtpRateLimiter != null && otpSmsVerifyCallbackRequest != null) {
         const verifyOtpResponse = await C.smsOtpRateLimiter.verifyOtp(
           otpSmsVerifyCallbackRequest.phoneNumber,
@@ -126,10 +137,7 @@ export default class Login2faRouterController extends RouterController {
         if (verifyOtpResponse != null) {
           return res.status(200).json({
             redirectTo: await login2faRouterService.checkUserAndRedirect(
-              {
-                type: 'eoa',
-                eoa: otpSmsVerifyCallbackRequest.eoa,
-              },
+              sub,
               req,
               res
             ),
@@ -172,6 +180,24 @@ export default class Login2faRouterController extends RouterController {
       res.status(500).json({})
       return
     }
+  }
+
+  private async getFVSub(req: Request, res: Response) {
+    const interactionDetails = await this.#oidcProvider.interactionDetails(
+      req,
+      res
+    )
+    const result = sdk.hush(
+      t.type({ sub: FVSub }).decode(interactionDetails.result)
+    )
+    if (result == null) {
+      identityProviderBackendLogger.error(
+        'No interaction details (sub) available on OTP verification',
+        2005005
+      )
+      return null
+    }
+    return result.sub
   }
 
   public override getRouter() {
