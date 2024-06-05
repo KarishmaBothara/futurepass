@@ -1,6 +1,6 @@
 name: Publish libraries
 on:
-  workflow_call:
+  workflow_dispatch:
     inputs:
       name:
         description: 'Library name'
