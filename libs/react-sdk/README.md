@@ -51,7 +51,7 @@ This library requires the following peer dependencies:
     "@polkadot/util-crypto": "^12.6.1",
     "@therootnetwork/api": "1.0.8",
     "@therootnetwork/api-types": "1.0.3",
-    "@therootnetwork/extrinsic": "1.0.5",
+    "@therootnetwork/extrinsic": "1.0.9",
     "@futureverse/component-library": "~0.2.0",
     "@futureverse/experience-sdk": "~0.11.0-alpha.1",
     "@futureverse/identity-contract-bindings": "~0.1.0",
@@ -621,7 +621,7 @@ We recommend using `useTrnApi` hook and following the types and JSDocs for signi
 - TRN /polkadot client
 - Use `useTrnApi` hook and its methods
 
-
 ### useTrnApi hook
+
 A helper hook that can be used to interact with root network.
 refer [useTrnApi](docs/TRN_API.md)

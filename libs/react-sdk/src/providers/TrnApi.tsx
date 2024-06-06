@@ -28,6 +28,7 @@ import '@therootnetwork/api-types'
 import { Signer } from 'ethers'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
+import { useFuturePassAccountAddress } from '../hooks'
 import { useXamanLoginAdapter } from '../hooks/loginAdapters/useXamanLoginAdapter'
 import { useAuthenticationMethod } from '../hooks/useAuthenticationMethod'
 import { HexString, SignMessageCallbacks } from '../interfaces'
@@ -108,6 +109,8 @@ function useTrnApiImpl(
   const authenticationMethod = useAuthenticationMethod()
   const { xamanLoginAdapter: contextXamanLoginAdapter } =
     useXamanLoginAdapter(xamanClient)
+  const { data: futurePassAccount, isLinkedFuturepass } =
+    useFuturePassAccountAddress()
 
   const createApiForNetwork = React.useCallback(async () => {
     isCreatingTrnApi.current = true
@@ -164,7 +167,10 @@ function useTrnApiImpl(
       }
 
       const wrappers = new ConcatIfArray<PartialWrapper>()
-        .concatIf(wrapWithFuturePass, futurepassWrapper())
+        .concatIf(
+          isLinkedFuturepass || wrapWithFuturePass,
+          futurepassWrapper(futurePassAccount ?? undefined)
+        )
         .concatIf(
           !!feeOptions && feeOptions.assetId !== XRP_ASSET_ID,
           feeProxyWrapper(
@@ -329,7 +335,14 @@ function useTrnApiImpl(
         },
       }
     },
-    [trnApi, userSession, authenticationMethod, contextXamanLoginAdapter]
+    [
+      trnApi,
+      userSession,
+      authenticationMethod,
+      contextXamanLoginAdapter,
+      futurePassAccount,
+      isLinkedFuturepass,
+    ]
   )
 
   return {

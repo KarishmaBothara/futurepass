@@ -1,7 +1,7 @@
 # TRN API
 
 TRN API is a react hook exported from the `@futureverse/react` package that can be used to estimate transaction fees, sign and send transactions.
-  
+
 This hook provides a convenient way for experiences to interact with the root network without worrying about the connected wallet. It internally detects the connected wallet and communicates with it as per the request.
 
 ## Import useTrnApi
@@ -43,7 +43,7 @@ export function YourReactFunction(){
 
 ### createTrnDispatcher
 
-  Creates a TRN transaction dispatcher for Wagmi or Xaman based on the detected authentication method.
+Creates a TRN transaction dispatcher for Wagmi or Xaman based on the detected authentication method.
 
 #### Parameters
 
@@ -56,7 +56,7 @@ export function YourReactFunction(){
     - `instruction` (string, undefined): Custom instruction for the Xaman signer. Default is 'Sign extrinsic'.
   - `onSignatureSuccess` (Function, undefined): Callback to be called on successful signature.
   - `feeAssetId` (string, undefined): The asset ID to be used for fees. Default is XRP_ASSET_ID.
-  - `wrapWithFuturePass` (boolean, undefined): Flag to wrap with Futurepass. Default is false.
+  - `wrapWithFuturePass` (boolean, undefined): Flag to wrap with Futurepass. Default is false. It always wraps with the Futurepass if a delegated login is detected
 
 #### Returns
 
@@ -205,7 +205,7 @@ The `trnDispatcher.estimate` function can be used to estimate the transaction fe
 
 #### Sign and submit a transaction
 
-  `trnDispatcher.signAndSend` can be used to sign and send an extrinsic.
+`trnDispatcher.signAndSend` can be used to sign and send an extrinsic.
 
 ##### Parameters
 
@@ -225,6 +225,7 @@ The `trnDispatcher.estimate` function can be used to estimate the transaction fe
 - `Error`: If an error occurs during the signing or sending process.
 
 ##### Example
+
 ```
 ...
   const submitExtrinsic = useCallback(

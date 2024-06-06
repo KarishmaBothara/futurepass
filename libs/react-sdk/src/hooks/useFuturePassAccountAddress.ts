@@ -9,6 +9,7 @@ import { useFutureverse } from '../providers'
 
 export function useFuturePassAccountAddress(): {
   data: string | null
+  isLinkedFuturepass: boolean
   isLoading: boolean
 } {
   const { userSession, CONSTANTS } = useFutureverse()
@@ -17,6 +18,8 @@ export function useFuturePassAccountAddress(): {
 
   const [isLoading, setIsLoading] = React.useState<boolean>(true)
   const [address, setAddress] = React.useState<string | null>(null)
+  const [isLinkedFuturepass, setIsLinkedFuturepass] =
+    React.useState<boolean>(false)
 
   const identityContract = useMemo(() => {
     /**
@@ -88,6 +91,7 @@ export function useFuturePassAccountAddress(): {
 
           if (linkedFuturepass != null) {
             setAddress(linkedFuturepass)
+            setIsLinkedFuturepass(true)
           } else {
             // this should never happen
             setAddress(null)
@@ -118,8 +122,9 @@ export function useFuturePassAccountAddress(): {
     return {
       data: address,
       isLoading,
+      isLinkedFuturepass,
     }
-  }, [isLoading, address])
+  }, [isLoading, address, isLinkedFuturepass])
 }
 
 export const DelegatedAccountLinkedFuturepassResponse = t.type({
