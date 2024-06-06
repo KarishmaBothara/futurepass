@@ -5,7 +5,7 @@ import {
   NoMetamaskInstalledModal,
 } from '@futureverse/component-library'
 import * as sdk from '@futureverse/experience-sdk'
-import { Dialog } from '@mui/material'
+import { Dialog, useTheme } from '@mui/material'
 import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
 import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
@@ -84,6 +84,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
 
   const [customClientState, setCustomClientState] =
     React.useState<unknown>(null)
+  const theme = useTheme()
 
   const XamanApiKey = React.useMemo(() => {
     if (authClient.environment.idpURL === sdk.ENVIRONMENTS.production.idpURL) {
@@ -415,6 +416,14 @@ export const FutureverseProvider = (props: ProviderProps) => {
     >
       <FutureverseThemeProvider>
         <Dialog
+          PaperProps={{
+            sx: {
+              [theme.breakpoints.down('md')]: {
+                alignItems: 'flex-start',
+                height: '100%',
+              },
+            },
+          }}
           open={loginModal != null && !isNoMetamaskInstalledModalOpen}
           slotProps={{
             root: {

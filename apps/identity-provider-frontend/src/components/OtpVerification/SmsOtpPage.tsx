@@ -7,6 +7,7 @@ import { Icon, ProgressIndicator } from '..'
 import { E164PhoneNumber, createIntervalCountdown } from '../../common'
 import { useKeyTrigger } from '../../hooks'
 import { keyframes, styled } from '../../styles'
+import CountryCodeSelect from './CountryCodeSelect'
 import VerifyOtp from './VerifyOtp'
 
 // TODO: This type is adapted from IDP Backend - move to internal shared lib once we have it
@@ -51,6 +52,10 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     | 'generic'
     | 'incorrectCode'
   >(undefined)
+  const [selectedCountryCode, setSelectedCountryCode] =
+    React.useState<string>('64')
+  const [countryCodeAndPhoneNumber, setCountryCodeAndPhoneNumber] =
+    React.useState<string>(`+${selectedCountryCode}${phoneNumber}`)
 
   /**
    * SendOtp Countdown Timer
@@ -67,6 +72,10 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
       }),
     [timestampOfNextSendSmsOtpRetry]
   )
+
+  React.useEffect(() => {
+    setCountryCodeAndPhoneNumber(`+${selectedCountryCode}${phoneNumber}`)
+  }, [selectedCountryCode, phoneNumber])
 
   const sendSmsOtpErrorMessage = React.useMemo(() => {
     switch (sendSmsOtpErrorType) {
@@ -88,7 +97,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
   const requestSendSmsOtp = React.useCallback(async () => {
     if (Date.now() < timestampOfNextSendSmsOtpRetry) return
 
-    const phoneNumberR = E164PhoneNumber.decode(phoneNumber)
+    const phoneNumberR = E164PhoneNumber.decode(countryCodeAndPhoneNumber)
     if (E.isLeft(phoneNumberR)) {
       setSendSmsOtpErrorType('invalidPhoneNumber')
       return
@@ -109,7 +118,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ phoneNumber }),
+          body: JSON.stringify({ phoneNumber: countryCodeAndPhoneNumber }),
         }
       )
       const retryAfterHeader = parseInt(
@@ -155,7 +164,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     } finally {
       setIsLoading(false)
     }
-  }, [timestampOfNextSendSmsOtpRetry, phoneNumber])
+  }, [timestampOfNextSendSmsOtpRetry, countryCodeAndPhoneNumber, phoneNumber])
 
   const requrestVerifySmsOtp = React.useCallback(async () => {
     try {
@@ -177,7 +186,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            phoneNumber,
+            phoneNumber: countryCodeAndPhoneNumber,
             otp,
             eoa,
           }),
@@ -228,7 +237,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     } catch (e) {
       setSendSmsOtpErrorType('generic')
     }
-  }, [smsOtpToVerify, phoneNumber, eoa])
+  }, [smsOtpToVerify, countryCodeAndPhoneNumber, eoa])
 
   useKeyTrigger({
     key: 'Enter',
@@ -244,7 +253,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
       <VerifyOtp
         type="sms"
         otp={smsOtpToVerify}
-        connectInfo={phoneNumber}
+        connectInfo={countryCodeAndPhoneNumber}
         errorMessage={sendSmsOtpErrorMessage}
         formattedTimeUntilNextRetry={formattedTimeUntilNextSendSmsOtpRetry}
         areMaxAttemptsReached={sendSmsOtpErrorType === 'maxAttemptsReached'}
@@ -269,6 +278,11 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         </p>
 
         <StyledPhoneInputContainer>
+          <CountryCodeSelect
+            selectedCountryCode={selectedCountryCode}
+            setSelectedCountryCode={setSelectedCountryCode}
+            sx={{ paddingLeft: 0, maxWidth: '120px' }}
+          />
           <InputField
             sx={{ flex: 1 }}
             type="text"
@@ -276,7 +290,6 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
             autoFocus
             color="info"
             label="Phone number"
-            helperText="Please include your country code eg. +112345678"
             onChange={(e) => {
               setPhoneNumber(e.target.value)
             }}
@@ -304,7 +317,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         </Button>
         <Button
           variant="contained"
-          disabled={!E164PhoneNumber.is(phoneNumber)}
+          disabled={!E164PhoneNumber.is(countryCodeAndPhoneNumber)}
           onClick={() => {
             void requestSendSmsOtp()
           }}

@@ -161,7 +161,7 @@ const ConnectWalletModal = ({
       () => {
         setSelectedWallet({
           name: 'Xaman',
-          iconType: 'XRP',
+          iconType: 'Xaman',
           connectorId: 'Xaman',
         })
         void handleConnectWallet('Xaman')
@@ -181,34 +181,44 @@ const ConnectWalletModal = ({
   if (isConnecting) {
     return (
       <StyledCard variant="outlined">
-        {selectedWallet != null && (
-          <Typography variant="subtitle1">
-            {`Continue with ${selectedWallet.name}${
-              selectedWallet.connectorId === 'MetaMask' ? '/EVM' : ''
-            }`}
-          </Typography>
-        )}
-        <Box
-          display="flex"
-          flexDirection="column"
-          justifyContent="center"
-          paddingBlock={4}
-          width={311}
-          gap={6}
-        >
-          {selectedWallet?.connectorId === 'Xaman' && xamanPayload != null ? (
-            <XamanQrCode payload={xamanPayload} />
-          ) : (
-            <>
-              <Typography variant="body2" color="text.secondary">
-                Please accept the connection request in your wallet
-              </Typography>
-              <Box display="flex" justifyContent="center">
-                <Loader />
-              </Box>
-            </>
+        <Box>
+          {selectedWallet != null && (
+            <Typography variant="subtitle1">
+              {`Continue with ${selectedWallet.name}${
+                selectedWallet.connectorId === 'MetaMask' ? '/EVM' : ''
+              }`}
+            </Typography>
           )}
+          <Box
+            display="flex"
+            flexDirection="column"
+            justifyContent="center"
+            paddingBlock={4}
+            width={311}
+            gap={6}
+          >
+            {selectedWallet?.connectorId === 'Xaman' && xamanPayload != null ? (
+              <XamanQrCode payload={xamanPayload} />
+            ) : (
+              <>
+                <Typography variant="body2" color="text.secondary">
+                  Please accept the connection request in your wallet
+                </Typography>
+                <Box display="flex" justifyContent="center">
+                  <Loader />
+                </Box>
+              </>
+            )}
+          </Box>
         </Box>
+        <Button
+          variant="outlined"
+          onClick={() => {
+            setConnecting(false)
+          }}
+        >
+          Back
+        </Button>
       </StyledCard>
     )
   }
@@ -265,7 +275,7 @@ const ConnectWalletModal = ({
   }
 
   return (
-    <StyledCard variant="outlined">
+    <StyledCard variant="outlined" style={{ justifyContent: 'center' }}>
       <Box display="flex" flexDirection="column" gap={4}>
         <Typography variant="subtitle1" textAlign="center">
           Begin your journey.
@@ -460,9 +470,10 @@ const StyledCard = styled(Card)(({ theme }) => ({
   flexDirection: 'column',
   borderRadius: 8,
   maxWidth: '600px',
+  alignItems: 'flex-start',
 
   [theme.breakpoints.down('md')]: {
-    padding: 0,
+    padding: '32px 0',
     width: '100%',
     height: '100%',
     border: 'none',
