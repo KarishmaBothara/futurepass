@@ -638,9 +638,9 @@ const ENDPOINTS = deepFreeze({
     FUTURESCORE_URL:
       'https://ynw1ud7uyb.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
     ACCOUNTS_INDEXER_URL:
-      'https://4yzj264is3.execute-api.us-west-2.amazonaws.com/api/v1',
+      'https://account-indexer.api.futurepass.futureverse.app/api/v1',
     FUTURESCORE_COMBINER_URL:
-      'https://io3re3gndd.execute-api.us-west-2.amazonaws.com/api/v1',
+      'https://account-linker.api.futurepass.futureverse.app/api/v1',
     BRIDGE_MONGO_URL:
       'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
     ASSET_REGISTRY_URL:
@@ -655,9 +655,9 @@ const ENDPOINTS = deepFreeze({
     FUTURESCORE_URL:
       'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
     ACCOUNTS_INDEXER_URL:
-      'https://y4heevnpik.execute-api.us-west-2.amazonaws.com/api/v1',
+      'https://account-indexer.api.futurepass.futureverse.dev/api/v1',
     FUTURESCORE_COMBINER_URL:
-      'https://jo098ctpr0.execute-api.us-west-2.amazonaws.com/api/v1',
+      'https://account-linker.api.futurepass.futureverse.dev/api/v1',
     BRIDGE_MONGO_URL:
       'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
     ASSET_REGISTRY_URL:

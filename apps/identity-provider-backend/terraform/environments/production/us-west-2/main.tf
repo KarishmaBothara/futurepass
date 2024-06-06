@@ -56,7 +56,7 @@ module "futureverse-oidc" {
   futurescore_offchain_challenge_id = "off-chain:futurepass:futurepass-quest-1d4ffb85-e71a-42f5-85f8-10b6565436ab:FuturescoreOnboarding"
 
   # Delegated account indexer api base url
-  delegated_account_indexer_api_base_url = "https://4yzj264is3.execute-api.us-west-2.amazonaws.com/"
+  delegated_account_indexer_api_base_url = "https://account-indexer.api.futurepass.futureverse.app/"
   evm_chain_id                           = 1
 
   # rate limit
@@ -67,7 +67,7 @@ module "futureverse-oidc" {
   twilio_sms_verification_service_id = "VA6d9740eca9aa507ee03b52d49785109e"
 
   trn_rpc_url_websocket = "wss://tkk-fullnode.oreg.prod.rootnet.app/ws"
-  account_linker_api    = "https://io3re3gndd.execute-api.us-west-2.amazonaws.com"
+  account_linker_api    = "https://account-linker.api.futurepass.futureverse.app"
 
   asset_registry_quest_event_endpoint = "https://6invam2j0m.execute-api.us-west-2.amazonaws.com"
 
