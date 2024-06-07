@@ -135,6 +135,7 @@ Here's the corrected Markdown table:
 | `walletConnectProjectId`  | Obtain it from WalletConnect Cloud, follow the instruction [here](https://docs.walletconnect.com/2.0/cloud/explorer#setting-up-a-new-project)                                                                    |                                            |
 | `isCustodialLoginEnabled` | Set to true if you want to allow Custodial Accounts in your experience. Available only with version `1.1.0` and higher.                                                                                          | boolean                                    |
 | `isXamanLoginEnabled`     | Set to true if you want to allow Xaman as an authentication option. Available only with version `1.1.6` and higher                                                                                               | boolean (defaults to `true`)               |
+| `defaultAuthOptions`      | Use to pick whether Web3 (crypto wallets) or Web2 (email, SSO etc.) should be the default ones.                                                                                                                  | `'web3' or 'web2'`                         |
 
 ### `FutureverseAuthClient` configuration
 

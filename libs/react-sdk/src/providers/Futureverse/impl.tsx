@@ -64,6 +64,7 @@ type ProviderProps = React.PropsWithChildren<{
   }
   isCustodialLoginEnabled?: boolean
   isXamanLoginEnabled?: boolean
+  defaultAuthOptions?: 'web2' | 'web3'
 }>
 
 export const FutureverseProvider = (props: ProviderProps) => {
@@ -76,6 +77,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
     ethereumProviderApiKeys,
     isCustodialLoginEnabled,
     isXamanLoginEnabled = true,
+    defaultAuthOptions = 'web3',
   } = props
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
@@ -451,6 +453,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
             handleLogin={login}
             customClientState={customClientState}
             eventTargetRef={eventTargetRef}
+            defaultAuthOptions={defaultAuthOptions}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>

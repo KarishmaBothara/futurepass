@@ -50,6 +50,7 @@ export type Props = {
   isCustodialLoginEnabled: boolean
   isXamanLoginEnabled: boolean
   customClientState?: unknown
+  defaultAuthOptions?: 'web2' | 'web3'
   eventTargetRef: React.MutableRefObject<EventTarget>
   handleConnect: (
     connectorId: ConnectorId,
@@ -64,12 +65,14 @@ const ConnectWalletModal = ({
   isXamanLoginEnabled = true,
   customClientState,
   eventTargetRef,
+  defaultAuthOptions = 'web3',
   handleConnect,
   handleNoMetamaskInstalled,
   handleLogin,
 }: Props): JSX.Element => {
   const [isConnecting, setConnecting] = React.useState(false)
-  const [showInfo, setShowInfo] = React.useState(false)
+  const [isShowingFuturePassExplanation, setIsShowingFuturePassExplanation] =
+    React.useState(false)
   const [selectedWallet, setSelectedWallet] =
     React.useState<ConnectWalletOption | null>(null)
   const [xamanPayload, setXamanPayload] = React.useState<CreatedPayload | null>(
@@ -77,12 +80,13 @@ const ConnectWalletModal = ({
   )
   const [unsupportedChainsError, setUnsupportedChainsError] =
     React.useState(false)
-
   const { isWebMetaMaskDetected, isCoinbaseWalletDetected } =
     detectInstalledWeb3Wallets()
-  const [isWeb3Login, setIsWeb3Login] = React.useState(
-    isWebMetaMaskDetected || isCoinbaseWalletDetected
-  )
+  const [isShowingWeb3AuthOptionsFirst, setIsShowingWeb3AuthOptionsFirst] =
+    React.useState(
+      defaultAuthOptions === 'web3' &&
+        (isWebMetaMaskDetected || isCoinbaseWalletDetected)
+    )
 
   const isBrowser = typeof window !== 'undefined'
   const userAgent = isBrowser ? navigator.userAgent : ''
@@ -125,14 +129,16 @@ const ConnectWalletModal = ({
       },
       custodialClientState?: unknown
     ) => {
-      // this adapter is never used, but for type checking only
       const adapter: ILoginAdapter = {
+        // eslint-disable-next-line @typescript-eslint/require-await -- this adapter is never used, but for type checking only
         async connect() {
           throw new Error('Not implemented: connect')
         },
+        // eslint-disable-next-line @typescript-eslint/require-await -- this adapter is never used, but for type checking only
         async signMessage() {
           throw new Error('Not implemented: signMessage')
         },
+        // eslint-disable-next-line @typescript-eslint/require-await -- this adapter is never used, but for type checking only
         async getEthAccount() {
           throw new Error('Not implemented: getEOA')
         },
@@ -141,7 +147,8 @@ const ConnectWalletModal = ({
       const loginMethod: LoginMethod | undefined =
         custodialLoginMethod.type === 'email'
           ? { type: 'email' }
-          : custodialLoginMethod.type === 'social' &&
+          : // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- left for clarity
+          custodialLoginMethod.type === 'social' &&
             custodialLoginMethod.targetSSO != null
           ? { type: 'social', targetSSO: custodialLoginMethod.targetSSO }
           : undefined
@@ -170,7 +177,177 @@ const ConnectWalletModal = ({
         once: true,
       }
     )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- left empty on purpose
   }, [])
+
+  const Web3AuthOptions = React.useMemo(
+    () => (
+      <Box display="flex" flexDirection="column" width={311} gap={2}>
+        {CONNECT_WALLET_OPTION_LIST.filter(
+          (walletOption) => walletOption.name !== 'MetaMask' || !isMobile
+        ).map(({ name, iconType, connectorId }) => {
+          if (name === 'Xaman' && !isXamanLoginEnabled) {
+            return
+          }
+
+          const isWalletInstalled =
+            connectorId === 'MetaMask'
+              ? isWebMetaMaskDetected
+              : connectorId === 'Coinbase'
+              ? isCoinbaseWalletDetected
+              : false
+
+          return (
+            <CustomButton
+              key={name}
+              fullWidth
+              variant="text"
+              startIcon={<IconFactory width={32} name={iconType} />}
+              onClick={() => {
+                /* On mobile, we can't detect if MetaMask is installed so we deep link the app - it either opens or leads the user to the AppStore's MetaMask page. */
+                if (
+                  connectorId === 'MetaMask' &&
+                  !isMobile &&
+                  !isWalletInstalled
+                ) {
+                  handleNoMetamaskInstalled()
+                } else {
+                  setSelectedWallet({ name, iconType, connectorId })
+                  void handleConnectWallet(connectorId)
+                }
+              }}
+            >
+              <Box
+                display="flex"
+                flexDirection="row"
+                justifyContent="space-between"
+                paddingLeft={1}
+                width="100%"
+              >
+                <Box
+                  display="flex"
+                  flexDirection="column"
+                  justifyContent="center"
+                >
+                  <Typography variant="button">{name}</Typography>
+                  {isWalletInstalled && (
+                    <Typography
+                      textAlign="start"
+                      variant="caption"
+                      color="text.secondary"
+                    >
+                      Installed
+                    </Typography>
+                  )}
+                </Box>
+                <IconFont name="chevron_right" />
+              </Box>
+            </CustomButton>
+          )
+        })}
+      </Box>
+    ),
+    [
+      handleConnectWallet,
+      handleNoMetamaskInstalled,
+      isCoinbaseWalletDetected,
+      isMobile,
+      isWebMetaMaskDetected,
+      isXamanLoginEnabled,
+    ]
+  )
+
+  const Web2AuthOptions = React.useMemo(() => {
+    if (isInstagramBrowser) {
+      return (
+        <Box display="flex" flexDirection="column" gap={2}>
+          <Button
+            variant="contained"
+            size="medium"
+            startIcon={<IconFactory name="FacebookLogo" />}
+            onClick={() =>
+              handleCustodialLogin({
+                type: 'social',
+                targetSSO: 'facebook',
+              })
+            }
+            disabled={!isCustodialLoginEnabled}
+          >
+            Facebook
+          </Button>
+          <Button
+            variant={'contained'}
+            size="medium"
+            startIcon={<IconFont name="email" />}
+            onClick={() => {
+              handleCustodialLogin({
+                type: 'email',
+              })
+            }}
+            disabled={!isCustodialLoginEnabled}
+          >
+            Email
+          </Button>
+        </Box>
+      )
+    }
+
+    return (
+      <>
+        <Box display="flex" justifyContent="center" gap={2} width="100%">
+          <Button
+            variant="contained"
+            size="medium"
+            style={{ width: 150 }}
+            startIcon={<IconFactory name="GoogleLogo" />}
+            onClick={() =>
+              handleCustodialLogin(
+                { type: 'social', targetSSO: 'google' },
+                customClientState
+              )
+            }
+            disabled={!isCustodialLoginEnabled}
+          >
+            Google
+          </Button>
+
+          <Button
+            variant="contained"
+            size="medium"
+            style={{ width: 150 }}
+            startIcon={<IconFactory name="FacebookLogo" />}
+            onClick={() =>
+              handleCustodialLogin(
+                { type: 'social', targetSSO: 'facebook' },
+                customClientState
+              )
+            }
+            disabled={!isCustodialLoginEnabled}
+          >
+            Facebook
+          </Button>
+        </Box>
+        <Box display="flex" flexDirection="column" gap={2}>
+          <Button
+            variant="outlined"
+            size="medium"
+            startIcon={<IconFont name="email" />}
+            onClick={() => {
+              handleCustodialLogin({ type: 'email' }, customClientState)
+            }}
+            disabled={!isCustodialLoginEnabled}
+          >
+            Continue with email
+          </Button>
+        </Box>
+      </>
+    )
+  }, [
+    customClientState,
+    handleCustodialLogin,
+    isCustodialLoginEnabled,
+    isInstagramBrowser,
+  ])
 
   if (unsupportedChainsError) {
     return (
@@ -223,7 +400,7 @@ const ConnectWalletModal = ({
     )
   }
 
-  if (showInfo) {
+  if (isShowingFuturePassExplanation) {
     return (
       <StyledCard variant="outlined">
         <Typography
@@ -262,7 +439,7 @@ const ConnectWalletModal = ({
 
         <Button
           variant="outlined"
-          onClick={() => setShowInfo(false)}
+          onClick={() => setIsShowingFuturePassExplanation(false)}
           sx={{
             width: '92%',
             marginBlockStart: '0.625rem',
@@ -280,151 +457,7 @@ const ConnectWalletModal = ({
         <Typography variant="subtitle1" textAlign="center">
           Begin your journey.
         </Typography>
-        {isWeb3Login ? (
-          <Box display="flex" flexDirection="column" width={311} gap={2}>
-            {CONNECT_WALLET_OPTION_LIST.filter(
-              (walletOption) => walletOption.name !== 'MetaMask' || !isMobile
-            ).map(({ name, iconType, connectorId }) => {
-              if (name === 'Xaman' && !isXamanLoginEnabled) {
-                return
-              }
-
-              const isWalletInstalled =
-                connectorId === 'MetaMask'
-                  ? isWebMetaMaskDetected
-                  : connectorId === 'Coinbase'
-                  ? isCoinbaseWalletDetected
-                  : false
-
-              return (
-                <CustomButton
-                  key={name}
-                  fullWidth
-                  variant="text"
-                  startIcon={<IconFactory width={32} name={iconType} />}
-                  onClick={() => {
-                    /* On mobile, we can't detect if MetaMask is installed so we deep link the app - it either opens or leads the user to the AppStore's MetaMask page. */
-                    if (
-                      connectorId === 'MetaMask' &&
-                      !isMobile &&
-                      !isWalletInstalled
-                    ) {
-                      handleNoMetamaskInstalled()
-                    } else {
-                      setSelectedWallet({ name, iconType, connectorId })
-                      void handleConnectWallet(connectorId)
-                    }
-                  }}
-                >
-                  <Box
-                    display="flex"
-                    flexDirection="row"
-                    justifyContent="space-between"
-                    paddingLeft={1}
-                    width="100%"
-                  >
-                    <Box
-                      display="flex"
-                      flexDirection="column"
-                      justifyContent="center"
-                    >
-                      <Typography variant="button">{name}</Typography>
-                      {isWalletInstalled && (
-                        <Typography
-                          textAlign="start"
-                          variant="caption"
-                          color="text.secondary"
-                        >
-                          Installed
-                        </Typography>
-                      )}
-                    </Box>
-                    <IconFont name="chevron_right" />
-                  </Box>
-                </CustomButton>
-              )
-            })}
-          </Box>
-        ) : isInstagramBrowser ? (
-          <Box display="flex" flexDirection="column" gap={2}>
-            <Button
-              variant="contained"
-              size="medium"
-              startIcon={<IconFactory name="FacebookLogo" />}
-              onClick={() =>
-                handleCustodialLogin({
-                  type: 'social',
-                  targetSSO: 'facebook',
-                })
-              }
-              disabled={!isCustodialLoginEnabled}
-            >
-              Facebook
-            </Button>
-            <Button
-              variant={'contained'}
-              size="medium"
-              startIcon={<IconFont name="email" />}
-              onClick={() => {
-                handleCustodialLogin({
-                  type: 'email',
-                })
-              }}
-              disabled={!isCustodialLoginEnabled}
-            >
-              Email
-            </Button>
-          </Box>
-        ) : (
-          <>
-            <Box display="flex" justifyContent="center" gap={2} width="100%">
-              <Button
-                variant="contained"
-                size="medium"
-                style={{ width: 150 }}
-                startIcon={<IconFactory name="GoogleLogo" />}
-                onClick={() =>
-                  handleCustodialLogin(
-                    { type: 'social', targetSSO: 'google' },
-                    customClientState
-                  )
-                }
-                disabled={!isCustodialLoginEnabled}
-              >
-                Google
-              </Button>
-
-              <Button
-                variant="contained"
-                size="medium"
-                style={{ width: 150 }}
-                startIcon={<IconFactory name="FacebookLogo" />}
-                onClick={() =>
-                  handleCustodialLogin(
-                    { type: 'social', targetSSO: 'facebook' },
-                    customClientState
-                  )
-                }
-                disabled={!isCustodialLoginEnabled}
-              >
-                Facebook
-              </Button>
-            </Box>
-            <Box display="flex" flexDirection="column" gap={2}>
-              <Button
-                variant="outlined"
-                size="medium"
-                startIcon={<IconFont name="email" />}
-                onClick={() => {
-                  handleCustodialLogin({ type: 'email' }, customClientState)
-                }}
-                disabled={!isCustodialLoginEnabled}
-              >
-                Continue with email
-              </Button>
-            </Box>
-          </>
-        )}
+        {isShowingWeb3AuthOptionsFirst ? Web3AuthOptions : Web2AuthOptions}
 
         <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
           <Typography variant="caption" color="secondary.light">
@@ -437,9 +470,11 @@ const ConnectWalletModal = ({
               width: 'fit-content',
             }}
             startIcon={<IconFont name="account_balance_wallet" />}
-            onClick={() => setIsWeb3Login((state) => !state)}
+            onClick={() => setIsShowingWeb3AuthOptionsFirst((state) => !state)}
           >
-            {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
+            {isShowingWeb3AuthOptionsFirst
+              ? 'Connect Email or Socials'
+              : 'Connect Web3 wallet'}
           </Button>
         </Box>
       </Box>
@@ -454,7 +489,7 @@ const ConnectWalletModal = ({
         <Typography variant="caption" color="secondary.light">
           Powered by
         </Typography>
-        <FVLogo onClick={() => setShowInfo(true)}>
+        <FVLogo onClick={() => setIsShowingFuturePassExplanation(true)}>
           <IconFactory name="FV" />
         </FVLogo>
       </Box>
