@@ -37,15 +37,37 @@ export interface IXamanLoginAdapter extends ILoginAdapter {
   logout: () => Promise<void>
 }
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class -- a helper class help us to manager xaman status
+class FvXamanHelper {
+  private static xamanJwtLocalStorageKey = 'XummPkceJwt'
+
+  public static clearXamanLocalStorage() {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(FvXamanHelper.xamanJwtLocalStorageKey)
+    }
+  }
+}
+export class FvXaman extends Xumm {
+  public constructor(apiKey: string) {
+    FvXamanHelper.clearXamanLocalStorage()
+    super(apiKey)
+  }
+
+  public async logout(): Promise<void> {
+    FvXamanHelper.clearXamanLocalStorage()
+    await super.logout()
+  }
+}
+
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- we just need to add a wrapper which ensures that only one xumm is initalized
 class XamanClient {
-  private static client: Xumm | undefined
+  private static client: FvXaman | undefined
 
   private constructor() {}
 
-  public static getXaman(apiKey: string, events?: XamanEvents): Xumm {
+  public static getXaman(apiKey: string, events?: XamanEvents): FvXaman {
     if (!XamanClient.client) {
-      XamanClient.client = new Xumm(apiKey)
+      XamanClient.client = new FvXaman(apiKey)
 
       /**
        * Reference https://docs.xumm.dev/js-ts-sdk/sdk-syntax/xumm.on-event-fn
@@ -105,7 +127,7 @@ class XamanClient {
 export function useXamanClient(
   apiKey: string,
   events?: XamanEvents
-): { xamanClient: Xumm } {
+): { xamanClient: FvXaman } {
   const xamanClient = React.useMemo(() => {
     return XamanClient.getXaman(apiKey, events)
   }, [apiKey, events])

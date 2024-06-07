@@ -9,7 +9,6 @@ import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { decode } from 'xrpl-binary-codec-prerelease'
-import { Xumm } from 'xumm'
 import {
   XummJsonTransaction,
   XummPostPayloadBodyBlob,
@@ -22,7 +21,11 @@ import {
   SignMessageCallbacks,
   XamanSignInTxResponse,
 } from '../../interfaces'
-import { XummPkceEventKey, UniversalSdkEventKey } from '../useXamanClient'
+import {
+  XummPkceEventKey,
+  UniversalSdkEventKey,
+  FvXaman,
+} from '../useXamanClient'
 
 type XamanSignRequestResponse = {
   transactionHex: string
@@ -45,7 +48,7 @@ export interface IXamanLoginAdapter {
 }
 
 export function useXamanLoginAdapter(
-  xamanClient: Xumm,
+  xamanClient: FvXaman,
   eventKeysToUnsub?: {
     universalSdkEventKeys?: UniversalSdkEventKey[]
     xummPkceEventKeys?: XummPkceEventKey[]
@@ -67,7 +70,7 @@ export function useXamanLoginAdapter(
       const { created, resolved } =
         await xamanClient.payload.createAndSubscribe(
           payload,
-          (eventMessage) => {
+          async (eventMessage) => {
             if (Object.keys(eventMessage.data).indexOf('opened') > -1) {
               onOpened?.()
             }
@@ -77,6 +80,7 @@ export function useXamanLoginAdapter(
               const signed = hush(t.boolean.decode(eventMessage.data.signed))
 
               if (!signed) {
+                await xamanClient.logout()
                 return onRejected?.()
               }
 
