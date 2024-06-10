@@ -1,14 +1,11 @@
 import { ApolloClient, InMemoryCache } from '@apollo/client'
 import { InMemoryCacheConfig } from '@apollo/client/cache/inmemory/types'
-import {
-  FutureverseThemeProvider,
-  NoMetamaskInstalledModal,
-} from '@futureverse/component-library'
 import * as sdk from '@futureverse/experience-sdk'
 import { Dialog, useTheme } from '@mui/material'
 import * as React from 'react'
 import { generateNonce, SiweMessage } from 'siwe'
-import ConnectWalletModal from '../../component/ConnectWalletModal/ConnectWalletModal'
+import { NoMetamaskInstalledModal } from '../../components'
+import ConnectWalletModal from '../../components/ConnectWalletModal/ConnectWalletModal'
 import { useLocalStorage } from '../../hooks'
 import { useXamanLoginAdapter } from '../../hooks/loginAdapters/useXamanLoginAdapter'
 import { useXamanClient } from '../../hooks/useXamanClient'
@@ -18,7 +15,7 @@ import {
   SignMessageCallbacks,
   UserSession,
 } from '../../interfaces'
-
+import { FutureverseThemeProvider } from '../FutureverseThemeProvider'
 import {
   context,
   LoginFn,

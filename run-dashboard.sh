@@ -8,23 +8,11 @@ r_sdk=$(yalc publish)
 r_sdk_version=${r_sdk%*" published in store."}
 [ -z "$r_sdk_version" ] && exit
 
-cd ../component-library || exit
-c_lib=$(yalc publish)
-yalc push
-c_lib_version=${c_lib%*" published in store."}
-[ -z "$c_lib_version" ] && exit
-
 cd ../experience-sdk || exit
 e_sdk=$(yalc publish)
 yalc push
 e_sdk_version=${e_sdk%*" published in store."}
 [ -z "$e_sdk_version" ] && exit
-
-cd ../react-sdk || exit
-r_sdk=$(yalc publish)
-yalc push
-r_sdk_version=${r_sdk%*" published in store."}
-[ -z "$r_sdk_version" ] && exit
 
 cd ../identity-contract-bindings || exit
 i_c_b=$(yalc publish)
@@ -56,7 +44,6 @@ rm -rf node_modules/.cache
 rm -rf apps/futureverse-identity-dashboard/.next
 
 yalc add $r_sdk_version
-yalc add $c_lib_version
 yalc add $e_sdk_version
 yalc add $i_c_b_version
 yalc add $o_c_version

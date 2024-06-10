@@ -31,18 +31,6 @@ Follow the below steps to install and integrate the library in your experience. 
 
 ## Installation
 
-**npm**
-
-```bash
-npm i @futureverse/experience-sdk @futureverse/react @futureverse/component-library --save
-```
-
-**yarn**
-
-```bash
-yarn add @futureverse/experience-sdk @futureverse/react @futureverse/component-library
-```
-
 ### Peer Dependencies
 
 This library requires the following peer dependencies:
@@ -56,7 +44,6 @@ This library requires the following peer dependencies:
     "@therootnetwork/api": "1.0.8",
     "@therootnetwork/api-types": "1.0.3",
     "@therootnetwork/extrinsic": "1.0.9",
-    "@futureverse/component-library": "~0.2.0",
     "@futureverse/experience-sdk": "~0.11.0-alpha.1",
     "@futureverse/identity-contract-bindings": "~0.1.0",
     "@futureverse/rpc-kit": "~0.1.0",

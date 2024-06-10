@@ -6,8 +6,11 @@
 /* eslint-disable no-undef -- it is rollup config */
 
 const nrwlConfig = require('@nx/react/plugins/bundle-rollup')
-
+const image = require('@rollup/plugin-image')
 const replace = require('@rollup/plugin-replace')
+const url = require('@rollup/plugin-url')
+const svgr = require('@svgr/rollup')
+
 const dotenv = require('dotenv')
 
 const environment = process.env.NODE_ENV
@@ -37,7 +40,22 @@ module.exports = (config) => {
   //   },
   // });
 
-  const plugins = [...nxConfig.plugins]
+  const plugins = [
+    svgr({
+      icon: true,
+    }),
+    image(),
+    url({
+      // by default, rollup-plugin-url will not handle font files
+      include: ['**/*.woff', '**/*.woff2', '**/*.svg', '**/*.png', '**/*.webp'],
+      // setting infinite limit will ensure that the files
+      // are always bundled with the code, not copied to /dist
+      limit: Infinity,
+    }),
+    ...nxConfig.plugins.filter(
+      (x) => !['svgr', 'url', 'image'].includes(x.name)
+    ),
+  ]
 
   return {
     ...nxConfig,
