@@ -211,6 +211,11 @@ export const tokenConfig = {
     chainType: 'root',
     location: '1124',
   },
+  '7672:PORKJET': {
+    chainId: 7672,
+    chainType: 'root',
+    location: '59492',
+  },
 
   // TRN Mainnet
   '7668:ETH': {
@@ -403,6 +408,11 @@ export const tokenConfig = {
     chainId: 7668,
     chainType: 'root',
     location: '106596',
+  },
+  '7668:PORKJET': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '54372',
   },
 } as const
 

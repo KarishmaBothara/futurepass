@@ -560,6 +560,7 @@ const TOKEN_IDENTIFIERS = deepFreeze({
       SHIB: decodedOrThrow(AssetId.decode('30820')),
       BONE: decodedOrThrow(AssetId.decode('31844')),
       FUN: decodedOrThrow(AssetId.decode('32868')),
+      PORKJET: decodedOrThrow(AssetId.decode('54372')),
     },
     PORCINI: {
       ASTO: decodedOrThrow(AssetId.decode('17508')),
@@ -567,6 +568,7 @@ const TOKEN_IDENTIFIERS = deepFreeze({
       XRP: decodedOrThrow(AssetId.decode('2')),
       VTX: decodedOrThrow(AssetId.decode('3')),
       USDC: decodedOrThrow(AssetId.decode('2148')),
+      PORKJET: decodedOrThrow(AssetId.decode('59492')),
 
       // TODO: Remove or update these assetIds. They are mainnet assetIds.
       USDT: decodedOrThrow(AssetId.decode('6244')),
