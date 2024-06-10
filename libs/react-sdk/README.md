@@ -6,6 +6,10 @@ The Futureverse Platform provides a comprehensive set of building blocks that ca
 
 These building blocks are designed to enable developers to easily create custom applications, leveraging a wide range of powerful tools and technologies in web, Unity and mobile.
 
+## Non-React applications
+
+If your application is not React-based, follow the [FuturePass Identity Provider Barebones Demo](https://github.com/futureversecom/futurepass-idp-barebones-demo).
+
 ## Authentication
 
 The authentication solution offers experiences a solution for onboarding both Web2 and Web3 users into their experience.
@@ -406,9 +410,9 @@ Because the email may not be present, the experiences should not use this claim 
 
 ## Web3 Integration
 
-The `<FutureverseProvider/>` container wraps the app in a given web3 react provider library (**wagmi** by default.) Interacting with web3 apis is thus simply a matter of using the web3 react provider library’s API as per usual. This is true both for custodial and non-custodial logons.
+The `<FutureverseProvider/>` container wraps the app in the `wagmi` Web3Provider. Interacting with web3 apis is thus simply a matter of using the web3 react provider library’s API as per usual. This is true both for custodial and non-custodial authentication.
 
-If you need a finer gained control or want to wrap your application in a different web3 react provider, you can set the `noWagmi` option `<FutureverseProvider ... noWagmi/>`. This enables you to wrap your application in any web3 react library, however, in order to get login working you’ll have to provide a custom `LoginAdapter`. This login adapter enables the Futureverse sign in code to sign the challenges it needs to in order to prove ownership over an account.
+**Note**: The support for `web3react` provider is deprecated and will not be available in the future versions.
 
 ```jsx
 import { useFutureverse } from '@futureverse/react'
