@@ -102,15 +102,41 @@ Install it with `npm i yalc -g`, then follow the steps:
 
 ## Publishing
 
-`lerna publish` will update all the libraries at once, keeping the versioning consistent.
+1. Manually update the version number in `package.json` files for all the affected libs
+2. (If you're publishing `react` or `experience-sdk` packages) Run `pnpm run publish-lib <LIB NAME>` (Notes: Valid library names are `react-sdk`, `experience-sdk`.)
+3. (If you're publishing any other library) Run `rm -rf dist && pnpm build:all` to build all the libs, then `cd` into the built library's folder inside `dist` and run `npm publish`.
 
-**NOTE:** We're not using the above until the repo is stable. For now, follow the below steps for each of the libraries:
+### Publishing to Beta Private Registry
 
-1. Run `build:affected` to see all the affected libs
-2. Manually update the version number in `package.json` files for all the affected libs
-3. run `build:all` to build all the libs
-4. Go to lib built folder (under `/dist`), check if the version number is updated
-5. Under each lib folder (e.g `/dist/react-sdk`), run `npm publish`
+It is crucial that only tested and reviewed code makes its way to the public NPM registry. Any version with `beta` in it will be published to the Beta Private GitHub registry to avoid confusion and releasing buggy SDKs. This is handled automatically by the publishing scripts.
+
+#### Setting up access for FuturePass Beta Private Registry
+
+1. Create a new GitHub Personal Access Token (classic) by going to GitHub Settings -> Developer Settings -> Personal access tokens. If you're a FuturePass developer your token needs to have `write:packages` and `read:packages` scopes. If you're a consumer of the package, use `read:packages` only. Avoid creating tokens without expiration.
+
+2. Create your own `.npmrc.private` with the following content:
+
+```
+//npm.pkg.github.com/:_authToken=<TOKEN>
+registry=https://npm.pkg.github.com
+```
+
+3. To install the packages from the private registry, authenticate with Github registry using the generated token.
+
+```
+npm login --scope=futureversecom --auth-type=legacy --registry=https://npm.pkg.github.com
+> Username: USERNAME
+> Password: TOKEN
+
+```
+
+#### Installing a beta version
+
+Use the following package name `@futureverse/react@npm:@futureversecom/react@<VERSION>`, e.g.:
+
+```json
+  "@futureverse/react@npm:@futureversecom/react": "1.1.2-beta.2",
+```
 
 ## Contact and Maintainer
 

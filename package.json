@@ -1,6 +1,6 @@
 {
   "name": "@futureverse/futurepass",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "license": "MIT",
   "engines": {
     "node": "18.19.1"
@@ -12,6 +12,7 @@
     "build:all": "pnpm exec nx run-many --target=build && ./update-generated-package-json.sh",
     "build:dev:libs": "NODE_ENV=development pnpm exec nx run-many --target=build --projects=component-library,experience-sdk,identity-contract-bindings,nx-tools,oidc-client,react-sdk,rpc-kit,stateboss && ./update-generated-package-json.sh",
     "build:libs": "pnpm exec nx run-many --target=build --projects=component-library,experience-sdk,identity-contract-bindings,nx-tools,oidc-client,react-sdk,rpc-kit,stateboss && ./update-generated-package-json.sh",
+    "build:sdks": "pnpm exec nx run-many --target=build --projects=experience-sdk,react-sdk && ./update-generated-package-json.sh",
     "build:identity-provider-frontend": "pnpm exec nx build identity-provider-frontend",
     "dev:identity-provider-frontend": "pnpm exec nx serve identity-provider-frontend --configuration=development",
     "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
@@ -21,7 +22,8 @@
     "codegen-compile": "graphql-codegen",
     "exec:script": "TS_NODE_COMPILER_OPTIONS='{\"noUnusedLocals\": false}' node -r tsconfig-paths/register -r ts-node/register",
     "createLDFlag": "pnpm exec node ./apps/identity-provider-backend/src/scripts/createLaunchdarklyFlag.mjs",
-    "deleteLDFlag": "pnpm exec node ./apps/identity-provider-backend/src/scripts/deleteLaunchdarklyFlag.mjs"
+    "deleteLDFlag": "pnpm exec node ./apps/identity-provider-backend/src/scripts/deleteLaunchdarklyFlag.mjs",
+    "publish-lib": "node ./scripts/packagePublishing/prepublish.js"
   },
   "private": true,
   "dependencies": {
