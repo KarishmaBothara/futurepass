@@ -21,6 +21,21 @@ Othere libraries include:
 - **rpc-kit**: [Read more](libs/rpc-kit/README.md)
 - **staboss**: [Read more](libs/staboss/README.md)
 
+## Publishing libraries workflow
+
+1. When a PR is merged into the main branch, a GitHub action will be triggered. It will compare the new changes in the main branch with the last tag, i.e., react-sdk-1.1.6.
+2. It will check every commit and evaluate if there were changes in the library directory.
+3. If there were changes, it will determine the next release version as major, minor, or patch.
+4. It will generate the release notes based only on the commits that made changes in the library directory.
+5. It will generate a changelog in lib/<PACKAGE_NAME>/CHANGELOG.md using the same logic as the release notes.
+6. It will update the package version in the library and in the dist directory.
+7. It will publish the package from the dist directory.
+8. It will commit the new changelog and package.json changes.
+9. It will add some PR comments to let the team know which PRs are included in the release.
+
+> [!NOTE]
+> The pipeline ignores commits that include [skip ci] to avoid triggering the pipeline when the bot increases the library version.
+
 ## Installation
 
 After cloning the project from the GitHub repository, run the following command to install:

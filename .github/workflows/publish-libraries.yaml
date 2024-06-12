@@ -1,24 +1,37 @@
 name: Publish libraries
 on:
-  workflow_dispatch:
-    inputs:
-      name:
-        description: 'Library name'
-        required: true
-        default: 'react-sdk'
-        type: string
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   id-token: write
   contents: write
   actions: read
 
 jobs:
-  Publish:
-    runs-on: fv-ubuntu
+  react-sdk:
+    uses: ./.github/workflows/semantic-release.yaml
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     permissions:
       id-token: write
-      contents: read
+      contents: write
       actions: read
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v3
+    with:
+      library_name: react-sdk
+    secrets: inherit
+
+  experience-sdk:
+    uses: ./.github/workflows/semantic-release.yaml
+    needs: react-sdk
+    permissions:
+      id-token: write
+      contents: write
+      actions: read
+    with:
+      library_name: experience-sdk
+    secrets: inherit
