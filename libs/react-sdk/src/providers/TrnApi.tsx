@@ -61,9 +61,14 @@ type SubmittedExtrinsicData = {
 type Result<T, E = Error> = { ok: true; value: T } | { ok: false; value: E }
 
 type TrnDispatcher = {
-  signAndSend: (
-    extrinsic: SubmittableExtrinsic<'promise'>
-  ) => Promise<Result<SubmittedExtrinsicData, Error>>
+  signAndSend: (extrinsic: SubmittableExtrinsic<'promise'>) => Promise<
+    Result<
+      SubmittedExtrinsicData & {
+        events: ExtrinsicEvent[]
+      },
+      Error
+    >
+  >
   estimate: EstimateAction
 }
 
@@ -285,6 +290,7 @@ function useTrnApiImpl(
          * @returns {Object} [return.value] - Contains details of the transaction if successful.
          * @returns {string} return.value.extrinsicId - The ID of the extrinsic.
          * @returns {string} return.value.transactionHash - The hash of the transaction.
+         * @returns {ExtrinsicEvent[]} return.value.events - The extrinsic events of the transaction.
          * @returns {Error} [return.value] - An error object if the transaction failed.
          *
          * @throws {Error} If an error occurs during the signing or sending process.
@@ -330,6 +336,7 @@ function useTrnApiImpl(
             value: {
               extrinsicId: result.value.id,
               transactionHash: result.value.result.txHash.toString(),
+              events: result.value.events,
             },
           }
         },
