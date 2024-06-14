@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.1.15...react-sdk-v1.2.0) (2024-06-14)
+
+
+### Features
+
+* **r-sdk:** automated publish ([#217](https://github.com/futureversecom/futurepass/issues/217)) ([59e11a6](https://github.com/futureversecom/futurepass/commit/59e11a631fecd0ab9d3bd29e0a8abeb7b9176709))
+
 ## [1.1.15](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.1.14...react-sdk-v1.1.15) (2024-06-14)
 
 
