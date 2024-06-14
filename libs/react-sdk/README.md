@@ -152,7 +152,8 @@ While the `environment` object is configurable and it can be especially useful i
 
 > **IMPORTANT:** `staging` and `audit` may be volatile, so never depend on them for your production build. The services may become unavailable without warning, the data can be cleared. It is purely for development and testing purposes.
 
-> **Note:** Make sure to use the right client ID from the step “Register your experience” above. E.g. if you register your experience using the `Development / Staging` service and try to use it with your `environment` set to `sdk.ENVIRONMENTS.production` the service will respond with `invalid client` error.
+> [!NOTE]
+> Make sure to use the right client ID from the step “Register your experience” above. E.g. if you register your experience using the `Development / Staging` service and try to use it with your `environment` set to `sdk.ENVIRONMENTS.production` the service will respond with `invalid client` error.
 
 ### Auth client user state listeners
 
