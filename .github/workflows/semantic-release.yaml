@@ -66,3 +66,4 @@ jobs:
           GIT_COMMITTER_NAME: 'FVCodePublisher'
           GIT_COMMITTER_EMAIL: 'codepublish@futureverse.com'
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
