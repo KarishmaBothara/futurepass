@@ -49,7 +49,6 @@ class FvXamanHelper {
 }
 export class FvXaman extends Xumm {
   public constructor(apiKey: string) {
-    FvXamanHelper.clearXamanLocalStorage()
     super(apiKey)
   }
 
