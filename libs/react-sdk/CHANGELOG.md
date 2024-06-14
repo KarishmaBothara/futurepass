@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.3.0...react-sdk-v1.4.0) (2024-06-14)
+
+
+### Features
+
+* **r-sdk:** test react-sdk publish pipeline ([774bbcb](https://github.com/futureversecom/futurepass/commit/774bbcbc40a7c811ba02f162dda7b35b252e7f94))
+
 # [1.3.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.2.0...react-sdk-v1.3.0) (2024-06-14)
 
 
