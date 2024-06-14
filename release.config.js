@@ -46,6 +46,6 @@ module.exports = {
     // will publish the release to GitHub
     '@semantic-release/github',
   ],
-  verifyConditions: ['@semantic-release/github', '@semantic-release/npm'],
+  verifyConditions: ['@semantic-release/github'],
   repositoryUrl: 'https://github.com/futureversecom/futurepass',
 }
