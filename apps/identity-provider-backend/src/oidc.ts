@@ -243,8 +243,8 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
       openid: ['sub', 'eoa', 'custodian', 'chainId', 'email', 'futurepass'],
     },
     pkce: {
-      methods: ['S256'],
-      required: () => true,
+      methods: ['S256', 'plain'],
+      required: () => false,
     },
     scopes: ['openid', 'offline_access'],
     jwks: config.jwks,
