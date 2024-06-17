@@ -278,7 +278,6 @@ export default function Terms(props: Props) {
               </ol>
               <p id="c75c31bc-92f3-4bf0-b7aa-1cd18a217368" className=""></p>
             </li>
-
             <li>
               <strong>FuturePass eligibility</strong>
               <ol
@@ -305,9 +304,9 @@ export default function Terms(props: Props) {
                     </li>
                     <li>
                       {' '}
-                      be a person over the age of 18 years old (or of legal age
-                      in your country of residence) and able to enter into
-                      contracts or have the permission of your parent/guardian.
+                      be a person of legal age in your country of residence and
+                      able to enter into contracts or have the permission of
+                      your parent/guardian.
                     </li>
                   </ol>
                 </li>
@@ -324,7 +323,6 @@ export default function Terms(props: Props) {
               </ol>
               <p id="c78a1b03-4730-49c1-94e6-a8235572cb35" className=""></p>
             </li>
-
             <li>
               <strong>Creating a FuturePass</strong>
               <ol
@@ -395,7 +393,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>FuturePass security</strong>
               <ol
@@ -434,7 +431,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>FuturePass Dashboard</strong>
               <ol
@@ -500,7 +496,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Permissions</strong>
               <ol
@@ -544,7 +539,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Content</strong>
               <ol
@@ -583,7 +577,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Experiences and Permissioned Wallets</strong>
               <ol
@@ -629,7 +622,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>FuturePass use</strong>
               <ol
@@ -653,7 +645,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>FutureScore</strong>
               <ol
@@ -683,7 +674,6 @@ export default function Terms(props: Props) {
                 <li>FutureScore is only available to FuturePass Holders.</li>
               </ol>
             </li>
-
             <li>
               <strong>FutureScore Quests</strong>
               <ol
@@ -722,7 +712,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Quest Rewards</strong>
               <ol
@@ -876,7 +865,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Tickets</strong>
               <ol
@@ -916,7 +904,6 @@ export default function Terms(props: Props) {
                 that are specific to that Experience and/or Permissioned Wallet;
               </p>
             </li>
-
             <li>
               <strong>Swappables Experience</strong>
               <ol
@@ -970,7 +957,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Intellectual property</strong>
               <ol
@@ -1014,7 +1000,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Acknowledgements</strong>
               <ol
@@ -1046,7 +1031,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Disclaimer – Risk Disclosure</strong>
               <ol
@@ -1062,7 +1046,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>
                 FuturePass suspension, deactivation, and termination
@@ -1124,7 +1107,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Privacy</strong>
               <ol
@@ -1143,10 +1125,10 @@ export default function Terms(props: Props) {
                   </a>
                   &nbsp; in order to comply with the Permissions granted to it
                   for the purpose of Futureverse Experiences. We do not
-                  knowingly collect Personal Information from children under the
-                  age of 18. If you are a parent or guardian and believe your
-                  minor child has provided us with Personal Information without
-                  your consent, please contact us at{' '}
+                  knowingly collect Personal Information from children. If you
+                  are a parent or guardian and believe your minor child has
+                  provided us with Personal Information without your consent,
+                  please contact us at{' '}
                   <a href="mailto:privacy@futureverse.com">
                     privacy@futureverse.com
                   </a>
@@ -1155,7 +1137,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Limitation of liability</strong>
               <ol
@@ -1178,7 +1159,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>Tax</strong>
               <ol
@@ -1195,7 +1175,6 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-
             <li>
               <strong>General</strong>
               <ol
@@ -1250,6 +1229,7 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
+            <strong>Last updated: 17 June, 2024</strong>
           </ol>
 
           <StyledLabelCheckbox>
