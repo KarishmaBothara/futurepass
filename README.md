@@ -2,15 +2,14 @@
 
 ## Introduction
 
-Futureverse is a nx monorepo that combines multiple projects to provide a comprehensive web3 experience. This repository includes three main applications:
+Futureverse is an NX monorepo that combines multiple projects to provide a comprehensive web3 experience. This repository includes three main applications:
 
 - **Identity Provider Backend**: An implementation of a standard OpenID server, offering endpoints such as auth, token, and more.
 - **Identity Provider Frontend**: A React-based front-end application providing a user interface for interactions, such as terms and conditions, two-factor authentication, etc.
 - **Custodial Singer**: A Next.js application that offers web3 signing services for custodial accounts.
 
-In addition to these applications, the repository contains three core libraries:
+In addition to these applications, the repository contains two core libraries:
 
-- **Component Library**: A collection of reusable UI components, which can be explored and verified using Storybook. [Read more](libs/component-library/README.md)
 - **Experience SDK**: [Read more](libs/experience-sdk/README.md)
 - **React SDK**: [Read more](libs/react-sdk/README.md)
 
@@ -75,7 +74,6 @@ There should be no JIRA ticket number references in the commits. The scope field
 - `stateboss` -> `sb`
 - `oidc-client` -> `oidc-c`
 - `nx-tools` -> `nx-t`
-- `component-library` -> `cl`
 
 Additionally, a special scope of `fp` can be used when changes are made at the top-level of the monorepo (e.g. changes to this README file or the configuration of NX). It should be used sporadically.
 
@@ -118,7 +116,7 @@ Install it with `npm i yalc -g`, then follow the steps:
 ## Publishing
 
 1. Manually update the version number in `package.json` files for all the affected libs
-2. (If you're publishing `react` or `experience-sdk` packages) Run `pnpm run publish-lib <LIB NAME>` (Notes: Valid library names are `react-sdk`, `experience-sdk`.)
+2. (If you're publishing `react-sdk` or `experience-sdk` packages) Run `pnpm run publish-lib <LIB NAME>` (Notes: Valid library names are `react-sdk`, `experience-sdk`.)
 3. (If you're publishing any other library) Run `rm -rf dist && pnpm build:all` to build all the libs, then `cd` into the built library's folder inside `dist` and run `npm publish`.
 
 ### Publishing to Beta Private Registry

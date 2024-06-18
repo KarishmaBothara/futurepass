@@ -12,7 +12,7 @@ jobs:
     env:
       PACKAGE_NAME: ${{ inputs.library_name }}
     permissions:
-        contents: write
+      contents: write
     steps:
       - name: Generate token
         id: generate-token
@@ -29,18 +29,18 @@ jobs:
 
       - name: Pull latest changes
         run: git pull origin ${{ github.ref_name }}
-        
+
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 8.15.1
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: 20.8.1
           cache: 'pnpm'
-      
+
       - name: Install dependencies
         run: pnpm install
 
@@ -55,11 +55,11 @@ jobs:
           git_commit_gpgsign: true
 
       - name: Build
-        run: pnpm exec nx build ${{ inputs.library_name }}
+        run: pnpm exec nx build ${{ inputs.library_name }} && ./update-package-json.sh ./dist/libs/${{ inputs.library_name }}/package.json
 
       - name: Release
         run: |
-           pnpm exec semantic-release --debug
+          pnpm exec semantic-release --debug
         env:
           GIT_AUTHOR_NAME: 'FVCodePublisher'
           GIT_AUTHOR_EMAIL: 'codepublish@futureverse.com'

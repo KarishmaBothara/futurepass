@@ -63,7 +63,7 @@ Please use:
 
 ```jsx
 experimental: {
-    esmExternals: "false",
+    esmExternals: false,
 }
 ```
 
