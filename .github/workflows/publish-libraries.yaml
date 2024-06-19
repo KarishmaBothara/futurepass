@@ -1,8 +1,14 @@
 name: Publish libraries
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
+    inputs:
+      library_name:
+        description: "Library name"
+        required: true
+        type: choice
+        options:
+          - react-sdk
+          - experience-sdk
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,24 +20,12 @@ permissions:
   actions: read
 
 jobs:
-  react-sdk:
+  release_library:
     uses: ./.github/workflows/semantic-release.yaml
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     permissions:
       id-token: write
       contents: write
       actions: read
     with:
-      library_name: react-sdk
-    secrets: inherit
-
-  experience-sdk:
-    uses: ./.github/workflows/semantic-release.yaml
-    needs: react-sdk
-    permissions:
-      id-token: write
-      contents: write
-      actions: read
-    with:
-      library_name: experience-sdk
+      library_name: ${{ inputs.library_name }}
     secrets: inherit
