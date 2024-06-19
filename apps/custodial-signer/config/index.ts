@@ -36,6 +36,8 @@ export const config = {
           ? sdk.ENVIRONMENTS.staging
           : stage === 'audit'
           ? sdk.ENVIRONMENTS.audit
+          : stage === 'neptune'
+          ? sdk.ENVIRONMENTS.neptune
           : {
               get idpURL() {
                 // TODO should be NEXT_PUBLIC_* (only affects DX)

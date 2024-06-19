@@ -18,7 +18,7 @@
     "dev:identity-provider-backend": "./apps/identity-provider-backend/startup.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "dev:identity-provider": "./run-identity-provider.sh ./apps/identity-provider-backend/docker-compose.yaml",
     "publish:identity-provider-backend": "pnpm exec nx container identity-provider-backend --prod && apps/identity-provider-backend/ecr_push.sh",
-    "howto:build:identity-provider-frontend": "echo 'Usage: pnpm build:identity-provider-frontend --configuration=[preview|staging|production|audit]'",
+    "howto:build:identity-provider-frontend": "echo 'Usage: pnpm build:identity-provider-frontend --configuration=[preview|neptune|staging|production|audit]'",
     "codegen-compile": "graphql-codegen",
     "exec:script": "TS_NODE_COMPILER_OPTIONS='{\"noUnusedLocals\": false}' node -r tsconfig-paths/register -r ts-node/register",
     "createLDFlag": "pnpm exec node ./apps/identity-provider-backend/src/scripts/createLaunchdarklyFlag.mjs",

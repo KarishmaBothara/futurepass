@@ -59,6 +59,19 @@
           "extractLicenses": true,
           "vendorChunk": false
         },
+        "neptune": {
+          "fileReplacements": [
+            {
+              "replace": "apps/identity-provider-frontend/src/environments/environment.ts",
+              "with": "apps/identity-provider-frontend/src/environments/environment.neptune.ts"
+            }
+          ],
+          "optimization": true,
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        },
         "staging": {
           "fileReplacements": [
             {
@@ -115,6 +128,9 @@
         },
         "preview": {
           "buildTarget": "identity-provider-frontend:build:preview"
+        },
+        "neptune": {
+          "buildTarget": "identity-provider-frontend:build:neptune"
         },
         "staging": {
           "buildTarget": "identity-provider-frontend:build:staging"

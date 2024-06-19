@@ -1,7 +1,9 @@
 
 data "aws_vpc" "default" {
   tags = {
-    Name = "aws-controltower-VPC"
+    # Neptune was created using the new infrastructure and the VPC is different, but we can't change fully
+    # because the old environments still use the same default name.
+    Name = var.repository_id == "471112584012" ? "identity-neptune-identitydevneptune-us-west-2-vpc" : "aws-controltower-VPC"
   }
 }
 
@@ -13,7 +15,11 @@ data "aws_vpc_endpoint" "ecr" {
 data "aws_subnet_ids" "public" {
   vpc_id = data.aws_vpc.default.id
 
-  tags = {
+  # Neptune was created using the new infrastructure and the VPC is different, but we can't change fully
+  # because the old environments still use the same default name.
+  tags = var.repository_id == "471112584012" ? {
+    "fv:tech:zone" = "public"
+  } : {
     "Network" = "Public"
   }
 }

@@ -96,11 +96,11 @@ For example, `pnpm build:all` builds the Identity Provider Backend and Frontend 
 When deploying the Identity Provider Backend the currently-built Identity Provider Frontend is bundled up with is.
 
 1. `pnpm buld:all`
-2. (optional if you want to build Frontend with a specific configuration) `pnpm exec nx build identity-provider-frontend --configuration=[preview | staging | audit | prod]`
-3. `aws-vault exec fv-identity-[dev | staging | audit | production] -- pnpm publish:identity-provider-backend`
-4. `cd apps/identity-provider-backend/terraform/[preview | staging | audit | production]/us-west-2`
-5. (only if it's your first deployment) `aws-vault exec fv-identity-audit -- terraform init`
-6. `aws-vault exec fv-identity-audit -- terraform apply`
+2. (optional if you want to build Frontend with a specific configuration) `pnpm exec nx build identity-provider-frontend --configuration=[preview | neptune | staging | audit | prod]`
+3. `aws-vault exec fv-identity-[dev | neptune | staging | audit | production] -- pnpm publish:identity-provider-backend`
+4. `cd apps/identity-provider-backend/terraform/[preview | neptune | staging | audit | production]/us-west-2`
+5. (only if it's your first deployment) `aws-vault exec fv-identity-[dev | neptune | staging | audit | production] -- terraform init`
+6. `aws-vault exec fv-identity-[dev | neptune | staging | audit | production] -- terraform apply`
 
 ## Local Development of Libraries
 
