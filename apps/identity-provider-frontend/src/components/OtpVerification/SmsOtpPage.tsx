@@ -57,6 +57,15 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
   const [countryCodeAndPhoneNumber, setCountryCodeAndPhoneNumber] =
     React.useState<string>(`+${selectedCountryCode}${phoneNumber}`)
 
+  const onPhoneNumberChange = React.useCallback((ip: string) => {
+    if (!/^\d{1,13}$/.test(ip)) {
+      setSendSmsOtpErrorType('invalidPhoneNumber')
+    } else {
+      setSendSmsOtpErrorType(undefined)
+    }
+    setPhoneNumber(ip)
+  }, [])
+
   /**
    * SendOtp Countdown Timer
    */
@@ -95,6 +104,10 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
   }, [sendSmsOtpErrorType])
 
   const requestSendSmsOtp = React.useCallback(async () => {
+    if (sendSmsOtpErrorType === 'invalidPhoneNumber') {
+      return
+    }
+
     if (Date.now() < timestampOfNextSendSmsOtpRetry) return
 
     const phoneNumberR = E164PhoneNumber.decode(countryCodeAndPhoneNumber)
@@ -290,8 +303,9 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
             autoFocus
             color="info"
             label="Phone number"
+            error={sendSmsOtpErrorType === 'invalidPhoneNumber'}
             onChange={(e) => {
-              setPhoneNumber(e.target.value)
+              onPhoneNumberChange(e.target.value)
             }}
           />
         </StyledPhoneInputContainer>
@@ -317,7 +331,10 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         </Button>
         <Button
           variant="contained"
-          disabled={!E164PhoneNumber.is(countryCodeAndPhoneNumber)}
+          disabled={
+            !E164PhoneNumber.is(countryCodeAndPhoneNumber) ||
+            sendSmsOtpErrorType === 'invalidPhoneNumber'
+          }
           onClick={() => {
             void requestSendSmsOtp()
           }}
