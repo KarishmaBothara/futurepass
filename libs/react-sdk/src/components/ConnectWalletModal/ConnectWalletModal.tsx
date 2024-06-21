@@ -53,6 +53,7 @@ export type Props = {
   customClientState?: unknown
   defaultAuthOptions?: 'web2' | 'web3'
   eventTargetRef: React.MutableRefObject<EventTarget>
+  showSdkVersion: boolean
   handleConnect: (
     connectorId: ConnectorId,
     signMessageCallbacks?: SignMessageCallbacks
@@ -67,6 +68,7 @@ const ConnectWalletModal = ({
   customClientState,
   eventTargetRef,
   defaultAuthOptions = 'web3',
+  showSdkVersion,
   handleConnect,
   handleNoMetamaskInstalled,
   handleLogin,
@@ -494,6 +496,20 @@ const ConnectWalletModal = ({
           <IconFactory name="FV" />
         </FVLogo>
       </Box>
+
+      {showSdkVersion && (
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          width="100%"
+          mt={4}
+        >
+          <Typography variant="caption" textAlign="center">
+            SDK Version: process.env.REACT_SDK_VERSION
+          </Typography>
+        </Box>
+      )}
     </StyledCard>
   )
 }

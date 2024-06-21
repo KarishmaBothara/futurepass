@@ -451,6 +451,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
             customClientState={customClientState}
             eventTargetRef={eventTargetRef}
             defaultAuthOptions={defaultAuthOptions}
+            showSdkVersion={stage === 'development'}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>

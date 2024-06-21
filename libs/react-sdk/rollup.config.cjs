@@ -12,6 +12,7 @@ const url = require('@rollup/plugin-url')
 const svgr = require('@svgr/rollup')
 
 const dotenv = require('dotenv')
+const packageJson = require('./package.json')
 
 const environment = process.env.NODE_ENV
 const envFilePath = `${__dirname}/.env.${environment}`
@@ -55,6 +56,10 @@ module.exports = (config) => {
     ...nxConfig.plugins.filter(
       (x) => !['svgr', 'url', 'image'].includes(x.name)
     ),
+    replace({
+      'process.env.REACT_SDK_VERSION': packageJson.version,
+      preventAssignment: true,
+    }),
   ]
 
   return {
