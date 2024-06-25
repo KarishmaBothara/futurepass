@@ -236,6 +236,7 @@
     "babel-plugin-styled-components": "1.10.7",
     "chromatic": "^9.0.0",
     "commitizen": "^4.3.0",
+    "csv-writer": "^1.6.0",
     "cypress": "^13.5.0",
     "cz-conventional-changelog": "^3.3.0",
     "eslint": "~8.46.0",

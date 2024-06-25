@@ -613,6 +613,9 @@ devDependencies:
   commitizen:
     specifier: ^4.3.0
     version: 4.3.0(@types/node@18.14.2)(typescript@5.2.2)
+  csv-writer:
+    specifier: ^1.6.0
+    version: 1.6.0
   cypress:
     specifier: ^13.5.0
     version: 13.5.0
@@ -16376,6 +16379,10 @@ packages:
 
   /csv-parse@5.4.0:
     resolution: {integrity: sha512-JiQosUWiOFgp4hQn0an+SBoV9IKdqzhROM0iiN4LB7UpfJBlsSJlWl9nq4zGgxgMAzHJ6V4t29VAVD+3+2NJAg==}
+    dev: true
+
+  /csv-writer@1.6.0:
+    resolution: {integrity: sha512-NOx7YDFWEsM/fTRAJjRpPp8t+MKRVvniAg9wQlUKx20MFrPs73WLJhFf5iteqrxNYnsy924K3Iroh3yNHeYd2g==}
     dev: true
 
   /cwd@0.10.0:

@@ -52,3 +52,6 @@ apps/identity-provider-backend/terraform/environments/local/terraform.tfstate
 apps/identity-provider-backend/terraform/environments/local/terraform.tfstate.backup
 
 .npmrc.private
+
+# Metrics scripts
+scripts/metrics/*.csv
