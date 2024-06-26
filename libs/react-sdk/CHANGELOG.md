@@ -1,3 +1,10 @@
+## [1.4.1](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.4.0...react-sdk-v1.4.1) (2024-06-26)
+
+
+### Bug Fixes
+
+* **r-sdk:** update dev neptune env endpoints to point to new substrate network ([#235](https://github.com/futureversecom/futurepass/issues/235)) ([c19199d](https://github.com/futureversecom/futurepass/commit/c19199d193f14f73d1adfa728196ebcd9c811126))
+
 # [1.4.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.3.0...react-sdk-v1.4.0) (2024-06-14)
 
 
