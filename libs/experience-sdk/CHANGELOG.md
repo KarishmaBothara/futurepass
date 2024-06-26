@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.1.0...experience-sdk-v1.2.0) (2024-06-26)
+
+
+### Features
+
+* **e-sdk:** add devnet config and point neptune env to it ([#234](https://github.com/futureversecom/futurepass/issues/234)) ([6c01ca9](https://github.com/futureversecom/futurepass/commit/6c01ca9981e3ec28c39c3698986c247dc68e40ee))
+
 # [1.1.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.0.7...experience-sdk-v1.1.0) (2024-06-17)
 
 
