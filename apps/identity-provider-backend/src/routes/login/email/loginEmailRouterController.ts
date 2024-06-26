@@ -1,3 +1,4 @@
+import * as sdk from '@futureverse/experience-sdk'
 import express, { Request, Response, Router } from 'express'
 import * as t from 'io-ts'
 import Provider from 'oidc-provider'
@@ -33,6 +34,13 @@ export default class LoginEmailRouterController extends RouterController {
 
   async #sendEmailOtpCallback(req: Request, res: Response) {
     try {
+      const details = await this.#oidcProvider.interactionDetails(req, res)
+      const clientId = sdk.hush(t.string.decode(details.params.client_id))
+
+      if (!clientId) {
+        throw new Error('ClientId cannot be null')
+      }
+
       const otpCallbackRequest = hush(OtpCallbackRequest.decode(req.body))
 
       if (otpCallbackRequest != null) {
@@ -55,7 +63,8 @@ export default class LoginEmailRouterController extends RouterController {
 
         await this.#oidcRoutesConfig.mailer.sendEmail(
           otpCallbackRequest.email,
-          otp
+          otp,
+          clientId
         )
 
         identityProviderBackendLogger.streamApiData(

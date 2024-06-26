@@ -350,7 +350,7 @@ export const config = (() => {
       return createMailer({
         apiKey: SEND_GRID_API_KEY,
         from: SEND_GRID_FROM_EMAIL,
-        templateId: SEND_GRID_TEMPLATE_ID,
+        defaultTemplateId: SEND_GRID_TEMPLATE_ID,
       })
     },
   }
