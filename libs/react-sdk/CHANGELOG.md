@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.4.1...react-sdk-v1.5.0) (2024-06-26)
+
+
+### Features
+
+* **r-sdk:** fix the incorrect reack sdk version number ([#236](https://github.com/futureversecom/futurepass/issues/236)) ([1e35ab5](https://github.com/futureversecom/futurepass/commit/1e35ab575f5462e9d2b5baebad7b7788a77c8fc9))
+
 ## [1.4.1](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.4.0...react-sdk-v1.4.1) (2024-06-26)
 
 
