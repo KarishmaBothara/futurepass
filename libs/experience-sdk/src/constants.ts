@@ -69,6 +69,8 @@ export const CHAINS: {
   TRN: {
     PORCINI: Chain
     MAINNET: Chain
+    DEVNET_PORCINI: Chain
+    DEVNET_MAINNET: Chain
   }
   XRPL: {
     MAINNET: XrplChain
@@ -228,6 +230,67 @@ export const CHAINS: {
       },
       testnet: true,
     },
+    DEVNET_MAINNET: {
+      id: 17668,
+      name: 'The Root Network (DevNet)',
+      network: 'devnet-mainnet',
+      nativeCurrency: {
+        name: 'XRP',
+        symbol: 'XRP',
+        decimals: 18, // XRP has 6 decimals, but the EVM layer of TRN handles the conversion
+      },
+      rpcUrls: {
+        default: {
+          http: [resolveSupportedChainRpcHttpUrl(17668)],
+          webSocket: ['wss://root.rootnet.live/ws'],
+        },
+        public: {
+          http: [resolveSupportedChainRpcHttpUrl(17668)],
+          webSocket: ['wss://root.rootnet.live/ws'],
+        },
+      },
+      blockExplorers: {
+        default: {
+          name: 'rootMainnet',
+          url: 'https://portal.rootnet.live/?rpc=wss://root.devnet.rootnet.app/ws#/explorer',
+        },
+      },
+      contracts: {
+        // TODO: do we need contracts here ?
+      },
+      testnet: false,
+    },
+    DEVNET_PORCINI: {
+      id: 17672,
+      name: 'Porcini (DevNet)',
+      network: 'devnet-porcini',
+      nativeCurrency: {
+        name: 'XRP',
+        symbol: 'XRP',
+        decimals: 18, // XRP has 6 decimals, but the EVM layer of TRN handles the conversion
+      },
+      rpcUrls: {
+        default: {
+          http: [resolveSupportedChainRpcHttpUrl(17672)],
+          webSocket: ['wss://porcini.devnet.rootnet.app/ws'],
+        },
+        public: {
+          http: [resolveSupportedChainRpcHttpUrl(17672)],
+          webSocket: ['wss://porcini.devnet.rootnet.app/ws'],
+        },
+      },
+
+      blockExplorers: {
+        default: {
+          name: 'devNetPorcini',
+          url: 'https://portal.rootnet.live/?rpc=wss://porcini.devnet.rootnet.app/ws#/explorer',
+        },
+      },
+      contracts: {
+        // TODO: do we need contracts here ?
+      },
+      testnet: true,
+    },
   },
   XRPL: {
     MAINNET: {
@@ -250,6 +313,10 @@ export function resolveSupportedChainRpcHttpUrl(chainId: number): string {
     return 'https://root.rootnet.live/'
   } else if (chainId === 7672) {
     return 'https://porcini.rootnet.app'
+  } else if (chainId === 17672) {
+    return 'https://porcini.devnet.rootnet.app/'
+  } else if (chainId === 17668) {
+    return 'https://root.devnet.rootnet.app/'
   }
 
   throw new Error(`Found invalid chainId=${chainId}`)
@@ -280,7 +347,7 @@ export const ENVIRONMENTS = deepFreeze({
     signerURL: 'https://signer.futureverse.dev',
   },
   neptune: {
-    chain: CHAINS.TRN.PORCINI,
+    chain: CHAINS.TRN.DEVNET_PORCINI,
     idpURL: 'https://login.futureverse.red',
     signerURL: 'https://signer.futureverse.red',
   },
@@ -658,8 +725,12 @@ const ENDPOINTS = deepFreeze({
       'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
     ACCOUNTS_INDEXER_URL:
       'https://account-indexer.api.futurepass.futureverse.dev/api/v1',
+    DEVNET_ACCOUNTS_INDEXER_URL:
+      'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
     FUTURESCORE_COMBINER_URL:
       'https://account-linker.api.futurepass.futureverse.dev/api/v1',
+    DEVNET_FUTURESCORE_COMBINER_URL:
+      'https://devnet.account-linker.api.futurepass.futureverse.dev/api/v1',
     BRIDGE_MONGO_URL:
       'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
     ASSET_REGISTRY_URL:
