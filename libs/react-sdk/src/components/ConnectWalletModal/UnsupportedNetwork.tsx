@@ -17,6 +17,7 @@ function UnsupportedNetwork({ onOkClick }: Props): JSX.Element {
   const Trn = CONSTANTS.CHAINS.TRN
   return (
     <StyledCard
+      id="unsupported-network_card"
       variant="outlined"
       sx={{
         overflowY: 'scroll',
@@ -125,6 +126,7 @@ function UnsupportedNetwork({ onOkClick }: Props): JSX.Element {
         </AccordionDetails>
       </Accordion>
       <Button
+        id="unsupported-network_button"
         variant="outlined"
         onClick={onOkClick}
         sx={{

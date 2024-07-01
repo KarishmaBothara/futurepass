@@ -185,7 +185,13 @@ const ConnectWalletModal = ({
 
   const Web3AuthOptions = React.useMemo(
     () => (
-      <Box display="flex" flexDirection="column" width={311} gap={2}>
+      <Box
+        id="connect-wallet-modal_box_web3-options"
+        display="flex"
+        flexDirection="column"
+        width={311}
+        gap={2}
+      >
         {CONNECT_WALLET_OPTION_LIST.filter(
           (walletOption) => walletOption.name !== 'MetaMask' || !isMobile
         ).map(({ name, iconType, connectorId }) => {
@@ -202,6 +208,9 @@ const ConnectWalletModal = ({
 
           return (
             <CustomButton
+              id={`connect-wallet-modal_custom-button_${name
+                .toLowerCase()
+                .replace(/ /g, '-')}`}
               key={name}
               fullWidth
               variant="text"
@@ -263,8 +272,14 @@ const ConnectWalletModal = ({
   const Web2AuthOptions = React.useMemo(() => {
     if (isInstagramBrowser) {
       return (
-        <Box display="flex" flexDirection="column" gap={2}>
+        <Box
+          id="connect-wallet-modal_box_web2-options"
+          display="flex"
+          flexDirection="column"
+          gap={2}
+        >
           <Button
+            if="connect-wallet-modal_button_facebook"
             variant="contained"
             size="medium"
             startIcon={<IconFactory name="FacebookLogo" />}
@@ -279,6 +294,7 @@ const ConnectWalletModal = ({
             Facebook
           </Button>
           <Button
+            id="connect-wallet-modal_button_email"
             variant={'contained'}
             size="medium"
             startIcon={<IconFont name="email" />}
@@ -297,8 +313,15 @@ const ConnectWalletModal = ({
 
     return (
       <>
-        <Box display="flex" justifyContent="center" gap={2} width="100%">
+        <Box
+          id="connect-wallet-modal_box_web2-options"
+          display="flex"
+          justifyContent="center"
+          gap={2}
+          width="100%"
+        >
           <Button
+            id="connect-wallet-modal_button_google"
             variant="contained"
             size="medium"
             style={{ width: 150 }}
@@ -315,6 +338,7 @@ const ConnectWalletModal = ({
           </Button>
 
           <Button
+            id="connect-wallet-modal_button_facebook"
             variant="contained"
             size="medium"
             style={{ width: 150 }}
@@ -330,8 +354,14 @@ const ConnectWalletModal = ({
             Facebook
           </Button>
         </Box>
-        <Box display="flex" flexDirection="column" gap={2}>
+        <Box
+          id="connect-wallet-modal_box_email"
+          display="flex"
+          flexDirection="column"
+          gap={2}
+        >
           <Button
+            id="connect-wallet-modal_button_email"
             variant="outlined"
             size="medium"
             startIcon={<IconFont name="email" />}
@@ -360,8 +390,11 @@ const ConnectWalletModal = ({
 
   if (isConnecting) {
     return (
-      <StyledCard variant="outlined">
-        <Box>
+      <StyledCard
+        id="connect-wallet-modal_styled-card_connecting"
+        variant="outlined"
+      >
+        <Box id="connect-wallet-modal_box_connecting">
           {selectedWallet != null && (
             <Typography variant="subtitle1">
               {`Continue with ${selectedWallet.name}${
@@ -392,6 +425,7 @@ const ConnectWalletModal = ({
           </Box>
         </Box>
         <Button
+          id="connect-wallet-modal_button_disconnect"
           variant="outlined"
           onClick={() => {
             setConnecting(false)
@@ -405,7 +439,7 @@ const ConnectWalletModal = ({
 
   if (isShowingFuturePassExplanation) {
     return (
-      <StyledCard variant="outlined">
+      <StyledCard id="connect-wallet-modal_card_explanation" variant="outlined">
         <Typography
           variant="h3"
           sx={{
@@ -441,6 +475,7 @@ const ConnectWalletModal = ({
         </Section>
 
         <Button
+          id="connect-wallet-modal_button_hide-explanation"
           variant="outlined"
           onClick={() => setIsShowingFuturePassExplanation(false)}
           sx={{
@@ -455,9 +490,22 @@ const ConnectWalletModal = ({
   }
 
   return (
-    <StyledCard variant="outlined" style={{ justifyContent: 'center' }}>
-      <Box display="flex" flexDirection="column" gap={4}>
-        <Typography variant="subtitle1" textAlign="center">
+    <StyledCard
+      id="connect-wallet-modal_card_select-wallet"
+      variant="outlined"
+      style={{ justifyContent: 'center' }}
+    >
+      <Box
+        id="connect-wallet-modal_box_select-wallet"
+        display="flex"
+        flexDirection="column"
+        gap={4}
+      >
+        <Typography
+          id="connect-wallet-modal_typography_select-wallet"
+          variant="subtitle1"
+          textAlign="center"
+        >
           Begin your journey.
         </Typography>
         {isShowingWeb3AuthOptionsFirst ? Web3AuthOptions : Web2AuthOptions}
@@ -483,6 +531,7 @@ const ConnectWalletModal = ({
       </Box>
 
       <Box
+        id="connect-wallet-modal_box_fv-icon"
         display="flex"
         justifyContent="center"
         alignItems="center"
@@ -499,6 +548,7 @@ const ConnectWalletModal = ({
 
       {showSdkVersion && (
         <Box
+          id="connect-wallet-modal_box_sdk-version"
           display="flex"
           justifyContent="center"
           alignItems="center"

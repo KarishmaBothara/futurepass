@@ -3,7 +3,7 @@ import { InMemoryCacheConfig } from '@apollo/client/cache/inmemory/types'
 import * as sdk from '@futureverse/experience-sdk'
 import { Dialog, useTheme } from '@mui/material'
 import * as React from 'react'
-import { generateNonce, SiweMessage } from 'siwe'
+import { SiweMessage, generateNonce } from 'siwe'
 import { NoMetamaskInstalledModal } from '../../components'
 import ConnectWalletModal from '../../components/ConnectWalletModal/ConnectWalletModal'
 import { useLocalStorage } from '../../hooks'
@@ -17,13 +17,13 @@ import {
 } from '../../interfaces'
 import { FutureverseThemeProvider } from '../FutureverseThemeProvider'
 import {
-  context,
   LoginFn,
   LoginModal,
   LogoutFn,
   ProviderApiKeys,
   RequiredChains,
   Web3ProviderProps,
+  context,
 } from './context'
 import { FutureverseAuthClient, UserState } from './FutureverseAuthClient'
 
@@ -415,6 +415,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
     >
       <FutureverseThemeProvider>
         <Dialog
+          id="connect-wallet-dialog"
           PaperProps={{
             sx: {
               [theme.breakpoints.down('md')]: {

@@ -14,6 +14,7 @@ export const NoMetamaskInstalledModal = ({
 }: Props): JSX.Element => {
   return (
     <Modal
+      id="no-metamask-installed_modal"
       /**
        * These tailwind usages should be fine as classNames will be resolved
        * by the component-library
@@ -60,6 +61,7 @@ export const NoMetamaskInstalledModal = ({
           }}
         >
           <Button
+            id="no-metamask-installed_button_go-back"
             variant="text"
             sx={{
               whiteSpace: 'nowrap',
@@ -70,6 +72,7 @@ export const NoMetamaskInstalledModal = ({
             Go back
           </Button>
           <Button
+            id="no-metamask-installed_button_install"
             sx={{
               width: { md: 'auto', lg: '100%' },
             }}
