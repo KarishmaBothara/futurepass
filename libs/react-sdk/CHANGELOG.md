@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.5.0...react-sdk-v1.6.0) (2024-07-01)
+
+
+### Features
+
+* **r-sdk:** add demo ids to showcase the idea ([#232](https://github.com/futureversecom/futurepass/issues/232)) ([439c8a1](https://github.com/futureversecom/futurepass/commit/439c8a12943bb9c43b4964dbc4e35528ed945c8c))
+
 # [1.5.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.4.1...react-sdk-v1.5.0) (2024-06-26)
 
 
