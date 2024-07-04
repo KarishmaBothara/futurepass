@@ -3,7 +3,7 @@ import pino from 'pino'
 import 'pino-pretty'
 import * as CO from './common'
 import * as C from './serverConfig'
-
+import { getTraceData } from './utils'
 /**
  *
  * Identity provider loggin code system
@@ -276,6 +276,7 @@ class IdentityProviderBackendLogger {
       IdentityProviderBackendLogger.instance =
         new IdentityProviderBackendLogger()
     }
+
     return IdentityProviderBackendLogger.instance
   }
 
@@ -286,6 +287,7 @@ class IdentityProviderBackendLogger {
       options: {
         colorize: C.config.isDevelopment ? true : false,
         translateTime: true,
+        singleLine: true,
         ignore:
           'pid,hostname,serviceName,experience,experienceHost,methodName,code,params,color',
         messageFormat: (() => {
@@ -304,6 +306,12 @@ class IdentityProviderBackendLogger {
           }
         })(),
       },
+    },
+    mixin() {
+      const data = {
+        ...getTraceData(),
+      }
+      return data
     },
   })
 
@@ -406,10 +414,10 @@ class IdentityProviderBackendLogger {
   ): LogData => {
     const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
     const parameters = CO.hush(t.JsonArray.decode(logDataInput?.params))
+
     // TODO: this may not be the best place to set the default values, it totally depends on how we want to use them
     return {
       msg: message,
-
       serviceName: logDataInput?.serviceName ?? 'idp-b',
       experience: IdentityProviderBackendLogger.experience,
       experienceHost: IdentityProviderBackendLogger.experienceHost,
@@ -423,6 +431,7 @@ class IdentityProviderBackendLogger {
   private createStreamData = (message: string, code: number): LogData => {
     // We don't want to stream all the info to AWS OpenSearch since it costs too much and it is just for metering
     // We care about the code and message only here but can be extended later
+
     return {
       msg: message,
       serviceName: 'idp-b',

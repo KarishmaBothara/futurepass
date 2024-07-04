@@ -1,10 +1,13 @@
 import { EventEmitter } from 'events'
+import http from 'http'
+import https from 'https'
 import * as path from 'path'
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb'
 
 import * as sdk from '@futureverse/experience-sdk'
-import { DynamoDB } from 'aws-sdk'
+import AWS from 'aws-sdk'
+import AWSXRay from 'aws-xray-sdk'
 import bodyParser from 'body-parser'
 import cookieParser from 'cookie-parser'
 
@@ -58,7 +61,10 @@ import {
   RedirectionPayload,
 } from './types'
 import { generateErrorRouteUri, isJwtFormat, safeIdentityOf } from './utils'
-import { REDIS_FUTUREPASS_CREATED_CHANNEL_NAME } from './utils/constants'
+import {
+  REDIS_FUTUREPASS_CREATED_CHANNEL_NAME,
+  SERVICE_NAME,
+} from './utils/constants'
 
 donenvExpand.expand(dotenv.config())
 
@@ -77,6 +83,8 @@ async function main() {
 
   const server = express()
   server.set('trust proxy', 1) // trust first proxy
+
+  server.use(AWSXRay.express.openSegment(SERVICE_NAME))
   server.use(bodyParser.json())
   server.use(bodyParser.urlencoded({ extended: true }))
   server.use(cookieParser())
@@ -99,18 +107,30 @@ async function main() {
   })()
 
   const wallet = C.wallet
+  AWS.config.update({
+    cloudwatch: {},
+  })
+  AWSXRay.captureAWS(AWS)
+  AWSXRay.captureHTTPsGlobal(http)
+  AWSXRay.captureHTTPsGlobal(https)
+
   // dynamodb document client for oidc adapter
-  const oidcConfigDynamodbClient = new DynamoDB.DocumentClient({
+  const oidcConfigDynamodbClient = new AWS.DynamoDB.DocumentClient({
     // This is undefined in any environment that is not local
     endpoint: C.LOCALSTACK_ENDPOINT,
   })
 
+  //eslint-disable-next-line  @typescript-eslint/no-explicit-any -- the type is not defined in the aws-sdk
+  AWSXRay.captureAWSClient((oidcConfigDynamodbClient as any).service)
+
   // dynamodb document client for oidc config
   const documentClient = DynamoDBDocument.from(
-    new DynamoDBClient({
-      // This is undefined in any environment that is not local
-      endpoint: C.LOCALSTACK_ENDPOINT,
-    })
+    AWSXRay.captureAWSv3Client(
+      new DynamoDBClient({
+        // This is undefined in any environment that is not local
+        endpoint: C.LOCALSTACK_ENDPOINT,
+      })
+    )
   )
 
   const userDB = new DynamodbFVUserStorage(documentClient)
@@ -124,6 +144,7 @@ async function main() {
     identityProviderBackendLogger,
     parseInt(C.FP_CREATION_BATCH_SIZE)
   )
+
   const redisSubscriber = new RedisSubscribers(C.redisClient, eventEmitter)
 
   // todo move the fvAdapter def for better project structure
@@ -633,6 +654,8 @@ async function main() {
 
   server.use(oidcProvider.callback())
 
+  server.use(AWSXRay.express.closeSegment())
+
   await redisSubscriber.start()
   futurepassCreationQueue
     .startQueue()
@@ -675,7 +698,7 @@ async function main() {
 }
 
 main().catch(async (err) => {
-  identityProviderBackendLogger.error(JSON.stringify(err), 4005999, {
+  identityProviderBackendLogger.error(err.message, 4005999, {
     methodName: `${main.name}`,
   })
 
