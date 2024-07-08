@@ -33,10 +33,15 @@ type RegResponse = t.TypeOf<typeof RegResponse>
 
 const ViewResponse = t.type(BasicResponse)
 type ViewResponse = t.TypeOf<typeof ViewResponse>
+type ClientType = 'web' | 'native'
 
 export default function ManageClients() {
   //Register
   const [redirectUrls, setRedirectUrls] = React.useState<string[]>([])
+  const [createClientType, setCreateClientType] =
+    React.useState<ClientType>('web')
+  const [updateClientType, setUpdateClientType] =
+    React.useState<ClientType>('web')
 
   const [clientNameInput, setClientNameInput] = React.useState<string>('')
   const [redirectUrlInput, setRedirectUrlInput] = React.useState<string>('')
@@ -82,7 +87,11 @@ export default function ManageClients() {
   }, [redirectUrlInput, redirectUrlUpdate])
 
   const register = React.useCallback(async () => {
-    if (clientNameInput.length !== 0 && redirectUrls.length !== 0) {
+    if (
+      clientNameInput.length !== 0 &&
+      redirectUrls.length !== 0 &&
+      createClientType.length
+    ) {
       const data: IRegistrationRequest = {
         application_type: 'web',
         redirect_uris: redirectUrls,
@@ -91,6 +100,10 @@ export default function ManageClients() {
         token_endpoint_auth_method: 'none',
         grant_types: ['implicit', 'authorization_code', 'refresh_token'],
         response_types: ['id_token', 'code', 'none'],
+      }
+      if (createClientType === 'native') {
+        data.grant_types = ['authorization_code']
+        data.response_types = ['code']
       }
 
       const response = await fetch(`/reg`, {
@@ -109,7 +122,7 @@ export default function ManageClients() {
         }
       }
     }
-  }, [clientNameInput, redirectUrls])
+  }, [clientNameInput, redirectUrls, createClientType])
 
   const getClient = async (clientId: string, accessToken: string) => {
     if (clientId.length !== 0 && accessToken.length !== 0) {
@@ -144,7 +157,8 @@ export default function ManageClients() {
       clientIdUpdate.length !== 0 &&
       clientNameUpdate.length !== 0 &&
       accessTokenUpdate.length !== 0 &&
-      updatedRedirectUrls.length !== 0
+      updatedRedirectUrls.length !== 0 &&
+      updateClientType.length
     ) {
       //check if replace the existing redirect urls
 
@@ -172,6 +186,11 @@ export default function ManageClients() {
         response_types: ['id_token', 'code', 'none'],
       }
 
+      if (updateClientType === 'native') {
+        data.grant_types = ['authorization_code']
+        data.response_types = ['code']
+      }
+
       const response = await fetch(`/reg/${clientIdUpdate}`, {
         method: 'PUT',
         headers: {
@@ -194,6 +213,7 @@ export default function ManageClients() {
     accessTokenUpdate,
     updatedRedirectUrls,
     redirectUrlReplace,
+    updateClientType,
   ])
 
   return (
@@ -296,6 +316,33 @@ export default function ManageClients() {
                   onChange={(event) => setRedirectUrlInput(event.target.value)}
                 />
               </StyledFormGroup>
+              <StyledFormGroup>
+                <span>Client type</span>
+                <fieldset>
+                  <div>
+                    <input
+                      type="radio"
+                      name="createClientType"
+                      value="web"
+                      id="radio-btn-web"
+                      checked={createClientType === 'web'}
+                      onChange={() => setCreateClientType('web')}
+                    />
+                    <label htmlFor="radio-btn-web">Web</label>
+                  </div>
+                  <div>
+                    <input
+                      type="radio"
+                      name="createClientType"
+                      value="native"
+                      id="radio-btn-native"
+                      checked={createClientType === 'native'}
+                      onChange={() => setCreateClientType('native')}
+                    />
+                    <label htmlFor="radio-btn-native">Native</label>
+                  </div>
+                </fieldset>
+              </StyledFormGroup>
               {/* <StyledFormGroup>
                 <span></span>
                 <ul>
@@ -389,6 +436,33 @@ export default function ManageClients() {
                   value={accessTokenUpdate}
                   onChange={(event) => setAccessTokenUpdate(event.target.value)}
                 />
+              </StyledFormGroup>
+              <StyledFormGroup>
+                <span>Client type</span>
+                <fieldset>
+                  <div>
+                    <input
+                      type="radio"
+                      name="updateClientType"
+                      value="web"
+                      id="update-radio-btn-web"
+                      checked={updateClientType === 'web'}
+                      onChange={() => setUpdateClientType('web')}
+                    />
+                    <label htmlFor="update-radio-btn-web">Web</label>
+                  </div>
+                  <div>
+                    <input
+                      type="radio"
+                      name="updateClientType"
+                      value="native"
+                      id="update-radio-btn-native"
+                      checked={updateClientType === 'native'}
+                      onChange={() => setUpdateClientType('native')}
+                    />
+                    <label htmlFor="update-radio-btn-native">Native</label>
+                  </div>
+                </fieldset>
               </StyledFormGroup>
               <StyledFormGroup>
                 <button
