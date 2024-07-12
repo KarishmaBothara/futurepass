@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.2.0...experience-sdk-v1.3.0) (2024-07-12)
+
+
+### Features
+
+* **e-sdk:** trigger release ([#246](https://github.com/futureversecom/futurepass/issues/246)) ([5b6651b](https://github.com/futureversecom/futurepass/commit/5b6651b3d5b5b92aa206a01beb7b5f62bfc82255))
+
 # [1.2.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.1.0...experience-sdk-v1.2.0) (2024-06-26)
 
 
