@@ -1,4 +1,4 @@
-import { Address, AssetId } from './types'
+import { Address, AssetId, Stage } from './types'
 import { decodedOrThrow, deepFreeze } from './utils'
 
 /**
@@ -683,6 +683,13 @@ const CONTRACTS = deepFreeze({
       ERC721_PEG: '0x476ECf2ffDDad5F9beb2Ae44C8D420a90AAefAF8',
       ROOT_PEG: '0x5C752e9D3ECC8DB4B4B5A84052399f3618C332BF',
     },
+    // Contracts for bridging between TRN Devnet (Porcini Sprout-1) and Sepolia
+    SEPOLIA_DEVNET: {
+      BRIDGE: '0x4caafCf4B8D1812CE3ce537966C20716aE742eeA',
+      ERC20_PEG: '0xFc628170d01c072910142D92ecaA86d8335Ff22e',
+      ERC721_PEG: '0xc9c6E2637b36CE4dc5120C5273b095bc9566ABd5',
+      ROOT_PEG: '0x8D2aE3da4f255Bc4b99E6816461f12412D0d3c1f',
+    },
   },
 
   TRN: {
@@ -725,16 +732,29 @@ const ENDPOINTS = deepFreeze({
       'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
     ACCOUNTS_INDEXER_URL:
       'https://account-indexer.api.futurepass.futureverse.dev/api/v1',
-    DEVNET_ACCOUNTS_INDEXER_URL:
-      'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
     FUTURESCORE_COMBINER_URL:
       'https://account-linker.api.futurepass.futureverse.dev/api/v1',
-    DEVNET_FUTURESCORE_COMBINER_URL:
-      'https://devnet.account-linker.api.futurepass.futureverse.dev/api/v1',
     BRIDGE_MONGO_URL:
       'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
     ASSET_REGISTRY_URL:
       'https://saybx2ywpd.execute-api.us-west-2.amazonaws.com/graphql',
+  },
+  NEPTUNE: {
+    ASSET_INDEXER_GRAPHQL_URL:
+      'https://w1jv6xw3jh.execute-api.us-west-2.amazonaws.com/',
+    BRIDGE_GRAPHQL_URL:
+      'https://ap-southeast-2.aws.services.cloud.mongodb.com/api/client/v2.0/app/devnet-web-app-ywdgldq/graphql',
+    ARCHIVE_GRAPHQL_URL: 'https://guided-kodiak-26.hasura.app/v1/graphql',
+    // This is the Porcini endpoint, sprout-1 version isn't ready yet.
+    FUTURESCORE_URL:
+      'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
+    ACCOUNTS_INDEXER_URL:
+      'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
+    FUTURESCORE_COMBINER_URL:
+      'https://devnet.account-linker.api.futurepass.futureverse.dev/api/v1',
+    BRIDGE_MONGO_URL:
+      'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
+    ASSET_REGISTRY_URL: 'https://ar-api.futureverse.dev/graphql',
   },
 } as const)
 
@@ -745,12 +765,16 @@ const MISC = deepFreeze({
   DEVELOPMENT: {
     MONGO_APP_ID: 'porcini-web-apps-hvfnd',
   },
+  NEPTUNE: {
+    MONGO_APP_ID: 'devnet-web-app-ywdgldq',
+  },
 } as const)
 
-export function getConstantsForStage(
-  stage: 'development' | 'production'
-): Constants {
+export function getConstantsForStage(stage: Stage): Constants {
   switch (stage) {
+    case 'audit':
+    case 'preview':
+    case 'staging':
     case 'development': {
       return deepFreeze({
         // TODO: Uncomment and use once the testnet assets are present
@@ -773,6 +797,27 @@ export function getConstantsForStage(
         },
         ENDPOINTS: ENDPOINTS.DEVELOPMENT,
         MISC: MISC.DEVELOPMENT,
+      } as const)
+    }
+
+    case 'neptune': {
+      return deepFreeze({
+        CHAINS: {
+          ETHEREUM: CHAINS.ETHEREUM.SEPOLIA,
+          TRN: CHAINS.TRN.DEVNET_PORCINI,
+          XRPL: CHAINS.XRPL.TESTNET,
+        },
+        TOKEN_IDENTIFIERS: {
+          ETHEREUM: TOKEN_IDENTIFIERS.ETHEREUM.SEPOLIA,
+          // Devnet Porcini was forked from Porcini so all the assetIds are the same.
+          TRN: TOKEN_IDENTIFIERS.TRN.PORCINI,
+        },
+        CONTRACTS: {
+          ETHEREUM: CONTRACTS.ETHEREUM.SEPOLIA_DEVNET,
+          TRN: CONTRACTS.TRN.PORCINI,
+        },
+        ENDPOINTS: ENDPOINTS.NEPTUNE,
+        MISC: MISC.NEPTUNE,
       } as const)
     }
 

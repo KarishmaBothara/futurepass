@@ -44,7 +44,7 @@ export type LoginMethod =
   | { type: 'xaman'; publicKey?: string; eoa?: string; transaction?: string }
 
 type ProviderProps = React.PropsWithChildren<{
-  stage: 'development' | 'production'
+  stage: sdk.Stage
   authClient: FutureverseAuthClient
   // Some experiences don't need connected wallets to be able to support TRN yet
   // so we leave it up to the experience to define the chains they need.
@@ -452,7 +452,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
             customClientState={customClientState}
             eventTargetRef={eventTargetRef}
             defaultAuthOptions={defaultAuthOptions}
-            showSdkVersion={stage === 'development'}
+            showSdkVersion={stage !== 'production'}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>

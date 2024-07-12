@@ -216,6 +216,63 @@ export const tokenConfig = {
     chainType: 'root',
     location: '59492',
   },
+  '7672:SYLO': {
+    chainId: 7672,
+    chainType: 'root',
+    location: '3172',
+  },
+  '7672:USDC': {
+    chainId: 7672,
+    chainType: 'root',
+    location: '2148',
+  },
+  '7672:ASTO': {
+    chainId: 7672,
+    chainType: 'root',
+    location: '17508',
+  },
+
+  // TRN Devnet (Porcini Sprout 1)
+  '17672:ROOT': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '0',
+  },
+  '17672:XRP': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '2',
+  },
+  '17672:VTX': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '3',
+  },
+  '17672:ETH': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '1124',
+  },
+  '17672:PORKJET': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '59492',
+  },
+  '17672:SYLO': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '3172',
+  },
+  '17672:USDC': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '2148',
+  },
+  '17672:ASTO': {
+    chainId: 17672,
+    chainType: 'root',
+    location: '17508',
+  },
 
   // TRN Mainnet
   '7668:ETH': {
@@ -243,32 +300,16 @@ export const tokenConfig = {
     chainType: 'root',
     location: '2148',
   },
-  '7672:SYLO': {
-    chainId: 7672,
-    chainType: 'root',
-    location: '3172',
-  },
   '7668:USDC': {
     chainId: 7668,
     chainType: 'root',
     location: '3172',
-  },
-  '7672:USDC': {
-    chainId: 7672,
-    chainType: 'root',
-    location: '2148',
   },
   '7668:ASTO': {
     chainId: 7668,
     chainType: 'root',
     location: '4196',
   },
-  '7672:ASTO': {
-    chainId: 7672,
-    chainType: 'root',
-    location: '17508',
-  },
-
   '7668:USDT': {
     chainId: 7668,
     chainType: 'root',

@@ -45,6 +45,7 @@ export function chainIdToName(chainId: number) {
       return 'Ethereum'
     case 7668:
     case 7672:
+    case 17672:
       return 'Root'
     default:
       /**

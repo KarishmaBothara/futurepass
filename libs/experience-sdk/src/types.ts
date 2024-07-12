@@ -171,6 +171,7 @@ const ChainId = t.union([
   t.literal('5'),
   t.literal('7668'),
   t.literal('7672'),
+  t.literal('17672'), // Porcini devnet (Sprout-1)
 ])
 type ChainId = t.TypeOf<typeof ChainId>
 

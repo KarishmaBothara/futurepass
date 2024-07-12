@@ -101,6 +101,7 @@ describe('Sdk utils unit tests', () => {
       it('Returns correct name for Root chains', () => {
         expect(chainIdToName(7668)).toEqual('Root')
         expect(chainIdToName(7672)).toEqual('Root')
+        expect(chainIdToName(17672)).toEqual('Root')
       })
       it('Throws on an invalid chain', () => {
         expect(() => {
