@@ -21,4 +21,3 @@ Futureverse.
 - **Custodial Wallets**: The SDK includes support for signing messages using
   custodial wallets managed by Futureverse, providing a secure and easy-to-use
   signing mechanism for developers.
-
