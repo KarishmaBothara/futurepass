@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.6.1...react-sdk-v1.7.0) (2024-07-12)
+
+
+### Features
+
+* **r-sdk:** update experience-sdk dependency ([#247](https://github.com/futureversecom/futurepass/issues/247)) ([d4ddc2d](https://github.com/futureversecom/futurepass/commit/d4ddc2d7d0c454a55434217fc6c6ae159073faa5))
+
 ## [1.6.1](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.6.0...react-sdk-v1.6.1) (2024-07-03)
 
 
