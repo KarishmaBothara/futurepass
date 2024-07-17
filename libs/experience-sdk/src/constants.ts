@@ -233,7 +233,7 @@ export const CHAINS: {
     DEVNET_MAINNET: {
       id: 17668,
       name: 'The Root Network (DevNet)',
-      network: 'devnet-mainnet',
+      network: 'sprout-2',
       nativeCurrency: {
         name: 'XRP',
         symbol: 'XRP',
@@ -263,7 +263,7 @@ export const CHAINS: {
     DEVNET_PORCINI: {
       id: 17672,
       name: 'Porcini (DevNet)',
-      network: 'devnet-porcini',
+      network: 'sprout-1',
       nativeCurrency: {
         name: 'XRP',
         symbol: 'XRP',
