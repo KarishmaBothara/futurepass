@@ -1,3 +1,10 @@
+## [1.3.1](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.3.0...experience-sdk-v1.3.1) (2024-07-17)
+
+
+### Bug Fixes
+
+* **e-sdk:** update devnet network names ([#250](https://github.com/futureversecom/futurepass/issues/250)) ([a74b9b2](https://github.com/futureversecom/futurepass/commit/a74b9b2a174eabf4788fe94af879a98c8b62939d))
+
 # [1.3.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.2.0...experience-sdk-v1.3.0) (2024-07-12)
 
 
