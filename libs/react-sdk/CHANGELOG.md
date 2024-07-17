@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.7.0...react-sdk-v1.8.0) (2024-07-17)
+
+
+### Features
+
+* **r-sdk:** add devnet porcini to wagmi config ([#252](https://github.com/futureversecom/futurepass/issues/252)) ([8eab2be](https://github.com/futureversecom/futurepass/commit/8eab2be3bcb23878eb1e1bcb0ee4a28665349e93))
+
 # [1.7.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.6.1...react-sdk-v1.7.0) (2024-07-12)
 
 
