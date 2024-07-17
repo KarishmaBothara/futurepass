@@ -713,6 +713,8 @@ const ENDPOINTS = deepFreeze({
     ARCHIVE_GRAPHQL_URL: 'https://rootnet-mainnet.hasura.app/v1/graphql',
     FUTURESCORE_URL:
       'https://ynw1ud7uyb.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
+    FUTURESCORE_CACHE_URL:
+      'https://wvpco1ntg8.execute-api.us-west-2.amazonaws.com/api/v1/cache',
     ACCOUNTS_INDEXER_URL:
       'https://account-indexer.api.futurepass.futureverse.app/api/v1',
     FUTURESCORE_COMBINER_URL:
@@ -730,6 +732,8 @@ const ENDPOINTS = deepFreeze({
     ARCHIVE_GRAPHQL_URL: 'https://rootnet-porcini.hasura.app/v1/graphql',
     FUTURESCORE_URL:
       'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
+    FUTURESCORE_CACHE_URL:
+      'https://iyatsjkgt4.execute-api.us-west-2.amazonaws.com/api/v1/cache',
     ACCOUNTS_INDEXER_URL:
       'https://account-indexer.api.futurepass.futureverse.dev/api/v1',
     FUTURESCORE_COMBINER_URL:
@@ -748,6 +752,9 @@ const ENDPOINTS = deepFreeze({
     // This is the Porcini endpoint, sprout-1 version isn't ready yet.
     FUTURESCORE_URL:
       'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
+    //TODO: update this once it's ready. Currently, it is the same as DEVELOPMENT.
+    FUTURESCORE_CACHE_URL:
+      'https://iyatsjkgt4.execute-api.us-west-2.amazonaws.com/api/v1/cache',
     ACCOUNTS_INDEXER_URL:
       'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
     FUTURESCORE_COMBINER_URL:
