@@ -22,3 +22,15 @@ resource "aws_lb_listener" "alb_80" {
     target_group_arn = module.fargate.target_group_arn[0]
   }
 }
+
+output "alb_dns_name" {
+  value = module.alb.dns_name
+}
+
+output "alb_zone_id" {
+  value = module.alb.zone_id
+}
+
+output "alb_listener_arn" {
+  value = aws_lb_listener.alb_80.arn
+}
