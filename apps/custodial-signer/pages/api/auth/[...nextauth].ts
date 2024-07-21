@@ -67,7 +67,7 @@ const FVJwtFields = t.strict(
 )
 
 // the default jwt max age equals to session max age which is 30 days, but the access token is valid for one day, that is why this jwt needs to get expired in one day
-const SESSION_MAX_AGE = 60 * 60 * 24
+const SESSION_MAX_AGE = 60 * 5
 
 type FVOAuthConfig = OAuthConfig<{
   sub: string
