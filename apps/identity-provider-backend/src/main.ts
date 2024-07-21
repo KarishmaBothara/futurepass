@@ -307,7 +307,7 @@ async function main() {
           C.FOUNDATION_API_BASE_URL,
           await FoundationAPI.createAuthToken({
             issuer: ISSUER_ALT,
-            subject: FVSub.encode(sub),
+            subject: FVSub.encode(sub).toLowerCase(),
             secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
           })
         )
@@ -392,7 +392,7 @@ async function main() {
         C.FOUNDATION_API_BASE_URL,
         await FoundationAPI.createAuthToken({
           issuer: ISSUER_ALT,
-          subject: FVSub.encode(sub),
+          subject: FVSub.encode(sub).toLowerCase(),
           secretKey: foundationAPISigningKey, // TODO fix type (see node-jose docs),
         })
       )
