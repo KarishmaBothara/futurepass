@@ -181,3 +181,7 @@ variable "fp_creation_batch_size"{
 variable "total_replicas"{ 
   type = number
 }
+
+variable "backend_denied_hosts"{
+  type = list(string)
+}

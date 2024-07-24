@@ -75,4 +75,6 @@ module "futureverse-oidc" {
 
   fp_creation_batch_size = 450
   total_replicas = 5
+
+  backend_denied_hosts=[]
 }

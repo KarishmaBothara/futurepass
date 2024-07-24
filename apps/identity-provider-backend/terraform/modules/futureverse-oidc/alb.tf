@@ -23,6 +23,65 @@ resource "aws_lb_listener" "alb_80" {
   }
 }
 
+resource "aws_lb_listener_rule" "deny_backend" {
+  listener_arn = aws_lb_listener.example.arn
+  priority     = 100
+
+  action {
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "403: Forbidden"
+      status_code  = "403"
+    }
+  }
+
+  condition {
+    host_header {
+        values = var.backend_denied_hosts
+    }
+  }
+
+  condition {
+    
+    # please refers to https://github.com/panva/node-oidc-provider/blob/main/docs/README.md#routes
+    
+    /**
+     *    
+     *   {
+          authorization: '/auth',
+          backchannel_authentication: '/backchannel',
+          code_verification: '/device',
+          device_authorization: '/device/auth',
+          end_session: '/session/end',
+          introspection: '/token/introspection',
+          jwks: '/jwks',
+          pushed_authorization_request: '/request',
+          registration: '/reg',
+          revocation: '/token/revocation',
+          token: '/token',
+          userinfo: '/me'
+        }
+     *
+     */
+
+    path_pattern {
+        values = [
+          "/auth*", 
+          "/backchannel*", 
+          "/device*", 
+          "/session*", 
+          "/token*", 
+          "/jwks*", 
+          "/request*", 
+          "/reg*", 
+          "/me*",
+          "/manageclients*"
+        ]
+    }
+  }
+}
+
 output "alb_dns_name" {
   value = module.alb.dns_name
 }
