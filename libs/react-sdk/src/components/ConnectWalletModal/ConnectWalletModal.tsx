@@ -128,7 +128,7 @@ const ConnectWalletModal = ({
     (
       custodialLoginMethod: {
         type: 'email' | 'social'
-        targetSSO?: 'google' | 'facebook'
+        targetSSO?: 'google' | 'facebook' | 'twitter' | 'tiktok'
       },
       custodialClientState?: unknown
     ) => {
@@ -354,6 +354,41 @@ const ConnectWalletModal = ({
             Facebook
           </Button>
         </Box>
+
+        {/* Temporarily disable twitter and tiktok login */}
+        <Box display="none" justifyContent="center" gap={2} width="100%">
+          <Button
+            variant="contained"
+            size="medium"
+            style={{ width: 150 }}
+            startIcon={<IconFactory name="TwitterLogo" />}
+            onClick={() =>
+              handleCustodialLogin(
+                { type: 'social', targetSSO: 'twitter' },
+                customClientState
+              )
+            }
+            disabled={!isCustodialLoginEnabled}
+          >
+            X
+          </Button>
+
+          <Button
+            variant="contained"
+            size="medium"
+            style={{ width: 150 }}
+            startIcon={<IconFactory name="TiktokLogo" />}
+            onClick={() =>
+              handleCustodialLogin(
+                { type: 'social', targetSSO: 'tiktok' },
+                customClientState
+              )
+            }
+            disabled={!isCustodialLoginEnabled}
+          >
+            TikTok
+          </Button>
+        </Box>
         <Box
           id="connect-wallet-modal_box_email"
           display="flex"
@@ -524,8 +559,8 @@ const ConnectWalletModal = ({
             onClick={() => setIsShowingWeb3AuthOptionsFirst((state) => !state)}
           >
             {isShowingWeb3AuthOptionsFirst
-              ? 'Connect Email or Socials'
-              : 'Connect Web3 wallet'}
+              ? 'Connect email or socials'
+              : 'Connect a wallet'}
           </Button>
         </Box>
       </Box>

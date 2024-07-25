@@ -30,6 +30,10 @@ module "futureverse-oidc" {
 
   facebook_client_id = "413622871358823"
 
+  twitter_client_id = "VU5Kc0RCRFIxWWtia0tSbHNzMVE6MTpjaQ"
+
+  tiktok_client_id = "awb4s83vn3s20kd3"
+
   # well-known clients
   signer_client_id    = "signer"
   signer_hostname     = "https://signer.futureverse.app"

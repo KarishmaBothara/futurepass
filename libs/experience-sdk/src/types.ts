@@ -417,7 +417,12 @@ const UserEmailAuthenticationMethod = new t.Type<
 )
 
 export const UserIdpAuthenticationType = t.type({
-  method: t.union([t.literal('fv:google'), t.literal('fv:facebook')]),
+  method: t.union([
+    t.literal('fv:google'),
+    t.literal('fv:facebook'),
+    t.literal('fv:twitter'),
+    t.literal('fv:tiktok'),
+  ]),
   email: t.union([t.string, t.undefined]),
 })
 
@@ -442,6 +447,10 @@ const UserIdpAuthenticationMethod = new t.Type<
           return t.success({ method: 'fv:google', email: undefined })
         case 'facebook':
           return t.success({ method: 'fv:facebook', email: undefined })
+        case 'twitter':
+          return t.success({ method: 'fv:twitter', email: undefined })
+        case 'tiktok':
+          return t.success({ method: 'fv:tiktok', email: undefined })
         default:
           return t.failure(i, c)
       }

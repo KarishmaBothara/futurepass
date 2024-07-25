@@ -61,6 +61,14 @@ variable "facebook_client_id" {
   type = string
 }
 
+variable "twitter_client_id" {
+  type = string
+}
+
+variable "tiktok_client_id" {
+  type = string
+}
+
 variable "oidc_hostname" {
   type = string
 }
@@ -170,15 +178,15 @@ variable "logger_level" {
   type = string
 }
 
-variable "xrpl_json_prc_url"{ 
+variable "xrpl_json_prc_url" {
   type = string
 }
 
-variable "fp_creation_batch_size"{ 
+variable "fp_creation_batch_size" {
   type = number
 }
 
-variable "total_replicas"{ 
+variable "total_replicas" {
   type = number
 }
 

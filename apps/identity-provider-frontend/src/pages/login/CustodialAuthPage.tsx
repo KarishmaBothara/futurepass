@@ -39,7 +39,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
     'email' | 'social' | undefined
   >(undefined)
   const [targetSSO, setTargetSSO] = React.useState<
-    'google' | 'facebook' | undefined
+    'google' | 'facebook' | 'twitter' | 'tiktok' | undefined
   >(undefined)
 
   const [email, setEmail] = React.useState('')
@@ -86,6 +86,12 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
       if (target === 'facebook') {
         setTargetSSO('facebook')
       }
+      if (target === 'twitter') {
+        setTargetSSO('twitter')
+      }
+      if (target === 'tiktok') {
+        setTargetSSO('tiktok')
+      }
     }
 
     if (hint === 'email') {
@@ -110,6 +116,19 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
 
           break
         }
+        case 'twitter': {
+          setIsRedirecting(true)
+          window.location.href = '/login/social/twitter'
+
+          break
+        }
+        case 'tiktok': {
+          setIsRedirecting(true)
+          window.location.href = '/login/social/tiktok'
+
+          break
+        }
+
         default:
           break
       }

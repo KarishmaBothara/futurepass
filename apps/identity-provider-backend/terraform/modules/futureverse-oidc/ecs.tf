@@ -28,8 +28,8 @@ module "oidc_container_definition" {
       protocol      = "tcp"
     }
   ]
-  
-  container_cpu = 1024
+
+  container_cpu    = 1024
   container_memory = 2048
   secrets = [
     {
@@ -76,6 +76,16 @@ module "oidc_container_definition" {
     {
       name      = "FACEBOOK_CLIENT_SECRET"
       valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:FACEBOOK_CLIENT_SECRET::"
+    },
+    {
+      name      = "TWITTER_CLIENT_SECRET"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:TWITTER_CLIENT_SECRET::"
+
+    },
+    {
+      name      = "TIKTOK_CLIENT_SECRET"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:TIKTOK_CLIENT_SECRET::"
+
     },
     {
       name      = "GOOGLE_RECAPTCHA_SECRET_KEY"
@@ -125,6 +135,8 @@ module "oidc_container_definition" {
     { name = "IDENTITY_CONTRACT", value = var.identity_contract },
     { name = "GOOGLE_CLIENT_ID", value = var.google_client_id },
     { name = "FACEBOOK_CLIENT_ID", value = var.facebook_client_id },
+    { name = "TWITTER_CLIENT_ID", value = var.twitter_client_id },
+    { name = "TIKTOK_CLIENT_ID", value = var.tiktok_client_id },
     { name = "OIDC_HOSTNAME", value = var.oidc_hostname },
     { name = "SIGNER_CLIENT_ID", value = var.signer_client_id },
     { name = "SIGNER_HOSTNAME", value = var.signer_hostname },
@@ -155,7 +167,7 @@ module "oidc_container_definition" {
     { name = "ASSET_REGISTRY_QUEST_EVENT_ENDPOINT", value = var.asset_registry_quest_event_endpoint },
     { name = "XRPL_JSON_PRC_URL", value = var.xrpl_json_prc_url },
     { name = "FP_CREATION_BATCH_SIZE", value = var.fp_creation_batch_size },
-    { name = "AWS_XRAY_CONTEXT_MISSING", value = "IGNORE_ERROR"},
+    { name = "AWS_XRAY_CONTEXT_MISSING", value = "IGNORE_ERROR" },
     { name = "DEBUG", value = 6 }
   ]
   log_configuration = {
@@ -182,17 +194,17 @@ module "fargate" {
 
   task_container_assign_public_ip = true
 
-  desired_count = var.total_replicas
+  desired_count          = var.total_replicas
   task_definition_memory = 4096
-  task_definition_cpu = 2048
+  task_definition_cpu    = 2048
 
   container_definitions = jsonencode([
     module.oidc_container_definition.json_map_object,
     {
-      name      = "xray-daemon"
-      image     = "amazon/aws-xray-daemon:latest"
-      essential = true
-      cpu = 32
+      name              = "xray-daemon"
+      image             = "amazon/aws-xray-daemon:latest"
+      essential         = true
+      cpu               = 32
       memoryReservation = 256
       portMappings = [
         {

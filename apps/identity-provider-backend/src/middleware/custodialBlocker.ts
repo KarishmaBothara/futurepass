@@ -62,6 +62,17 @@ export async function custodialAuthBlocker(
     return res.redirect(generateErrorRouteUri(4005005))
   }
 
+  // this is the new logic to control custodial auth login, we should remove the legacy logic
+  const isLoginEnabled = await isCustodialAuthLoginEnabled(
+    clientId,
+    loginHint,
+    launchdarklyService
+  )
+  if (!isLoginEnabled) {
+    return res.redirect(generateErrorRouteUri(4005005))
+  }
+  // TODO: refactor the following logic
+
   const CustodialAuthEnabledClientIds = t.type({
     production: t.array(t.string),
     staging: t.array(t.string),
@@ -124,3 +135,74 @@ export async function custodialAuthBlocker(
 
   return res.redirect(generateErrorRouteUri(4005005))
 }
+
+const isCustodialAuthLoginEnabled = async (
+  clientId: string,
+  loginHint: string,
+  launchdarklyService: LaunchdarklyService
+) => {
+  const allowedTwitterLoginClientIds = await launchdarklyService.variation(
+    'custodial-auth-login-client-id-config',
+    CustodialAuthLoginClientIdConfig
+  )
+
+  if (allowedTwitterLoginClientIds == null) {
+    // there is no config, allow all
+    return true
+  }
+
+  if (loginHint.includes('google')) {
+    return isCustodialAuthLoginEnabledForTarget(
+      allowedTwitterLoginClientIds.google,
+      clientId
+    )
+  } else if (loginHint.includes('facebook')) {
+    return isCustodialAuthLoginEnabledForTarget(
+      allowedTwitterLoginClientIds.facebook,
+      clientId
+    )
+  } else if (loginHint.includes('twitter')) {
+    return isCustodialAuthLoginEnabledForTarget(
+      allowedTwitterLoginClientIds.twitter,
+      clientId
+    )
+  } else if (loginHint.includes('tiktok')) {
+    return isCustodialAuthLoginEnabledForTarget(
+      allowedTwitterLoginClientIds.tiktok,
+      clientId
+    )
+  }
+
+  return true
+}
+
+const isCustodialAuthLoginEnabledForTarget = (
+  config: LoginClientIdConfig,
+  clientId: string
+) => {
+  if (config.enableAll) {
+    return true
+  } else if (
+    config.enableSelected != null &&
+    config.enableSelected.length != 0 &&
+    config.enableSelected.includes(clientId)
+  ) {
+    return true
+  } else {
+    return false
+  }
+}
+
+const LoginClientIdConfig = t.type({
+  enableAll: t.boolean,
+  enableSelected: t.union([t.undefined, t.array(t.string)]),
+})
+
+type LoginClientIdConfig = t.TypeOf<typeof LoginClientIdConfig>
+
+const CustodialAuthLoginClientIdConfig = t.type({
+  google: LoginClientIdConfig,
+  facebook: LoginClientIdConfig,
+  twitter: LoginClientIdConfig,
+  tiktok: LoginClientIdConfig,
+})

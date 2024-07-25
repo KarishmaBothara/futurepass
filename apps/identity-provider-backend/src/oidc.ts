@@ -10,6 +10,7 @@ import { IOtpStorage } from '../src/services/otp/IOtpStorage'
 import { startEventListening } from './eventListener'
 import { getGenericErrorScreen } from './genericErrorScreen'
 import { identityProviderBackendLogger } from './logger'
+import { experienceFinderWithInteraction } from './middleware/experienceFinderWithInteraction'
 import LoginRouterController from './routes/login/loginRouterController'
 import LogoutRouterController from './routes/logout/logoutRouterController'
 import QuestRouterController from './routes/quests/questRouterController'
@@ -411,8 +412,16 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
   // todo: we will remove all of these when we have quest service
   app.use('/quest', new QuestRouterController().getRouter())
 
-  app.use('/login', new LoginRouterController(provider, config).getRouter())
-  app.use('/logout', new LogoutRouterController().getRouter())
+  app.use(
+    '/login',
+    experienceFinderWithInteraction(provider),
+    new LoginRouterController(provider, config).getRouter()
+  )
+  app.use(
+    '/logout',
+    experienceFinderWithInteraction(provider),
+    new LogoutRouterController().getRouter()
+  )
 
   return provider
 }

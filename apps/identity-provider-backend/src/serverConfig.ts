@@ -140,6 +140,22 @@ export const config = (() => {
       return sdk.io.fromEnv('FACEBOOK_CLIENT_SECRET')
     },
 
+    // used for twitter custodial login
+    get TWITTER_CLIENT_ID() {
+      return sdk.io.fromEnv('TWITTER_CLIENT_ID')
+    },
+    get TWITTER_CLIENT_SECRET() {
+      return sdk.io.fromEnv('TWITTER_CLIENT_SECRET')
+    },
+
+    // used for tiktok custodial login
+    get TIKTOK_CLIENT_ID() {
+      return sdk.io.fromEnv('TIKTOK_CLIENT_ID')
+    },
+    get TIKTOK_CLIENT_SECRET() {
+      return sdk.io.fromEnv('TIKTOK_CLIENT_SECRET')
+    },
+
     // futureverse api endpoints, public API endpoints
     // todo: follow the naming convention < ****_BASE_URL > ?
     get FOUNDATION_API_BASE_URL() {

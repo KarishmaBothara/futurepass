@@ -2,6 +2,7 @@ import * as t from '@sylo/io-ts'
 import pino from 'pino'
 import 'pino-pretty'
 import * as CO from './common'
+import { ExperienceManager } from './experienceManager'
 import * as C from './serverConfig'
 import { getTraceData } from './utils'
 /**
@@ -91,16 +92,24 @@ const CodeDescriptions: Record<string, string> = {
   2003004: 'Successfully login ( With Google )',
   2003005: 'Successfully login ( With Facebook )',
   2003006: 'Successfully login ( With Email )',
+  2003007: 'Successfully login ( With Twitter )',
+  2003008: 'Successfully login ( With Tiktok )',
 
   2003200: 'Failed to login ( unknown internal server error )',
   2003201: 'Failed to login ( invalid login details )',
   2003202: 'Failed to login ( failed to accept T&C )',
+  2003203: 'Failed to login ( invalid custodial login auth response )',
+
   2003230: 'Failed to login ( with Google )',
   2003231: 'Failed to login ( with Google Callback )',
   2003240: 'Failed to login ( with Email sending otp )',
   2003241: 'Failed to login ( with Email Callback verifying otp )',
   2003250: 'Failed to login ( with Facebook )',
   2003251: 'Failed to login ( with Facebook Callback )',
+  2003260: 'Failed to login ( with Twitter )',
+  2003261: 'Failed to login ( with Twitter Callback )',
+  2003270: 'Failed to login ( with Tiktok )',
+  2003271: 'Failed to login ( with Tiktok Callback )',
 
   2004001: 'Failed to logout',
 
@@ -124,6 +133,8 @@ const CodeDescriptions: Record<string, string> = {
   4001013: 'FP created by Google login',
   4001014: 'FP created by Facebook login',
   4001015: 'FP created by Email login',
+  4001016: 'FP created by Twitter login',
+  4001017: 'FP created by Tiktok login',
 
   4003001: 'User Agent',
 
@@ -236,8 +247,8 @@ export class CodeSystem {
 
 const LogData = t.type({
   serviceName: t.string,
-  experience: t.string,
-  experienceHost: t.string,
+  experience: t.union([t.null, t.string]),
+  experienceHost: t.union([t.null, t.string]),
   methodName: t.string,
   code: t.union([t.undefined, t.string]),
   msg: t.string,
@@ -259,16 +270,9 @@ type LogDataInputOptions = t.TypeOf<typeof LogDataInputOptions>
 const loggerLevel = C.config.loggerLevel
 class IdentityProviderBackendLogger {
   private static instance: IdentityProviderBackendLogger | null = null
-  private static experience: string
-  private static experienceHost: string
 
   private constructor() {
     // No need to do anything
-  }
-
-  public setExperience(experience: string, experienceHost: string): void {
-    IdentityProviderBackendLogger.experience = experience
-    IdentityProviderBackendLogger.experienceHost = experienceHost
   }
 
   public static getInstance(): IdentityProviderBackendLogger {
@@ -419,9 +423,9 @@ class IdentityProviderBackendLogger {
     return {
       msg: message,
       serviceName: logDataInput?.serviceName ?? 'idp-b',
-      experience: IdentityProviderBackendLogger.experience,
-      experienceHost: IdentityProviderBackendLogger.experienceHost,
-      methodName: logDataInput?.methodName ?? 'n/a',
+      experience: ExperienceManager.getExperienceClientId(),
+      experienceHost: ExperienceManager.getExperienceHost(),
+      methodName: logDataInput?.methodName ?? 'undefined',
       code: CodeSystem.getCode(logDataInput?.code ?? GENERAL_LOG_CODE, 'Log'),
       params: parameters ?? [],
       color,
@@ -435,8 +439,8 @@ class IdentityProviderBackendLogger {
     return {
       msg: message,
       serviceName: 'idp-b',
-      experience: IdentityProviderBackendLogger.experience,
-      experienceHost: IdentityProviderBackendLogger.experienceHost,
+      experience: ExperienceManager.getExperienceClientId() ?? 'n/a',
+      experienceHost: ExperienceManager.getExperienceHost() ?? 'n/a',
       methodName: '',
       code: CodeSystem.getCode(code, 'Streaming'),
       params: [],

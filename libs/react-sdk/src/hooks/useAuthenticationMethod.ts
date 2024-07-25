@@ -28,6 +28,20 @@ import { useFutureverse } from '../providers'
  *   }
  *   ```
  *
+ * - For 'fv:twitter' methods:
+ *   ```json
+ *   {
+ *     "method": "fv:twitter",
+ *   }
+ *   ```
+ *
+ *  * - For 'fv:tiktok' methods:
+ *   ```json
+ *   {
+ *     "method": "fv:tiktok",
+ *   }
+ *   ```
+ *
  * - For 'wagmi' method:
  *   ```json
  *   {

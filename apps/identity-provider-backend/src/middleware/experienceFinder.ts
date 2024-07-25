@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express'
-import { identityProviderBackendLogger } from '../logger'
+import { ExperienceManager } from '../experienceManager'
 import { config as C } from '../serverConfig'
 
 /**
@@ -22,9 +22,14 @@ export function experienceFinder(
   }
 
   const url = new URL(C.ORIGIN + req.url)
-  const experience = url.searchParams.get('client_id') ?? 'undefined'
-  const experienceHost = req.headers.host ?? 'undefined'
-  identityProviderBackendLogger.setExperience(experience, experienceHost)
+  const experienceClientId = url.searchParams.get('client_id')
+  const experienceRedirectUri = url.searchParams.get('redirect_uri')
+  const experienceOrigin =
+    experienceRedirectUri != null ? new URL(experienceRedirectUri).origin : null
+
+  const experienceHost = req.headers.referer ?? experienceOrigin
+
+  ExperienceManager.setExperience(experienceClientId, experienceHost)
 
   return next()
 }

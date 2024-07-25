@@ -453,6 +453,16 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
               `FP created by Facebook login: ${JSON.stringify(sub)}`,
               4001014
             )
+          } else if (sub.idp.toLowerCase().includes('twitter')) {
+            identityProviderBackendLogger.stream(
+              `FP created by Twitter login: ${JSON.stringify(sub)}`,
+              4001016
+            )
+          } else if (sub.idp.toLowerCase().includes('tiktok')) {
+            identityProviderBackendLogger.stream(
+              `FP created by Tiktok login: ${JSON.stringify(sub)}`,
+              4001017
+            )
           }
           break
         default:

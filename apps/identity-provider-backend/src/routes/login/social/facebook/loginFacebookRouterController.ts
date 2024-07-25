@@ -2,6 +2,7 @@ import express, { Router, Request, Response } from 'express'
 import Provider from 'oidc-provider'
 import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
+import { custodialLoginAuthCheck } from '../../../../middleware/custodialLoginAuthCheck'
 import { OIDCRoutesConfig } from '../../../../oidc'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
 import { generateErrorRouteUri } from '../../../../utils'
@@ -97,6 +98,7 @@ export default class LoginFacebookRouterController extends RouterController {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     this.loginFacebookRouter.get(
       '/callback',
+      custodialLoginAuthCheck,
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the facebook auth middleware
       passport.authenticate('facebook', {
         failureRedirect: '/login',

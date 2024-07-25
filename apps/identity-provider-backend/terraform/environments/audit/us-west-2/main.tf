@@ -30,6 +30,10 @@ module "futureverse-oidc" {
 
   facebook_client_id = "773222384748424"
 
+  twitter_client_id = "QVNxWVVHbGlOMDJnOXpBUzl0Q2U6MTpjaQ"
+
+  tiktok_client_id = "sbawrbbvm9tzgly9sx"
+
   # well-known clients
   signer_client_id       = "signer"
   signer_hostname        = "https://signer.futureverse.kiwi"
@@ -74,7 +78,7 @@ module "futureverse-oidc" {
   asset_registry_quest_event_endpoint = "https://p4m8w2ju3d.execute-api.us-west-2.amazonaws.com"
 
   xrpl_json_prc_url = "wss://xrplcluster.com"
-  
+
   fp_creation_batch_size = 450
   total_replicas = 3
 

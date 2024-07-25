@@ -1,5 +1,7 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { NativeFuturePassIdentityRegistry__factory } from '@futureverse/identity-contract-bindings'
+import { Strategy as TikTokStrategy } from '@futureverse/passport-tiktok'
+import { Strategy as TwitterStrategy } from '@superfaceai/passport-twitter-oauth2'
 import { Request } from 'express'
 
 import { either as E } from 'fp-ts'
@@ -7,7 +9,6 @@ import * as t from 'io-ts'
 import { PathReporter } from 'io-ts/lib/PathReporter'
 import passport from 'passport'
 import { Strategy as FacebookStrategy } from 'passport-facebook'
-
 import { Strategy as GoogleStrategy, Profile } from 'passport-google-oauth20'
 
 import * as CO from '../common'
@@ -20,6 +21,8 @@ import {
   FuturePassForEoaResponse,
   GoogleOauthUserRawProfile,
   FacebookOauthUserRawProfile,
+  TwitterOauthUserRawProfile,
+  TiktokOauthUserRawProfile,
 } from '../types'
 
 const nullAddress = '0x0000000000000000000000000000000000000000'
@@ -95,7 +98,6 @@ passport.use(
     },
     function (_, __, profile, cb) {
       const data = CO.hush(FacebookOauthUserRawProfile.decode(profile._json))
-
       if (data != null) {
         cb(
           null,
@@ -108,6 +110,54 @@ passport.use(
             email: data.email,
           }
         )
+      }
+    }
+  )
+)
+
+passport.use(
+  new TwitterStrategy(
+    {
+      clientType: 'confidential', //depends on your Twitter app settings, valid values are `confidential` or `public`
+      clientID: C.TWITTER_CLIENT_ID,
+      clientSecret: C.TWITTER_CLIENT_SECRET,
+      callbackURL: C.ORIGIN + '/login/social/twitter/callback',
+    },
+    function (_, __, profile, cb) {
+      const data = CO.hush(TwitterOauthUserRawProfile.decode(profile._json))
+
+      if (data != null) {
+        cb(null, {
+          type: 'idp',
+          idp: 'twitter',
+          sub: data.id,
+        })
+      }
+    }
+  )
+)
+
+passport.use(
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call -- passport-tiktok-auth is a js lib, no types for it
+  new TikTokStrategy(
+    {
+      clientID: C.TIKTOK_CLIENT_ID,
+      clientSecret: C.TIKTOK_CLIENT_SECRET,
+      callbackURL: C.ORIGIN + '/login/social/tiktok/callback',
+      state: true,
+      pkce: true,
+    },
+    function (_, __, profile, cb) {
+      const rawProfile = CO.hush(
+        TiktokOauthUserRawProfile.decode(profile._json)
+      )
+
+      if (rawProfile != null) {
+        cb(null, {
+          type: 'idp',
+          idp: 'tiktok',
+          sub: rawProfile.data.user.open_id,
+        })
       }
     }
   )

@@ -322,9 +322,82 @@ export type FacebookOauthUserRawProfile = t.TypeOf<
   typeof FacebookOauthUserRawProfile
 >
 
+/**
+ * Defines the type structure for a raw profile object returned from Twitter OAuth.
+ *
+ * @type {t.TypeC} TwitterOauthUserRawProfile - The runtime type for Twitter OAuth user's raw profile.
+ *
+ * @property {t.String} id - The unique identifier for the Twitter user. Always a string.
+ * @property {t.UnionC} username - The username showing on Twitter login
+ *
+ */
+export const TwitterOauthUserRawProfile = t.type({
+  id: t.string,
+  username: t.string,
+})
+
+export type TwitterOauthUserRawProfile = t.TypeOf<
+  typeof TwitterOauthUserRawProfile
+>
+
+/**
+ * Defines the type structure for a raw profile object returned from TikTok OAuth.
+ *
+ * @type {t.TypeC} TiktokOauthUserRawProfile - The runtime type for TikTok OAuth user's raw profile.
+ *
+ * @property {t.String} open_id - The unique identifier for the TikTok user. Always a string.
+ * @property {t.String} display_name - The username showing on TikTok login
+ *
+ * @property {t.String} code - The error code if user failed to login. Return 'ok' for a successful login
+ * @property {t.String} message - The error message if user failed to login. Return '' for a successful login
+ * @property {t.String} log_id - The log id can be used to check details for a failed login
+ *
+ */
+export const TiktokOauthUserRawProfile = t.type({
+  data: t.type({
+    user: t.type({
+      open_id: t.string,
+      display_name: t.string,
+    }),
+  }),
+  error: t.type({
+    code: t.string,
+    message: t.string,
+    log_id: t.string,
+  }),
+})
+
+export type TiktokOauthUserRawProfile = t.TypeOf<
+  typeof TiktokOauthUserRawProfile
+>
+
 export class InvalidStateError extends Error {
   constructor(message: string) {
     super('Invalid State: ' + message)
     this.name = 'InvalidStateError'
   }
 }
+
+export const InteractionParams = t.type({
+  client_id: t.string,
+  code_challenge: t.string,
+  code_challenge_method: t.string,
+  login_hint: t.string,
+  nonce: t.string,
+  redirect_uri: t.string,
+  response_mode: t.string,
+  response_type: t.string,
+  scope: t.string,
+  state: t.string,
+})
+
+export type InteractionParams = t.TypeOf<typeof InteractionParams>
+
+export const CustodialLoginAuthResponse = t.type({
+  error: t.union([t.undefined, t.string]),
+  code: t.union([t.undefined, t.string]),
+})
+
+export type CustodialLoginAuthResponse = t.TypeOf<
+  typeof CustodialLoginAuthResponse
+>

@@ -318,6 +318,28 @@ export default class LoginRouterService extends RouterService {
               sub
             )
           }
+          if (sub.idp == 'twitter') {
+            identityProviderBackendLogger.stream(
+              `Custodial account registration with twitter account`,
+              4001002
+            )
+
+            return this.redirectToLoginPage(
+              `/login/social?hint=social&target=twitter`,
+              sub
+            )
+          }
+          if (sub.idp == 'tiktok') {
+            identityProviderBackendLogger.stream(
+              `Custodial account registration with tiktok account`,
+              4001002
+            )
+
+            return this.redirectToLoginPage(
+              `/login/social?hint=social&target=tiktok`,
+              sub
+            )
+          }
 
           identityProviderBackendLogger.error(
             `Invalid sub idp: ${sub.idp}`,

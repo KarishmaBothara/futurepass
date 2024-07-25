@@ -5,6 +5,7 @@ export const LAUNCHDARKLY_FLAG_LIST = {
   'test-setup-launchdarkly-json-flag': [],
   'custodial-auth-client-ids': [],
   'custom-otp-email-templates': {},
+  'custodial-auth-login-client-id-config': [],
 }
 
 export type LAUNCHDARKLY_FLAG = keyof typeof LAUNCHDARKLY_FLAG_LIST

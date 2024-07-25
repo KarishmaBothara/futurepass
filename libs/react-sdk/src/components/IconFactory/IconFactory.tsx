@@ -10,6 +10,9 @@ import { ReactComponent as Fallback } from '../assets/icons/Fallback.svg'
 import { ReactComponent as Futureverse } from '../assets/icons/Futureverse.svg'
 import { ReactComponent as GoogleLogo } from '../assets/icons/GoogleLogo.svg'
 import { ReactComponent as MetaMask } from '../assets/icons/MetaMask.svg'
+import TiktokLogo from '../assets/icons/TiktokLogo'
+import TwitterLogo from '../assets/icons/TwitterLogo'
+
 import { ReactComponent as WalletConnect } from '../assets/icons/WalletConnect.svg'
 import { ReactComponent as Xaman } from '../assets/icons/Xaman.svg'
 import { ReactComponent as XRP } from '../assets/icons/XRP.svg'
@@ -21,6 +24,8 @@ export type IconName =
   | 'Xaman'
   | 'GoogleLogo'
   | 'FacebookLogo'
+  | 'TwitterLogo'
+  | 'TiktokLogo'
   | 'FV'
 
 export type CryptoTokenName = 'XRP'
@@ -73,6 +78,10 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <GoogleLogo />
     case 'FacebookLogo':
       return <FacebookLogo />
+    case 'TwitterLogo':
+      return <TwitterLogo />
+    case 'TiktokLogo':
+      return <TiktokLogo />
     case 'FV':
       return <Futureverse />
     case 'XRP':
