@@ -24,7 +24,7 @@ resource "aws_lb_listener" "alb_80" {
 }
 
 resource "aws_lb_listener_rule" "deny_backend" {
-  listener_arn = aws_lb_listener.example.arn
+  listener_arn = aws_lb_listener.alb_80.arn
   priority     = 100
 
   action {
