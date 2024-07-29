@@ -23,6 +23,7 @@ module.exports = {
         'nx-t',
         'fp',
         'cl',
+        'asset-manager'
       ],
     ],
   },

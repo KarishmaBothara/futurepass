@@ -176,6 +176,62 @@ The security of Custodial Accounts during transactions is ensured through severa
 2. **Authorization Header Verification**: Requests from the Custodial Signer to the Foundation Vault Signer include an authorization header. The Foundation Vault Signer verifies the issuer of the request. These issuers are stored in a DynamoDB table, and if not found, the Foundation Vault Signer will refuse the service.
 3. **mTLS and Enclave Environment**: Communication from the Foundation Vault Signer to the Custodial Auth server involves mTLS connections. All signing processes occur within a VPC, with the Custodial Auth server deployed in an EC2 Enclave environment, ensuring complete isolation and security.
 
+## Futurepass CDN
+## Domains:
+- Dev: https://cdn.passonline.dev
+- Staging: https://cdn.passonline.cloud
+- Neptune: https://cdn.passonline.red
+- Prod: https://cdn.pass.online
+
+### S3 File tructure
+```
+- futurepass
+  - a5439018-64cb-4b00-9a50-8cda0b433ce5 // customer id
+    - assets
+      - manifest.json // contains a list of all the files
+      - images
+        - background.png
+        - ...
+      - fonts
+        - EduAUVICWANTHand-Bold.ttf
+        - ...
+      - content
+        - content.json
+        - ...
+```
+Example: https://cdn.passonline.dev/futurepass/a5439018-64cb-4b00-9a50-8cda0b433ce5/assets/manifest.json
+## Asset manager
+This service provides an easy way to upload customer assets to the Futurepass CDN.
+
+### Usage
+1. Update the .env file accordingly, change the cdn domain and cloudfrount distribution according to the environment.
+2. Run the following command locally `aws-vault exec <AWS_PROFILE> -- pnpm exec nx serve asset-manager`, adjust the AWS profile to upload assets to Dev, staging or prod environments.
+
+### Endpoints
+Upload assets:
+```
+POST http://localhost:3000/custumer/<CUSTOMER_ID>/assets
+
+curl --location 'http://localhost:3000/custumer/a5439018-64cb-4b00-9a50-8cda0b433ce5/assets' \
+--form 'images=@"/path/to/file"' \
+--form 'fonts=@"/path/to/file"' \
+--form 'content=@"/path/to/file"'
+```
+
+Delete assets.
+
+```
+DELETE http://localhost:3000/custumer/<CUSTOMER_ID>/assets
+
+curl --location --request DELETE 'http://localhost:3000/custumer/a5439018-64cb-4b00-9a50-8cda0b433ce5/assets' \
+--header 'Content-Type: application/json' \
+--data '{
+    "fileNames": [
+        "images/background_v2.jpeg"
+    ]
+}'
+```
+
 ## Contact and Maintainer
 
 - Chris Czurylo [chris.czurylo@futureverse.com](mailto:chris.czurylo@futureverse.com)

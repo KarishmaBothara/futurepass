@@ -84,3 +84,16 @@ module "futureverse-oidc" {
 
   backend_denied_hosts=[]
 }
+
+module "futerepass-cdn" {
+  source = "../../../modules/futurepass-cdn"
+
+  domain_config    = {
+    root_domain_name = "passonline.red"
+    subdomain_name   = "cdn"
+  }
+
+  providers = {
+    aws.us-east-1             = aws.us-east-1
+  }
+}

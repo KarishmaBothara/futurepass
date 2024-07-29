@@ -127,3 +127,16 @@ resource "aws_lb_listener_certificate" "extra_domain" {
   listener_arn    = module.futureverse-oidc.alb_listener_arn
   certificate_arn = module.acm.acm_certificate_arn
 }
+
+module "futerepass-cdn" {
+  source = "../../../modules/futurepass-cdn"
+
+  domain_config    = {
+    root_domain_name = "passonline.dev"
+    subdomain_name   = "cdn"
+  }
+
+  providers = {
+    aws.us-east-1             = aws.us-east-1
+  }
+}

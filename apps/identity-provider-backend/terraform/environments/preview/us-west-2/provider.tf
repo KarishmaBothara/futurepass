@@ -1,6 +1,6 @@
 terraform {
   required_version = "~> 1.3.4"
-
+  
   backend "s3" {
     bucket         = "futureverse-terraform-identity-dev"
     dynamodb_table = "terraform-locks-dev"
@@ -28,3 +28,13 @@ provider "aws" {
   }
 }
 
+provider "aws" {
+  alias  = "us-east-1"
+  region = "us-east-1"
+
+  default_tags {
+    tags = {
+      "Cost Center" = "futureverse-identity-oidc",
+    }
+  }
+}
