@@ -130,7 +130,7 @@ resource "aws_lb_listener_certificate" "extra_domain" {
 
 module "futerepass-cdn" {
   source = "../../../modules/futurepass-cdn"
-
+  account_name = "preview"
   domain_config    = {
     root_domain_name = "passonline.dev"
     subdomain_name   = "cdn"

@@ -84,7 +84,7 @@ module "futureverse-oidc" {
 
 module "futerepass-cdn" {
   source = "../../../modules/futurepass-cdn"
-
+  account_name = "staging"
   domain_config    = {
     root_domain_name = "passonline.cloud"
     subdomain_name   = "cdn"

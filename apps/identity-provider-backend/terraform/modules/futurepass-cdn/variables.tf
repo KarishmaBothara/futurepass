@@ -4,3 +4,7 @@ variable "domain_config" {
     subdomain_name   = string
   })
 }
+
+variable "account_name" {
+  type = string
+}
