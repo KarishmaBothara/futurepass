@@ -18,6 +18,7 @@ module "futureverse-oidc" {
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
   foundation_api_base_url = "https://foundation.futureverse.dev"
   logger_level            = "debug"
+  oidc_cdn_record_weight  = 128 # between 0 and 255
 
   # chain config
   eth_chain_name    = "porcini"
@@ -82,7 +83,7 @@ module "futureverse-oidc" {
   fp_creation_batch_size = 450
   total_replicas         = 3
 
-  backend_denied_hosts=[]
+  backend_denied_hosts = []
 }
 
 

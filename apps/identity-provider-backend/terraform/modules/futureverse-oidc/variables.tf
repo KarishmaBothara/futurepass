@@ -190,6 +190,11 @@ variable "total_replicas" {
   type = number
 }
 
-variable "backend_denied_hosts"{
+variable "backend_denied_hosts" {
   type = list(string)
+}
+
+variable "oidc_cdn_record_weight" {
+  type    = number
+  default = 0
 }

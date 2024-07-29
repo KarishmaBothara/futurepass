@@ -44,9 +44,9 @@ resource "aws_lb_listener" "alb_80" {
 #   }
 
 #   condition {
-    
+
 #     # please refers to https://github.com/panva/node-oidc-provider/blob/main/docs/README.md#routes
-    
+
 #     /**
 #      *    
 #      *   {
