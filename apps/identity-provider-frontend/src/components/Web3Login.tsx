@@ -350,7 +350,50 @@ const Web3Login = ({
         <StyledTextContainer>
           <h1>Begin your journey.</h1>
         </StyledTextContainer>
-        <StyledWalletButtonGroup></StyledWalletButtonGroup>
+        {/* TODO: this UI will be updated in https://futureverse.atlassian.net/browse/PFS-586 */}
+        <StyledWalletButtonGroup>
+          <Button
+            text="Google"
+            icon="Google"
+            gap={8}
+            iconSize={30}
+            width={300}
+            hideBorder
+            iconBackgroundSize={24}
+            buttonType="walletButton"
+            onClick={() => {
+              window.location.href = `/login/social/google`
+            }}
+          />
+
+          <Button
+            text="Facebook"
+            icon="Facebook"
+            gap={8}
+            iconSize={30}
+            width={300}
+            hideBorder
+            iconBackgroundSize={24}
+            buttonType="walletButton"
+            onClick={() => {
+              window.location.href = `/login/social/facebook`
+            }}
+          />
+
+          <Button
+            text="Email"
+            icon="Email"
+            gap={8}
+            iconSize={30}
+            width={300}
+            hideBorder
+            iconBackgroundSize={24}
+            buttonType="walletButton"
+            onClick={() => {
+              window.location.href = `/login/email/redirect`
+            }}
+          />
+        </StyledWalletButtonGroup>
 
         <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
           <StyledTextContainer>
@@ -362,7 +405,7 @@ const Web3Login = ({
               isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'
             }
             icon="Wallet"
-            comingSoon={true}
+            comingSoon={false}
             gap={8}
             iconSize={30}
             width={300}
@@ -466,7 +509,7 @@ const Web3Login = ({
             isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'
           }
           icon="Wallet"
-          comingSoon={true}
+          comingSoon={false}
           gap={8}
           iconSize={30}
           width={300}

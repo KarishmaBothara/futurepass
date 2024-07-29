@@ -195,7 +195,6 @@
   height: auto;
   width: auto;
   padding-inline: 24px;
-  padding-block: 32px;
   border-radius: 4px;
   background: #fff;
 }
@@ -212,6 +211,7 @@
 .textContainer {
   display: flex;
   flex-direction: column;
+  margin-top: -18px;
 }
 
 .textContents {

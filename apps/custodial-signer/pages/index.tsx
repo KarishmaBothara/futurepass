@@ -5,19 +5,36 @@ import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import { PathReporter } from 'io-ts/lib/PathReporter'
 import { GetServerSideProps } from 'next'
+import { useRouter } from 'next/router'
 import { getServerSession } from 'next-auth'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/router'
 import * as React from 'react'
+import { SignPage } from '../src/components/SignPage'
 import { InteractiveSignRequest } from '../src/interfaces/interfaces'
 import { ARPCServer } from '../src/rpc'
 import { authOptions } from './api/auth/[...nextauth]'
-import { SignPage } from '../src/components/SignPage'
 
 function base64UrlDecode(encoded: string): string {
   let newEncoded = encoded.replace(/-/g, '+').replace(/_/g, '/')
   while (newEncoded.length % 4) newEncoded += '='
   return atob(encoded)
+}
+
+function base64UrlEncode(raw: string) {
+  const encoded = btoa(raw || '')
+  return encoded.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+}
+
+function isValidURL(url?: string): boolean {
+  if (!url) {
+    return false
+  }
+  try {
+    const _url = new URL(url)
+    return ['http:', 'https:'].includes(_url.protocol)
+  } catch (e) {
+    return false
+  }
 }
 
 function getLoginAttempt() {
@@ -162,8 +179,8 @@ export default function IndexR(props: { user?: User | null }) {
       }
 
       ['::fv/sign-tx'] = this.nonCancel<'fv/sign-tx'>(
-        async (payload, _, info) =>
-          this.#signAPI(
+        async (payload, _, info) => {
+          const res = await this.#signAPI(
             {
               type: 'transaction',
               account: payload.account,
@@ -171,11 +188,34 @@ export default function IndexR(props: { user?: User | null }) {
             },
             info
           )
+
+          if (isValidURL(payload.callbackUrl)) {
+            const responsePayload = {
+              tag: 'fv/sign-tx',
+              payload: {
+                account: payload.account,
+                transaction: payload.transaction,
+              },
+              result: {
+                status: E.isRight(res) ? 'success' : 'error',
+                data: E.isRight(res)
+                  ? { signature: res.right.signature }
+                  : { error: res.left.code },
+              },
+            }
+            const url = `${payload.callbackUrl}?response=${base64UrlEncode(
+              JSON.stringify(responsePayload)
+            )}`
+            window.open(url)
+          }
+
+          return res
+        }
       );
 
       ['::fv/sign-msg'] = this.nonCancel<'fv/sign-msg'>(
-        async (payload, _, info) =>
-          this.#signAPI(
+        async (payload, _, info) => {
+          const res = await this.#signAPI(
             {
               type: 'message',
               account: payload.account,
@@ -183,13 +223,37 @@ export default function IndexR(props: { user?: User | null }) {
             },
             info
           )
+
+          if (isValidURL(payload.callbackUrl)) {
+            const responsePayload = {
+              tag: 'fv/sign-msg',
+              payload: {
+                account: payload.account,
+                message: payload.message,
+              },
+              result: {
+                status: E.isRight(res) ? 'success' : 'error',
+                data: E.isRight(res)
+                  ? { signature: res.right.signature }
+                  : { error: res.left.code },
+              },
+            }
+
+            const url = `${payload.callbackUrl}?response=${base64UrlEncode(
+              JSON.stringify(responsePayload)
+            )}`
+            window.open(url)
+          }
+
+          return res
+        }
       )
     }
 
     const server = new RPCServer({})
 
     const pendingRPCCall: unknown | null =
-      router.query?.['request'] && typeof router.query['request'] === 'string'
+      router.query['request'] && typeof router.query['request'] === 'string'
         ? JSON.parse(base64UrlDecode(router.query['request']))
         : restoreRPCCall()
 

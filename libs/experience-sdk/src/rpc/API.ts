@@ -13,10 +13,15 @@ const SharedAPI = {
   },
   signMessage: {
     tag: 'fv/sign-msg',
-    request: t.type({
-      account: t.string,
-      message: t.string, // serialized tx
-    }),
+    request: t.intersection([
+      t.type({
+        account: t.string,
+        message: t.string, // serialized tx
+      }),
+      t.partial({
+        callbackUrl: t.string, // callback URL used by games.
+      }),
+    ]),
     error: t.union([
       t.type({
         // the requested signer is not the same as the currently logged in user.
@@ -48,10 +53,15 @@ export const CustodialAPI = {
   ...SharedAPI,
   signTransaction: {
     tag: 'fv/sign-tx',
-    request: t.type({
-      account: t.string,
-      transaction: t.string, // serialized tx
-    }),
+    request: t.intersection([
+      t.type({
+        account: t.string,
+        transaction: t.string, // serialized tx
+      }),
+      t.partial({
+        callbackUrl: t.string, // callback URL used by games.
+      }),
+    ]),
     error: t.union([
       t.type({
         // the requested signer is not the same as the currently logged in user.

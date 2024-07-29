@@ -382,7 +382,7 @@ export const InteractionParams = t.type({
   client_id: t.string,
   code_challenge: t.string,
   code_challenge_method: t.string,
-  login_hint: t.string,
+  login_hint: t.optional(t.string),
   nonce: t.string,
   redirect_uri: t.string,
   response_mode: t.string,

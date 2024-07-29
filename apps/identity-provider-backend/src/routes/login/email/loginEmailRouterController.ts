@@ -164,6 +164,33 @@ export default class LoginEmailRouterController extends RouterController {
     }
   }
 
+  private async redirectToEmailLogin(req: Request, res: Response) {
+    try {
+      const loginEmailRouterService = new LoginEmailRouterService(
+        this.#oidcProvider,
+        this.#oidcRoutesConfig
+      )
+
+      const redirectTo = await loginEmailRouterService.checkUserAndRedirect(
+        {
+          type: 'email',
+          email: '',
+        },
+        req,
+        res
+      )
+
+      return res.redirect(redirectTo)
+    } catch (e: unknown) {
+      identityProviderBackendLogger.error(
+        `Failed to redirect to Email login ${JSON.stringify(e)}`,
+        2003241,
+        { methodName: `${this.redirectToEmailLogin.name}` }
+      )
+      return res.status(500).redirect(generateErrorRouteUri(2003241))
+    }
+  }
+
   public override getRouter() {
     this.#loginEmailRouter.all('/otp/verify', M.originVerifier)
 
@@ -172,6 +199,11 @@ export default class LoginEmailRouterController extends RouterController {
     this.#loginEmailRouter.post(
       '/otp/verify',
       this.#verifyEmailOtpCallback.bind(this)
+    )
+
+    this.#loginEmailRouter.get(
+      '/redirect',
+      this.redirectToEmailLogin.bind(this)
     )
 
     return this.#loginEmailRouter
