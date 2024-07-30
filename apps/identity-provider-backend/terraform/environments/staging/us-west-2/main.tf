@@ -12,6 +12,7 @@ module "futureverse-oidc" {
   # base config
   zone_name               = "futureverse.cloud"
   domain_name             = "login.futureverse.cloud"
+  extra_domain_name       = "login.passonline.cloud"
   captcha_domain_name     = "login.futureverse.cloud"
   oidc_hostname           = "https://login.futureverse.cloud"
   sendgrid_from_email     = "verify@futureverse.cloud"
@@ -79,18 +80,18 @@ module "futureverse-oidc" {
   fp_creation_batch_size = 450
   total_replicas         = 3
 
-  backend_denied_hosts=[]
+  backend_denied_hosts = []
 }
 
 module "futerepass-cdn" {
-  source = "../../../modules/futurepass-cdn"
+  source       = "../../../modules/futurepass-cdn"
   account_name = "staging"
-  domain_config    = {
+  domain_config = {
     root_domain_name = "passonline.cloud"
     subdomain_name   = "cdn"
   }
 
   providers = {
-    aws.us-east-1             = aws.us-east-1
+    aws.us-east-1 = aws.us-east-1
   }
 }

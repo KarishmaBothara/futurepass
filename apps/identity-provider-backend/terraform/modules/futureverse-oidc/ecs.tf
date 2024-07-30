@@ -138,6 +138,7 @@ module "oidc_container_definition" {
     { name = "TWITTER_CLIENT_ID", value = var.twitter_client_id },
     { name = "TIKTOK_CLIENT_ID", value = var.tiktok_client_id },
     { name = "OIDC_HOSTNAME", value = var.oidc_hostname },
+    { name = "ALLOWED_IDP_DOMAINS", value = "https://${var.extra_domain_name},https://${var.domain_name}" }, # temporary
     { name = "SIGNER_CLIENT_ID", value = var.signer_client_id },
     { name = "SIGNER_HOSTNAME", value = var.signer_hostname },
     { name = "SIGNER_REDIRECT_URI", value = var.signer_redirect_uri },

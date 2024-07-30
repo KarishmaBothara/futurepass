@@ -12,6 +12,7 @@ module "futureverse-oidc" {
   # base config
   zone_name               = "futureverse.app"
   domain_name             = "login.futureverse.app"
+  extra_domain_name       = "login.pass.online"
   captcha_domain_name     = "login.futureverse.app"
   oidc_hostname           = "https://login.futureverse.app"
   sendgrid_from_email     = "verify@futureverse.app"
@@ -78,20 +79,20 @@ module "futureverse-oidc" {
   xrpl_json_prc_url = "wss://xrplcluster.com"
 
   fp_creation_batch_size = 450
-  total_replicas = 5
+  total_replicas         = 5
 
-  backend_denied_hosts=[]
+  backend_denied_hosts = []
 }
 
 module "futerepass-cdn" {
-  source = "../../../modules/futurepass-cdn"
+  source       = "../../../modules/futurepass-cdn"
   account_name = "production"
-  domain_config    = {
+  domain_config = {
     root_domain_name = "pass.online"
     subdomain_name   = "cdn"
   }
 
   providers = {
-    aws.us-east-1             = aws.us-east-1
+    aws.us-east-1 = aws.us-east-1
   }
 }

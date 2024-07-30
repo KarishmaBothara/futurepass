@@ -3,6 +3,10 @@ variable "image_tag" {
   description = "tag of the image to deploy"
 }
 
+locals {
+  oidc_cdn_record_weight = 128 # between 0 and 255
+}
+
 module "futureverse-oidc" {
   source = "../../../modules/futureverse-oidc"
 
@@ -12,13 +16,15 @@ module "futureverse-oidc" {
   # base config
   zone_name               = "futureverse.dev"
   domain_name             = "login.futureverse.dev"
-  captcha_domain_name     = "login.futureverse.dev"
-  oidc_hostname           = "https://login.futureverse.dev"
+  captcha_domain_name     = "login.passonline.dev" # "login.futureverse.dev"
+  extra_domain_name       = "login.passonline.dev"
+  extra_zone_id           = data.aws_route53_zone.extra_domain.zone_id
+  oidc_hostname           = "https://login.passonline.dev" # "https://login.futureverse.dev"
   sendgrid_from_email     = "verify@futureverse.cloud"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
   foundation_api_base_url = "https://foundation.futureverse.dev"
   logger_level            = "debug"
-  oidc_cdn_record_weight  = 128 # between 0 and 255
+  oidc_cdn_record_weight  = local.oidc_cdn_record_weight
 
   # chain config
   eth_chain_name    = "porcini"
@@ -98,6 +104,12 @@ resource "aws_route53_record" "extra_domain" {
   name    = "login.passonline.dev"
   type    = "A"
 
+  weighted_routing_policy {
+    weight = 255 - local.oidc_cdn_record_weight
+  }
+
+  set_identifier = "login-passonline-elb"
+
   alias {
     name                   = module.futureverse-oidc.alb_dns_name
     zone_id                = module.futureverse-oidc.alb_zone_id
@@ -129,14 +141,14 @@ resource "aws_lb_listener_certificate" "extra_domain" {
 }
 
 module "futerepass-cdn" {
-  source = "../../../modules/futurepass-cdn"
+  source       = "../../../modules/futurepass-cdn"
   account_name = "preview"
-  domain_config    = {
+  domain_config = {
     root_domain_name = "passonline.dev"
     subdomain_name   = "cdn"
   }
 
   providers = {
-    aws.us-east-1             = aws.us-east-1
+    aws.us-east-1 = aws.us-east-1
   }
 }

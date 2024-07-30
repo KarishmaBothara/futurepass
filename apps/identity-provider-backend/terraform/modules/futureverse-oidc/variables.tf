@@ -18,6 +18,16 @@ variable "domain_name" {
   description = "Route53 domain name to use for the oidc server"
 }
 
+variable "extra_domain_name" {
+  type        = string
+  description = "Route53 extra domain name to use for the oidc server"
+}
+
+variable "extra_zone_id" {
+  type        = string
+  description = "Route53 extra zone ID to use for the oidc server"
+}
+
 variable "captcha_domain_name" {
   type        = string
   description = "Route53 domain name with subdomain removed, it is used for captcha checking"

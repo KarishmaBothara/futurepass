@@ -15,7 +15,11 @@ module "acm" {
 
   validation_method = "DNS"
 
-  wait_for_validation = true
+  subject_alternative_names = [
+    var.extra_domain_name,
+  ]
+
+  wait_for_validation = false # disabled for multiple domains in different zones
 
   tags = {
     Name = var.domain_name
@@ -26,7 +30,7 @@ module "cloudfront" {
   source  = "terraform-aws-modules/cloudfront/aws"
   version = "3.2.2"
 
-  aliases = [var.domain_name]
+  aliases = [var.domain_name, var.extra_domain_name]
 
   comment             = var.domain_name
   enabled             = true
