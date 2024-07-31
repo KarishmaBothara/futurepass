@@ -3,6 +3,10 @@ variable "image_tag" {
   description = "tag of the image to deploy"
 }
 
+locals {
+  oidc_cdn_record_weight = 0 # between 0 and 255
+}
+
 module "futureverse-oidc" {
   source = "../../../modules/futureverse-oidc"
 
@@ -13,12 +17,14 @@ module "futureverse-oidc" {
   zone_name               = "futureverse.app"
   domain_name             = "login.futureverse.app"
   extra_domain_name       = "login.pass.online"
+  extra_zone_id           = data.aws_route53_zone.extra_domain.zone_id
   captcha_domain_name     = "login.futureverse.app"
   oidc_hostname           = "https://login.futureverse.app"
   sendgrid_from_email     = "verify@futureverse.app"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
   foundation_api_base_url = "https://foundation.futureverse.app"
   logger_level            = "info"
+  oidc_cdn_record_weight  = local.oidc_cdn_record_weight
 
   # chain config
   eth_chain_name    = "Rootnet Mainnet"
@@ -82,6 +88,12 @@ module "futureverse-oidc" {
   total_replicas         = 5
 
   backend_denied_hosts = []
+}
+
+### Resources to add extra domain
+
+data "aws_route53_zone" "extra_domain" {
+  name = "pass.online"
 }
 
 module "futerepass-cdn" {
