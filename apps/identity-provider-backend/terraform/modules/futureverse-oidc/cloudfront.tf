@@ -40,6 +40,8 @@ module "cloudfront" {
   retain_on_delete    = false
   wait_for_deployment = false
 
+  web_acl_id = aws_wafv2_web_acl.waf_cf.arn
+
   logging_config = {
     bucket = module.log_bucket.s3_bucket_bucket_domain_name
     prefix = "cloudfront"

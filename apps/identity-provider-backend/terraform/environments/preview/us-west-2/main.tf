@@ -4,7 +4,7 @@ variable "image_tag" {
 }
 
 locals {
-  oidc_cdn_record_weight = 128 # between 0 and 255
+  oidc_cdn_record_weight = 255 # between 0 and 255
 }
 
 module "futureverse-oidc" {
