@@ -5,6 +5,7 @@ variable "image_tag" {
 
 locals {
   oidc_cdn_record_weight = 255 # between 0 and 255
+  pass_online_domain     = "passonline.dev"
 }
 
 module "futureverse-oidc" {
@@ -16,10 +17,10 @@ module "futureverse-oidc" {
   # base config
   zone_name               = "futureverse.dev"
   domain_name             = "login.futureverse.dev"
-  captcha_domain_name     = "login.futureverse.dev" # "login.passonline.dev"
-  extra_domain_name       = "login.passonline.dev"
+  captcha_domain_name     = "login.futureverse.dev" # "login.${local.pass_online_domain}"
+  extra_domain_name       = "login.${local.pass_online_domain}"
   extra_zone_id           = data.aws_route53_zone.extra_domain.zone_id
-  oidc_hostname           = "https://login.futureverse.dev" #"https://login.passonline.dev"
+  oidc_hostname           = "https://login.futureverse.dev" # "https://login.${local.pass_online_domain}"
   sendgrid_from_email     = "verify@futureverse.cloud"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
   foundation_api_base_url = "https://foundation.futureverse.dev"
@@ -96,12 +97,12 @@ module "futureverse-oidc" {
 ### Resources to add extra domain
 
 data "aws_route53_zone" "extra_domain" {
-  name = "passonline.dev"
+  name = local.pass_online_domain
 }
 
 resource "aws_route53_record" "extra_domain" {
   zone_id = data.aws_route53_zone.extra_domain.zone_id
-  name    = "login.passonline.dev"
+  name    = "login.${local.pass_online_domain}"
   type    = "A"
 
   weighted_routing_policy {
@@ -121,7 +122,7 @@ module "acm" {
   source  = "terraform-aws-modules/acm/aws"
   version = "~> 5.0"
 
-  domain_name = "login.passonline.dev"
+  domain_name = "login.${local.pass_online_domain}"
   zone_id     = data.aws_route53_zone.extra_domain.zone_id
 
   validation_method = "DNS"
@@ -144,7 +145,7 @@ module "futerepass-cdn" {
   source       = "../../../modules/futurepass-cdn"
   account_name = "preview"
   domain_config = {
-    root_domain_name = "passonline.dev"
+    root_domain_name = local.pass_online_domain
     subdomain_name   = "cdn"
   }
 
