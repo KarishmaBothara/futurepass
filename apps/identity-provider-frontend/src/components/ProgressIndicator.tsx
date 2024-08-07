@@ -1,5 +1,4 @@
-import { Loader } from '@futureverse/component-library'
-import { styled } from '../styles'
+import { cn, Loader } from '@futureverse/component-library'
 
 type Props = {
   title?: string
@@ -8,60 +7,39 @@ type Props = {
 
 const ProgressIndicator = ({ title, text }: Props): JSX.Element => {
   return (
-    <StyledContainer hasNoText={title == null && text == null}>
-      {title != null && <h1>{title}</h1>}
-      {text != null && <p>{text}</p>}
+    <div
+      id="progress-indicator"
+      className={cn(
+        'progress-indicator',
+        'flex flex-col justify-start h-screen w-[375px] border-none rounded-sm gap-extraLarge',
+        'md:border-solid md:border-[1px] md:border-colorQuaternary md:h-[393px]'
+      )}
+    >
+      {title != null && (
+        <h1
+          id="progress-indicator__title"
+          className="progress-indicator__title font-ObjektivMk1XBold text-fontHead pt-extraLarge pr-extraLarge pb-0 pl-extraLarge"
+        >
+          {title}
+        </h1>
+      )}
+      {text != null && (
+        <p
+          id="progress-indicator__text"
+          className="progress-indicator__text pl-extraLarge pr-extraLarge font-ObjektivMk1Thin text-colorTertiary text-fontMedium leading-[1.48]"
+        >
+          {text}
+        </p>
+      )}
 
-      <Loader />
-    </StyledContainer>
+      <div
+        id="progress-indicator__loader"
+        className="progress-indicator__loader w-full h-full content-center pb-large"
+      >
+        <Loader className="mx-auto" />
+      </div>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  width: '375px',
-  height: '393px',
-  flexDirection: 'column',
-  border: '1px solid $colorQuaternary',
-  borderRadius: '4px',
-  fontFamily: '$ObjektivMk1XBold',
-  gap: '$extraLarge',
-
-  '& > h1': {
-    padding: '$extraLarge $extraLarge 0px $extraLarge',
-    fontSize: '$fontHead',
-  },
-
-  '& > p': {
-    paddingLeft: '$extraLarge',
-    paddingRight: '$extraLarge',
-    fontFamily: '$ObjektivMk1Thin',
-    color: '$colorTertiary',
-    fontSize: '$fontMedium',
-    lineHeight: 1.48,
-  },
-
-  '& > div': {
-    alignSelf: 'center',
-    paddingBlock: '48px',
-  },
-
-  '@sm': {
-    border: 'none',
-    height: '100%',
-    justifyContent: 'flex-start',
-  },
-
-  variants: {
-    hasNoText: {
-      true: {
-        justifyContent: 'center',
-        '@sm': {
-          justifyContent: 'flex-start',
-        },
-      },
-    },
-  },
-})
 
 export default ProgressIndicator

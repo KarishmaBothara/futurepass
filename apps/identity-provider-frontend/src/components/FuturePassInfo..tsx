@@ -1,28 +1,45 @@
-import { useDimensions } from '../hooks'
-import { fadeInUp, styled } from '../styles'
-import Button from './Button'
+import RoundedButton from './RoundedButton'
 
 type Props = {
   onClick: () => void
 }
 
 const FuturePassInfo = ({ onClick }: Props): JSX.Element => {
-  const { isMobile } = useDimensions()
   return (
-    <StyledContainer>
-      <h1>What is a FuturePass??</h1>
-      <StyledTextContainer>
-        <p>
+    <div
+      id="futurepass-info"
+      className="futurepass-info flex flex-col justify-center items-center p-[48px] gap-extraLarge text-center border-colorQuaternary border-[1px] border-solid md:max-w-[648px]"
+    >
+      <h1
+        id="futurepass-info__header"
+        className="futurepass-info__header font-ObjektivMk1Thin font-bold text-fontLarge leading-[1.48] md:text-fontExtraLarge"
+      >
+        What is a FuturePass??
+      </h1>
+      <div
+        id="futurepass-info__content"
+        className="futurepass-info__content flex flex-col font-ObjektivMk1Medium md:font-ObjektivMk1Thin gap-normal leading-[1.48] text-fontMedium text-colorTertiary"
+      >
+        <p
+          id="futurepass-info__content_message-1"
+          className="futurepass-info__content_message-1"
+        >
           The FuturePass is your pass to journey through the Open Metaverse.
         </p>
-        <p>
+        <p
+          id="futurepass-info__content_message-2"
+          className="futurepass-info__content_message-2 font-ObjektivMk1Thin"
+        >
           It connects you to any experience or application, and is unique to
           you. It protects all aspects of your identity and data, it stores your
           assets, manages permissions, helps you build status and safeguards
           your funds as you explore the Open Metaverse. This is the beginning of
           your journey, simpler and safer than ever before.
         </p>
-        <p>
+        <p
+          id="futurepass-info__content_message-3"
+          className="futurepass-info__content_message-3 font-ObjektivMk1Thin "
+        >
           For more information,{' '}
           <a
             href="https://www.futureverse.com/technology/futurepass"
@@ -32,54 +49,17 @@ const FuturePassInfo = ({ onClick }: Props): JSX.Element => {
             visit website.
           </a>
         </p>
-      </StyledTextContainer>
-      <Button
-        text="Close"
-        buttonType="roundPrimary"
+      </div>
+      <RoundedButton
+        id="futurepass-info__content_close-button"
+        className="futurepass-info__content_close-button w-full"
+        variant="outlined"
         onClick={onClick}
-        width={isMobile ? 296 : 464}
-      />
-    </StyledContainer>
+      >
+        Close
+      </RoundedButton>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  flexDirection: 'column',
-  flexContainerJustifyAlign: 'center',
-  padding: '0 48px',
-  gap: '$extraLarge',
-  textAlign: 'center',
-
-  // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- css only
-  animation: `${fadeInUp} 500ms`,
-  animationTimingFunction: 'ease-out',
-
-  '& > h1': {
-    fontFamily: '$ObjektivMk1Thin',
-    fontSize: '$fontExtraLarge',
-    lineHeight: 1.2,
-
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
-  },
-})
-
-const StyledTextContainer = styled('div', {
-  flexDirection: 'column',
-  flexContainerJustifyAlign: 'center',
-  gap: '$normal',
-  lineHeight: 1.48,
-  fontSize: '$fontMedium',
-  color: '$colorTertiary',
-  fontFamily: '$ObjektivMk1Thin',
-
-  '& > p:first-child': {
-    '@sm': {
-      fontFamily: '$ObjektivMk1Medium',
-      paddingBlockEnd: '$normal',
-    },
-  },
-})
 
 export default FuturePassInfo

@@ -1,5 +1,5 @@
 // App.js
-
+import '../styles/global.css'
 import { FutureverseThemeProvider } from '@futureverse/component-library'
 import * as sdk from '@futureverse/experience-sdk'
 import { LoggerProvider } from '@futureverse/stateboss'
@@ -31,7 +31,6 @@ import CustodialAuthPage from '../pages/login/CustodialAuthPage'
 import Terms from '../pages/login/terms'
 import ManageClients from '../pages/manageclients'
 import UnsupportedBrowser from '../pages/unsupported-browser'
-import { globalStyles } from '../styles'
 
 const hcaptchaSiteKey = environment.NX_PUBLIC_HCAPTCHA_SITE_KEY
 const walletConnectProjectId = environment.NX_PUBLIC_WALLET_CONNECT_PROJECT_ID
@@ -69,8 +68,6 @@ const client = createClient({
 })
 
 function App() {
-  globalStyles()
-
   const router = createBrowserRouter([
     {
       path: '/',
@@ -124,7 +121,7 @@ function App() {
         <title>FuturePass</title>
         <link rel="icon" href="/image/favicon-96x96.png" />
       </head>
-      <main className="app">
+      <main>
         <ErrorContextProvider>
           <LoggerProvider logger={L.consoleLogger}>
             <FutureverseThemeProvider>

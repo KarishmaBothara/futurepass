@@ -1,7 +1,7 @@
 import * as t from 'io-ts'
 import React from 'react'
 import { hush } from '../common'
-import { styled } from '../styles'
+import { RoundedButton } from '../components'
 
 const urlPattern =
   // eslint-disable-next-line no-useless-escape -- for some reason linter incorrectly parses this and thinks the escape is unnecessary
@@ -219,16 +219,24 @@ export default function ManageClients() {
   return (
     <div className="page">
       {isRegSuccess && (
-        <StyledSuccess>
-          <StyledSuccessContent>
-            <h4>Client successfully registered !</h4>
-            <span>Client id : {registeredClient?.client_id}</span>
-            <span>Client name : {registeredClient?.client_name}</span>
-            <span>
+        <div className="fixed top-0 bottom-0 left-0 right-0 z-999 bg-colorBrand flex justify-center items-center">
+          <div className="flex flex-col border-solid border-white border-[1px] p-[20px] rounded-sm max-h-[480px] overflow-y-scroll">
+            <h4 className="text-center text-fontLarge">
+              Client successfully registered !
+            </h4>
+            <span className="font-bold p-normal text-[24px]">
+              Client id : {registeredClient?.client_id}
+            </span>
+            <span className="font-bold p-normal text-[24px]">
+              Client name : {registeredClient?.client_name}
+            </span>
+            <span className="font-bold p-normal text-[24px]">
               Access Token : {registeredClient?.registration_access_token}
             </span>
             <div>
-              <button
+              <RoundedButton
+                variant="outlined"
+                className="w-full"
                 onClick={() => {
                   if (registeredClient?.client_id != null) {
                     setClientIdInput(registeredClient.client_id)
@@ -241,23 +249,25 @@ export default function ManageClients() {
                 }}
               >
                 OK
-              </button>
+              </RoundedButton>
             </div>
-          </StyledSuccessContent>
-        </StyledSuccess>
+          </div>
+        </div>
       )}
 
       {isViewSuccess && (
-        <StyledSuccess>
-          <StyledSuccessContent>
-            <h4>Client Details: </h4>
+        <div className="fixed top-0 bottom-0 left-0 right-0 z-999 bg-colorBrand flex justify-center items-center">
+          <div className="flex flex-col border-solid border-white border-[1px] p-[20px] rounded-sm max-h-[480px] overflow-y-scroll">
+            <h4 className="text-center text-fontLarge">Client Details: </h4>
             {Object.entries(viewClient ?? {}).map(([key, value]) => (
-              <span key={key}>
+              <span className="font-bold p-normal text-[24px]" key={key}>
                 {key}: {Array.isArray(value) ? value.join(', ') : value}
               </span>
             ))}
             <div>
-              <button
+              <RoundedButton
+                variant="outlined"
+                className="w-full"
                 onClick={() => {
                   if (viewClient?.client_id != null) {
                     setClientIdUpdate(viewClient.client_id)
@@ -269,80 +279,99 @@ export default function ManageClients() {
                 }}
               >
                 OK
-              </button>
+              </RoundedButton>
             </div>
-          </StyledSuccessContent>
-        </StyledSuccess>
+          </div>
+        </div>
       )}
 
       {isUpdateSuccess && (
-        <StyledSuccess>
-          <StyledSuccessContent>
-            <h4>Client successfully updated !</h4>
-            <span>Client name : {UpdatedClient?.client_name}</span>
-            <span>
+        <div className="fixed top-0 bottom-0 left-0 right-0 z-999 bg-colorBrand flex justify-center items-center">
+          <div className="flex flex-col border-solid border-white border-[1px] p-[20px] rounded-sm max-h-[480px] overflow-y-scroll">
+            <h4 className="text-center text-fontLarge">
+              Client successfully updated !
+            </h4>
+            <span className="font-bold p-normal text-[24px]">
+              Client name : {UpdatedClient?.client_name}
+            </span>
+            <span className="font-bold p-normal text-[24px]">
               Redirect URLs :{' '}
               {Array.isArray(UpdatedClient?.redirect_uris)
                 ? UpdatedClient?.redirect_uris.join(', ')
                 : UpdatedClient?.redirect_uris}
             </span>
             <div>
-              <button>OK</button>
+              <RoundedButton variant="outlined" className="w-full">
+                OK
+              </RoundedButton>
             </div>
-          </StyledSuccessContent>
-        </StyledSuccess>
+          </div>
+        </div>
       )}
 
-      <StyledPageWrapper>
-        <StyledTitleContainer>Manage Clients</StyledTitleContainer>
-        <StyledContainer>
-          <StyledRegContainer>
-            <StyledSubTitleContainer>Register</StyledSubTitleContainer>
-            <StyledForm>
-              <StyledFormGroup>
-                <span>Client Name</span>
+      <div className="h-screen w-screen p-[32px]">
+        <div className="flex flex-row items-center gap-small  font-ObjektivMk1Medium text-fontExtraLarge">
+          Manage Clients
+        </div>
+        <div className="flex flex-row w-full text-fontMedium leading-[1.48]">
+          <div className="flex flex-col flex-grow content-center p-extraLarge gap-extraLarge">
+            <div className="text-fontLarge font-ObjektivMk1Medium">
+              Register
+            </div>
+            <div className="flex flex-col flex-grow gap-extraLarge">
+              <div className="flex flex-row gap-normal ">
+                <span className="flex min-w-[128px] items-center">
+                  Client Name
+                </span>
+
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   value={clientNameInput}
                   onChange={(event) => setClientNameInput(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Redirect URLs</span>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Redirect URLs
+                </span>
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   placeholder="separate the urls using semicolon"
                   value={redirectUrlInput}
                   onChange={(event) => setRedirectUrlInput(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Client type</span>
-                <fieldset>
-                  <div>
-                    <input
-                      type="radio"
-                      name="createClientType"
-                      value="web"
-                      id="radio-btn-web"
-                      checked={createClientType === 'web'}
-                      onChange={() => setCreateClientType('web')}
-                    />
-                    <label htmlFor="radio-btn-web">Web</label>
-                  </div>
-                  <div>
-                    <input
-                      type="radio"
-                      name="createClientType"
-                      value="native"
-                      id="radio-btn-native"
-                      checked={createClientType === 'native'}
-                      onChange={() => setCreateClientType('native')}
-                    />
-                    <label htmlFor="radio-btn-native">Native</label>
-                  </div>
-                </fieldset>
-              </StyledFormGroup>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Client type
+                </span>
+                <div className="flex flex-row">
+                  <input
+                    className="w-full p-extraSmall border-solid border-white border-[1px]"
+                    type="radio"
+                    name="createClientType"
+                    value="web"
+                    id="radio-btn-web"
+                    checked={createClientType === 'web'}
+                    onChange={() => setCreateClientType('web')}
+                  />
+                  <label htmlFor="radio-btn-web">Web</label>
+                </div>
+                <div className="flex flex-row">
+                  <input
+                    className="w-full p-extraSmall border-solid border-white border-[1px]"
+                    type="radio"
+                    name="createClientType"
+                    value="native"
+                    id="radio-btn-native"
+                    checked={createClientType === 'native'}
+                    onChange={() => setCreateClientType('native')}
+                  />
+                  <label htmlFor="radio-btn-native">Native</label>
+                </div>
+              </div>
               {/* <StyledFormGroup>
                 <span></span>
                 <ul>
@@ -351,283 +380,162 @@ export default function ManageClients() {
                   ))}
                 </ul>
               </StyledFormGroup> */}
-              <StyledFormGroup>
-                <button
+              <div className="flex flex-row gap-normal">
+                <RoundedButton
+                  className="w-full"
+                  variant="outlined"
                   onClick={() => {
                     void register()
                   }}
                 >
                   Register
-                </button>
-              </StyledFormGroup>
-            </StyledForm>
-          </StyledRegContainer>
-          <StyledViewContainer>
-            <StyledSubTitleContainer>View</StyledSubTitleContainer>
-            <StyledForm>
-              <StyledFormGroup>
-                <span>Client Id</span>
+                </RoundedButton>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col flex-grow justify-between content-center p-extraLarge gap-extraLarge">
+            <div className="text-fontLarge font-ObjektivMk1Medium">View</div>
+            <div className="flex flex-col flex-grow content-center gap-extraLarge">
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Client Id
+                </span>
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   value={clientIdInput}
                   onChange={(event) => setClientIdInput(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Access Token</span>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Access Token
+                </span>
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   value={accessTokenInput}
                   onChange={(event) => setAccessTokenInput(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <button
+              </div>
+              <div className="flex flex-row gap-normal">
+                <RoundedButton
                   id="viewButton"
+                  variant="outlined"
                   onClick={() => {
                     void view()
                   }}
+                  className="w-full"
                 >
                   View
-                </button>
-              </StyledFormGroup>
-            </StyledForm>
-          </StyledViewContainer>
-          <StyledUpdateContainer>
-            <StyledSubTitleContainer>Update</StyledSubTitleContainer>
-            <StyledForm>
-              <StyledFormGroup>
-                <span>Client Id</span>
+                </RoundedButton>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col flex-grow justify-between content-center p-extraLarge gap-extraLarge">
+            <div className="text-fontLarge font-ObjektivMk1Medium">Update</div>
+            <div className="flex flex-col flex-grow justify-between content-center gap-extraLarge">
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Client Id
+                </span>
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   value={clientIdUpdate}
                   onChange={(event) => setClientIdUpdate(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Client Name</span>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Client Name
+                </span>
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   value={clientNameUpdate}
                   onChange={(event) => setClientNameUpdate(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Redirect URLs</span>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Redirect URLs
+                </span>
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   placeholder="separate the urls using semicolon"
                   value={redirectUrlUpdate}
                   onChange={(event) => setRedirectUrlUpdate(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Replace URLs</span>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Replace URLs
+                </span>
                 <input
+                  className="w-full p-extraSmall border-solid border-white border-[1px]"
                   type="checkbox"
                   checked={redirectUrlReplace}
                   onChange={() => setRedirectUrlReplace(!redirectUrlReplace)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Access Token</span>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Access Token
+                </span>
                 <input
+                  className="w-full bg-colorBrand p-extraSmall border-solid border-[1px]"
                   type="text"
                   value={accessTokenUpdate}
                   onChange={(event) => setAccessTokenUpdate(event.target.value)}
                 />
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <span>Client type</span>
-                <fieldset>
-                  <div>
-                    <input
-                      type="radio"
-                      name="updateClientType"
-                      value="web"
-                      id="update-radio-btn-web"
-                      checked={updateClientType === 'web'}
-                      onChange={() => setUpdateClientType('web')}
-                    />
-                    <label htmlFor="update-radio-btn-web">Web</label>
-                  </div>
-                  <div>
-                    <input
-                      type="radio"
-                      name="updateClientType"
-                      value="native"
-                      id="update-radio-btn-native"
-                      checked={updateClientType === 'native'}
-                      onChange={() => setUpdateClientType('native')}
-                    />
-                    <label htmlFor="update-radio-btn-native">Native</label>
-                  </div>
-                </fieldset>
-              </StyledFormGroup>
-              <StyledFormGroup>
-                <button
+              </div>
+              <div className="flex flex-row gap-normal">
+                <span className="flex min-w-[128px] items-center">
+                  Client type
+                </span>
+
+                <div className="flex flex-row">
+                  <input
+                    className="w-full p-extraSmall border-solid border-white border-[1px]"
+                    type="radio"
+                    name="updateClientType"
+                    value="web"
+                    id="update-radio-btn-web"
+                    checked={updateClientType === 'web'}
+                    onChange={() => setUpdateClientType('web')}
+                  />
+                  <label htmlFor="update-radio-btn-web">Web</label>
+                </div>
+                <div className="flex flex-row">
+                  <input
+                    className="w-full p-extraSmall border-solid border-white border-[1px]"
+                    type="radio"
+                    name="updateClientType"
+                    value="native"
+                    id="update-radio-btn-native"
+                    checked={updateClientType === 'native'}
+                    onChange={() => setUpdateClientType('native')}
+                  />
+                  <label htmlFor="update-radio-btn-native">Native</label>
+                </div>
+              </div>
+              <div className="flex flex-row gap-normal">
+                <RoundedButton
+                  variant="outlined"
                   onClick={() => {
                     void update()
                   }}
+                  className="w-full"
                 >
                   Update
-                </button>
-              </StyledFormGroup>
-            </StyledForm>
-          </StyledUpdateContainer>
-        </StyledContainer>
-      </StyledPageWrapper>
+                </RoundedButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
-
-const StyledPageWrapper = styled('div', {
-  position: 'fixed',
-  display: 'flex',
-  flexDirection: 'column',
-  padding: '$extraLarge',
-  gap: '$extraLarge',
-  width: '100%',
-  height: '100%',
-})
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'row',
-  width: '100%',
-  fontSize: '$fontMedium',
-  lineHeight: 1.48,
-})
-
-const StyledTitleContainer = styled('div', {
-  display: 'flex',
-  flexBasis: 'row',
-  alignItems: 'center',
-  gap: '$small',
-  padding: '0 $extraLarge',
-  fontFamily: '$ObjektivMk1Medium',
-  fontSize: '36px',
-})
-
-const StyledSubTitleContainer = styled('div', {
-  fontFamily: '$ObjektivMk1Medium',
-  fontSize: '24px',
-  marginBlockEnd: '$extraLarge',
-})
-
-const StyledRegContainer = styled('div', {
-  display: 'flex',
-  flexGrow: 1,
-  justifyContent: 'space-between',
-  alignContent: 'center',
-  flexDirection: 'column',
-  padding: '$extraLarge',
-  gap: '$extraLarge',
-})
-
-const StyledForm = styled('div', {
-  flexDirection: 'column',
-  flexGrow: 1,
-  justifyContent: 'space-between',
-  alignContent: 'center',
-})
-
-const StyledFormGroup = styled('div', {
-  display: 'flex',
-  flexDirection: 'row',
-  gap: '$normal',
-  paddingBlockEnd: '$large',
-
-  '& > span': {
-    display: 'flex',
-    minWidth: '128px',
-    alignItems: 'center',
-  },
-
-  '& > input': {
-    border: '1px solid #ffffff',
-    width: '100%',
-    padding: '$extraSmall',
-  },
-
-  '& > button': {
-    border: '1px solid #ffffff',
-    borderRadius: '20px',
-    padding: '$extraSmall',
-    marginBlockStart: '$normal',
-    width: '100%',
-    cursor: 'pointer',
-  },
-})
-
-const StyledViewContainer = styled('div', {
-  display: 'flex',
-  flexGrow: 1,
-  justifyContent: 'space-between',
-  alignContent: 'center',
-  flexDirection: 'column',
-  padding: '$extraLarge',
-  gap: '$extraLarge',
-})
-
-const StyledUpdateContainer = styled('div', {
-  display: 'flex',
-  flexGrow: 1,
-  justifyContent: 'space-between',
-  alignContent: 'center',
-  flexDirection: 'column',
-  padding: '$extraLarge',
-  gap: '$extraLarge',
-})
-
-const StyledSuccess = styled('div', {
-  position: 'fixed',
-  top: '0',
-  bottom: '0',
-  left: '0',
-  right: '0',
-  zIndex: '999',
-  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  backdropFilter: 'blur(5px)',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-})
-
-const StyledSuccessContent = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  border: '1px solid #FFFFFF',
-  backgroundColor: '#000000',
-  padding: '20px',
-  borderRadius: '5px',
-  maxHeight: '480px',
-  overflowY: 'scroll',
-
-  '& > h4': {
-    fontSize: '32px',
-    textAlign: 'center',
-  },
-
-  '& > span': {
-    fontSize: '24px',
-    fontWeight: 'bold',
-    lineHeight: '36px',
-    padding: '$normal',
-  },
-
-  '& > div': {
-    display: 'flex',
-    justifyContent: 'center',
-    width: '100%',
-  },
-
-  '& > div > button': {
-    marginBlockStart: '$normal',
-    border: '1px solid #FFFFFF',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    padding: '$normal',
-    width: '320px',
-  },
-})

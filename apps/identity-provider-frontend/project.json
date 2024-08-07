@@ -37,7 +37,8 @@
         ],
         "styles": ["apps/identity-provider-frontend/src/styles.css"],
         "scripts": [],
-        "webpackConfig": "apps/identity-provider-frontend/webpack.config.js"
+        "webpackConfig": "apps/identity-provider-frontend/webpack.config.js",
+        "postcssConfig": "apps/identity-provider-frontend/postcss.config.js"
       },
       "configurations": {
         "development": {

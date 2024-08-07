@@ -6,7 +6,7 @@ import {
   BraveBrowserPrompt,
   MetaMaskBrowserPrompt,
   ProgressIndicator,
-  Web3Login,
+  Login,
 } from '../components'
 import { useXamanEnabled } from '../hooks'
 
@@ -87,10 +87,8 @@ function FVLogin({ clientId }: { clientId: string }) {
           <BraveBrowserPrompt onContinue={skipBraveBrowserPrompt} />
         </div>
       ) : (
-        // Only RAICERS app is using fvlogin and it doesn't need the custodial feature
-        // <CustodialAuthPage enableCustodialSupport={false} />
         <div className="page">
-          <Web3Login isXamanEnabled={isXamanEnabled} />
+          <Login isXamanEnabled={isXamanEnabled} />
         </div>
       )}
     </>

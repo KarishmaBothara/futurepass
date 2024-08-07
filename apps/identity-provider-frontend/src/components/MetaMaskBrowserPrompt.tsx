@@ -1,93 +1,63 @@
-import React from 'react'
-import { styled } from '../styles'
-import { Icon, Button } from './'
+import { Icon, RoundedButton } from './'
 
 const MetaMaskBrowserPrompt = (): JSX.Element => {
   return (
     <div className="page">
-      <StyledPageWrapper>
-        <StyledContainer>
-          <StyledTitleContainer>
-            <Icon icon="Warning" size={20} />
+      <div
+        id="metamask-prompt"
+        className="metamask-prompt flex flex-col items-center pt-extraLarge w-fit m-[16px] border-colorQuaternary border-[1px] border-solid md:min-w-[648px]"
+      >
+        <div className="flex flex-col w-full text-fontMedium leading-[1.48]">
+          <div
+            id="metamask-prompt__header_message"
+            className="metamask-prompt__header_message flex flex-row items-center gap-small pr-extraLarge pb-extraLarge pl-extraLarge font-ObjektivMk1Medium"
+          >
+            <Icon
+              icon="Warning"
+              size={20}
+              id="metamask-prompt__header_icon"
+              className="metamask-prompt__header_icon"
+            />
             Unsupported Browser
-          </StyledTitleContainer>
-          <Styledhr />
-          <StyledContentsContainer>
-            <p>FuturePass is not optimised for the for this browser.</p>
-            <p>Use the Google Chrome browser on desktop.</p>
-            <StyledButtonContainer>
-              <Button
-                iconPosition="left"
-                buttonType="roundPrimaryWallet"
-                iconSize={24}
-                text="Go Back"
-                gap={8}
+          </div>
+          <div
+            id="metamask-prompt__header_divider"
+            className="metamask-prompt__header_divider border-solid border-colorTertiary border-[1px]"
+          />
+          <div
+            id="metamask-prompt__content"
+            className="metamask-prompt__content flex flex-col justify-center content-center p-extraLarge to-colorTertiary font-ObjektivMk1Medium gap-extraLarge"
+          >
+            <p
+              id="metamask-prompt__content_message-1"
+              className="metamask-prompt__content_message-1 text-colorTertiary"
+            >
+              FuturePass is not optimised for the for this browser.
+            </p>
+            <p
+              id="metamask-prompt__content_message-2"
+              className="metamask-prompt__content_message-2 text-colorTertiary"
+            >
+              Use the Google Chrome browser on desktop.
+            </p>
+            <div
+              id="metamask-prompt__content_button"
+              className="metamask-prompt__content_button flex flex-col-reverse justify-center items-center gap-normal md:flex-row md:items-end md:justify-end"
+            >
+              <RoundedButton
+                variant="outlined"
                 onClick={() => window.history.back()}
-              />
-            </StyledButtonContainer>
-          </StyledContentsContainer>
-        </StyledContainer>
-      </StyledPageWrapper>
+                id="metamask-prompt__content_back-button"
+                className="metamask-prompt__content_back-button"
+              >
+                Go Back
+              </RoundedButton>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
-
-const StyledPageWrapper = styled('div', {
-  border: '1px solid $colorQuaternary',
-  borderRadius: '8px',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  paddingTop: '$extraLarge',
-  width: '100%',
-  maxWidth: '648px',
-  position: 'relative',
-  margin: '16px',
-})
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  fontSize: '$fontMedium',
-  lineHeight: 1.48,
-})
-
-const StyledTitleContainer = styled('div', {
-  display: 'flex',
-  flexBasis: 'row',
-  alignItems: 'center',
-  gap: '$small',
-  padding: '0 $extraLarge $extraLarge $extraLarge',
-  fontFamily: '$ObjektivMk1Medium',
-})
-
-const StyledContentsContainer = styled('div', {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignContent: 'center',
-  flexDirection: 'column',
-  padding: '$extraLarge',
-  color: '$colorTertiary',
-  fontFamily: '$ObjektivMk1Medium',
-  gap: '$extraLarge',
-})
-
-const StyledButtonContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'row',
-  flexContainerJustifyAlign: 'flex-end',
-  alignItems: 'center',
-  gap: '$normal',
-
-  '@sm': {
-    flexDirection: 'column-reverse',
-    flexContainerJustifyAlign: 'center',
-  },
-})
-
-const Styledhr = styled('hr', {
-  borderBottom: '1px solid $dark',
-})
 
 export default MetaMaskBrowserPrompt

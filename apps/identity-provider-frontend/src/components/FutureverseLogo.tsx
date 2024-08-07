@@ -1,5 +1,3 @@
-import * as React from 'react'
-import { styled } from '../styles'
 import Icon from './Icon'
 
 type Props = {
@@ -12,39 +10,26 @@ const FutureverseLogo = ({
   onClick,
 }: Props): JSX.Element => {
   return (
-    <StyledContainer onClick={onClick} isHoverEffect={onClick != null}>
-      <span>{text}</span>
+    <div
+      id="futureverse-logo"
+      className="futureverse-logo self-center"
+      onClick={onClick}
+    >
+      <span
+        id="futureverse-logo__message"
+        className="futureverse-logo__message text-fontExtraSmall mr-[2px] text-colorTertiary"
+      >
+        {text}
+      </span>
       <Icon
-        className="icon-right"
+        id="futureverse-logo__icon"
+        className="futureverse-logo__icon icon-right"
         icon="FutureverseLogo"
         size={21}
         color="colorPrimary"
       />
-    </StyledContainer>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  fontFamily: '$ObjektivMk1Medium',
-  flexContainerJustifyAlign: 'center',
-  color: '$colorTertiary',
-  fontSize: '$fontExtraSmall',
-  position: 'absolute',
-  bottom: '24px',
-  right: 0,
-  left: 0,
-  lineHeight: 1,
-
-  variants: {
-    isHoverEffect: {
-      true: {
-        '&:hover': {
-          opacity: '0.55',
-          cursor: 'pointer',
-        },
-      },
-    },
-  },
-})
 
 export default FutureverseLogo

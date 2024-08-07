@@ -1,6 +1,5 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { useXamanClient, Xaman } from '@futureverse/react-sdk'
-import { Box } from '@mui/material'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
@@ -9,16 +8,16 @@ import { useAccount, useConnect, useDisconnect, useSignMessage } from 'wagmi'
 import { CreatedPayload } from 'xumm-sdk/dist/src/types'
 import { a2hex } from '../common'
 import { environment } from '../environments/environment'
-import { styled } from '../styles'
 import XamanQrCode from './XamanQrCode'
 import {
-  Button,
   CustomNetworkWarning,
   FuturePassInfo,
   FutureverseLogo,
   Icon,
   MetamaskInstallPrompt,
   ProgressIndicator,
+  RoundedButton,
+  WalletButton,
 } from '.'
 
 export type ConnectorType =
@@ -53,7 +52,7 @@ const detectInstalledWeb3Wallets = () => {
 
 const XAMAN_API_KEY = environment.NX_PUBLIC_XAMAN_API_KEY
 
-const Web3Login = ({
+const Login = ({
   isXamanEnabled,
 }: {
   isXamanEnabled: boolean
@@ -286,47 +285,67 @@ const Web3Login = ({
   if (error) {
     return (
       <div className="container">
-        <StyledErrorContainer>
-          <StyledErrorTitleContainer>
+        <div
+          id="login-error"
+          className="login-error flex flex-col flex-grow-1 w-fit h-fit gap-normal md:gap-extraLarge border-colorQuaternary border-[1px] border-solid py-[40px] px-[70px]"
+        >
+          <div
+            id="login-error__header"
+            className="login-error__header flex flex-col items-center gap-normal md:gap-small"
+          >
             <Icon
-              className="icon-right"
+              id="login-error__header_icon"
+              className="login-error__header_icon icon-right"
               icon="Warning"
               size={32}
               color="colorPrimary"
             />
-            <h1>We ran into a problem</h1>
-          </StyledErrorTitleContainer>
-          <StyledTextContainer>
-            <p>
+            <h1
+              id="login-error__header_message"
+              className="login-error__header_message text-fontLarge md:text-fontExtraLarge text-colorPrimary font-light leading-[1.2] text-center"
+            >
+              We ran into a problem
+            </h1>
+          </div>
+          <div
+            id="login-error__content"
+            className="login-error__content flex flex-col text-center font-ObjektivMk1Medium gap-normal"
+          >
+            <p
+              id="login-error__content_message"
+              className="login-error__content_message max-w-[296px] md:max-w-[500px] text-colorTertiary font-ObjektivMk1Medium text-sm font-normal leading-5 mt-[20px]"
+            >
               There was a problem logging into your Futureverse account. Please
               try again or go back.
             </p>
-          </StyledTextContainer>
-          <StyledButtonGroup>
-            <Button
-              hideBorder={true}
-              text="Go back"
-              gap={8}
-              fontSize={14}
-              iconBackgroundSize={24}
-              buttonType="roundPrimary"
+          </div>
+          <div
+            id="login-error__content_buttons"
+            className="login-error__content_buttons flex flex-col gap-extraSmall w-full justify-center md:gap-medium md:flex-row"
+          >
+            <RoundedButton
+              id="login-error__content_back-button"
+              className="login-error__content_back-button"
+              variant="no-border"
               onClick={() => {
                 disconnect()
                 setError(false)
                 setConnectingTo(null)
               }}
-            />
-            <Button
-              text="Try again"
-              gap={8}
-              fontSize={14}
-              iconBackgroundSize={24}
-              buttonType="roundPrimary"
+            >
+              Go back
+            </RoundedButton>
+            <RoundedButton
+              id="login-error__content_try-again-button"
+              className="login-error__content_try-again-button"
+              variant="outlined"
               onClick={() => void signIn(address)}
-            />
-          </StyledButtonGroup>
+            >
+              Try again
+            </RoundedButton>
+          </div>
           <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
-        </StyledErrorContainer>
+        </div>
       </div>
     )
   }
@@ -346,311 +365,201 @@ const Web3Login = ({
   // custodial options
   if (!isWeb3Login) {
     return (
-      <StyledConnectContainer>
-        <StyledTextContainer>
-          <h1>Begin your journey.</h1>
-        </StyledTextContainer>
-        {/* TODO: this UI will be updated in https://futureverse.atlassian.net/browse/PFS-586 */}
-        <StyledWalletButtonGroup>
-          <Button
-            text="Google"
-            icon="Google"
-            gap={8}
-            iconSize={30}
-            width={300}
-            hideBorder
-            iconBackgroundSize={24}
-            buttonType="walletButton"
-            onClick={() => {
-              window.location.href = `/login/social/google`
-            }}
-          />
+      <div
+        id="login-custodial"
+        className="login-custodial min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary"
+      >
+        <div
+          id="login-custodial__header"
+          className="login-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal"
+        >
+          <h1
+            id="login-custodial__header_message"
+            className="login-custodial__header_message text-lg text-colorPrimary font-bold mb-large"
+          >
+            Begin your journey.
+          </h1>
+        </div>
 
-          <Button
-            text="Facebook"
-            icon="Facebook"
-            gap={8}
-            iconSize={30}
-            width={300}
-            hideBorder
-            iconBackgroundSize={24}
-            buttonType="walletButton"
-            onClick={() => {
-              window.location.href = `/login/social/facebook`
-            }}
-          />
+        <div
+          id="login-custodial__content"
+          className="login-custodial__content flex flex-col w-full gap-medium items-center"
+        >
+          <div
+            id="login-custodial__content_block-1"
+            className="login-custodial__content_block-1 flex flex-row w-full gap-normal"
+          >
+            <RoundedButton
+              variant="contained"
+              onClick={() => {
+                window.location.href = `/login/social/google`
+              }}
+              id="login-custodial__content_google-button"
+              className="login-custodial__content_google-button w-full"
+            >
+              <div className="flex flex-row items-center justify-center align-middle">
+                <Icon icon="Google" size={30} className="mr-2" />
+                Google
+              </div>
+            </RoundedButton>
+            <RoundedButton
+              variant="contained"
+              onClick={() => {
+                window.location.href = `/login/social/facebook`
+              }}
+              id="login-custodial__content_facebook-button"
+              className="login-custodial__content_facebook-button w-full"
+            >
+              <div className="flex flex-row items-center justify-center align-middle">
+                <Icon icon="Facebook" size={30} className="mr-2" />
+                Facebook
+              </div>
+            </RoundedButton>
+          </div>
+          <div className="login-custodial__content_block-2 hidden flex flex-row w-full gap-normal">
+            <RoundedButton
+              variant="contained"
+              onClick={() => {
+                window.location.href = `/login/social/twitter`
+              }}
+              id="login-custodial__content_twitter-button"
+              className="login-custodial__content_twitter-button w-full"
+            >
+              <div className="flex flex-row items-center justify-center align-middle">
+                <Icon icon="TwitterLogo" size={30} className="mr-2" />X
+              </div>
+            </RoundedButton>
+            <RoundedButton
+              variant="contained"
+              onClick={() => {
+                window.location.href = `/login/social/tiktok`
+              }}
+              id="login-custodial__content_tiktok-button"
+              className="login-custodial__content_tiktok-button w-full"
+            >
+              <div className="flex flex-row items-center justify-center align-middle">
+                <Icon icon="TiktokLogo" size={30} className="mr-2" />
+                TikTok
+              </div>
+            </RoundedButton>
+          </div>
 
-          <Button
-            text="Email"
-            icon="Email"
-            gap={8}
-            iconSize={30}
-            width={300}
-            hideBorder
-            iconBackgroundSize={24}
-            buttonType="walletButton"
+          <RoundedButton
+            variant="outlined"
             onClick={() => {
               window.location.href = `/login/email/redirect`
             }}
-          />
-        </StyledWalletButtonGroup>
+            id="login-custodial__content_email-button"
+            className="login-custodial__content_email-button w-full"
+          >
+            <div className="flex flex-row items-center justify-center align-middle">
+              <Icon icon="Email" size={30} className="mr-2" />
+              Continue with Email
+            </div>
+          </RoundedButton>
+        </div>
 
-        <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
-          <StyledTextContainer>
-            <p>Alternatively</p>
-          </StyledTextContainer>
+        <div className="flex flex-col items-center gap-normal">
+          <div className="max-w-[296px] mt-[20px]">
+            <p
+              id="login-custodial__content_alternatively"
+              className="login-custodial__content_alternatively font-ObjektivMk1Medium font-normal text-xs text-colorTertiary"
+            >
+              Alternatively
+            </p>
+          </div>
 
-          <Button
-            text={
-              isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'
-            }
-            icon="Wallet"
-            comingSoon={false}
-            gap={8}
-            iconSize={30}
-            width={300}
-            hideBorder
-            iconBackgroundSize={24}
-            buttonType="roundPrimaryWallet"
+          <RoundedButton
+            variant="no-border"
             onClick={() => void setIsWeb3Login((s) => !s)}
-          />
-        </Box>
+            id="login-custodial__content_switch-mode-button"
+            className="login-custodial__content_switch-mode-button py-[10px]"
+          >
+            <div className="container gap-extraLarge">
+              <Icon icon="Wallet" size={20} className="mr-small" />
+              {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
+            </div>
+          </RoundedButton>
+        </div>
 
-        <Box
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-          width="100%"
-          mt={4}
+        <div
+          id="login-custodial__content_fv-logo"
+          className="login-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px]"
         >
-          <FVLogo>Powered by </FVLogo>
-          <Icon
-            icon={'FutureverseLogo'}
-            size={25}
-            css={{
-              position: 'relative',
-            }}
-            onClick={() => setShowInfo(true)}
-          />
-        </Box>
-      </StyledConnectContainer>
+          <FutureverseLogo />
+        </div>
+      </div>
     )
   }
 
   // non-custodial options
   return (
-    <StyledConnectContainer>
-      <StyledTextContainer>
-        <h1>Begin your journey.</h1>
-      </StyledTextContainer>
-      <StyledWalletButtonGroup>
+    <div className="login-non-custodial min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary">
+      <div className="login-non-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal">
+        <h1 className="login-non-custodial__header_message text-lg text-colorPrimary font-bold mb-large">
+          Begin your journey.
+        </h1>
+      </div>
+      <div className="login-non-custodial__content flex flex-col w-full gap-extraSmall items-center px-[20px]">
         {!isMobile && (
-          <Button
+          <WalletButton
             text="MetaMask"
             subText={isMetamaskDetected ? 'Installed' : undefined}
             icon="MetamaskColor"
-            gap={8}
-            width={300}
-            iconSize={30}
-            iconBackgroundSize={26}
-            buttonType="walletButton"
-            hideBorder
             onClick={() => void connectWallet('metamask')}
+            className="login-non-custodial__content_metamask-button"
           />
         )}
 
-        <Button
+        <WalletButton
           text="WalletConnect"
           icon="WalletconnectBlue"
-          gap={8}
-          iconSize={30}
-          width={300}
-          iconBackgroundSize={24}
-          hideBorder
-          buttonType="walletButton"
-          onClick={() => void connectWallet('walletconnect', true)}
+          onClick={() => void connectWallet('walletconnect')}
+          className="login-non-custodial__content_walletconnect-button"
         />
 
         {isXamanEnabled && (
-          <Button
+          <WalletButton
             text="Xaman"
             icon="Xaman"
-            gap={8}
-            iconSize={30}
-            width={300}
-            hideBorder
-            iconBackgroundSize={24}
-            buttonType="walletButton"
             onClick={() => void connectWallet('xaman')}
+            className="login-non-custodial__content_xaman-button"
           />
         )}
 
-        <Button
+        <WalletButton
           text="Coinbase Wallet"
           subText={isCoinbaseWalletDetected ? 'Installed' : undefined}
           icon="CoinBase"
-          gap={8}
-          iconSize={30}
-          width={300}
-          hideBorder
-          iconBackgroundSize={24}
-          buttonType="walletButton"
           onClick={() => void connectWallet('coinbasewallet')}
+          className="login-non-custodial__content_coinbase-button"
         />
-      </StyledWalletButtonGroup>
+      </div>
 
-      <Box display="flex" alignItems="center" flexDirection="column" gap={1}>
-        <StyledTextContainer>
-          <p>Alternatively</p>
-        </StyledTextContainer>
+      <div className="flex flex-col items-center gap-normal">
+        <div className="max-w-[296px] mt-[20px]">
+          <p className="login-non-custodial__content_alternatively font-ObjektivMk1Medium font-normal text-xs text-colorTertiary">
+            Alternatively
+          </p>
+        </div>
 
-        <Button
-          text={
-            isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'
-          }
-          icon="Wallet"
-          comingSoon={false}
-          gap={8}
-          iconSize={30}
-          width={300}
-          hideBorder
-          iconBackgroundSize={24}
-          buttonType="roundPrimaryWallet"
+        <RoundedButton
+          variant="no-border"
           onClick={() => void setIsWeb3Login((s) => !s)}
-        />
-      </Box>
+          className="login-non-custodial__content_switch-mode-button hover:bg-colorSecondary"
+        >
+          <div className="container gap-extraLarge">
+            <Icon icon="Wallet" size={20} className="mr-small" />
+            {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
+          </div>
+        </RoundedButton>
+      </div>
 
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        width="100%"
-        mt={4}
-      >
-        <FVLogo>Powered by </FVLogo>
-        <Icon
-          icon={'FutureverseLogo'}
-          size={25}
-          css={{
-            position: 'relative',
-          }}
-          onClick={() => setShowInfo(true)}
-        />
-      </Box>
-    </StyledConnectContainer>
+      <div className="login-non-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px]">
+        <FutureverseLogo />
+      </div>
+    </div>
   )
 }
 
-const StyledConnectContainer = styled('div', {
-  maxWidth: '600px',
-  border: '2px solid #4b4b4b',
-  borderRadius: 8,
-  padding: 20,
-  boxSizing: 'border-box',
-})
-
-const StyledErrorContainer = styled('div', {
-  flexContainerJustifyAlign: 'center',
-  alignItems: 'center',
-  flexGrow: 1,
-  flexDirection: 'column',
-  gap: '$extraLarge',
-  width: '100%',
-  height: '100%',
-
-  '@sm': {
-    gap: '$normal',
-  },
-})
-
-const StyledTextContainer = styled('section', {
-  display: 'flex',
-  flexDirection: 'column',
-  textAlign: 'center',
-  fontFamily: '$ObjektivMk1Medium',
-  gap: '$normal',
-  marginBlockEnd: '4px',
-
-  '& > h1': {
-    fontSize: '1.125rem',
-    color: '$colorPrimary',
-    fontWeight: 700,
-    lineHeight: 1.665,
-    marginBottom: '$large',
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
-  },
-
-  '& > p': {
-    maxWidth: '500px',
-    color: '$colorTertiary',
-    fontFamily: '$ObjektivMk1Medium',
-    fontWeight: 400,
-    fontSize: '0.75rem',
-    lineHeight: '1.11rem',
-    letterSpacing: '0.03333rem',
-    marginTop: 20,
-
-    '@sm': {
-      maxWidth: '296px',
-    },
-  },
-})
-
-const StyledWalletButtonGroup = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  gap: '$extraSmall',
-  alignItems: 'center',
-})
-
-const StyledButtonGroup = styled('div', {
-  display: 'flex',
-  gap: '$medium',
-  justifyContent: 'center',
-
-  '@sm': {
-    width: '100%',
-    gap: '$extraSmall',
-    flexDirection: 'column',
-  },
-
-  form: {
-    display: 'flex',
-  },
-})
-
-const StyledErrorTitleContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '$small',
-
-  '@sm': {
-    gap: '$normal',
-  },
-
-  '& > h1': {
-    fontSize: '$fontExtraLarge',
-    color: '$colorPrimary',
-    fontWeight: 250,
-    lineHeight: 1.2,
-    textAlign: 'center',
-    '@sm': {
-      fontSize: '$fontLarge',
-    },
-  },
-})
-
-const FVLogo = styled('div', {
-  fontFamily: '$ObjektivMk1Medium',
-  fontWeight: 400,
-  fontSize: '0.75rem',
-  lineHeight: '1.11rem',
-  letterSpacing: '0.03333em',
-  color: '#7E7E7E',
-})
-
-export default Web3Login
+export default Login

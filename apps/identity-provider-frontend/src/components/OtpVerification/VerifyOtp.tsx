@@ -1,6 +1,6 @@
+import { cn } from '@futureverse/component-library'
 import * as React from 'react'
-import { Button, Icon } from '..'
-import { keyframes, styled } from '../../styles'
+import { Icon, RoundedButton } from '..'
 
 export const CODE_MAX_LENGTH = 6
 
@@ -109,188 +109,114 @@ const VerifyOtp = ({
   }, [isOtpReadyToBeVerified, wasOtpReentered, isLoading, onVerifyCode])
 
   return (
-    <StyledContainer>
-      <StyledContents>
-        <h1>
-          {type === 'sms' ? 'SMS verification required' : 'Verify your email'}
-        </h1>
-        <p>Enter the 6 digit code sent to {connectInfo}</p>
+    <div className="page">
+      <div
+        id="verify-otp"
+        className="verify-otp flex flex-col border-none space-y-* gap-extraLarge min-h-screen md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge"
+      >
+        <div className="flex flex-col gap-extraLarge">
+          <h1
+            id="verify-otp__header_message"
+            className="verify-otp__header_message font-ObjektivMk1XBold text-fontHead mt-[40px] md:mt-0"
+          >
+            {type === 'sms' ? 'SMS verification required' : 'Verify your email'}
+          </h1>
+          <p
+            id="verify-otp__header_message"
+            className="verify-otp__instruction text-colorTertiary font-ObjektivMk1Thin leading-[1.48]"
+          >
+            Enter the 6 digit code sent to {connectInfo}
+          </p>
 
-        <div>
-          <StyledDigitInputContainer>
-            {Array.from({ length: CODE_MAX_LENGTH }).map((_, index) => (
-              <OneDigitInput
-                key={index}
-                value={otp[index]?.toString()}
-                type="number"
-                onChange={onChange(index)}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                isInvalidCode={errorMessage != null}
-                onKeyDown={onKeyDown(index)}
-              />
-            ))}
-          </StyledDigitInputContainer>
-
-          <StyledErrorMessageContainer isInvalidCode={errorMessage != null}>
-            <Icon icon="Info" size={12} />
-            <p>{errorMessage}</p>
-          </StyledErrorMessageContainer>
-        </div>
-
-        {!areMaxAttemptsReached && (
-          <StyledResendButtonContainer>
-            <p>
-              Did not receive a code ?
-              {type === 'email' && ' Please check junk email'}
-            </p>
-            <button
-              onClick={onSendNewCode}
-              disabled={formattedTimeUntilNextRetry !== ''}
+          <div>
+            <div
+              id="verify-otp__otp"
+              className="verify-otp__otp flex gap-[8px] max-w-[200px] md:gap-[10px] "
             >
-              {formattedTimeUntilNextRetry !== ''
-                ? `Resend code in ${formattedTimeUntilNextRetry}`
-                : `Resend`}
-            </button>{' '}
-          </StyledResendButtonContainer>
-        )}
-      </StyledContents>
-      <StyledInputButtonContainer>
-        <Button
-          buttonType="roundPrimary"
-          text="Back"
-          onClick={
-            areMaxAttemptsReached ? () => window.history.back() : onCancel
-          }
-        />
-      </StyledInputButtonContainer>
-    </StyledContainer>
+              {Array.from({ length: CODE_MAX_LENGTH }).map((_, index) => (
+                <input
+                  key={index}
+                  value={otp[index]?.toString()}
+                  type="number"
+                  onChange={onChange(index)}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  onKeyDown={onKeyDown(index)}
+                  id="verify-otp__otp_input"
+                  className={cn(
+                    'verify-otp__otp_input bg-colorBrand w-[42px] md:w-[48px] h-[48px] p-[12px] border-colorPrimary border-solid border-[1px] text-fontMedium text-colorSecondary text-center rounded-[2px]',
+                    {
+                      'bg-gray-800': errorMessage != null,
+                    }
+                  )}
+                />
+              ))}
+            </div>
+            <div
+              id="verify-otp__otp_error"
+              className={cn(
+                'verify-otp__otp_error flex flex-row justify-center items-center mt-normal font-ObjektivMk1Thin text-fontExtraSmall gap-extraSmall leading-[1.48]',
+                {
+                  '': errorMessage != null,
+                },
+                {
+                  'hidden ': errorMessage == null,
+                }
+              )}
+            >
+              <Icon icon="Info" size={12} />
+              <p
+                id="verify-otp__otp_error-message"
+                className="verify-otp__otp_error-message max-w-[300px]"
+              >
+                {errorMessage}
+              </p>
+            </div>
+          </div>
+
+          {!areMaxAttemptsReached && (
+            <div
+              id="verify-otp__resend"
+              className="verify-otp__resend flex flex-col justify-start items-start gap-[8px] md:gap-[10px] text-colorTertiary w-[100%]"
+            >
+              <p
+                id="verify-otp__resend_message"
+                className="verify-otp__resend_message font-ObjektivMk1Thin"
+              >
+                Did not receive a code ?
+                {type === 'email' && ' Please check junk email'}
+              </p>
+              <button
+                onClick={onSendNewCode}
+                disabled={formattedTimeUntilNextRetry !== ''}
+                id="verify-otp__resend_resend-button"
+                className="verify-otp__resend_resend-button font-ObjektivMk1Medium"
+              >
+                {formattedTimeUntilNextRetry !== ''
+                  ? `Resend code in ${formattedTimeUntilNextRetry}`
+                  : `Resend`}
+              </button>{' '}
+            </div>
+          )}
+        </div>
+        <div
+          id="verify-otp__back-buttons"
+          className="verify-otp__back-buttons flex min-w-full mt-auto mb-10 md:mb-0 md:min-w-fit md:mt-0"
+        >
+          <RoundedButton
+            variant="outlined"
+            id="verify-otp__back-button-container_back-button"
+            className="verify-otp__back-button-container_back-button"
+            onClick={
+              areMaxAttemptsReached ? () => window.history.back() : onCancel
+            }
+          >
+            Back
+          </RoundedButton>
+        </div>
+      </div>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  flexDirection: 'column',
-  display: 'flex',
-  fontFamily: '$ObjektivMk1Thin',
-  gap: '$extraLarge',
-  border: '1px solid $colorQuaternary',
-  padding: '$extraLarge',
-  borderRadius: '8px',
-
-  '@sm': {
-    border: 'none',
-    height: '100%',
-    justifyContent: 'space-between',
-  },
-})
-
-const StyledContents = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '$extraLarge',
-
-  '& > h1': {
-    fontFamily: '$ObjektivMk1XBold',
-    fontSize: '$fontHead',
-  },
-
-  '& > p': {
-    color: '$colorTertiary',
-    lineHeight: 1.48,
-  },
-})
-
-const OneDigitInput = styled('input', {
-  width: '48px',
-  height: '48px',
-  padding: '12px',
-  border: '1px solid $colorPrimary',
-  fontSize: '$fontMedium',
-  textAlign: 'center',
-  borderRadius: '2px',
-
-  variants: {
-    isInvalidCode: {
-      true: {
-        background: '$grey800',
-      },
-    },
-  },
-
-  '@sm': {
-    width: '42px',
-  },
-
-  '&::-webkit-outer-spin-button': {
-    '-webkit-appearance': 'none',
-    margin: '0',
-  },
-  '&::-webkit-inner-spin-button': {
-    '-webkit-appearance': 'none',
-    margin: '0',
-  },
-  '&[type="number"]': {
-    '-moz-appearance': 'textfield',
-  },
-})
-
-const StyledErrorMessageContainer = styled('div', {
-  flexContainerJustifyAlign: 'center',
-  flexDirection: 'row',
-  marginTop: '$normal',
-  fontSize: '$fontExtraSmall',
-  gap: '$extraSmall',
-  lineHeight: 1.48,
-  variants: {
-    isInvalidCode: {
-      true: {
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- css only
-        animation: `${keyframes({
-          '0%': { transform: 'translateY(18px)', opacity: 0 },
-          '100%': { transform: 'translateY(0)', opacity: 1 },
-        })} 0.5s ease`,
-      },
-      false: {
-        display: 'none',
-      },
-    },
-  },
-  '& > p': {
-    maxWidth: '300px',
-  },
-})
-
-const StyledDigitInputContainer = styled('div', {
-  display: 'flex',
-  gap: '10px',
-  '@sm': {
-    gap: '8px',
-  },
-})
-
-const StyledResendButtonContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'flex-start',
-  alignItems: 'flex-start',
-  gap: '10px',
-  '@sm': {
-    gap: '8px',
-  },
-  color: '$colorTertiary',
-  width: '100%',
-
-  '& > button ': {
-    fontFamily: '$ObjektivMk1Medium',
-  },
-})
-
-const StyledInputButtonContainer = styled('div', {
-  display: 'flex',
-
-  '@sm': {
-    width: '100%',
-  },
-})
 
 export default VerifyOtp

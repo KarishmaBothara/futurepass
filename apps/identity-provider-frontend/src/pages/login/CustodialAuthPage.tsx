@@ -1,13 +1,11 @@
-import { Button, InputField } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { createIntervalCountdown, hush } from '../../common'
-import { ProgressIndicator } from '../../components'
+import { ProgressIndicator, RoundedButton, Input } from '../../components'
 import VerifyOtp from '../../components/OtpVerification/VerifyOtp'
 import { useKeyTrigger } from '../../hooks'
-import { styled } from '../../styles'
 
 // TODO: Should be moved somewhere in the SDK because it's adapted from the backend code
 export const VerifyOtpResponse = t.type(
@@ -375,106 +373,50 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
 
   return (
     <div className="page">
-      <StyledContainer>
-        <StyledContents>
-          <h1>Continue with email</h1>
-          <InputField
-            fullWidth
+      <div className="email flex flex-col border-none space-y-* gap-extraLarge min-h-screen md:w-[375px] md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge">
+        <div className="email__header flex flex-col gap-[48px]">
+          <h1 className="email__header_text font-ObjektivMk1Medium text-fontHead font-bold leading-[1.2rem] mt-[40px] md:mt-0">
+            Continue with email
+          </h1>
+          <Input
             type="email"
-            name="email"
-            label="Enter your email address"
             value={email}
-            error={sendEmailOtpErrorType != null}
-            helperText={sendEmailOtpErrorMessage}
-            sx={{
-              '& .MuiOutlinedInput-root.Mui-error': {
-                background: 'transparent',
-              },
-              '& .MuiOutlinedInput-root input:-webkit-autofill': {
-                WebkitBoxShadow: '0 0 0 100px black inset !important',
-              },
-            }}
-            onChange={(e) => {
+            placeHolder="Enter your email address"
+            errorMessage={sendEmailOtpErrorMessage}
+            setValue={(e) => {
               if (sendEmailOtpErrorMessage != null) {
                 setSendEmailOtpErrorType(undefined)
               }
-              setEmail(e.target.value)
+              setEmail(e)
             }}
-          />
-        </StyledContents>
-        <StyledInputButtonContainer>
-          <Button
+            className="email__header_input"
+          ></Input>
+        </div>
+        <div className="email__button-container flex flex-row self-end items-center justify-center min-w-full mt-auto mb-10 gap-small pt-extraLarge md:mb-0 md:content-end md:justify-end">
+          <RoundedButton
             variant="outlined"
             onClick={() => {
               navigate(-1)
             }}
+            className="email__button-container_back-button w-full md:w-fit"
           >
             Back
-          </Button>
-          <Button
+          </RoundedButton>
+          <RoundedButton
             variant="contained"
             onClick={requestSendEmailOtp}
             disabled={
               timestampOfNextSendEmailOtpRetry > Date.now() &&
               sendEmailOtpErrorType != null
             }
+            className="email__button-container_continue-button w-full md:w-fit"
           >
             Continue
-          </Button>
-        </StyledInputButtonContainer>
-      </StyledContainer>
+          </RoundedButton>
+        </div>
+      </div>
     </div>
   )
 }
 
-const StyledContainer = styled('div', {
-  display: 'flex',
-  justifyContent: 'space-between',
-  flexDirection: 'column',
-  gap: '$extraLarge',
-  width: '375px',
-  height: '100%',
-  border: '1px solid $colorQuaternary',
-  borderRadius: '4px',
-  padding: '$extraLarge',
-
-  '@sm': {
-    border: 'none',
-  },
-})
-
-const StyledContents = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '48px',
-
-  '& > h1': {
-    fontFamily: '$ObjektivMk1XBold',
-    fontSize: '$fontHead',
-    fontWeight: 250,
-    lineHeight: 1.2,
-  },
-})
-
-const StyledInputButtonContainer = styled('div', {
-  display: 'flex',
-  alignItems: 'center',
-  flexDirection: 'row',
-  justifyContent: 'flex-end',
-  paddingTop: '$extraLarge',
-  gap: '$small',
-
-  '& > button': {
-    fontFamily: '$ObjektivMk1Medium',
-
-    '@sm': {
-      width: '100%',
-    },
-  },
-
-  '@sm': {
-    justifyContent: 'center',
-    width: '100%',
-  },
-})
 export default CustodialAuthPage

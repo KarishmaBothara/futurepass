@@ -1,6 +1,7 @@
 import React from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ErrorContext } from '../components/ErrorContextProvider'
+import FutureverseLogo from '../components/FutureverseLogo'
 
 export default function ErrorHandler() {
   const navigate = useNavigate()
@@ -21,8 +22,11 @@ function ErrorPage() {
   const { errorCode } = React.useContext(ErrorContext)!
 
   return (
-    <div className="page">
-      <div className="generic-error-container">
+    <div>
+      <div
+        id="error"
+        className="error flex justify-center items-center flex-col text-center border border-gray-700 rounded-lg p-12 box-border gap-8 container lg:min-w-[648px]"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="120"
@@ -37,40 +41,28 @@ function ErrorPage() {
             fill="white"
           />
         </svg>
-        <div className="message-container">
-          <div className="title" style={{ marginBlock: 0 }}>
+        <div>
+          <div
+            id="error__message"
+            className="error__message text-fontLarge font-light"
+          >
             Dropped pass
           </div>
           {errorCode != null && (
-            <div className="subTitle" style={{ marginBottom: 0 }}>
+            <div
+              id="error__code"
+              className="error__code text-base text-colorTertiary font-light mt-medium"
+            >
               Error Code: {errorCode}
             </div>
           )}
         </div>
 
-        <div className="poweredby">
-          <span>Powered by</span>
-          <svg
-            color="#ffffff"
-            className="icon-right"
-            viewBox="0 0 1131 1024"
-            style={{
-              display: 'inline-block',
-              stroke: 'currentcolor',
-              fill: 'currentcolor',
-              width: '21px',
-              height: '21px',
-            }}
-          >
-            <path
-              d="M1049.483 736.179c-21.114-33.355-45.763-68.011-73.414-103.434h69.278c11.541 0 20.914-9.64 20.914-21.514v-131.152c0-11.874-9.373-21.514-20.914-21.514h-523.441c-47.231 0-88.624 25.517-111.906 63.875-83.187-81.653-153.4-163.873-202.198-237.455-60.84-91.726-81.586-160.171-56.97-187.822 8.539-9.606 22.615-14.343 41.46-14.343 35.39 0 87.657 16.711 151.699 49.199 34.256 17.378 70.613 38.625 108.237 63.074h-199.196c0 97.664 77.050 176.848 172.112 176.848h615.334c14.276 0 25.817-11.874 25.817-26.551v-123.781c0-14.643-11.574-26.551-25.817-26.551h-526.309c-79.685-57.271-157.369-104.701-228.349-138.857-131.119-63.008-225.013-73.448-264.339-29.252-79.985 89.858 96.263 372.909 401.228 644.453 144.161 128.35 294.091 232.985 422.175 294.625 77.684 37.391 142.293 56.303 190.257 56.303 32.955 0 58.071-8.939 74.082-26.951 39.326-44.195 18.112-136.222-59.739-259.169v-0.033zM1024.467 875.003c-8.405 9.439-22.381 14.109-41.193 14.109-71.113 0-210.871-66.743-376.178-194.527v-16.377c0-25.116 19.813-45.463 44.229-45.463h277.347c14.076 18.545 27.051 36.757 38.792 54.435 60.84 91.726 81.586 160.171 56.97 187.822h0.033z"
-              fill="rgb(255, 255, 255)"
-            ></path>
-            <path
-              d="M390.087 691.017v185.321c0 11.874 9.373 21.514 20.914 21.514h175.147c11.541 0 20.914-9.64 20.914-21.514v-11.174c-69.178-48.965-139.558-105.102-208.602-166.575-2.835-2.502-5.57-5.070-8.372-7.572v0z"
-              fill="rgb(255, 255, 255)"
-            ></path>
-          </svg>
+        <div
+          id="error__footer"
+          className="error__footer mt-6 flex items-center justify-center m-y-small"
+        >
+          <FutureverseLogo />
         </div>
       </div>
     </div>

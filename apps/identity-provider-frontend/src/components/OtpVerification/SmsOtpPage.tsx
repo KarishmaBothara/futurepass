@@ -1,13 +1,12 @@
-import { Button, InputField } from '@futureverse/component-library'
+import { cn } from '@futureverse/component-library'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Icon, ProgressIndicator } from '..'
+import { Icon, Input, ProgressIndicator, RoundedButton, Dropdown } from '..'
 import { E164PhoneNumber, createIntervalCountdown } from '../../common'
+import { COUNTRYCODES } from '../../common/constants'
 import { useKeyTrigger } from '../../hooks'
-import { keyframes, styled } from '../../styles'
-import CountryCodeSelect from './CountryCodeSelect'
 import VerifyOtp from './VerifyOtp'
 
 // TODO: This type is adapted from IDP Backend - move to internal shared lib once we have it
@@ -177,7 +176,12 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
     } finally {
       setIsLoading(false)
     }
-  }, [timestampOfNextSendSmsOtpRetry, countryCodeAndPhoneNumber, phoneNumber])
+  }, [
+    sendSmsOtpErrorType,
+    timestampOfNextSendSmsOtpRetry,
+    countryCodeAndPhoneNumber,
+    phoneNumber,
+  ])
 
   const requrestVerifySmsOtp = React.useCallback(async () => {
     try {
@@ -282,164 +286,89 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
   }
 
   return (
-    <StyledContainer>
-      <StyledContents>
-        <h1>SMS verification required</h1>
-        <p>
-          We require an extra verification step when an empty web3 address is
-          used to create a FuturePass
-        </p>
+    <div className="page">
+      <div className="sms-otp-page flex flex-col items-center gap-extraLarge min-h-screen w-screen border-none p-extraLarge font-ObjektivMk1Thin md:min-h-fit md:w-[600px] md:rounded-md md:border-[1px] md:border-solid md:border-colorQuaternary">
+        <div className="sms-otp-page__header flex flex-col w-full font-ObjektivMk1Thin me-normal gap-extraLarge">
+          <h1 className="sms-opt-page__header_verification-required text-fontHead font-ObjektivMk1XBold">
+            SMS verification required
+          </h1>
+          <p className="sms-otp-page__header_message max-w-[296px] text-colorTertiary text-fontMedium leading-[1.48] md:max-w-fit">
+            We require an extra verification step when an empty web3 address is
+            used to create a FuturePass
+          </p>
 
-        <StyledPhoneInputContainer>
-          <CountryCodeSelect
-            selectedCountryCode={selectedCountryCode}
-            setSelectedCountryCode={setSelectedCountryCode}
-            sx={{ paddingLeft: 0, maxWidth: '120px' }}
-          />
-          <InputField
-            sx={{ flex: 1 }}
-            type="text"
-            value={phoneNumber ?? ''}
-            autoFocus
-            color="info"
-            label="Phone number"
-            error={sendSmsOtpErrorType === 'invalidPhoneNumber'}
-            onChange={(e) => {
-              onPhoneNumberChange(e.target.value)
-            }}
-          />
-        </StyledPhoneInputContainer>
-        <p>
-          {formattedTimeUntilNextSendSmsOtpRetry !== '' &&
-            `Resend code in ${formattedTimeUntilNextSendSmsOtpRetry}`}
-        </p>
-      </StyledContents>
-      <StyledErrorMessageContainer
-        isInvalidCode={sendSmsOtpErrorMessage != null}
-      >
-        <Icon icon="Info" size={12} />
-        <p>{sendSmsOtpErrorMessage}</p>
-      </StyledErrorMessageContainer>
-      <StyledInputButtonContainer>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            navigate(-1)
-          }}
+          <div className="sms-otp-page__input flex flex-col content-stretch gap-normal w-full md:flex-row">
+            <div className="sms-otp-page__input_dropdown">
+              <Dropdown
+                onChange={setSelectedCountryCode}
+                options={COUNTRYCODES}
+                label="Area"
+                selectedValue={selectedCountryCode}
+              />
+            </div>
+            <div className="sms-otp-page__input_phone-number w-full">
+              <Input
+                type="text"
+                value={phoneNumber ?? ''}
+                placeHolder="Phone number"
+                errorMessage={sendSmsOtpErrorMessage && ''}
+                setValue={(e) => {
+                  onPhoneNumberChange(e)
+                }}
+                className="sms-otp-page__input_phone"
+              />
+            </div>
+          </div>
+          <p>
+            {formattedTimeUntilNextSendSmsOtpRetry !== '' &&
+              `Resend code in ${formattedTimeUntilNextSendSmsOtpRetry}`}
+          </p>
+        </div>
+        <div
+          className={cn(
+            'sms-otp-page__error flex flex-row mt-[-60px] text-fontExtraSmall gap-extraSmall leading-[1.48]',
+            {
+              'hidden ': sendSmsOtpErrorMessage == null,
+            }
+          )}
         >
-          Back
-        </Button>
-        <Button
-          variant="contained"
-          disabled={
-            !E164PhoneNumber.is(countryCodeAndPhoneNumber) ||
-            sendSmsOtpErrorType === 'invalidPhoneNumber'
-          }
-          onClick={() => {
-            void requestSendSmsOtp()
-          }}
-        >
-          Next
-        </Button>
-      </StyledInputButtonContainer>
-    </StyledContainer>
+          <Icon className="sms-otp-page__error_icon" icon="Info" size={12} />
+          <p className="sms-otp-page__error_message">
+            {sendSmsOtpErrorMessage}
+          </p>
+        </div>
+        <div className="sms-otp-page__buttons flex flex-row justify-end items-center gap-small min-w-full mt-auto md:mt-0 ">
+          <div className="sms-otp-page__buttons_back-button w-full md:w-fit">
+            <RoundedButton
+              variant="outlined"
+              onClick={() => {
+                navigate(-1)
+              }}
+              className="w-full md:w-fit"
+            >
+              Back
+            </RoundedButton>
+          </div>
+
+          <div className="sms-otp-page__buttons_next-button w-full md:w-fit">
+            <RoundedButton
+              variant="contained"
+              disabled={
+                !E164PhoneNumber.is(countryCodeAndPhoneNumber) ||
+                sendSmsOtpErrorType === 'invalidPhoneNumber'
+              }
+              onClick={() => {
+                void requestSendSmsOtp()
+              }}
+              className="w-full md:w-fit"
+            >
+              Next
+            </RoundedButton>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  justifyContent: 'space-between',
-  flexDirection: 'column',
-  gap: '$extraLarge',
-  padding: '$extraLarge',
-  width: '600px',
-  fontFamily: '$ObjektivMk1Thin',
-  border: '1px solid $colorQuaternary',
-  borderRadius: '8px',
-
-  '@sm': {
-    height: '100%',
-    border: 'none',
-  },
-})
-
-const StyledContents = styled('section', {
-  flexDirection: 'column',
-  display: 'flex',
-  fontFamily: '$ObjektivMk1Thin',
-  gap: '$extraLarge',
-  marginBlockEnd: '$normal',
-  width: '100%',
-
-  '& > h1': {
-    fontFamily: '$ObjektivMk1XBold',
-    fontSize: '$fontHead',
-  },
-
-  '& > p': {
-    color: '$colorTertiary',
-    fontSize: '$fontMedium',
-    lineHeight: 1.48,
-
-    '@sm': {
-      maxWidth: '296px',
-    },
-  },
-})
-
-const StyledErrorMessageContainer = styled('div', {
-  flexContainerJustifyAlign: 'center',
-  alignSelf: 'baseline',
-  flexDirection: 'row',
-  marginTop: '-60px', // TODO: do this better
-  fontSize: '$fontExtraSmall',
-  gap: '$extraSmall',
-  lineHeight: 1.48,
-  variants: {
-    isInvalidCode: {
-      true: {
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- css only
-        animation: `${keyframes({
-          '0%': { transform: 'translateY(18px)', opacity: 0 },
-          '100%': { transform: 'translateY(0)', opacity: 1 },
-        })} 0.5s ease`,
-      },
-      false: {
-        display: 'none',
-      },
-    },
-  },
-})
-
-const StyledInputButtonContainer = styled('div', {
-  display: 'flex',
-  alignItems: 'center',
-  flexDirection: 'row',
-  justifyContent: 'flex-end',
-  gap: '$small',
-
-  '& > button': {
-    fontFamily: '$ObjektivMk1Medium',
-
-    '@sm': {
-      width: '100%',
-    },
-  },
-
-  '@sm': {
-    width: '100%',
-  },
-})
-
-const StyledPhoneInputContainer = styled('div', {
-  display: 'flex',
-  justifyContent: 'stretch',
-  gap: '$normal',
-  width: '100%',
-
-  '@sm': {
-    flexDirection: 'column',
-  },
-})
 
 export default SmsOtpPage

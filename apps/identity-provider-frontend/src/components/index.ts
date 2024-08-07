@@ -1,21 +1,22 @@
 import BraveBrowserPrompt from './BraveBrowserPrompt'
-import Button from './Button'
 import CustomNetworkWarning from './CustomNetworkWarning'
+import Dropdown from './Dropdown'
 import ErrorContextProvider from './ErrorContextProvider'
 import FuturePassInfo from './FuturePassInfo.'
 import FutureverseLogo from './FutureverseLogo'
 import Icon from './Icon'
 import Input from './Input'
 import Layout from './Layout'
+import Login from './Login'
 import MetaMaskBrowserPrompt from './MetaMaskBrowserPrompt'
 import MetamaskInstallPrompt from './MetamaskInstallPrompt'
 import ProgressIndicator from './ProgressIndicator'
-import SocialLoginButtons from './SocialLoginButtons'
-import Web3Login from './Web3Login'
+import RoundedButton from './RoundedButton'
+import WalletButton from './WalletButton'
 
 export {
   BraveBrowserPrompt,
-  Button,
+  WalletButton,
   CustomNetworkWarning,
   FuturePassInfo,
   FutureverseLogo,
@@ -25,7 +26,8 @@ export {
   MetaMaskBrowserPrompt,
   MetamaskInstallPrompt,
   ProgressIndicator,
-  SocialLoginButtons,
-  Web3Login,
+  Login,
+  Dropdown,
+  RoundedButton,
   ErrorContextProvider,
 }

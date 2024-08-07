@@ -1,27 +1,27 @@
 import Link from 'next/link'
-import { styled } from '../styles'
 
 export default function Index() {
   return (
-    <div className="page">
-      <StyledLogoutLink>
-        <Link color="red" href="/session/end">
+    <div className="index page">
+      <div
+        id="index__logout"
+        className="index__logout absolute top-normal right-normal border border-white rounded-xl py-extraSmall px-small font-ObjektivMk1Medium text-large"
+      >
+        <Link
+          id="index__logout_link"
+          className="index__logout_link"
+          href="/session/end"
+        >
           Logout
         </Link>
-      </StyledLogoutLink>
+      </div>
 
-      <img src="/image/favicon-196x196.png" alt="futureverse" />
+      <img
+        className="index__fv_image"
+        id="index__fv_image"
+        src="/image/favicon-196x196.png"
+        alt="futureverse"
+      />
     </div>
   )
 }
-
-const StyledLogoutLink = styled('div', {
-  position: 'absolute',
-  top: '$normal',
-  right: '$normal',
-  border: '1px solid white',
-  borderRadius: '12px',
-  padding: '$extraSmall $small',
-  fontFamily: '$ObjektivMk1Medium',
-  fontSize: '$large',
-})

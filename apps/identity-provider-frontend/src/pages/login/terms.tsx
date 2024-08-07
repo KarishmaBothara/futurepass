@@ -1,11 +1,15 @@
-import { Button, Tooltip } from '@futureverse/component-library'
+import { Tooltip } from '@futureverse/component-library'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import * as E from 'fp-ts/Either'
 import * as t from 'io-ts'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FutureverseLogo, Icon, ProgressIndicator } from '../../components'
-import { fadeInUp, styled } from '../../styles'
+import {
+  FutureverseLogo,
+  Icon,
+  ProgressIndicator,
+  RoundedButton,
+} from '../../components'
 
 type Props = {
   sitekey: string
@@ -19,75 +23,73 @@ export default function Terms(props: Props) {
   const [hCaptchaToken, setHCaptchaToken] = React.useState<string | null>(null)
   const hCaptchaRef = React.useRef<HCaptcha | null>(null)
 
-  const acceptTerms = React.useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      // TODO: should be replaced with defined type ASAP
-      event.preventDefault() // don't submit form
-      if (isLoadingRef.current) return
-      setIsLoading(true)
-      setError(false)
-      void (async () => {
-        try {
-          if (hCaptchaRef.current == null) {
-            return
-          }
-          if (hCaptchaToken == null) {
-            return
-          }
+  const acceptTerms = React.useCallback(() => {
+    if (isLoadingRef.current) return
+    setIsLoading(true)
+    setError(false)
+    void (async () => {
+      try {
+        if (hCaptchaRef.current == null) {
+          return
+        }
+        if (hCaptchaToken == null) {
+          return
+        }
 
-          const response = await fetch(`${window.location.pathname}`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ token: hCaptchaToken }),
-          })
+        const response = await fetch(`${window.location.pathname}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ token: hCaptchaToken }),
+        })
 
-          if (response.status === 200) {
-            const outR = t
-              .type({ redirectTo: t.string }, 'Response')
-              .decode(await response.json())
-            if (E.isLeft(outR)) {
-              // TODO: show error message to user or something
-              setError(true)
-              return
-            }
-
-            setIsSuccess(true)
-            setTimeout(() => {
-              window.location.replace(outR.right.redirectTo)
-            }, 3000)
-          } else {
+        if (response.status === 200) {
+          const outR = t
+            .type({ redirectTo: t.string }, 'Response')
+            .decode(await response.json())
+          if (E.isLeft(outR)) {
             // TODO: show error message to user or something
             setError(true)
+            return
           }
-        } catch (e: unknown) {
+
+          setIsSuccess(true)
+          setTimeout(() => {
+            window.location.replace(outR.right.redirectTo)
+          }, 3000)
+        } else {
+          // TODO: show error message to user or something
           setError(true)
-        } finally {
-          setIsLoading(false)
         }
-      })()
-    },
-    [hCaptchaToken]
-  )
+      } catch (e: unknown) {
+        setError(true)
+      } finally {
+        setIsLoading(false)
+      }
+    })()
+  }, [hCaptchaToken])
 
   if (error) {
     return (
       <div className="page">
-        <StyledContainer className="container">
-          <StyledErrorTitleContainer>
+        <div className="terms flex flex-col justify-center items-center w-full container relative gap-large md:border md:border-colorQuaternary md:gap-extraLarge md:rounded-lg md:max-w-[648px] md:p-[48px]">
+          <div className="terms__error-heading flex flex-row gap-normal items-center">
             <Icon
-              className="icon-right"
+              className="terms__error-heading_icon icon-right"
               icon="Warning"
               size={24}
               color="colorPrimary"
             />
-            <h1>We’ve run into a slight problem.</h1>
-          </StyledErrorTitleContainer>
-          <StyledErrorText>
+            <h1 className="terms__error-heading_text text-fontMedium font-ObjektivMk1XBold md:text-fontLarge">
+              We’ve run into a slight problem.
+            </h1>
+          </div>
+          <div className="terms__error-content_text font-ObjektivMk1Medium text-colorTertiary text-fontSmall md:text-fontMedium">
             We had trouble creating your FuturePass. Let’s try again.
-          </StyledErrorText>
-          <Button
+          </div>
+          <RoundedButton
+            className="terms__error-content_try-again-button"
             variant="outlined"
             onClick={() => {
               setError(false)
@@ -96,48 +98,56 @@ export default function Terms(props: Props) {
             }}
           >
             Try Again
-          </Button>
-          <StyledBackToWalletSelectionText
+          </RoundedButton>
+
+          <div
+            className="terms__error-content_back-button font-ObjektivMk1Medium text-colorPrimary underline hover:cursor-pointer"
             onClick={() => {
               window.localStorage.clear()
               navigate(-1)
             }}
           >
             Back to wallet selection
-          </StyledBackToWalletSelectionText>
-          <FutureverseLogo />
-        </StyledContainer>
+          </div>
+          <div className="terms__error-content_fv-logo flex mt-extraLarge md:mt-0">
+            <FutureverseLogo />
+          </div>
+        </div>
       </div>
     )
   }
   if (isLoading || isSuccess) {
     return (
       <div className="page">
-        <ProgressIndicator
-          title="Creating your account"
-          text="One moment please..."
-        />
+        <div className="terms__loading">
+          <ProgressIndicator
+            title="Creating your account"
+            text="One moment please..."
+          />
+        </div>
       </div>
     )
   }
 
   return (
     <div className="page">
-      <StyledContainer className="container">
-        <StyledTitleContainer>
-          <h1>Terms and Conditions</h1>
-        </StyledTitleContainer>
-        <StyledTextContainer>
-          <p id="a5099200-1c68-446a-aecc-4acc003a93ad" className="">
+      <div className="terms flex flex-col justify-center items-center max-h-[calc(100vh-50px)] py-[48px] pb-[84px] w-full relative gap-extraLarge px-1 overflow-auto md:max-h-[calc(100vh-100px)] md:max-w-[648px] md:border md:border-colorQuaternary md:rounded-lg">
+        <div className="terms__header flex justify-center items-center flex-col self-start pl-small md:pl-10">
+          <h1 className="terms__header_title font-ObjektivMk1XBold text-fontHead">
+            Terms and Conditions
+          </h1>
+        </div>
+        <div className="terms__content flex flex-col text-left overflow-y-scroll px-10 mb-[22px] pb-[25px] text-colorSecondary font-ObjektivMk1Medium text-fontExtraSmall gap-normal md:text-fontSmall">
+          <p id="556875a6-c500-411e-b200-c1b383e288b5">
             These FuturePass Terms and Conditions ( <strong>Terms</strong>)
             apply to all FuturePass Owners (“ <strong>Owners</strong>”,{' '}
             <strong></strong>“ <strong>you</strong>”, “{' '}
-            <strong>yourself</strong>”, “ <strong>your</strong>”) – they govern
-            use of your FuturePass within metaverse experiences. Please read
-            these Terms carefully – by creating a FuturePass you agree to these
-            Terms.{' '}
+            <strong>yourself</strong>
+            ”, “ <strong>your</strong>”) – they govern use of your FuturePass
+            within metaverse experiences. Please read these Terms carefully – by
+            creating a FuturePass you agree to these Terms.{' '}
           </p>
-          <p id="556875a6-c500-411e-b200-c1b383e288b5" className="">
+          <p id="556875a6-c500-411e-b200-c1b383e288b5">
             In these Terms, references to “ <strong>Futureverse</strong>”, “{' '}
             <strong>we</strong>”, “ <strong>our</strong>” and “{' '}
             <strong>us</strong>” means Futureverse Corporation Limited, a New
@@ -145,14 +155,14 @@ export default function Terms(props: Props) {
             Newton, Auckland 1010, New Zealand, or to experiences hosted in the
             web3 environments (as the context requires).{' '}
           </p>
-          <p id="3755ee41-d2d6-4e47-8615-c75bc6b255f3" className="">
+          <p id="3755ee41-d2d6-4e47-8615-c75bc6b255f3">
             FuturePass functionality is continually being built and refined.
             Some FuturePass functions referred to in these Terms (such as
             Permissions) may not be available – we are working on
             operationalizing new features to improve your FuturePass user
             experience.
           </p>
-          <p id="fc7fae2a-16a0-443f-a5a6-0ff80a737c0b" className="">
+          <p id="fc7fae2a-16a0-443f-a5a6-0ff80a737c0b">
             <strong>
               By accessing or using our Website or FuturePass Application, you
               acknowledge that you have read and accepted these Terms. We may
@@ -167,19 +177,16 @@ export default function Terms(props: Props) {
               using the Website or Application.
             </strong>
           </p>
+
           <ol
-            type="1"
             id="8f89edcc-731f-46d0-a177-156e103e6149"
-            className="numbered-list"
-            start={1}
+            className="terms__content_ol"
           >
             <li>
               <strong>Definitions</strong>
               <ol
-                type="1"
                 id="278465c9-8858-4feb-89e9-30b491825356"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   <strong>Stuff</strong> means the digital collectibles, funds,
@@ -232,17 +239,15 @@ export default function Terms(props: Props) {
                   <strong>Permissions </strong>means specific authoriszations
                   and/or restrictions a Permissioned Wallet has to:
                   <ol
-                    type="a"
                     id="75fe967a-28fc-46ff-99ee-3267d02ee04d"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>Use a FuturePass to interact with Experiences; and</li>
                     <li>
                       Access a FuturePass’ Digital Collectibles and Content.
                     </li>
                   </ol>
-                  <p id="8989fb3c-6038-47a5-90e8-aefcd826e2c5" className="">
+                  <p id="8989fb3c-6038-47a5-90e8-aefcd826e2c5">
                     Available Permissions for a FuturePass will vary between
                     Permissioned Wallets across different Experiences and Stuff.
                   </p>
@@ -276,23 +281,19 @@ export default function Terms(props: Props) {
                   Root Network security and governance token.
                 </li>
               </ol>
-              <p id="c75c31bc-92f3-4bf0-b7aa-1cd18a217368" className=""></p>
+              <p id="c75c31bc-92f3-4bf0-b7aa-1cd18a217368"></p>
             </li>
             <li>
               <strong>FuturePass eligibility</strong>
               <ol
-                type="1"
                 id="635bbf77-f32a-4a5c-a5a8-99ccd787de96"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   In order to create a FuturePass, you must:
                   <ol
-                    type="1"
                     id="ee68dbc1-2f74-4a34-a5e6-ba9daf43df43"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>not already have a FuturePass;</li>
                     <li>have your own valid Permissioned Wallet; and</li>
@@ -321,34 +322,28 @@ export default function Terms(props: Props) {
                   Holder – i.e. you can only create one (1) FuturePass.
                 </li>
               </ol>
-              <p id="c78a1b03-4730-49c1-94e6-a8235572cb35" className=""></p>
+              <p id="c78a1b03-4730-49c1-94e6-a8235572cb35"></p>
             </li>
             <li>
               <strong>Creating a FuturePass</strong>
               <ol
-                type="1"
                 id="b410cb5e-9f7e-4aff-9f0d-5b278f6bf034"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You can create a FuturePass by connecting an existing
                   Non-Custodial Primary Wallet, or with a Custodial Primary
                   Wallet:
                   <ol
-                    type="1"
                     id="4c0741d3-626d-4237-870c-06f00fbc0fbe"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       <strong>Non-Custodial</strong>: to create a FuturePass
                       using a Non-Custodial Primary Wallet you’ll need to:{' '}
                       <ol
-                        type="1"
                         id="6151b08a-d4ce-4c4f-b86b-ac0b0a769862"
-                        className="numbered-list"
-                        start={1}
+                        className="terms__content_ol"
                       >
                         <li>
                           sign a prompted transaction using an existing
@@ -365,10 +360,8 @@ export default function Terms(props: Props) {
                       FuturePass using a Custodial Primary Wallet you’ll need
                       to:{' '}
                       <ol
-                        type="1"
                         id="cf2fbaed-5df6-4520-9bbc-db563df97c60"
-                        className="numbered-list"
-                        start={1}
+                        className="terms__content_ol"
                       >
                         <li>
                           either login using your Google account, Facebook login
@@ -396,10 +389,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>FuturePass security</strong>
               <ol
-                type="1"
                 id="9fc70dc1-e1e8-4d69-bc63-d67818c8679e"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You are responsible for maintaining security of your
@@ -434,10 +425,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>FuturePass Dashboard</strong>
               <ol
-                type="1"
                 id="99a1f441-7c57-4ca4-98f3-4cc7ffa84751"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   Access to your FuturePass Dashboard is available at
@@ -451,10 +440,8 @@ export default function Terms(props: Props) {
                   Your Dashboard allows you to view, manage, update, and
                   customize your FuturePass at any time, including:
                   <ol
-                    type="1"
                     id="99f730ff-224d-4f23-bcd6-211c1c6a900f"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       <strong>Primary Wallet(s):</strong> you can view, add, and
@@ -476,9 +463,9 @@ export default function Terms(props: Props) {
                     </li>
                     <li>
                       <strong>History: </strong>(’Coming Soon’){' '}
-                      <strong></strong>you can review recent FuturePass
-                      transactions and activity, including engagement with
-                      Experiences.
+                      <strong></strong>
+                      you can review recent FuturePass transactions and
+                      activity, including engagement with Experiences.
                     </li>
                     <li>
                       <strong>Permissions: </strong>you can review, manage, and
@@ -499,10 +486,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Permissions</strong>
               <ol
-                type="1"
                 id="45b64126-7dc6-4634-b9ee-b817c9804256"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   Permissions are not currently available in the current version
@@ -521,10 +506,8 @@ export default function Terms(props: Props) {
                   activity by using Permissions to authorise and/or restrict
                   Permissioned Wallets to use your FuturePass to:
                   <ol
-                    type="1"
                     id="26eb5acc-909c-4190-b3b9-0910c10c6e9c"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       engage with Experiences (and each Experience’s ability to
@@ -542,10 +525,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Content</strong>
               <ol
-                type="1"
                 id="68cc2c6e-03d2-41b9-8907-8fa4f227d22b"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You are solely responsible and liable for all Content in
@@ -554,10 +535,8 @@ export default function Terms(props: Props) {
                 <li>
                   You represent and warrant that your Content:
                   <ol
-                    type="1"
                     id="f0cc7a90-154c-445b-9876-96ff2aa194a3"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       will not be defamatory, offensive, inappropriate,
@@ -573,17 +552,15 @@ export default function Terms(props: Props) {
                       will comply with all applicable laws and regulations.
                     </li>
                   </ol>
-                  <p id="972ee33c-bfe1-4339-a2ad-7f2f22203ab5" className=""></p>
+                  <p id="972ee33c-bfe1-4339-a2ad-7f2f22203ab5"></p>
                 </li>
               </ol>
             </li>
             <li>
               <strong>Experiences and Permissioned Wallets</strong>
               <ol
-                type="1"
                 id="4431c561-0247-4983-af62-6cae49c5d6f5"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You can use your FuturePass, and grant Permissions to any
@@ -625,10 +602,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>FuturePass use</strong>
               <ol
-                type="1"
                 id="331c8c3b-7519-467f-a4b8-2bd725371120"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You are in control of your FuturePass, how it is used
@@ -648,10 +623,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>FutureScore</strong>
               <ol
-                type="1"
                 id="0ab591b7-5137-4884-8f13-925d3e69eaf5"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   FutureScore is a feature on your FuturePass Dashboard
@@ -677,10 +650,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>FutureScore Quests</strong>
               <ol
-                type="1"
                 id="161192e7-4550-4e6f-887b-d2be2cf2819d"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   FutureScore Quests are a series of interactive challenges made
@@ -715,10 +686,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Quest Rewards</strong>
               <ol
-                type="1"
                 id="d9aa4a39-56c8-4e66-abb7-5df2184bae2c"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   Provided you are entitled by law to receive them in your
@@ -765,10 +734,8 @@ export default function Terms(props: Props) {
                   CNZFV Limited, you represent and warrant to us and to the
                   other Indemnified Persons that:
                   <ol
-                    type="1"
                     id="2eda0229-49fa-44bb-87b8-6265db7c132f"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       You have sufficient understanding of the functionality,
@@ -829,10 +796,8 @@ export default function Terms(props: Props) {
                 <li>
                   <strong>Quest Rewards Disputes:</strong>
                   <ol
-                    type="1"
                     id="53d7cfeb-3805-456d-8688-17d637e8b00a"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       Any user who believes there is an error in the Quest
@@ -868,10 +833,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Tickets</strong>
               <ol
-                type="1"
                 id="07e7486b-6f94-4ac2-8e07-5f200bdd8a9d"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   A ticket is an entry into a paid Futureverse event or
@@ -897,7 +860,7 @@ export default function Terms(props: Props) {
                   FuturePass Dashboard
                 </li>
               </ol>
-              <p id="b7a4e53c-55e2-4e78-bf62-a24051011c73" className="">
+              <p id="b7a4e53c-55e2-4e78-bf62-a24051011c73">
                 Please remember as per 8.3 the use of your FuturePass in any
                 Experience and/or a Permissioned Wallet’s interaction with your
                 FuturePass, may be subject to additional terms and conditions
@@ -907,10 +870,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Swappables Experience</strong>
               <ol
-                type="1"
                 id="5b9fb8ff-a8f3-4b4a-9364-b9c71d508884"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   The Swappables Experience will be accessed within your
@@ -930,7 +891,7 @@ export default function Terms(props: Props) {
                   of your digital collectibles will require going through the
                   split.
                 </li>
-                <p id="b853af02-71ad-4b0b-8ecc-a742ae9bddcc" className="">
+                <p id="b853af02-71ad-4b0b-8ecc-a742ae9bddcc">
                   <strong>Please Note</strong> - Splitting is irreversible. When
                   you split your collectible, you burn your existing digital
                   collectible and mint new digital collectible’s as accessories
@@ -960,10 +921,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Intellectual property</strong>
               <ol
-                type="1"
                 id="d078d3f5-b6e8-4580-ae00-e7b5b37ac125"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You are the owner and/or licensee of all Stuff that you choose
@@ -1003,10 +962,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Acknowledgements</strong>
               <ol
-                type="1"
                 id="21ec17dd-1bf3-4bb8-ad6a-f74dce11b610"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You acknowledge and confirm that use of your FuturePass may be
@@ -1014,10 +971,8 @@ export default function Terms(props: Props) {
                   you represent and warrant that your use of your FuturePass
                   will at all times:{' '}
                   <ol
-                    type="1"
                     id="e13f8ddd-6363-4607-96a0-4c1212299fb6"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>comply with these Terms; and</li>
                     <li>comply with all applicable laws.</li>
@@ -1034,10 +989,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Disclaimer – Risk Disclosure</strong>
               <ol
-                type="1"
                 id="a1841480-4561-4b49-b24e-e3f5a678be63"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   There are inherent risks associated with transactions and
@@ -1051,10 +1004,8 @@ export default function Terms(props: Props) {
                 FuturePass suspension, deactivation, and termination
               </strong>
               <ol
-                type="1"
                 id="ea51b396-b499-4d89-bdc5-2628989b66de"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   <strong>Deactivation: </strong>you can deactivate your
@@ -1063,10 +1014,8 @@ export default function Terms(props: Props) {
                   you have removed/revoked all Permissions you will no longer
                   have access to your FuturePass. Notwithstanding:
                   <ol
-                    type="1"
                     id="a16c4a18-3e55-4600-9d31-54b062cd3ab4"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       all on-chain activities conducted through your FuturePass
@@ -1086,10 +1035,8 @@ export default function Terms(props: Props) {
                   Futureverse Experiences with immediate effect if at any time
                   we:
                   <ol
-                    type="1"
                     id="76e5816e-b284-4440-bdf7-52e40109b600"
-                    className="numbered-list"
-                    start={1}
+                    className="terms__content_ol"
                   >
                     <li>
                       reasonably believe you have breached these Terms; and/or
@@ -1110,10 +1057,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Privacy</strong>
               <ol
-                type="1"
                 id="22fa8227-9b83-4e20-ab88-ad4e385cf03e"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   By creating a FuturePass, you acknowledge and consent to
@@ -1140,10 +1085,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Limitation of liability</strong>
               <ol
-                type="1"
                 id="e072b8ed-903a-419c-9dd1-21e7f06dec15"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   Subject to clause 15.2, 15.3, and to the extent permitted by
@@ -1162,10 +1105,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>Tax</strong>
               <ol
-                type="1"
                 id="3fdaf771-c8be-42c1-acbd-ef7b481b6e78"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   You are solely responsible and liable for determining and
@@ -1178,10 +1119,8 @@ export default function Terms(props: Props) {
             <li>
               <strong>General</strong>
               <ol
-                type="1"
                 id="9624e4eb-c4d5-4f3b-beda-3a702dca45a2"
-                className="numbered-list"
-                start={1}
+                className="terms__content_ol"
               >
                 <li>
                   <strong>Updates: </strong>We may update or amend these Terms
@@ -1232,7 +1171,7 @@ export default function Terms(props: Props) {
             <strong>Last updated: 17 June, 2024</strong>
           </ol>
 
-          <StyledLabelCheckbox>
+          <div className="terms__content_hcaptcha">
             <HCaptcha
               ref={hCaptchaRef}
               sitekey={props.sitekey}
@@ -1241,19 +1180,20 @@ export default function Terms(props: Props) {
                 setHCaptchaToken(token)
               }
             />
-          </StyledLabelCheckbox>
-        </StyledTextContainer>
-        <StyledFixedFooter>
-          <StyledButtonGroup>
-            <Button
-              variant="outlined"
+          </div>
+        </div>
+        <div className="terms__footer absolute bottom-0 min-w-full border-t-[1px] border-colorQuaternary px-[24px] md:px-0">
+          <div className="terms__footer_button-group flex gap-extraSmall w-full justify-center my-extraLarge md:gap-medium md:justify-end md:m-extraLarge md:w-auto">
+            <RoundedButton
               onClick={() => {
                 window.localStorage.clear()
                 navigate(-1)
               }}
+              variant="outlined"
+              className="terms__footer_back-button"
             >
               Back
-            </Button>
+            </RoundedButton>
             <Tooltip
               title={
                 hCaptchaToken == null
@@ -1262,156 +1202,18 @@ export default function Terms(props: Props) {
               }
               placement="top"
             >
-              <Button
+              <RoundedButton
+                className="terms__footer_agree-button"
                 variant="contained"
                 onClick={acceptTerms}
                 disabled={hCaptchaToken == null || isLoading}
               >
                 I agree, create my account
-              </Button>
+              </RoundedButton>
             </Tooltip>
-          </StyledButtonGroup>
-        </StyledFixedFooter>
-      </StyledContainer>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  gap: '$extraLarge',
-  paddingInline: '5px',
-  // eslint-disable-next-line @typescript-eslint/restrict-template-expressions -- css only
-  animation: `${fadeInUp} 500ms`,
-  animationTimingFunction: 'ease-out',
-  lineHeight: 1.48,
-  maxHeight: 'calc(100vh - 100px)',
-  overflow: 'auto',
-
-  '@sm': {
-    paddingInline: '0px',
-    maxHeight: 'calc(100vh - 50px)',
-    border: 'none',
-    width: '100%',
-  },
-})
-
-const StyledFixedFooter = styled('div', {
-  position: 'absolute',
-  bottom: 0,
-  width: '100%',
-  background: '#000000',
-  borderTop: '1px solid $colorQuaternary',
-
-  '& > button': {
-    margin: '20px auto',
-  },
-  '@sm': {
-    paddingInline: '24px',
-  },
-})
-
-const StyledTextContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  textAlign: 'left',
-  gap: '$normal',
-  paddingInline: '40px',
-  overflow: 'auto',
-  marginBottom: '22px',
-  paddingBottom: '25px',
-  color: '$colorSecondary',
-  fontSize: '$fontSmall',
-  fontFamily: '$ObjektivMk1Medium',
-
-  '& > button': {
-    fontFamily: '$ObjektivMk1Medium',
-  },
-
-  '@sm': {
-    fontSize: '$fontExtraSmall',
-    paddingInline: '$small',
-  },
-
-  'ol li': {
-    marginBlockEnd: '10px',
-  },
-})
-
-const StyledLabelCheckbox = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'baseline',
-  gap: '8px',
-
-  '& > p': {
-    fontFamily: '$ObjektivMk1Thin',
-    fontSize: '$fontMedium',
-  },
-
-  '@sm': {
-    padding: '$small',
-  },
-})
-
-const StyledErrorTitleContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: '$small',
-})
-
-const StyledTitleContainer = styled('div', {
-  flexContainerJustifyAlign: 'center',
-  flexDirection: 'column',
-  alignSelf: 'flex-start',
-  paddingLeft: '40px',
-
-  '& > h1': {
-    fontFamily: '$ObjektivMk1XBold',
-    fontSize: '$fontHead',
-  },
-
-  '@sm': {
-    paddingLeft: '$small',
-  },
-})
-
-const StyledErrorText = styled('p', {
-  fontFamily: '$ObjektivMk1Medium',
-  color: '$colorTertiary',
-  fontSize: '$fontMedium',
-})
-
-const StyledBackToWalletSelectionText = styled('b', {
-  fontFamily: '$ObjektivMk1Medium',
-  color: '$colorPrimary',
-  textDecoration: 'underline',
-
-  '&:hover': {
-    cursor: 'pointer',
-  },
-})
-
-const StyledButtonGroup = styled('div', {
-  display: 'flex',
-  gap: '$medium',
-  justifyContent: 'flex-end',
-  margin: '$extraLarge',
-
-  '& > button': {
-    fontFamily: '$ObjektivMk1Medium',
-  },
-
-  '& > div': {
-    '& > button': {
-      fontFamily: '$ObjektivMk1Medium',
-    },
-  },
-
-  '@sm': {
-    width: '100%',
-    gap: '$extraSmall',
-    justifyContent: 'center',
-    margin: '$extraLarge 0px $extraLarge 0px',
-  },
-})

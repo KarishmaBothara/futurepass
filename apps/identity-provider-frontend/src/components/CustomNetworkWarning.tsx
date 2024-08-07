@@ -1,6 +1,5 @@
-import { styled } from '../styles'
-import Button from './Button'
 import Icon from './Icon'
+import RoundedButton from './RoundedButton'
 
 type Props = {
   onClick: (supportsCustomNetworks: boolean) => void
@@ -8,82 +7,55 @@ type Props = {
 
 const CustomNetworkWarning = ({ onClick }: Props): JSX.Element => {
   return (
-    <StyledContainer>
-      <StyledTitleContainer>
-        <Icon icon="Warning" size={20} />
+    <div
+      id="custom-network-warning"
+      className="custom-network-warning flex flex-col m-[16px] text-fontMedium leading-[1.48] pt-[40px] border-colorQuaternary border-[1px] border-solid md:min-w-[648px]"
+    >
+      <div
+        id="custom-network-warning__header"
+        className="custom-network-warning__header flex flex-row items-center pr-extraLarge pb-extraLarge pl-extraLarge gap-small font-ObjektivMk1Medium"
+      >
+        <Icon
+          icon="Warning"
+          size={20}
+          id="custom-network-warning__header_icon"
+          className="custom-network-warning__header_icon"
+        />
         Does your wallet support custom networks?
-      </StyledTitleContainer>
-      <Styledhr />
-      <StyledContentsContainer>
+      </div>
+      <div
+        id="custom-network-warning__header_divider"
+        className="custom-network-warning__header_divider border-solid border-colorTertiary border-[1px]"
+      />
+      <div
+        id="custom-network-warning__content"
+        className="custom-network-warning__content flex flex-col justify-between items-center p-extraLarge text-colorTertiary gap-[128px]"
+      >
         Your FuturePass connects to The Root Network and Ethereum. Please ensure
         you are using a wallet that supports custom networks.
-        <StyledButtonContainer>
-          <Button
-            text="Go Back"
+        <div
+          id="custom-network-warning__content_buttons"
+          className="custom-network-warning__content_buttons flex flex-col-reverse w-full justify-center items-center gap-normal md:flex-row md:items-end md:justify-end"
+        >
+          <RoundedButton
+            id="custom-network-warning__content_back-button"
+            className="custom-network-warning__content_back-button"
             onClick={() => onClick(false)}
-            hideBorder={true}
-          />
-          <Button
-            iconPosition="left"
-            iconSize={24}
-            text="My Wallet Supports Custom Networks"
-            gap={8}
+            variant="no-border"
+          >
+            Go Back
+          </RoundedButton>
+          <RoundedButton
+            id="custom-network-warning__content_support-button"
+            className="custom-network-warning__content_support-button"
             onClick={() => onClick(true)}
-          />
-        </StyledButtonContainer>
-      </StyledContentsContainer>
-    </StyledContainer>
+          >
+            My Wallet Supports Custom Networks
+          </RoundedButton>
+        </div>
+      </div>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  height: '100%',
-  width: '100%',
-  fontSize: '$fontMedium',
-  lineHeight: 1.48,
-})
-
-const StyledTitleContainer = styled('div', {
-  display: 'flex',
-  flexBasis: 'row',
-  alignItems: 'center',
-  gap: '$small',
-  padding: '0 $extraLarge $extraLarge $extraLarge',
-  fontFamily: '$ObjektivMk1Medium',
-
-  '@sm': {
-    justifyContent: 'center',
-  },
-})
-
-const StyledContentsContainer = styled('div', {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignContent: 'center',
-  flexDirection: 'column',
-  padding: '$extraLarge',
-  color: '$colorTertiary',
-  fontFamily: '$ObjektivMk1Medium',
-  gap: '128px',
-})
-
-const StyledButtonContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'row',
-  flexContainerJustifyAlign: 'flex-end',
-  alignItems: 'center',
-  gap: '$normal',
-
-  '@sm': {
-    flexDirection: 'column-reverse',
-    flexContainerJustifyAlign: 'center',
-  },
-})
-
-const Styledhr = styled('hr', {
-  borderBottom: '1px solid $dark',
-})
 
 export default CustomNetworkWarning

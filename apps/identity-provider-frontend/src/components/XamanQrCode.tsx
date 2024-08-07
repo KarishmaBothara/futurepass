@@ -1,8 +1,6 @@
-import { Button } from '@futureverse/component-library'
-import { Box } from '@mui/material'
 import React from 'react'
 import { CreatedPayload } from 'xumm-sdk/dist/src/types'
-import { styled } from '../styles'
+import RoundedButton from './RoundedButton'
 
 type XamanQrCodeProps = {
   payload: CreatedPayload
@@ -14,141 +12,77 @@ export default function XamanQrCode({
   const [showQrCode, setShowQrCode] = React.useState(!payload.pushed)
 
   return (
-    <StyledContainer>
-      <h1>Continue with Xaman</h1>
+    <div
+      id="xaman-qr-code"
+      className="xaman-qr-code w-[375px] gap-extraLarge pl-extraLarge pr-extraLarge pb-extraLarge flex flex-col border-none h-screen justify-start md:border-[1px] md:border-colorQuaternary md:border-solid md:h-fit rounded-sm "
+    >
+      <h1
+        id="xaman-qr-code__heading"
+        className="xaman-qr-code__heading font-ObjektivMk1XBold pt-extraLarge pr-extraLarge text-fontHead"
+      >
+        Continue with Xaman
+      </h1>
       {showQrCode ? (
-        <Box>
-          <TextContainer>Please scan the QR code in your wallet</TextContainer>
-          <Spacer marginTop={'32px'} />
-          <ImageWrapper>
+        <div
+          id="xaman-qr-code__show-qr"
+          className="xaman-qr-code__show-qr container"
+        >
+          <div
+            id="xaman-qr-code__show-qr_message"
+            className="xaman-qr-code__show-qr_message font-ObjektivMk1Thin font-normal leading-[1.48] text-white text-fontMedium"
+          >
+            Please scan the QR code in your wallet
+          </div>
+          <div className="mt-[32px]" />
+          <div className="bg-[#2C49FF]">
             <img
               src={payload.refs.qr_png}
               alt="XRP QR code"
-              style={{
-                width: '100%',
-                backgroundColor: '#FFFFFF',
-                borderRadius: 16,
-                aspectRatio: 1,
-                marginInline: 'auto',
-                display: 'flex',
-                padding: '10px',
-                maxWidth: '338px',
-              }}
+              id="xaman-qr-code__show-qr_image"
+              className="xaman-qr-code__show-qr_image flex w-full bg-white rounded-lg aspect-square p-[10px] max-w-[338px]"
             />
-          </ImageWrapper>
-        </Box>
+          </div>
+        </div>
       ) : (
-        <Box>
-          <Spacer marginTop={'48px'} />
-          <TextContainer>Xaman wallet connected successfully!</TextContainer>
-          <Spacer marginTop={'24px'} />
-          <TextContainer>
+        <div
+          id="xaman-qr-code__hide-qr"
+          className="xaman-qr-code__hide-qr container"
+        >
+          <div className="mt-[48px]" />
+          <div
+            id="xaman-qr-code__hide-qr_message-1"
+            className="xaman-qr-code__hide-qr_message-1 font-ObjektivMk1Thin font-normal leading-[1.48] text-white text-fontMedium"
+          >
+            Xaman wallet connected successfully!
+          </div>
+          <div className="mt-[24px]" />
+          <div
+            id="xaman-qr-code__hide-qr_message-2"
+            className="xaman-qr-code__hide-qr_message-2 ont-ObjektivMk1Thin font-normal leading-[1.48] text-white text-fontMedium"
+          >
             Please authorize FuturePass in your mobile wallet.
-          </TextContainer>
-          <TextNotReceived>
+          </div>
+
+          <div className="mt-[12px]" />
+          <div
+            id="xaman-qr-code__hide-qr_message-3"
+            className="xaman-qr-code__hide-qr_message-3 font-ObjektivMk1Thin font-normal text-fontSmall leading-[1.11]"
+          >
             Didn&apos;t receive a signature request in wallet?
-          </TextNotReceived>
-          <Button
-            variant="text"
+          </div>
+          <div className="mt-[12px]" />
+          <RoundedButton
+            variant="no-border"
             onClick={() => {
               setShowQrCode(true)
             }}
+            id="xaman-qr-code__hide-qr_show-qr-button"
+            className="xaman-qr-code__hide-qr_show-qr-button"
           >
-            <ButtonText>Scan QR code instead</ButtonText>
-          </Button>
-        </Box>
+            Scan QR code instead
+          </RoundedButton>
+        </div>
       )}
-    </StyledContainer>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  width: '375px',
-  flexDirection: 'column',
-  border: '1px solid $colorQuaternary',
-  borderRadius: '4px',
-  fontFamily: '$ObjektivMk1XBold',
-  gap: '$extraLarge',
-  paddingLeft: '$extraLarge',
-  paddingRight: '$extraLarge',
-  paddingBottom: '$extraLarge',
-
-  '& > h1': {
-    padding: '$extraLarge $extraLarge 0px 0px',
-    fontSize: '$fontHead',
-  },
-
-  '& > p': {
-    paddingLeft: '$extraLarge',
-    paddingRight: '$extraLarge',
-    fontFamily: '$ObjektivMk1Thin',
-    color: '$colorTertiary',
-    fontSize: '1rem',
-    lineHeight: 1.48,
-  },
-
-  '@sm': {
-    border: 'none',
-    height: '100%',
-    justifyContent: 'flex-start',
-  },
-
-  variants: {
-    hasNoText: {
-      true: {
-        justifyContent: 'center',
-        '@sm': {
-          justifyContent: 'flex-start',
-        },
-      },
-    },
-  },
-})
-
-const TextContainer = styled('div', {
-  fontFamily: '$ObjektivMk1Thin',
-  fontWeight: 500,
-  fontSize: '1rem',
-  lineHeight: '1.48rem',
-  letterSpacing: '0.01071em',
-  color: '#fff',
-})
-
-const Spacer = styled('div', {
-  variants: {
-    marginTop: {
-      '24px': {
-        marginTop: '24px',
-      },
-      '48px': {
-        marginTop: '48px',
-      },
-      '12px': {
-        marginTop: '12px',
-      },
-      '32px': {
-        marginTop: '32px',
-      },
-    },
-  },
-})
-
-const TextNotReceived = styled('div', {
-  fontFamily: '$ObjektivMk1Thin',
-  fontWeight: 400,
-  fontSize: '0.75rem',
-  lineHeight: '1.11rem',
-  letterSpacing: '0.03333em',
-})
-
-const ButtonText = styled('div', {
-  fontSize: '14px',
-  fontWeight: 700,
-  fontFamily: '$ObjektivMk1Thin',
-})
-
-const ImageWrapper = styled('div', {
-  backgroundColor: '#2C49FF',
-  position: 'relative',
-})

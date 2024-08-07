@@ -1,8 +1,6 @@
-import * as React from 'react'
 import { capitalizeFirstLetter } from '../common'
-import { styled } from '../styles'
-import { ConnectorType } from './Web3Login'
-import { Icon, Button } from '.'
+import { ConnectorType } from './Login'
+import { Icon, RoundedButton } from '.'
 
 const METAMASK_INSTALL_LINK = 'https://metamask.io/download/'
 
@@ -15,74 +13,55 @@ const MetamaskInstallPrompt = ({ connectorType, onClickGoback }: Props) => {
   const wallet = capitalizeFirstLetter(connectorType)
 
   return (
-    <StyledContainer>
-      <StyledTitleContainer>
-        <Icon icon="Warning" size={20} />
+    <div
+      id="metamask-install-prompt"
+      className="metamask-install-prompt flex flex-col m-[16px] text-fontMedium leading-[1.48] pt-[40px] border-colorQuaternary border-[1px] border-solid md:min-w-[648px]"
+    >
+      <div
+        id="metamask-install-prompt__header"
+        className="metamask-install-prompt__header flex flex-row items-center pr-extraLarge pb-extraLarge pl-extraLarge gap-small font-ObjektivMk1Medium"
+      >
+        <Icon
+          id="metamask-install-prompt__header_icon"
+          className="metamask-install-prompt__header_icon"
+          icon="Warning"
+          size={20}
+        />
         {`${wallet} not installed.`}
-      </StyledTitleContainer>
-      <Styledhr />
-      <StyledContentsContainer>
+      </div>
+      <div
+        id="metamask-install-prompt__header_divider"
+        className="metamask-install-prompt__header_divider border-solid border-colorTertiary border-[1px]"
+      />
+      <div
+        id="metamask-install-prompt__content"
+        className="metamask-install-prompt__content flex flex-col justify-between items-center p-extraLarge text-colorTertiary gap-[128px]"
+      >
         {`You need to install ${wallet} to continue. Please install ${wallet} then refresh the page.`}
-        <StyledButtonContainer>
-          <Button text="Go back" onClick={onClickGoback} hideBorder />
-          <Button
-            icon="MetamaskColor"
-            iconPosition="left"
-            buttonType="roundPrimaryWallet"
-            iconSize={24}
-            text={`Install ${wallet}`}
-            gap={8}
+        <div
+          id="metamask-install-prompt__content_buttons"
+          className="metamask-install-prompt__content_buttons flex flex-col-reverse w-full justify-center items-center gap-normal md:flex-row md:items-end md:justify-end"
+        >
+          <RoundedButton
+            id="metamask-install-prompt__content_back-button"
+            className="metamask-install-prompt__content_back-button"
+            onClick={onClickGoback}
+            variant="no-border"
+          >
+            Go back
+          </RoundedButton>
+          <RoundedButton
+            id="metamask-install-prompt__content_install-button"
+            className="metamask-install-prompt__content_install-button"
+            variant="outlined"
             onClick={() => window.open(METAMASK_INSTALL_LINK)}
-          />
-        </StyledButtonContainer>
-      </StyledContentsContainer>
-    </StyledContainer>
+          >
+            {`Install ${wallet}`}
+          </RoundedButton>
+        </div>
+      </div>
+    </div>
   )
 }
-
-const StyledContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'column',
-  height: '100%',
-  width: '100%',
-  fontSize: '$fontMedium',
-  lineHeight: 1.48,
-})
-
-const StyledTitleContainer = styled('div', {
-  display: 'flex',
-  flexBasis: 'row',
-  alignItems: 'center',
-  gap: '$small',
-  padding: '0 $extraLarge $extraLarge $extraLarge',
-  fontFamily: '$ObjektivMk1Medium',
-})
-
-const StyledContentsContainer = styled('div', {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignContent: 'center',
-  flexDirection: 'column',
-  padding: '$extraLarge',
-  color: '$colorTertiary',
-  gap: '128px',
-})
-
-const StyledButtonContainer = styled('div', {
-  display: 'flex',
-  flexDirection: 'row',
-  flexContainerJustifyAlign: 'flex-end',
-  alignItems: 'center',
-  gap: '$normal',
-
-  '@sm': {
-    flexDirection: 'column-reverse',
-    flexContainerJustifyAlign: 'center',
-  },
-})
-
-const Styledhr = styled('hr', {
-  borderBottom: '1px solid $dark',
-})
 
 export default MetamaskInstallPrompt

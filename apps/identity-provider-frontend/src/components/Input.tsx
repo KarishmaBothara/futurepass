@@ -1,75 +1,75 @@
-import React from 'react'
-import { styled } from '../styles'
+import { cn } from '@futureverse/component-library'
 
 type Props = {
   type: 'text' | 'email'
   value: string
   placeHolder?: string
-  isError?: boolean
-  allowSiblingEmails?: boolean
+  errorMessage?: string
+  className?: string
   setValue: (value: string) => void
-  setErrorMessage: (error: string | null) => void
 }
 
 const Input = ({
   type,
   value,
   placeHolder,
-  isError,
   setValue,
-  allowSiblingEmails,
-  setErrorMessage,
+  className = 'input-box',
+  errorMessage,
 }: Props): JSX.Element => {
-  const onChange = React.useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      if (
-        type === 'email' &&
-        !allowSiblingEmails &&
-        event.target.value.includes('+')
-      ) {
-        setErrorMessage('Email cannot contain +')
-        return
-      }
-      setErrorMessage(null)
-      setValue(event.target.value)
-    },
-    [type, allowSiblingEmails, setErrorMessage, setValue]
-  )
-
+  const isError = errorMessage != null
   return (
-    <StyledInput
-      type={type}
-      value={value}
-      onChange={onChange}
-      placeholder={placeHolder}
-      isError={isError}
-    />
+    <div
+      className={cn(
+        `${className} grid w-full h-full rounded-sm place-items-center`
+      )}
+      id={className}
+    >
+      <div id="input-box_container" className="input-box_container min-w-full">
+        <div className="relative h-12 ">
+          <input
+            type={type}
+            id="input-box_input-element"
+            className={cn(
+              'input-box_input-element peer h-full w-full py-[20px] px-[10px] font-normal rounded-sm border border-colorTertiary bg-transparent text-white outline outline-0 transition-all placeholder-shown:border focus:!border-t-transparent focus:outline-0 disabled:border-0 disabled:bg-blue-gray-50 hover:border-white focus:border-white',
+              { '!text-red-500 !border-red-500': isError },
+              {
+                '!border-t-transparent': value,
+              }
+            )}
+            placeholder=""
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value)
+            }}
+          />
+          <label
+            id="input-box_label"
+            className={cn(
+              "input-box_label before:content[' '] after:content[' '] pointer-events-none absolute text-colorTertiary left-0 -top-0.5 flex h-full w-full select-none !overflow-visible truncate text-[11px] leading-tight transition-all before:pointer-events-none before:mt-[2.3px] before:mr-1 before:box-border before:block before:h-1.5 before:w-2.5 before:rounded-tl-sm before:border-t before:border-l before:border-white before:transition-all after:pointer-events-none after:mt-[2.3px] after:rounded-tr-sm after:ml-1 after:box-border after:block after:h-1.5 after:w-2.5 after:flex-grow after:border-t after:border-r after:border-white after:transition-all peer-placeholder-shown:text-sm peer-placeholder-shown:leading-[3.75] peer-placeholder-shown:text-blue-gray-500 peer-placeholder-shown:before:border-transparent peer-placeholder-shown:after:border-transparent peer-focus:text-[11px] peer-focus:leading-[0.5] peer-focus:text-white peer-focus:before:border-t-1 peer-focus:before:border-l-1 peer-focus:before:border-white peer-focus:after:border-t-1 peer-focus:after:border-r-1 peer-focus:after:rounded-tl-sm peer-focus:after:rounded-tr-sm peer-focus:after:border-white peer-disabled:text-transparent peer-disabled:before:border-transparent peer-disabled:after:border-transparent peer-disabled:peer-placeholder-shown:text-blue-gray-500",
+              {
+                '!text-red-500 peer-focus:after:border-red-500 peer-focus:before:border-red-500 before:border-red-500 after:border-red-500':
+                  isError,
+              },
+              {
+                'leading-[0.4] ': value,
+              }
+            )}
+          >
+            {placeHolder}
+          </label>
+        </div>
+        {errorMessage && (
+          <div
+            id="input-box_error"
+            className="input-box_error text-red-800 mt-[5px]"
+          >
+            {errorMessage}
+          </div>
+        )}
+      </div>
+    </div>
   )
 }
-
-const StyledInput = styled('input', {
-  fontFamily: '$ObjektivMk1Medium',
-  width: '100%',
-  border: '1px solid $colorTertiary',
-  borderRadius: '2px',
-  cursor: 'text',
-  padding: '12px 55px 12px 12px',
-  // lineHeight: 1.2,
-
-  variants: {
-    isError: {
-      true: {
-        background: '$grey800',
-      },
-    },
-  },
-
-  '&:hover': {
-    borderColor: '$colorPrimary',
-  },
-  '&:focus': {
-    borderColor: '$colorPrimary',
-  },
-})
 
 export default Input
