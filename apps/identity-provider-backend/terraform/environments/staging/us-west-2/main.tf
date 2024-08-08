@@ -50,7 +50,10 @@ module "futureverse-oidc" {
   demo_redirect_uri      = "https://demo.futureverse.cloud/api/auth/callback/fv"
   dashboard_hostname     = "https://identity-dashboard.futureverse.cloud"
   dashboard_client_id    = "dashboard"
-  dashboard_redirect_uri = "https://identity-dashboard.futureverse.cloud/login"
+  dashboard_redirect_uri = "https://identity-dashboard.futureverse.cloud/login,https://futureverse-identity-dashboard-*.vercel.app/login"
+
+  # allow using wildcards in the redirect url
+  allow_wildcards = true
 
   # ...
   sacrifice_seekers_contract = "0x8CF70100EE87a3105a4Db1b5a941E3e43B004a94"
