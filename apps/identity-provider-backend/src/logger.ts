@@ -124,6 +124,7 @@ const CodeDescriptions: Record<string, string> = {
   2005102: 'Xrpl login error',
   2005103: 'Invalid login hint',
   2005104: 'Invalid login promote',
+  2005105: 'Error destroying existing session before login',
 
   4001001: 'Non-custodial account registration',
   4001002: 'Custodial account registration',

@@ -12,7 +12,7 @@ import * as CO from '../../common'
 import { identityProviderBackendLogger } from '../../logger'
 import { OIDCRoutesConfig } from '../../oidc'
 import { config as C } from '../../serverConfig'
-import { FVSub } from '../../types'
+import { FVSub, FVUser } from '../../types'
 import { deriveRAddress, generateErrorRouteUri } from '../../utils'
 import RouterService from '../routerService'
 
@@ -200,6 +200,7 @@ export default class LoginRouterService extends RouterService {
   ): Promise<string> {
     // find user by their id
     const user = await this.config.fv.findUserBySub(sub)
+
     identityProviderBackendLogger.debug(
       `checkUserAndRedirect, find user by sub, ${JSON.stringify(user)}`,
       {
@@ -354,11 +355,14 @@ export default class LoginRouterService extends RouterService {
 
       return this.redirectToLoginPage(`/login/terms`, sub)
     }
+    const accountId = FVSub.encode(user.sub)
+
+    await this.#handleSessionCleanUp(req, res, user)
 
     // otherwise, finish the login
     return await this.provider.interactionResult(req, res, {
       login: {
-        accountId: FVSub.encode(user.sub),
+        accountId,
       },
     })
   }
@@ -577,5 +581,60 @@ export default class LoginRouterService extends RouterService {
     }
 
     return C.smsOtpRateLimiter.isOtpVerified({ eoa })
+  }
+
+  /**
+   * Clear the session if the account id is different than the session account id
+   */
+  async #handleSessionCleanUp(req: Request, res: Response, user: FVUser) {
+    try {
+      const interaction = req.cookies['_interaction']
+      const sessionId =
+        req.cookies['_session'] || req.cookies['_session.legacy']
+      const accountId = FVSub.encode(user.sub)
+      if (sessionId && interaction) {
+        const session = await this.provider.Session.find(sessionId)
+        const iteraction = await this.provider.Interaction.find(interaction)
+        if (iteraction?.session && session?.accountId != accountId) {
+          if (session?.authorizations) {
+            await Promise.allSettled(
+              Object.entries(session.authorizations).map(
+                async ([_, { grantId }]) => {
+                  if (grantId) {
+                    await this.provider.RefreshToken.revokeByGrantId(grantId)
+                    await this.provider.AuthorizationCode.revokeByGrantId(
+                      grantId
+                    )
+                    await this.provider.DeviceCode.revokeByGrantId(grantId)
+                    await this.provider.Grant.adapter.destroy(grantId)
+                  }
+                }
+              )
+            )
+          }
+          await session?.destroy()
+          delete iteraction.session
+          await iteraction.save(3600) // 1h ttl
+          const interactionDetails = await this.provider.interactionDetails(
+            req,
+            res
+          )
+          const grantId = interactionDetails.grantId
+
+          if (grantId) {
+            const grant = await this.provider.Grant.find(grantId)
+            await grant?.destroy()
+          }
+          identityProviderBackendLogger.info(
+            `Successfully destroyed user's session`
+          )
+        }
+      }
+    } catch (err) {
+      identityProviderBackendLogger.error(
+        `Error when trying to destroy existing session - error_message=${err.message}`,
+        2005105
+      )
+    }
   }
 }
