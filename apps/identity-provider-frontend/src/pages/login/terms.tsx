@@ -364,12 +364,13 @@ export default function Terms(props: Props) {
                         className="terms__content_ol"
                       >
                         <li>
-                          either login using your Google account, Facebook login
-                          or by entering a 6-digit code sent to your email
-                          address. In this scenario your Google credentials,
-                          Facebook login or email will authorize access to a
-                          private key for your Primary Wallet generated and
-                          stored by Futureverse in the Futureverse Vault; and
+                          either login using your Google account, Facebook, X or
+                          TikTok login or by entering a 6-digit code sent to
+                          your email address. In this scenario your Google
+                          credentials, Facebook, X or TikTok login or email will
+                          authorize access to a private key for your Primary
+                          Wallet generated and stored by Futureverse in the
+                          Futureverse Vault; and
                         </li>
                         <li>
                           agree to these Terms and read the Risk Disclosure
@@ -845,7 +846,7 @@ export default function Terms(props: Props) {
                   Dashboard with the ASTO token.
                 </li>
                 <li>
-                  Purchase of tickets are nonrefundable and non-transferable.{' '}
+                  Purchase of tickets are non-refundable and non-transferable.{' '}
                 </li>
                 <li>
                   Tickets are able to be redeemed within compatible Futureverse
