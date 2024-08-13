@@ -246,11 +246,13 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
           setSendSmsOtpErrorType('generic')
           return
         }
-      }
 
-      setIsLoading(false)
-      setSendSmsOtpErrorType('generic')
-      return
+        default: {
+          setIsLoading(false)
+          setSendSmsOtpErrorType('generic')
+          return
+        }
+      }
     } catch (e) {
       setSendSmsOtpErrorType('generic')
     }
