@@ -1169,7 +1169,7 @@ export default function Terms(props: Props) {
                 </li>
               </ol>
             </li>
-            <strong>Last updated: 17 June, 2024</strong>
+            <strong>Last updated: 13 August, 2024</strong>
           </ol>
 
           <div className="terms__content_hcaptcha">
