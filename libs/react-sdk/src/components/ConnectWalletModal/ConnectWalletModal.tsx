@@ -54,6 +54,8 @@ export type Props = {
   defaultAuthOptions?: 'web2' | 'web3'
   eventTargetRef: React.MutableRefObject<EventTarget>
   showSdkVersion: boolean
+  isTwitterLoginEnabled: boolean
+  isTikTokLoginEnabled: boolean
   handleConnect: (
     connectorId: ConnectorId,
     signMessageCallbacks?: SignMessageCallbacks
@@ -69,6 +71,8 @@ const ConnectWalletModal = ({
   eventTargetRef,
   defaultAuthOptions = 'web3',
   showSdkVersion,
+  isTwitterLoginEnabled,
+  isTikTokLoginEnabled,
   handleConnect,
   handleNoMetamaskInstalled,
   handleLogin,
@@ -356,39 +360,47 @@ const ConnectWalletModal = ({
         </Box>
 
         {/* Temporarily disable twitter and tiktok login */}
-        <Box display="none" justifyContent="center" gap={2} width="100%">
-          <Button
-            variant="contained"
-            size="medium"
-            style={{ width: 150 }}
-            startIcon={<IconFactory name="TwitterLogo" />}
-            onClick={() =>
-              handleCustodialLogin(
-                { type: 'social', targetSSO: 'twitter' },
-                customClientState
-              )
-            }
-            disabled={!isCustodialLoginEnabled}
-          >
-            X
-          </Button>
 
-          <Button
-            variant="contained"
-            size="medium"
-            style={{ width: 150 }}
-            startIcon={<IconFactory name="TiktokLogo" />}
-            onClick={() =>
-              handleCustodialLogin(
-                { type: 'social', targetSSO: 'tiktok' },
-                customClientState
-              )
-            }
-            disabled={!isCustodialLoginEnabled}
-          >
-            TikTok
-          </Button>
-        </Box>
+        {(isTwitterLoginEnabled || isTikTokLoginEnabled) && (
+          <Box display="flex" justifyContent="left" gap={2} width="100%">
+            {isTwitterLoginEnabled && (
+              <Button
+                variant="contained"
+                size="medium"
+                style={{ width: 150 }}
+                startIcon={<IconFactory name="TwitterLogo" />}
+                onClick={() =>
+                  handleCustodialLogin(
+                    { type: 'social', targetSSO: 'twitter' },
+                    customClientState
+                  )
+                }
+                disabled={!isCustodialLoginEnabled}
+              >
+                X
+              </Button>
+            )}
+
+            {isTikTokLoginEnabled && (
+              <Button
+                variant="contained"
+                size="medium"
+                style={{ width: 150 }}
+                startIcon={<IconFactory name="TiktokLogo" />}
+                onClick={() =>
+                  handleCustodialLogin(
+                    { type: 'social', targetSSO: 'tiktok' },
+                    customClientState
+                  )
+                }
+                disabled={!isCustodialLoginEnabled}
+              >
+                TikTok
+              </Button>
+            )}
+          </Box>
+        )}
+
         <Box
           id="connect-wallet-modal_box_email"
           display="flex"
@@ -414,6 +426,8 @@ const ConnectWalletModal = ({
     customClientState,
     handleCustodialLogin,
     isCustodialLoginEnabled,
+    isTwitterLoginEnabled,
+    isTikTokLoginEnabled,
     isInstagramBrowser,
   ])
 

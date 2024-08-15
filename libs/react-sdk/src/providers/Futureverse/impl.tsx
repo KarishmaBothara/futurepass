@@ -62,6 +62,8 @@ type ProviderProps = React.PropsWithChildren<{
   isCustodialLoginEnabled?: boolean
   isXamanLoginEnabled?: boolean
   defaultAuthOptions?: 'web2' | 'web3'
+  isTwitterLoginEnabled?: boolean
+  isTikTokLoginEnabled?: boolean
 }>
 
 export const FutureverseProvider = (props: ProviderProps) => {
@@ -75,6 +77,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
     isCustodialLoginEnabled,
     isXamanLoginEnabled = true,
     defaultAuthOptions = 'web3',
+    isTwitterLoginEnabled = false,
+    isTikTokLoginEnabled = false,
   } = props
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
@@ -453,6 +457,8 @@ export const FutureverseProvider = (props: ProviderProps) => {
             eventTargetRef={eventTargetRef}
             defaultAuthOptions={defaultAuthOptions}
             showSdkVersion={stage !== 'production'}
+            isTwitterLoginEnabled={isTwitterLoginEnabled}
+            isTikTokLoginEnabled={isTikTokLoginEnabled}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>
