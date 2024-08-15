@@ -54,8 +54,10 @@ const XAMAN_API_KEY = environment.NX_PUBLIC_XAMAN_API_KEY
 
 const Login = ({
   isXamanEnabled,
+  isCustodialOnFvloginEnabled,
 }: {
   isXamanEnabled: boolean
+  isCustodialOnFvloginEnabled: boolean
 }): JSX.Element => {
   const { connectAsync, connectors } = useConnect()
   const { isMetamaskDetected, isCoinbaseWalletDetected } =
@@ -536,24 +538,26 @@ const Login = ({
         />
       </div>
 
-      <div className="flex flex-col items-center gap-normal">
-        <div className="max-w-[296px] mt-[20px]">
-          <p className="login-non-custodial__content_alternatively font-ObjektivMk1Medium font-normal text-xs text-colorTertiary">
-            Alternatively
-          </p>
-        </div>
-
-        <RoundedButton
-          variant="no-border"
-          onClick={() => void setIsWeb3Login((s) => !s)}
-          className="login-non-custodial__content_switch-mode-button hover:bg-colorSecondary"
-        >
-          <div className="container gap-extraLarge">
-            <Icon icon="Wallet" size={20} className="mr-small" />
-            {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
+      {isCustodialOnFvloginEnabled && (
+        <div className="flex flex-col items-center gap-normal">
+          <div className="max-w-[296px] mt-[20px]">
+            <p className="login-non-custodial__content_alternatively font-ObjektivMk1Medium font-normal text-xs text-colorTertiary">
+              Alternatively
+            </p>
           </div>
-        </RoundedButton>
-      </div>
+
+          <RoundedButton
+            variant="no-border"
+            onClick={() => void setIsWeb3Login((s) => !s)}
+            className="login-non-custodial__content_switch-mode-button hover:bg-colorSecondary"
+          >
+            <div className="container gap-extraLarge">
+              <Icon icon="Wallet" size={20} className="mr-small" />
+              {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
+            </div>
+          </RoundedButton>
+        </div>
+      )}
 
       <div className="login-non-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px]">
         <FutureverseLogo />

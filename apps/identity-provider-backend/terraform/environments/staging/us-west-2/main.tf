@@ -99,46 +99,46 @@ data "aws_route53_zone" "extra_domain" {
   name = local.pass_online_domain
 }
 
-resource "aws_route53_record" "extra_domain" {
-  zone_id = data.aws_route53_zone.extra_domain.zone_id
-  name    = "login.${local.pass_online_domain}"
-  type    = "A"
+# resource "aws_route53_record" "extra_domain" {
+#   zone_id = data.aws_route53_zone.extra_domain.zone_id
+#   name    = "login.${local.pass_online_domain}"
+#   type    = "A"
 
-  weighted_routing_policy {
-    weight = 255 - local.oidc_cdn_record_weight
-  }
+#   weighted_routing_policy {
+#     weight = 255 - local.oidc_cdn_record_weight
+#   }
 
-  set_identifier = "login-passonline-elb"
+#   set_identifier = "login-passonline-elb"
 
-  alias {
-    name                   = module.futureverse-oidc.alb_dns_name
-    zone_id                = module.futureverse-oidc.alb_zone_id
-    evaluate_target_health = true
-  }
-}
+#   alias {
+#     name                   = module.futureverse-oidc.alb_dns_name
+#     zone_id                = module.futureverse-oidc.alb_zone_id
+#     evaluate_target_health = true
+#   }
+# }
 
-module "acm" {
-  source  = "terraform-aws-modules/acm/aws"
-  version = "~> 5.0"
+# module "acm" {
+#   source  = "terraform-aws-modules/acm/aws"
+#   version = "~> 5.0"
 
-  domain_name = "login.${local.pass_online_domain}"
-  zone_id     = data.aws_route53_zone.extra_domain.zone_id
+#   domain_name = "login.${local.pass_online_domain}"
+#   zone_id     = data.aws_route53_zone.extra_domain.zone_id
 
-  validation_method = "DNS"
+#   validation_method = "DNS"
 
-  subject_alternative_names = []
+#   subject_alternative_names = []
 
-  wait_for_validation = true
+#   wait_for_validation = true
 
-  tags = {
-    Name = "oidc-cert"
-  }
-}
+#   tags = {
+#     Name = "oidc-cert"
+#   }
+# }
 
-resource "aws_lb_listener_certificate" "extra_domain" {
-  listener_arn    = module.futureverse-oidc.alb_listener_arn
-  certificate_arn = module.acm.acm_certificate_arn
-}
+# resource "aws_lb_listener_certificate" "extra_domain" {
+#   listener_arn    = module.futureverse-oidc.alb_listener_arn
+#   certificate_arn = module.acm.acm_certificate_arn
+# }
 
 module "futerepass-cdn" {
   source       = "../../../modules/futurepass-cdn"

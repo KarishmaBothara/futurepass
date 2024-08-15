@@ -26,6 +26,7 @@ const LAUNCHDARKLY_DEFAULT_CONTEXT = {
     },
     flags: {
       'disabled-xaman-auth-client-ids': [],
+      'disabled-custodial-on-fvlogin-client-ids': [],
     },
   })
 

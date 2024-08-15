@@ -8,7 +8,7 @@ import {
   ProgressIndicator,
   Login,
 } from '../components'
-import { useXamanEnabled } from '../hooks'
+import { useXamanEnabled, useCustodialOnFvloginEnabled } from '../hooks'
 
 function getJWT(token: string) {
   const base64Payload = token.split('.')[1]
@@ -61,6 +61,7 @@ function FVLogin({ clientId }: { clientId: string }) {
   )
 
   const isXamanEnabled = useXamanEnabled(clientId)
+  const isCustodialOnFvloginEnabled = useCustodialOnFvloginEnabled(clientId)
 
   const skipBraveBrowserPrompt = () => {
     setIsBraveBrowser(false)
@@ -88,7 +89,10 @@ function FVLogin({ clientId }: { clientId: string }) {
         </div>
       ) : (
         <div className="page">
-          <Login isXamanEnabled={isXamanEnabled} />
+          <Login
+            isXamanEnabled={isXamanEnabled}
+            isCustodialOnFvloginEnabled={isCustodialOnFvloginEnabled}
+          />
         </div>
       )}
     </>
