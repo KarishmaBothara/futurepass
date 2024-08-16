@@ -158,7 +158,8 @@ const CodeDescriptions: Record<string, string> = {
   4004511: 'Launchdarkly -- invalid response',
 
   4004700: 'Failed to decode the API response',
-  4004800:
+  4004800: 'Failed to validate the request from identity provider frontend',
+  4004801:
     'Failed to redirect to identity provider frontend request to backend',
 
   4005001: 'Failed to decode the data',
@@ -420,12 +421,14 @@ class IdentityProviderBackendLogger {
     const logDataInput = CO.hush(LogDataInputOptions.decode(logDataInputOption))
     const parameters = CO.hush(t.JsonArray.decode(logDataInput?.params))
 
+    const experience = ExperienceManager.getExperience()
+
     // TODO: this may not be the best place to set the default values, it totally depends on how we want to use them
     return {
       msg: message,
       serviceName: logDataInput?.serviceName ?? 'idp-b',
-      experience: ExperienceManager.getExperienceClientId(),
-      experienceHost: ExperienceManager.getExperienceHost(),
+      experience: experience?.experienceClientId ?? 'n/a',
+      experienceHost: experience?.experienceHost ?? 'n/a',
       methodName: logDataInput?.methodName ?? 'undefined',
       code: CodeSystem.getCode(logDataInput?.code ?? GENERAL_LOG_CODE, 'Log'),
       params: parameters ?? [],
@@ -436,12 +439,13 @@ class IdentityProviderBackendLogger {
   private createStreamData = (message: string, code: number): LogData => {
     // We don't want to stream all the info to AWS OpenSearch since it costs too much and it is just for metering
     // We care about the code and message only here but can be extended later
+    const experience = ExperienceManager.getExperience()
 
     return {
       msg: message,
       serviceName: 'idp-b',
-      experience: ExperienceManager.getExperienceClientId() ?? 'n/a',
-      experienceHost: ExperienceManager.getExperienceHost() ?? 'n/a',
+      experience: experience?.experienceClientId ?? 'n/a',
+      experienceHost: experience?.experienceHost ?? 'n/a',
       methodName: '',
       code: CodeSystem.getCode(code, 'Streaming'),
       params: [],

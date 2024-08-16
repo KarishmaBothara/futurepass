@@ -1,27 +1,15 @@
+import { AsyncLocalStorage } from 'async_hooks'
+import { ExperienceData } from './types'
+
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- we could add more properties later
 export class ExperienceManager {
-  // use this class to collect data from experience who is calling the idp
-  private static experienceClientId: string | null
-  private static experienceHost: string | null
+  private static storage = new AsyncLocalStorage<ExperienceData>()
 
-  public static setExperience(
-    experienceClientId: string | null,
-    experienceHost: string | null
-  ): void {
-    if (ExperienceManager.experienceClientId == null) {
-      ExperienceManager.experienceClientId = experienceClientId
-    }
-
-    if (ExperienceManager.experienceHost == null) {
-      ExperienceManager.experienceHost = experienceHost
-    }
+  public static setExperience(experience: ExperienceData): void {
+    ExperienceManager.storage.enterWith(experience)
   }
 
-  public static getExperienceClientId() {
-    return ExperienceManager.experienceClientId
-  }
-
-  public static getExperienceHost() {
-    return ExperienceManager.experienceHost
+  public static getExperience(): ExperienceData | undefined {
+    return ExperienceManager.storage.getStore()
   }
 }

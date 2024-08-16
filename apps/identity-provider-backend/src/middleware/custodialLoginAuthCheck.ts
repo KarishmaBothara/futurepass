@@ -35,11 +35,11 @@ export function custodialLoginAuthCheck(
   } else if (custodialLoginAuthResponse.error != null) {
     //user denied login auth request
 
-    const experienceHost = ExperienceManager.getExperienceHost()
+    const experience = ExperienceManager.getExperience()
 
-    if (experienceHost != null) {
+    if (experience != null) {
       //redirect user back to the experience
-      return res.redirect(experienceHost)
+      return res.redirect(experience.experienceHost)
     }
 
     //this should not happen

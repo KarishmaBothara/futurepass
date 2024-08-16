@@ -385,7 +385,7 @@ export const InteractionParams = t.type({
   login_hint: t.optional(t.string),
   nonce: t.string,
   redirect_uri: t.string,
-  response_mode: t.string,
+  response_mode: t.optional(t.string),
   response_type: t.string,
   scope: t.string,
   state: t.string,
@@ -401,3 +401,10 @@ export const CustodialLoginAuthResponse = t.type({
 export type CustodialLoginAuthResponse = t.TypeOf<
   typeof CustodialLoginAuthResponse
 >
+
+export const ExperienceData = t.type({
+  experienceClientId: t.string,
+  experienceHost: t.string,
+})
+
+export type ExperienceData = t.TypeOf<typeof ExperienceData>

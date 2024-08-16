@@ -38,7 +38,6 @@ import {
 import { DynamodbFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
 import { custodialAuthBlocker } from './middleware/custodialBlocker'
-import { experienceFinder } from './middleware/experienceFinder'
 import { instagramBrowserRedirect } from './middleware/instagramBrowserRedirect'
 import { createOIDCRoutes } from './oidc'
 import { FuturepassCreationQueue } from './queues/futurepassCreationQueue'
@@ -92,7 +91,6 @@ async function main() {
 
   server.use(instagramBrowserRedirect)
   server.use(custodialAuthBlocker)
-  server.use(experienceFinder)
 
   // select first key from JWKS for signing foundation api tokens
   const foundationAPISigningKey = (() => {
@@ -636,13 +634,17 @@ async function main() {
           body: JSON.stringify(req.body),
         })
 
+        // todo: update the following logic with the following steps：
+        // 1, formalize the response. The response from backend endpoints could have redirection or different code, we should only process the response.ok with the current logic
+        // 2, add logic the handle response based on its code accordingly
+
         res.status(response.status)
         response.headers.forEach((value, key) => {
           res.setHeader(key, value)
         })
         return res.send(await response.json())
       } catch (err) {
-        identityProviderBackendLogger.error(`${JSON.stringify(err)}`, 4004800)
+        return res.status(500).redirect(generateErrorRouteUri(4004801))
       }
     }
 

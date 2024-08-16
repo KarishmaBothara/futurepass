@@ -414,14 +414,17 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
 
   app.use(
     '/login',
+    /**
+     *
+     * Do not use this middleware anywhere else because it is calling provider.interactionDetails(req, res)
+     * which requires the interaction session cookie. And the interaction session cookie is strictly tight with
+     * /login routes.
+     *
+     */
     experienceFinderWithInteraction(provider),
     new LoginRouterController(provider, config).getRouter()
   )
-  app.use(
-    '/logout',
-    experienceFinderWithInteraction(provider),
-    new LogoutRouterController().getRouter()
-  )
+  app.use('/logout', new LogoutRouterController().getRouter())
 
   return provider
 }
