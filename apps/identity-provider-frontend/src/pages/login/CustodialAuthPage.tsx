@@ -372,8 +372,8 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
   }
 
   return (
-    <div className="page">
-      <div className="email flex flex-col border-none space-y-* gap-extraLarge min-h-screen md:w-[375px] md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge">
+    <div className="page h-screen max-h-screen py-10 px-2 md:h-fit md:w-fit">
+      <div className="email flex flex-col border-none gap-extraLarge h-full w-screen px-5 md:w-[375px] md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge">
         <div className="email__header flex flex-col gap-[48px]">
           <h1 className="email__header_text font-ObjektivMk1Medium text-fontHead font-bold leading-[1.2rem] mt-[40px] md:mt-0">
             Continue with email

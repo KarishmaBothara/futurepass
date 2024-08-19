@@ -369,11 +369,11 @@ const Login = ({
     return (
       <div
         id="login-custodial"
-        className="login-custodial min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary"
+        className="login-custodial flex container mt-auto mb-auto flex-col min-w-[300px] md:min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary"
       >
         <div
           id="login-custodial__header"
-          className="login-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal"
+          className="login-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal mb-5"
         >
           <h1
             id="login-custodial__header_message"
@@ -486,7 +486,7 @@ const Login = ({
 
         <div
           id="login-custodial__content_fv-logo"
-          className="login-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px]"
+          className="login-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px] mb-2"
         >
           <FutureverseLogo />
         </div>
@@ -496,9 +496,9 @@ const Login = ({
 
   // non-custodial options
   return (
-    <div className="login-non-custodial min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary">
-      <div className="login-non-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal">
-        <h1 className="login-non-custodial__header_message text-lg text-colorPrimary font-bold mb-large">
+    <div className="login-non-custodial flex container mt-auto mb-auto flex-col min-w-[300px] md:min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary">
+      <div className="login-non-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal mb-5">
+        <h1 className="login-non-custodial__header_message text-lg text-colorPrimary font-bold">
           Begin your journey.
         </h1>
       </div>
@@ -559,7 +559,7 @@ const Login = ({
         </div>
       )}
 
-      <div className="login-non-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px]">
+      <div className="login-non-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px] mb-2">
         <FutureverseLogo />
       </div>
     </div>

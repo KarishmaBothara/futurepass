@@ -9,6 +9,10 @@
     @apply w-screen h-screen flex items-center justify-center bg-colorBrand
   }
 
+  .page {
+    @apply flex flex-col h-screen py-10 px-2 md:h-fit md:w-fit
+  }
+
   .terms__content strong {
     @apply font-ObjektivMk1XBold
   }

@@ -73,7 +73,7 @@ export default function Terms(props: Props) {
   if (error) {
     return (
       <div className="page">
-        <div className="terms flex flex-col justify-center items-center w-full container relative gap-large md:border md:border-colorQuaternary md:gap-extraLarge md:rounded-lg md:max-w-[648px] md:p-[48px]">
+        <div className="terms flex flex-col h-full justify-center items-center w-full container relative gap-large md:border md:border-colorQuaternary md:gap-extraLarge md:rounded-lg md:max-w-[648px] md:p-[48px]">
           <div className="terms__error-heading flex flex-row gap-normal items-center">
             <Icon
               className="terms__error-heading_icon icon-right"
@@ -85,7 +85,7 @@ export default function Terms(props: Props) {
               We’ve run into a slight problem.
             </h1>
           </div>
-          <div className="terms__error-content_text font-ObjektivMk1Medium text-colorTertiary text-fontSmall md:text-fontMedium">
+          <div className="terms__error-content_text font-ObjektivMk1Medium text-colorTertiary text-center text-fontSmall md:text-fontMedium">
             We had trouble creating your FuturePass. Let’s try again.
           </div>
           <RoundedButton
@@ -109,7 +109,7 @@ export default function Terms(props: Props) {
           >
             Back to wallet selection
           </div>
-          <div className="terms__error-content_fv-logo flex mt-extraLarge md:mt-0">
+          <div className="terms__error-content_fv-logo flex">
             <FutureverseLogo />
           </div>
         </div>
@@ -119,12 +119,10 @@ export default function Terms(props: Props) {
   if (isLoading || isSuccess) {
     return (
       <div className="page">
-        <div className="terms__loading">
-          <ProgressIndicator
-            title="Creating your account"
-            text="One moment please..."
-          />
-        </div>
+        <ProgressIndicator
+          title="Creating your account"
+          text="One moment please..."
+        />
       </div>
     )
   }

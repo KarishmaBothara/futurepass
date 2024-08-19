@@ -13,7 +13,12 @@ export const FRONTEND_CSP_DIRECTIVES = Object.freeze({
     'https://*.hcaptcha.com',
     'https://accounts.google.com/gsi/style',
   ],
-  imgSrc: ["'self'", 'https://*.hcaptcha.com', 'https://*.walletconnect.com/'],
+  imgSrc: [
+    "'self'",
+    'https://*.hcaptcha.com',
+    'https://*.walletconnect.com/',
+    'https://xumm.app',
+  ],
   frameSrc: [
     "'self'",
     'https://*.hcaptcha.com',

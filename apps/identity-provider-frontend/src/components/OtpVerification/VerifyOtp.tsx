@@ -109,10 +109,10 @@ const VerifyOtp = ({
   }, [isOtpReadyToBeVerified, wasOtpReentered, isLoading, onVerifyCode])
 
   return (
-    <div className="page">
+    <div className="page h-screen max-h-screen py-10 px-2 md:h-fit md:w-fit">
       <div
         id="verify-otp"
-        className="verify-otp flex flex-col border-none space-y-* gap-extraLarge min-h-screen md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge"
+        className="verify-otp flex flex-col border-none gap-extraLarge md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge"
       >
         <div className="flex flex-col gap-extraLarge">
           <h1

@@ -12,7 +12,10 @@ const TwoFactorAuthSms = (): JSX.Element => {
     return
   }, [URLSearchParams])
 
-  return <div className="page">{eoa && <SmsOtpPage eoa={eoa} />}</div>
+  if (eoa) {
+    return <SmsOtpPage eoa={eoa} />
+  }
+  return <div className="page"></div>
 }
 
 export default TwoFactorAuthSms

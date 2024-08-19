@@ -11,7 +11,7 @@ const ProgressIndicator = ({ title, text }: Props): JSX.Element => {
       id="progress-indicator"
       className={cn(
         'progress-indicator',
-        'flex flex-col justify-start h-screen w-[375px] border-none rounded-sm gap-extraLarge',
+        'flex flex-col justify-start h-full w-[375px] border-none rounded-sm gap-extraLarge',
         'md:border-solid md:border-[1px] md:border-colorQuaternary md:h-[393px]'
       )}
     >
@@ -34,9 +34,9 @@ const ProgressIndicator = ({ title, text }: Props): JSX.Element => {
 
       <div
         id="progress-indicator__loader"
-        className="progress-indicator__loader w-full h-full content-center pb-large"
+        className="progress-indicator__loader flex w-full h-full pb-large"
       >
-        <Loader className="mx-auto" />
+        <Loader className="mx-auto self-center" />
       </div>
     </div>
   )

@@ -289,7 +289,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
 
   return (
     <div className="page">
-      <div className="sms-otp-page flex flex-col items-center gap-extraLarge min-h-screen w-screen border-none p-extraLarge font-ObjektivMk1Thin md:min-h-fit md:w-[600px] md:rounded-md md:border-[1px] md:border-solid md:border-colorQuaternary">
+      <div className="sms-otp-page flex flex-col items-center gap-extraLarge w-screen border-none p-extraLarge font-ObjektivMk1Thin md:min-h-fit md:w-[600px] md:rounded-md md:border-[1px] md:border-solid md:border-colorQuaternary">
         <div className="sms-otp-page__header flex flex-col w-full font-ObjektivMk1Thin me-normal gap-extraLarge">
           <h1 className="sms-opt-page__header_verification-required text-fontHead font-ObjektivMk1XBold">
             SMS verification required
@@ -328,7 +328,7 @@ const SmsOtpPage = ({ eoa }: Props): JSX.Element => {
         </div>
         <div
           className={cn(
-            'sms-otp-page__error flex flex-row mt-[-60px] text-fontExtraSmall gap-extraSmall leading-[1.48]',
+            'sms-otp-page__error flex flex-row mt-[-80px] text-fontExtraSmall gap-extraSmall leading-[1.48]',
             {
               'hidden ': sendSmsOtpErrorMessage == null,
             }
