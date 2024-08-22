@@ -1,3 +1,10 @@
+## [1.4.1](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.4.0...experience-sdk-v1.4.1) (2024-08-22)
+
+
+### Bug Fixes
+
+* **e-sdk:** update the asset registers graphql api endpoints ([#299](https://github.com/futureversecom/futurepass/issues/299)) ([9dffb97](https://github.com/futureversecom/futurepass/commit/9dffb97bf036da5d344b11206b457663f5da6826))
+
 # [1.4.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.3.7...experience-sdk-v1.4.0) (2024-07-29)
 
 
