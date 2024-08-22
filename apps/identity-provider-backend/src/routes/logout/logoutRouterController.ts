@@ -1,4 +1,5 @@
 import express, { Router, Request, Response } from 'express'
+import Provider from 'oidc-provider'
 
 import { identityProviderBackendLogger } from '../../logger'
 import { generateErrorRouteUri } from '../../utils'
@@ -6,13 +7,24 @@ import { RouterController } from '../routerController'
 
 export default class LogoutRouterController extends RouterController {
   private readonly logoutRouter: Router = express.Router()
+  private provider: Provider
+  constructor(provider: Provider) {
+    super()
+    this.provider = provider
+  }
 
-  private logoutCallback(req: Request, res: Response) {
+  private async logoutCallback(req: Request, res: Response) {
     try {
       // TODO: this needs to be properly implemented with the following requirements
       // 1. central logout
       // 2. rewrite the logic to call logout endpoint in SDK
       // 2. remove frontend logout page
+      const sessionId =
+        req.cookies['_session'] || req.cookies['_session.legacy']
+        const session = await this.provider.Session.find(sessionId)
+      if(session) {
+        await session?.destroy()
+      }
 
       req.session.destroy(() => {
         ;[

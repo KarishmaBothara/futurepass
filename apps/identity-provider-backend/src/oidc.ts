@@ -424,7 +424,7 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
     experienceFinderWithInteraction(provider),
     new LoginRouterController(provider, config).getRouter()
   )
-  app.use('/logout', new LogoutRouterController().getRouter())
+  app.use('/logout', new LogoutRouterController(provider).getRouter())
 
   return provider
 }
