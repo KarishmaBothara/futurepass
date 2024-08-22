@@ -188,7 +188,7 @@ export const CHAINS: {
         },
       },
       blockExplorers: {
-        default: { name: 'rootMainnet', url: 'https://rootscan.io' },
+        default: { name: 'rootMainnet', url: 'https://rootscan.io/' },
       },
       contracts: {
         // TODO: do we need contracts here ?
