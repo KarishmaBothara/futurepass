@@ -48,6 +48,14 @@
       "options": {
         "lintFilePatterns": ["apps/asset-manager/**/*.ts"]
       }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/asset-manager/jest.config.ts",
+        "passWithNoTests": true
+      }
     }
   },
   "tags": []

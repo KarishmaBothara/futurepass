@@ -22,11 +22,21 @@ app.post(
   async (req, res) => {
     const { uuid } = req.params
     const files = req.files as { [fieldname: string]: Express.Multer.File[] }
-    await handleUpload({
-      files,
-      uuid,
-    })
-    res.send(true)
+
+    if (!Object.keys(files).length) {
+      res.sendStatus(204)
+      return
+    }
+    try {
+      const result = await handleUpload({
+        files,
+        uuid,
+      })
+      res.send(result)
+    } catch (err) {
+      console.error('error', err)
+      res.send(500)
+    }
   }
 )
 

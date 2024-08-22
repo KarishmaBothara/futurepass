@@ -10,16 +10,19 @@ import {
   GetObjectCommand,
   DeleteObjectsCommand,
 } from '@aws-sdk/client-s3'
+import { transform } from 'lodash'
+import stylelint from 'stylelint'
 import { v4 as uuidv4 } from 'uuid'
 import { config } from '../config'
 
 type UploadParams = {
-  files?: { [key: string]: Express.Multer.File[] }
+  files: { [key: string]: Express.Multer.File[] }
   uuid: string
 }
 
-const s3Client = new S3Client({})
-const cloudFrontClient = new CloudFrontClient({})
+const s3Client = new S3Client()
+const cloudFrontClient = new CloudFrontClient()
+const S3_KEY_PREFIX = 'futurepass'
 
 export const uploadToS3 = async (
   Bucket: string,
@@ -37,7 +40,7 @@ export const uploadToS3 = async (
   return s3Client.send(command)
 }
 
-const parseS3responseToString = (
+export const parseS3responseToString = (
   s3Response: GetObjectCommandOutput
 ): Promise<string> => {
   return new Promise((resolve, reject) => {
@@ -51,7 +54,7 @@ const parseS3responseToString = (
   })
 }
 
-const getManifestFile = async (clientManifestKey: string) => {
+export const getManifestFile = async (clientManifestKey: string) => {
   const clientManifestCommand = new GetObjectCommand({
     Bucket: config.assetsBucketName,
     Key: clientManifestKey,
@@ -60,14 +63,14 @@ const getManifestFile = async (clientManifestKey: string) => {
   return JSON.parse(await parseS3responseToString(clientManifest))
 }
 
-const invalidateDistribution = async (clientUuid: string) => {
+export const invalidateDistribution = async (clientUuid: string) => {
   // Create CloudFront invalidation
   const invalidationParams = {
     DistributionId: config.futurepassCdnDistributionId,
     InvalidationBatch: {
       Paths: {
         Quantity: 1,
-        Items: [`/futurepass/${clientUuid}/*`],
+        Items: [`/${S3_KEY_PREFIX}/${clientUuid}/*`],
       },
       CallerReference: uuidv4(),
     },
@@ -77,93 +80,177 @@ const invalidateDistribution = async (clientUuid: string) => {
   await cloudFrontClient.send(invalidationCommand)
 }
 
-export const handleUpload = async ({ files, uuid }: UploadParams) => {
-  try {
-    const manifestUrls: { [key: string]: string } = {}
-    const uploadPromises: Promise<void>[] = []
+export const getAssetCategory = (mimetype: string, fileName?: string) => {
+  let assetType = ''
+  if (['image/png', 'image/jpeg'].includes(mimetype)) {
+    assetType = 'images'
+  }
+  if ('font/ttf' == mimetype) {
+    assetType = 'fonts'
+  }
+  if ('application/json' == mimetype) {
+    if (fileName?.includes('translation')) {
+      assetType = 'i18n'
+    } else {
+      assetType = 'config'
+    }
+  }
+  if ('text/css' == mimetype) {
+    assetType = 'styles'
+  }
 
-    if (files) {
-      Object.keys(files).map(async (key) => {
-        const promises = files[key].map(async (file) => {
-          let assetType = ''
-          if (['image/png', 'image/jpeg'].includes(file.mimetype)) {
-            assetType = 'images'
-          }
-          if ('font/ttf' == file.mimetype) {
-            assetType = 'fonts'
-          }
-          if ('application/json' == file.mimetype) {
-            assetType = 'contents'
-          }
-          if ('text/css' == file.mimetype) {
-            assetType = 'css'
-          }
-          if (!assetType) {
-            return
-          }
-          const s3Key = `futurepass/${uuid}/assets/${assetType}/${file.originalname}`
-          const contentType = file.mimetype
-          console.log('s3Key =>', s3Key)
-          uploadPromises.push()
-          await uploadToS3(
-            config.assetsBucketName,
-            s3Key,
-            file.buffer,
-            contentType
-          )
-          manifestUrls[
-            `${assetType}/${file.originalname}`
-          ] = `${config.futurepassCdn}/${s3Key}`
-        })
-        uploadPromises.push(...promises)
-      })
+  if (!assetType) {
+    throw Error(`Unsupported file type: ${mimetype}`)
+  }
+  return assetType
+}
+
+export const validateCssFile = async (file: Express.Multer.File) => {
+  const maxSizeMB = 5 * 1024 * 1024
+  if (file.mimetype != 'text/css') {
+    throw Error('File is not a CSS')
+  }
+
+  if (file.size > maxSizeMB) {
+    throw Error('CSS file max size exceeded')
+  }
+
+  const cssContent = file.buffer.toString('utf8')
+  // Validate the CSS content with stylelint
+  const lintResult = await stylelint.lint({
+    code: cssContent,
+    config: {
+      rules: {
+        'no-empty-source': true, // Prevent empty files
+        'color-no-invalid-hex': true, // Disallow invalid hex colors
+        'function-calc-no-unspaced-operator': true, // Disallow unspaced operators in calculations
+        'string-no-newline': true, // Disallow (unescaped) newlines in strings
+        'unit-no-unknown': true, // Disallow unknown units
+        'no-duplicate-at-import-rules': true, // Disallow duplicate `@import` rules
+        'no-unknown-animations': true, // Disallow unknown animations
+        'selector-type-no-unknown': [true, { ignore: ['custom-elements'] }], // Disallow unknown type selectors
+        'property-no-unknown': true, // Disallow unknown properties
+        'selector-pseudo-class-no-unknown': true, // Disallow unknown pseudo-class selectors
+        'selector-pseudo-element-no-unknown': true, // Disallow unknown pseudo-element selectors
+        'at-rule-no-unknown': [
+          true,
+          { ignoreAtRules: ['extends', 'tailwind'] },
+        ], // Disallow unknown at-rules, except common preprocessor rules
+      },
+    },
+  })
+
+  if (lintResult.errored) {
+    const errors = lintResult.results[0].warnings
+    console.error(errors)
+    throw Error(JSON.stringify(errors))
+  }
+}
+
+export const uploadAssets = async (
+  files: { [key: string]: Express.Multer.File[] },
+  clientUuid: string
+) => {
+  const allFiles = transform(
+    files,
+    (result, value) => result.push(...value),
+    [] as Express.Multer.File[]
+  )
+
+  const promises = allFiles.map(async (file) => {
+    const category = getAssetCategory(file.mimetype, file.originalname)
+    const s3Key = `${S3_KEY_PREFIX}/${clientUuid}/assets/${category}/${file.originalname}`
+
+    if (file.mimetype == 'text/css') {
+      await validateCssFile(file)
+    }
+    await uploadToS3(config.assetsBucketName, s3Key, file.buffer, file.mimetype)
+    return {
+      category,
+      s3Key,
+      fileName: file.originalname,
+    }
+  })
+  return Promise.allSettled(promises)
+}
+
+export const updateOrCreateManifestFile = async (
+  clientUuid: string,
+  manifestContent: { [key: string]: string }
+) => {
+  const clientManifestKey = `${S3_KEY_PREFIX}/${clientUuid}/assets/manifest.json`
+  try {
+    const clientManifestContent = await getManifestFile(clientManifestKey)
+    const updatedManifest = {
+      files: {
+        ...clientManifestContent.files,
+        ...manifestContent,
+      },
     }
 
-    if (!uploadPromises.length) {
-      console.log('No files - skip operation')
+    console.log('update manifest', updatedManifest)
+    await uploadToS3(
+      config.assetsBucketName,
+      clientManifestKey,
+      Buffer.from(JSON.stringify(updatedManifest)),
+      'application/json'
+    )
+    return updatedManifest
+  } catch (error) {
+    console.log('new manifest url', manifestContent)
+    const newManifest = { files: manifestContent }
+    // If the manifest does not exist, create a new one
+    await uploadToS3(
+      config.assetsBucketName,
+      clientManifestKey,
+      Buffer.from(JSON.stringify(newManifest)),
+      'application/json'
+    )
+    return newManifest
+  }
+}
+
+export const handleUpload = async ({ files, uuid }: UploadParams) => {
+  const generatedManifestContent: { [key: string]: string } = {}
+
+  const uploadResults = await uploadAssets(files, uuid)
+
+  const errors: string[] = []
+
+  uploadResults.map((uploadResult) => {
+    if (uploadResult.status == 'rejected') {
+      errors.push(uploadResult.reason.message)
       return
     }
 
-    await Promise.all(uploadPromises)
-
-    // Update or create client manifest
-    const clientManifestKey = `futurepass/${uuid}/assets/manifest.json`
-    try {
-      const clientManifestContent = await getManifestFile(clientManifestKey)
-      const newManifest = {
-        files: {
-          ...clientManifestContent.files,
-          ...manifestUrls,
-        },
-      }
-
-      console.log('update manifest', newManifest)
-      await uploadToS3(
-        config.assetsBucketName,
-        clientManifestKey,
-        Buffer.from(JSON.stringify(newManifest)),
-        'application/json'
-      )
-    } catch (error) {
-      console.log('new manifest url', manifestUrls)
-      // If the manifest does not exist, create a new one
-      await uploadToS3(
-        config.assetsBucketName,
-        clientManifestKey,
-        Buffer.from(JSON.stringify({ files: manifestUrls })),
-        'application/json'
-      )
+    const { category, fileName, s3Key } = uploadResult.value
+    const manifestKey = `${category}/${fileName}`
+    const manifestValue = `${config.futurepassCdn}/${s3Key}`
+    generatedManifestContent[manifestKey] = manifestValue
+  })
+  // if no assets to upload then skip
+  if (!Object.keys(generatedManifestContent).length) {
+    return {
+      errors,
+      manifestContent: generatedManifestContent,
     }
+  }
+  const manifestContent = await updateOrCreateManifestFile(
+    uuid,
+    generatedManifestContent
+  )
 
-    await invalidateDistribution(uuid)
-  } catch (error) {
-    console.log(error)
+  await invalidateDistribution(uuid)
+
+  return {
+    errors,
+    manifestContent,
   }
 }
 
 export const handleDelete = async (fileNames: string[], uuid: string) => {
   try {
-    const clientManifestKey = `futurepass/${uuid}/assets/manifest.json`
+    const clientManifestKey = `${S3_KEY_PREFIX}/${uuid}/assets/manifest.json`
     const clientManifestContent = await getManifestFile(clientManifestKey)
 
     const deleteParams = {
@@ -192,6 +279,7 @@ export const handleDelete = async (fileNames: string[], uuid: string) => {
     const deleteCommand = new DeleteObjectsCommand(deleteParams)
 
     await s3Client.send(deleteCommand)
+
     await uploadToS3(
       config.assetsBucketName,
       clientManifestKey,
