@@ -86,17 +86,23 @@ export async function custodialAuthBlocker(
     CustodialAuthEnabledClientIds
   )
 
-  const stage = C.ORIGIN.includes('futureverse.app')
-    ? 'production'
-    : C.ORIGIN.includes('futureverse.cloud')
-    ? 'staging'
-    : C.ORIGIN.includes('futureverse.red')
-    ? 'neptune'
-    : C.ORIGIN.includes('futureverse.dev') || C.ORIGIN.includes('localhost')
-    ? 'development'
-    : C.ORIGIN.includes('futureverse.kiwi')
-    ? 'audit'
-    : null
+  const stage =
+    C.ORIGIN.includes('futureverse.app') ||
+    C.ORIGIN.includes('login.pass.online')
+      ? 'production'
+      : C.ORIGIN.includes('futureverse.cloud') ||
+        C.ORIGIN.includes('login.passonline.cloud')
+      ? 'staging'
+      : C.ORIGIN.includes('futureverse.red') ||
+        C.ORIGIN.includes('login.passonline.red')
+      ? 'neptune'
+      : C.ORIGIN.includes('futureverse.dev') ||
+        C.ORIGIN.includes('login.passonline.dev') ||
+        C.ORIGIN.includes('localhost')
+      ? 'development'
+      : C.ORIGIN.includes('futureverse.kiwi')
+      ? 'audit'
+      : null
 
   identityProviderBackendLogger.info(
     `custodial blocker allowedClientIds=${JSON.stringify(

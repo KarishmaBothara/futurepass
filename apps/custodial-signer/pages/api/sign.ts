@@ -9,15 +9,8 @@ import { getServerSession } from 'next-auth'
 import { getToken } from 'next-auth/jwt'
 import { config } from '../../config'
 import * as FoundationAPI from '../../foundation-api'
+import { hush, hashMessage } from '../../src/utils'
 import { authOptions } from './auth/[...nextauth]'
-import { hashMessage } from '../../src/utils'
-
-function hush<E, A>(e: E.Either<E, A>): A | null {
-  if (E.isLeft(e)) {
-    return null
-  }
-  return e.right
-}
 
 export default async function SignR(
   req: NextApiRequest,

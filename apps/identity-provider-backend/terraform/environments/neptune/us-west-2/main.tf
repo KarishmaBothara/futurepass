@@ -6,6 +6,7 @@ variable "image_tag" {
 locals {
   oidc_cdn_record_weight = 255 # between 0 and 255
   pass_online_domain     = "passonline.red"
+  extra_oidc_subdomains  = []
 }
 
 module "futureverse-oidc" {
@@ -17,15 +18,20 @@ module "futureverse-oidc" {
   # base config
   zone_name               = "futureverse.red"
   domain_name             = "login.futureverse.red"
-  extra_domain_name       = "login.${local.pass_online_domain}"
-  extra_zone_id           = data.aws_route53_zone.extra_domain.zone_id
   captcha_domain_name     = "login.futureverse.red"
+  generic_oidc_domain     = "login.${local.pass_online_domain}"
+  extra_oidc_subdomains   = local.extra_oidc_subdomains
+  pass_online_domain      = local.pass_online_domain
   oidc_hostname           = "https://login.futureverse.red"
   sendgrid_from_email     = "verify@futureverse.cloud"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
   foundation_api_base_url = "https://foundation.futureverse.red"
   logger_level            = "debug"
   oidc_cdn_record_weight  = local.oidc_cdn_record_weight
+
+  cdn_hostname = "https://cdn.passonline.red"
+
+  signer_hostname = "https://signer.passonline.red"
 
   # chain config
   eth_chain_name    = "porcini"
@@ -44,8 +50,8 @@ module "futureverse-oidc" {
 
   # well-known clients
   signer_client_id       = "signer"
-  signer_hostname        = "https://signer.futureverse.red"
-  signer_redirect_uri    = "https://signer.futureverse.red/api/auth/callback/fv"
+  signer_legacy_redirect_uri  = "https://signer.futureverse.red/api/auth/callback/fv"
+  signer_redirect_uri    = "https://signer.passonline.red/api/auth/callback/fv"
   demo_client_id         = "demo"
   demo_redirect_uri      = "https://identity-demo.futureverse.red/api/auth/callback/fv"
   dashboard_hostname     = "https://identity-dashboard.futureverse.red"
@@ -91,53 +97,6 @@ module "futureverse-oidc" {
   total_replicas         = 3
 
   backend_denied_hosts = []
-}
-
-### Resources to add extra domain
-
-data "aws_route53_zone" "extra_domain" {
-  name = local.pass_online_domain
-}
-
-resource "aws_route53_record" "extra_domain" {
-  zone_id = data.aws_route53_zone.extra_domain.zone_id
-  name    = "login.${local.pass_online_domain}"
-  type    = "A"
-
-  weighted_routing_policy {
-    weight = 255 - local.oidc_cdn_record_weight
-  }
-
-  set_identifier = "login-passonline-elb"
-
-  alias {
-    name                   = module.futureverse-oidc.alb_dns_name
-    zone_id                = module.futureverse-oidc.alb_zone_id
-    evaluate_target_health = true
-  }
-}
-
-module "acm" {
-  source  = "terraform-aws-modules/acm/aws"
-  version = "~> 5.0"
-
-  domain_name = "login.${local.pass_online_domain}"
-  zone_id     = data.aws_route53_zone.extra_domain.zone_id
-
-  validation_method = "DNS"
-
-  subject_alternative_names = []
-
-  wait_for_validation = true
-
-  tags = {
-    Name = "oidc-cert"
-  }
-}
-
-resource "aws_lb_listener_certificate" "extra_domain" {
-  listener_arn    = module.futureverse-oidc.alb_listener_arn
-  certificate_arn = module.acm.acm_certificate_arn
 }
 
 module "futerepass-cdn" {

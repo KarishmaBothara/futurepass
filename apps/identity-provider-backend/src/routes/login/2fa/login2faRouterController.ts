@@ -202,7 +202,7 @@ export default class Login2faRouterController extends RouterController {
 
   public override getRouter() {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.#login2faRouter.all('/otp/sms/verify', M.originVerifier)
+    this.#login2faRouter.all('/otp/sms/verify', M.authorizationVerifier)
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     this.#login2faRouter.post('/otp/sms', this.#sendSmsOtpCallback.bind(this))

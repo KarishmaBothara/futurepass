@@ -1,6 +1,5 @@
 // App.js
 import '../styles/global.css'
-import { FutureverseThemeProvider } from '@futureverse/component-library'
 import * as sdk from '@futureverse/experience-sdk'
 import { LoggerProvider } from '@futureverse/stateboss'
 import * as L from '@sylo/logger'
@@ -68,6 +67,11 @@ const client = createClient({
 })
 
 function App() {
+  const usePassonlineTerms =
+    ['passonline.dev', 'passonline.cloud', 'pass.online'].filter((val) => {
+      return window.location.host.includes(val)
+    }).length > 0
+
   const router = createBrowserRouter([
     {
       path: '/',
@@ -91,7 +95,12 @@ function App() {
     },
     {
       path: '/login/terms',
-      element: <Terms sitekey={hcaptchaSiteKey} />,
+      element: (
+        <Terms
+          sitekey={hcaptchaSiteKey}
+          usePassonlineTerms={usePassonlineTerms}
+        />
+      ),
     },
     {
       path: '/login/auth/sms',
@@ -116,25 +125,17 @@ function App() {
   ])
 
   return (
-    <>
-      <head>
-        <title>FuturePass</title>
-        <link rel="icon" href="/image/favicon-96x96.png" />
-      </head>
-      <main>
-        <ErrorContextProvider>
-          <LoggerProvider logger={L.consoleLogger}>
-            <FutureverseThemeProvider>
-              <WagmiConfig client={client}>
-                <Layout>
-                  <RouterProvider router={router} />
-                </Layout>
-              </WagmiConfig>
-            </FutureverseThemeProvider>
-          </LoggerProvider>
-        </ErrorContextProvider>
-      </main>
-    </>
+    <main>
+      <ErrorContextProvider>
+        <LoggerProvider logger={L.consoleLogger}>
+          <WagmiConfig client={client}>
+            <Layout>
+              <RouterProvider router={router} />
+            </Layout>
+          </WagmiConfig>
+        </LoggerProvider>
+      </ErrorContextProvider>
+    </main>
   )
 }
 

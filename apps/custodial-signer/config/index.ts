@@ -20,40 +20,28 @@ export const config = {
     get host() {
       return sdk.io.fromEnv('NEXTAUTH_URL')
     },
+    get defaultIdpURL() {
+      return sdk.io.fromEnv('DEFAULT_IDP_DOMAIN')
+    },
   },
   public: {
-    get environment(): sdk.Environment & { stage: sdk.Stage } {
-      const stage = sdk.io.fromEnvNextJS(
-        'NEXT_PUBLIC_STAGE',
-        process.env['NEXT_PUBLIC_STAGE'],
-        'development',
-        sdk.Stage.decode
-      )
-      const env: sdk.Environment =
-        stage === 'production'
-          ? sdk.ENVIRONMENTS.production
-          : stage === 'staging'
-          ? sdk.ENVIRONMENTS.staging
-          : stage === 'audit'
-          ? sdk.ENVIRONMENTS.audit
-          : stage === 'neptune'
-          ? sdk.ENVIRONMENTS.neptune
-          : {
-              get idpURL() {
-                // TODO should be NEXT_PUBLIC_* (only affects DX)
-                return sdk.io.fromEnv('OIDC_HOSTNAME')
-              },
-              get signerURL() {
-                // TODO should be NEXT_PUBLIC_* (only affects DX)
-                return sdk.io.fromEnv('NEXTAUTH_URL')
-              },
-              chain: sdk.ENVIRONMENTS.staging.chain,
-            }
+    get idpURLs() {
+      const allowedIdpDomains = sdk.io
+        .fromEnv('ALLOWED_IDP_DOMAINS')
+        .split(',')
+        .map((allowedHost) => {
+          try {
+            const { origin } = new URL(allowedHost)
+            return origin
+          } catch (e) {
+            return null
+          }
+        })
+        .filter((domain): domain is string => {
+          return domain != null && typeof domain === 'string'
+        })
 
-      return {
-        ...env,
-        stage,
-      }
+      return allowedIdpDomains
     },
     get graphQLUrl(): string {
       const url = sdk.io.fromEnvNextJS(

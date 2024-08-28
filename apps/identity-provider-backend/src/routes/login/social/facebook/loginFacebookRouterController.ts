@@ -1,9 +1,10 @@
-import express, { Router, Request, Response } from 'express'
+import express, { Router, Request, Response, NextFunction } from 'express'
 import Provider from 'oidc-provider'
 import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
 import { custodialLoginAuthCheck } from '../../../../middleware/custodialLoginAuthCheck'
 import { OIDCRoutesConfig } from '../../../../oidc'
+import { config as C } from '../../../../serverConfig'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
 import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
@@ -27,7 +28,14 @@ export default class LoginFacebookRouterController extends RouterController {
         this.config
       )
 
-      return loginFacebookRouterService.facebookAuthenticate(req, res)
+      return loginFacebookRouterService.facebookAuthenticate(
+        req,
+        res,
+        LoginFacebookRouterService.getStrategyNameForIdpHost(
+          res.locals.idpHost ?? C.ORIGIN,
+          'facebook'
+        )
+      )
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Facebook ${JSON.stringify(e)}`,
@@ -100,9 +108,18 @@ export default class LoginFacebookRouterController extends RouterController {
       '/callback',
       custodialLoginAuthCheck,
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the facebook auth middleware
-      passport.authenticate('facebook', {
-        failureRedirect: '/login',
-      }),
+      (req: Request, res: Response, next: NextFunction) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call -- wrap passport.authenticate
+        return passport.authenticate(
+          LoginFacebookRouterService.getStrategyNameForIdpHost(
+            res.locals.idpHost ?? C.ORIGIN,
+            'facebook'
+          ),
+          {
+            failureRedirect: '/login', // TODO hook this up properly
+          }
+        )(req, res, next)
+      },
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
       this.facebookCallback.bind(this)
     )

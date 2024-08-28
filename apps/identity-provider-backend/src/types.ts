@@ -26,7 +26,7 @@ export type FVAdapter = {
 export type Custodian = 'fv' | 'self'
 
 export function custodianOf(sub: FVSub): Custodian {
-  return sub.type === 'eoa' ? 'self' : 'fv'
+  return sub.type === 'eoa' || sub.type === 'xrpl' ? 'self' : 'fv'
 }
 
 export type FVUser = {

@@ -1,6 +1,7 @@
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { createIntervalCountdown, hush } from '../../common'
 import { ProgressIndicator, RoundedButton, Input } from '../../components'
@@ -73,6 +74,8 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
     | 'generic'
   >(undefined)
   const [isRedirecting, setIsRedirecting] = React.useState<boolean>(false)
+
+  const { t: translate } = useTranslation()
 
   React.useEffect(() => {
     if (hint === 'social') {
@@ -175,32 +178,42 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
   const sendEmailOtpErrorMessage = React.useMemo(() => {
     switch (sendEmailOtpErrorType) {
       case 'generic':
-        return 'Something went wrong, please try again.'
+        return translate('email.email__errors.generic')
       case 'invalidEmail':
-        return 'Invalid email address.'
+        return translate('email.email__errors.invalidEmail')
       case 'resendTimeout':
-        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before requesting again.`
+        return translate('email.email__errors.resendTimeout', {
+          formattedTimeUntilNextSendEmailOtpRetry,
+        })
     }
-  }, [sendEmailOtpErrorType, formattedTimeUntilNextSendEmailOtpRetry])
+  }, [
+    sendEmailOtpErrorType,
+    translate,
+    formattedTimeUntilNextSendEmailOtpRetry,
+  ])
 
   const verifyEmailOtpErrorMessage = React.useMemo(() => {
     switch (verifyEmailOtpErrorType) {
       case 'codeIncorrect':
         return timestampOfNextVerifyEmailOtpRetry !== 0
-          ? `Incorrect code entered. Please wait ${formattedTimeUntilNextVerifyEmailOtpRetry} before entering again.`
+          ? translate('email.email__errors.codeIncorrect', {
+              formattedTimeUntilNextVerifyEmailOtpRetry,
+            })
           : undefined
       case 'codeNoLongerValid':
-        return 'Code is no longer valid, please request a new one.'
+        return translate('email.email__errors.codeNoLongerValid')
       case 'revalidateTimeout':
-        return `Please wait ${formattedTimeUntilNextSendEmailOtpRetry} before entering code again.`
+        return translate('email.email__errors.revalidateTimeout', {
+          formattedTimeUntilNextVerifyEmailOtpRetry,
+        })
       case 'generic':
-        return 'Something went wrong, please try again.'
+        return translate('email.email__errors.generic')
     }
   }, [
     verifyEmailOtpErrorType,
     timestampOfNextVerifyEmailOtpRetry,
+    t,
     formattedTimeUntilNextVerifyEmailOtpRetry,
-    formattedTimeUntilNextSendEmailOtpRetry,
   ])
 
   const requestSendEmailOtp = React.useCallback(async () => {
@@ -342,8 +355,16 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
     return (
       <div className="page">
         <ProgressIndicator
-          title={targetSSO && `Continue with ${targetSSO}`}
-          text={targetSSO && 'Sign into your account in the pop-up'}
+          title={
+            targetSSO &&
+            translate('progress-indicator.progress-indicator__title', {
+              targetSSO,
+            })
+          }
+          text={
+            targetSSO &&
+            translate('progress-indicator.progress-indicator__text')
+          }
         />
       </div>
     )
@@ -351,7 +372,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
 
   if (isEmailOtpSent) {
     return (
-      <div className="page">
+      <div className="page h-[100svh] md:h-fit md:w-fit">
         <VerifyOtp
           type="email"
           connectInfo={email}
@@ -372,16 +393,16 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
   }
 
   return (
-    <div className="page h-screen max-h-screen py-10 px-2 md:h-fit md:w-fit">
-      <div className="email flex flex-col border-none gap-extraLarge h-full w-screen px-5 md:w-[375px] md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge">
+    <div className="page h-[100svh] md:h-fit md:w-fit">
+      <div className="email flex flex-col border-none gap-extraLarge h-full w-screen px-7 md:w-[375px] md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge">
         <div className="email__header flex flex-col gap-[48px]">
-          <h1 className="email__header_text font-ObjektivMk1Medium text-fontHead font-bold leading-[1.2rem] mt-[40px] md:mt-0">
-            Continue with email
+          <h1 className="email__header_text font-ObjektivMk1XBold text-fontHead font-bold leading-[1.2rem] mt-[40px] md:mt-0">
+            {translate('email.email__header_text')}
           </h1>
           <Input
             type="email"
             value={email}
-            placeHolder="Enter your email address"
+            placeHolder={translate('email.email__header_input')}
             errorMessage={sendEmailOtpErrorMessage}
             setValue={(e) => {
               if (sendEmailOtpErrorMessage != null) {
@@ -392,7 +413,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
             className="email__header_input"
           ></Input>
         </div>
-        <div className="email__button-container flex flex-row self-end items-center justify-center min-w-full mt-auto mb-10 gap-small pt-extraLarge md:mb-0 md:content-end md:justify-end">
+        <div className="email__button-container flex flex-row self-end items-center justify-center min-w-full mt-auto mb-5 gap-small pt-extraLarge md:mb-0 md:content-end md:justify-end">
           <RoundedButton
             variant="outlined"
             onClick={() => {
@@ -400,7 +421,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
             }}
             className="email__button-container_back-button w-full md:w-fit"
           >
-            Back
+            {translate('email.email__button-container.back')}
           </RoundedButton>
           <RoundedButton
             variant="contained"
@@ -411,7 +432,7 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
             }
             className="email__button-container_continue-button w-full md:w-fit"
           >
-            Continue
+            {translate('email.email__button-container.continue')}
           </RoundedButton>
         </div>
       </div>

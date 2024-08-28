@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useHTMLTenantContext } from '../providers/HTMLTenantContextProvider'
 import Icon from './Icon'
 import RoundedButton from './RoundedButton'
 
@@ -6,6 +8,8 @@ type Props = {
 }
 
 const CustomNetworkWarning = ({ onClick }: Props): JSX.Element => {
+  const { t: translate } = useTranslation()
+  const { tenantConfig } = useHTMLTenantContext()
   return (
     <div
       id="custom-network-warning"
@@ -21,7 +25,7 @@ const CustomNetworkWarning = ({ onClick }: Props): JSX.Element => {
           id="custom-network-warning__header_icon"
           className="custom-network-warning__header_icon"
         />
-        Does your wallet support custom networks?
+        {translate('custom-network-warning.custom-network-warning__header')}
       </div>
       <div
         id="custom-network-warning__header_divider"
@@ -31,8 +35,9 @@ const CustomNetworkWarning = ({ onClick }: Props): JSX.Element => {
         id="custom-network-warning__content"
         className="custom-network-warning__content flex flex-col justify-between items-center p-extraLarge text-colorTertiary gap-[128px]"
       >
-        Your FuturePass connects to The Root Network and Ethereum. Please ensure
-        you are using a wallet that supports custom networks.
+        {translate('custom-network-warning.custom-network-warning__content', {
+          tenantName: tenantConfig?.name,
+        })}
         <div
           id="custom-network-warning__content_buttons"
           className="custom-network-warning__content_buttons flex flex-col-reverse w-full justify-center items-center gap-normal md:flex-row md:items-end md:justify-end"
@@ -43,14 +48,18 @@ const CustomNetworkWarning = ({ onClick }: Props): JSX.Element => {
             onClick={() => onClick(false)}
             variant="no-border"
           >
-            Go Back
+            {translate(
+              'custom-network-warning.custom-network-warning__content_back-button'
+            )}
           </RoundedButton>
           <RoundedButton
             id="custom-network-warning__content_support-button"
             className="custom-network-warning__content_support-button"
             onClick={() => onClick(true)}
           >
-            My Wallet Supports Custom Networks
+            {translate(
+              'custom-network-warning.custom-network-warning__content_support-button'
+            )}
           </RoundedButton>
         </div>
       </div>

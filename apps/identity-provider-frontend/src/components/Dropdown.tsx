@@ -30,7 +30,7 @@ const Dropdown: React.FC<DropdownProps> = ({
         {label && (
           <label
             id="dropdown__label_text"
-            className="dropdown__label_text absolute -top-2 left-2 bg-colorBrand px-1 text-colorSecondary text-fontExtraSmall z-10"
+            className="dropdown__label_text absolute -top-2 left-2 bg-transparent px-1 text-colorSecondary text-fontExtraSmall z-10"
           >
             {label}
           </label>
@@ -42,7 +42,7 @@ const Dropdown: React.FC<DropdownProps> = ({
           tabIndex={0}
           onBlur={() => setIsOpen(false)}
         >
-          <div className="block appearance-none w-full bg-black h-[48px] border border-colorTertiary text-colorPrimary px-4 py-2 pr-8 rounded leading-tight focus:outline-none focus:shadow-outline">
+          <div className="block appearance-none w-full bg-transparent h-[48px] border border-colorTertiary text-colorPrimary px-4 py-2 pr-8 rounded leading-tight focus:outline-none focus:shadow-outline">
             <div
               id="dropdown__input_value"
               className="dropdown__input_value mt-2"
@@ -67,7 +67,7 @@ const Dropdown: React.FC<DropdownProps> = ({
           {isOpen && (
             <ul
               id="dropdown__list"
-              className="dropdown__list absolute z-10 w-full bg-black mt-1 rounded-b shadow-lg max-h-64 overflow-y-auto"
+              className="dropdown__list absolute z-10 w-full bg-transparent mt-1 rounded-b shadow-lg max-h-64 overflow-y-auto"
             >
               {options.map((option) => (
                 <li

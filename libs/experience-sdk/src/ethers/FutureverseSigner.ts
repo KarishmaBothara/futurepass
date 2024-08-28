@@ -26,7 +26,8 @@ export class FutureverseSigner extends Signer {
   constructor(
     private user: User | null,
     public override readonly provider: JsonRpcProvider,
-    private readonly client: IFVClient | null
+    private readonly client: IFVClient | null,
+    private readonly idpUrl?: string
   ) {
     super()
   }
@@ -58,6 +59,7 @@ export class FutureverseSigner extends Signer {
       client.signMessage({
         account: this.#requireEOA(),
         message: msg,
+        idpUrl: this.idpUrl,
       })
     )
     return signature
@@ -80,6 +82,8 @@ export class FutureverseSigner extends Signer {
         account: this.#requireEOA(),
         // TODO do NOT use serializeTransaction as parseTransaction fills in wrong defaults!
         transaction: serializeTransaction(tx as UnsignedTransaction),
+
+        idpUrl: this.idpUrl,
       })
     })
 

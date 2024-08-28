@@ -1,9 +1,10 @@
-import express, { Router, Request, Response } from 'express'
+import express, { Router, Request, Response, NextFunction } from 'express'
 import Provider from 'oidc-provider'
 import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
 import { custodialLoginAuthCheck } from '../../../../middleware/custodialLoginAuthCheck'
 import { OIDCRoutesConfig } from '../../../../oidc'
+import { config as C } from '../../../../serverConfig'
 import { FVSubImpl } from '../../../../types'
 import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
@@ -27,7 +28,14 @@ export default class LoginTwitterRouterController extends RouterController {
         this.config
       )
 
-      return loginTwitterRouterService.twitterAuthenticate(req, res)
+      return loginTwitterRouterService.twitterAuthenticate(
+        req,
+        res,
+        LoginTwitterRouterService.getStrategyNameForIdpHost(
+          res.locals.idpHost ?? C.ORIGIN,
+          'twitter'
+        )
+      )
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Twitter ${JSON.stringify(e)}`,
@@ -94,11 +102,21 @@ export default class LoginTwitterRouterController extends RouterController {
     this.loginTwitterRouter.get(
       '/callback',
       custodialLoginAuthCheck,
+
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the Twitter auth middleware
-      passport.authenticate('twitter', {
-        scope: ['tweet.read', 'users.read'],
-        failureRedirect: '/login',
-      }),
+      (req: Request, res: Response, next: NextFunction) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call -- wrap passport.authenticate
+        return passport.authenticate(
+          LoginTwitterRouterService.getStrategyNameForIdpHost(
+            res.locals.idpHost ?? C.ORIGIN,
+            'twitter'
+          ),
+          {
+            scope: ['tweet.read', 'users.read'],
+            failureRedirect: '/login', // TODO hook this up properly
+          }
+        )(req, res, next)
+      },
 
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
       this.twitterCallback.bind(this)

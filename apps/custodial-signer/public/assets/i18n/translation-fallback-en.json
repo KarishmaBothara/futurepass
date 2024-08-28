@@ -1,0 +1,8 @@
+{
+  "custodial-signer": {
+    "custodial-signer__content_message-1": "Please confirm you would like to transact with:",
+    "custodial-signer__buttons_cancel-button": "Cancel",
+    "custodial-signer__buttons_confirm-button": "Confirm",
+    "custodial-signer__content_message-2": "https://futurepass.futureverse.app/"
+  }
+}

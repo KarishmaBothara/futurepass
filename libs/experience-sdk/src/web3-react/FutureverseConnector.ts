@@ -24,7 +24,12 @@ export class FutureverseConnector extends EIP1193 {
     )
     provider =
       provider ?? new JsonRpcProvider(environment.chain.rpcUrls.default.http[0])
-    const signer = new FutureverseSigner(user ?? null, provider, client)
+    const signer = new FutureverseSigner(
+      user ?? null,
+      provider,
+      client,
+      environment.idpURL
+    )
     const bridge = new FVEip1193Bridge(signer)
     super({ actions, provider: bridge as any, onError })
     this.#signer = signer

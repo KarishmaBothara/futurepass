@@ -4,6 +4,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access -- do not eslint this config file */
 /* eslint-disable @typescript-eslint/no-unsafe-argument -- do not eslint this config file */
 
+import crypto from 'crypto'
 import * as sdk from '@futureverse/experience-sdk'
 import RateLimiter from 'async-ratelimiter'
 import { ethers } from 'ethers'
@@ -58,6 +59,9 @@ export const config = (() => {
   const SIGNER_CLIENT_ID = sdk.io.fromEnv('SIGNER_CLIENT_ID')
   const SIGNER_CLIENT_SECRET = sdk.io.fromEnv('SIGNER_CLIENT_SECRET')
   const SIGNER_REDIRECT_URI = sdk.io.fromEnv('SIGNER_REDIRECT_URI')
+  const SIGNER_LEGACY_REDIRECT_URI = sdk.io.fromEnv(
+    'SIGNER_LEGACY_REDIRECT_URI'
+  )
 
   // wellknown client - demo app
   const DEMO_CLIENT_ID = sdk.io.fromEnv('DEMO_CLIENT_ID', null)
@@ -101,8 +105,42 @@ export const config = (() => {
       )
       return ORIGIN
     },
+    get ALLOWED_IDP_DOMAINS() {
+      const allowedIdpDomains = sdk.io
+        .fromEnv('ALLOWED_IDP_DOMAINS', 'http://localhost')
+        .split(',')
+        .map((allowedHost) => {
+          try {
+            const { host, origin } = new URL(allowedHost)
+            return {
+              origin,
+              host,
+            }
+          } catch (e) {
+            return null
+          }
+        })
+        .filter((domain): domain is { origin: string; host: string } => {
+          return domain != null
+        })
+
+      return allowedIdpDomains
+    },
     get DEV_ISSUER() {
       return sdk.io.fromEnv('DEV_ISSUER', this.ORIGIN)
+    },
+    get CDN_HOSTNAME() {
+      const { origin: ORIGIN } = new URL(
+        sdk.io.fromEnv('CDN_HOSTNAME', 'https://cdn.passonline.dev')
+      )
+      return ORIGIN
+    },
+
+    get SIGNER_HOSTNAME() {
+      const { origin: ORIGIN } = new URL(
+        sdk.io.fromEnv('SIGNER_HOSTNAME', 'https://signer.passonline.dev')
+      )
+      return ORIGIN
     },
     get KEYSTORE() {
       return sdk.io.fromEnv('KEYSTORE', undefined, (i) =>
@@ -246,7 +284,39 @@ export const config = (() => {
       const signer: ClientMetadata = {
         client_id: SIGNER_CLIENT_ID,
         client_secret: SIGNER_CLIENT_SECRET,
-        redirect_uris: [SIGNER_REDIRECT_URI],
+        redirect_uris: (() => {
+          /**
+           * why do we need this?
+           *
+           * we want to support multiple IDP domains at the same time, which means, from the custodial signer's perspective,
+           * multiple providers need to point to different IDP domains.
+           *
+           * each provider in Singer needs to have an ID and a unique redirect URL, so as well-known clients, we need to
+           * pre-register all those redirect URLs
+           *
+           * here are the steps on how to generate the unique URLs:
+           *
+           * 1, read SIGNER_REDIRECT_URI from env var, it provides a base URL
+           * 2, read ALLOWED_IDP_DOMAINS from env var
+           * 3, loop ALLOWED_IDP_DOMAINS and calc the md5 hash for the origin of each domain
+           * 4, append the md5 hash to the base URL and return it as the full signer redirect URL
+           * 5, append the legacy signer redirect URL ( this can avoid asking experiences to update the SDK, we should remove
+           *    this later when the futureverse domain is no longer required )
+           */
+
+          const legacyOriginMD5Hash = crypto
+            .createHash('md5')
+            .update(this.ORIGIN)
+            .digest('hex')
+
+          return this.ALLOWED_IDP_DOMAINS.map((allowedIdpDomain) => {
+            const originMD5Hash = crypto
+              .createHash('md5')
+              .update(allowedIdpDomain.origin)
+              .digest('hex')
+            return `${SIGNER_REDIRECT_URI}_${originMD5Hash}`
+          }).concat(`${SIGNER_LEGACY_REDIRECT_URI}_${legacyOriginMD5Hash}`)
+        })(),
         response_types,
         grant_types,
       }

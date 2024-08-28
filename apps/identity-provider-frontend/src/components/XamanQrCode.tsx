@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { CreatedPayload } from 'xumm-sdk/dist/src/types'
 import RoundedButton from './RoundedButton'
 
@@ -11,6 +12,8 @@ export default function XamanQrCode({
 }: XamanQrCodeProps): JSX.Element {
   const [showQrCode, setShowQrCode] = React.useState(!payload.pushed)
 
+  const { t: translate } = useTranslation()
+
   return (
     <div
       id="xaman-qr-code"
@@ -20,7 +23,7 @@ export default function XamanQrCode({
         id="xaman-qr-code__heading"
         className="xaman-qr-code__heading font-ObjektivMk1XBold pt-extraLarge pr-extraLarge text-fontHead"
       >
-        Continue with Xaman
+        {translate('xaman-qr-code.xaman-qr-code__heading')}
       </h1>
       {showQrCode ? (
         <div
@@ -31,7 +34,7 @@ export default function XamanQrCode({
             id="xaman-qr-code__show-qr_message"
             className="xaman-qr-code__show-qr_message font-ObjektivMk1Thin font-normal leading-[1.48] text-white text-fontMedium"
           >
-            Please scan the QR code in your wallet
+            {translate('xaman-qr-code.xaman-qr-code__show-qr_message')}
           </div>
           <div className="mt-[32px]" />
           <div className="bg-[#2C49FF]">
@@ -53,14 +56,14 @@ export default function XamanQrCode({
             id="xaman-qr-code__hide-qr_message-1"
             className="xaman-qr-code__hide-qr_message-1 font-ObjektivMk1Thin font-normal leading-[1.48] text-white text-fontMedium"
           >
-            Xaman wallet connected successfully!
+            {translate('xaman-qr-code.xaman-qr-code__hide-qr_message-1')}
           </div>
           <div className="mt-[24px]" />
           <div
             id="xaman-qr-code__hide-qr_message-2"
             className="xaman-qr-code__hide-qr_message-2 ont-ObjektivMk1Thin font-normal leading-[1.48] text-white text-fontMedium"
           >
-            Please authorize FuturePass in your mobile wallet.
+            {translate('xaman-qr-code.xaman-qr-code__hide-qr_message-2')}
           </div>
 
           <div className="mt-[12px]" />
@@ -68,7 +71,7 @@ export default function XamanQrCode({
             id="xaman-qr-code__hide-qr_message-3"
             className="xaman-qr-code__hide-qr_message-3 font-ObjektivMk1Thin font-normal text-fontSmall leading-[1.11]"
           >
-            Didn&apos;t receive a signature request in wallet?
+            {translate('xaman-qr-code.xaman-qr-code__hide-qr_message-3')}
           </div>
           <div className="mt-[12px]" />
           <RoundedButton
@@ -79,7 +82,7 @@ export default function XamanQrCode({
             id="xaman-qr-code__hide-qr_show-qr-button"
             className="xaman-qr-code__hide-qr_show-qr-button"
           >
-            Scan QR code instead
+            {translate('xaman-qr-code.xaman-qr-code__hide-qr_show-qr-button')}
           </RoundedButton>
         </div>
       )}

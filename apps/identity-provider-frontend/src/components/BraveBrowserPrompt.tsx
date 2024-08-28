@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useHTMLTenantContext } from '../providers/HTMLTenantContextProvider'
 import { Icon, RoundedButton } from './'
 
 type Props = {
@@ -5,6 +7,8 @@ type Props = {
 }
 
 const BraveBrowserPrompt = ({ onContinue }: Props): JSX.Element => {
+  const { t: translate } = useTranslation()
+  const { tenantConfig } = useHTMLTenantContext()
   return (
     <div className="page">
       <div
@@ -17,7 +21,9 @@ const BraveBrowserPrompt = ({ onContinue }: Props): JSX.Element => {
             className="brave-prompt__header_message flex flex-row items-center gap-small pr-extraLarge pb-extraLarge pl-extraLarge font-ObjektivMk1Medium"
           >
             <Icon icon="Warning" size={20} />
-            FuturePass Early Access Phase
+            {translate('brave-prompt.brave-prompt__header_message', {
+              tenantName: tenantConfig?.name,
+            })}
           </div>
           <div
             id="brave-prompt__header_divider"
@@ -31,15 +37,15 @@ const BraveBrowserPrompt = ({ onContinue }: Props): JSX.Element => {
               id="brave-prompt__content_message-1"
               className="brave-prompt__content_message-1 text-colorTertiary"
             >
-              You are about to create Your FuturePass.
+              {translate('brave-prompt.brave-prompt__content_message-1')}
             </p>
             <p
               id="brave-prompt__content_message-2"
               className="brave-prompt__content_message-2 text-colorTertiary"
             >
-              FuturePass is optimised for Google Chrome during the early access
-              phase. If not in Google Chrome browser we recommend changing
-              browsers for the best experience.
+              {translate('brave-prompt.brave-prompt__content_message-2', {
+                tenantName: tenantConfig?.name,
+              })}
             </p>
             <div
               id="brave-prompt__content_button"
@@ -51,7 +57,9 @@ const BraveBrowserPrompt = ({ onContinue }: Props): JSX.Element => {
                 id="brave-prompt__content_continue-button"
                 className="brave-prompt__content_continue-button"
               >
-                I Am Using Google Chrome
+                {translate(
+                  'brave-prompt.brave-prompt__content_continue-button'
+                )}
               </RoundedButton>
             </div>
           </div>

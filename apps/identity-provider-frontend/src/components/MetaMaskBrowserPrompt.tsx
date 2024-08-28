@@ -1,6 +1,10 @@
+import { useTranslation } from 'react-i18next'
+import { useHTMLTenantContext } from '../providers/HTMLTenantContextProvider'
 import { Icon, RoundedButton } from './'
 
 const MetaMaskBrowserPrompt = (): JSX.Element => {
+  const { t: translate } = useTranslation()
+  const { tenantConfig } = useHTMLTenantContext()
   return (
     <div className="page">
       <div
@@ -18,7 +22,7 @@ const MetaMaskBrowserPrompt = (): JSX.Element => {
               id="metamask-prompt__header_icon"
               className="metamask-prompt__header_icon"
             />
-            Unsupported Browser
+            {translate('metamask-prompt.metamask-prompt__header_icon')}
           </div>
           <div
             id="metamask-prompt__header_divider"
@@ -32,13 +36,15 @@ const MetaMaskBrowserPrompt = (): JSX.Element => {
               id="metamask-prompt__content_message-1"
               className="metamask-prompt__content_message-1 text-colorTertiary"
             >
-              FuturePass is not optimised for the for this browser.
+              {translate('metamask-prompt.metamask-prompt__content_message-1', {
+                tenantName: tenantConfig?.name,
+              })}
             </p>
             <p
               id="metamask-prompt__content_message-2"
               className="metamask-prompt__content_message-2 text-colorTertiary"
             >
-              Use the Google Chrome browser on desktop.
+              {translate('metamask-prompt.metamask-prompt__content_message-2')}
             </p>
             <div
               id="metamask-prompt__content_button"
@@ -50,7 +56,9 @@ const MetaMaskBrowserPrompt = (): JSX.Element => {
                 id="metamask-prompt__content_back-button"
                 className="metamask-prompt__content_back-button"
               >
-                Go Back
+                {translate(
+                  'metamask-prompt.metamask-prompt__content_back-button'
+                )}
               </RoundedButton>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { useXamanClient, Xaman } from '@futureverse/react-sdk'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
+import { useTranslation } from 'react-i18next'
 import { SiweMessage } from 'siwe'
 import { useAccount, useConnect, useDisconnect, useSignMessage } from 'wagmi'
 import { CreatedPayload } from 'xumm-sdk/dist/src/types'
@@ -12,7 +13,7 @@ import XamanQrCode from './XamanQrCode'
 import {
   CustomNetworkWarning,
   FuturePassInfo,
-  FutureverseLogo,
+  TenantLogo,
   Icon,
   MetamaskInstallPrompt,
   ProgressIndicator,
@@ -86,6 +87,8 @@ const Login = ({
   const isIphone = /(iPhone|iPod)/i.test(userAgent)
   const isIpad = /(iPad)/i.test(userAgent)
   const isMobile = isIphone || isAndroid || isIpad
+
+  const { t: translate } = useTranslation()
 
   const xamanErrorHandler = React.useCallback(
     (_: Error) => {
@@ -306,7 +309,7 @@ const Login = ({
               id="login-error__header_message"
               className="login-error__header_message text-fontLarge md:text-fontExtraLarge text-colorPrimary font-light leading-[1.2] text-center"
             >
-              We ran into a problem
+              {translate('login-error.login-error__header_message')}
             </h1>
           </div>
           <div
@@ -317,8 +320,7 @@ const Login = ({
               id="login-error__content_message"
               className="login-error__content_message max-w-[296px] md:max-w-[500px] text-colorTertiary font-ObjektivMk1Medium text-sm font-normal leading-5 mt-[20px]"
             >
-              There was a problem logging into your Futureverse account. Please
-              try again or go back.
+              {translate('login-error.login-error__content_message')}
             </p>
           </div>
           <div
@@ -335,7 +337,7 @@ const Login = ({
                 setConnectingTo(null)
               }}
             >
-              Go back
+              {translate('login-error.login-error__content_back-button')}
             </RoundedButton>
             <RoundedButton
               id="login-error__content_try-again-button"
@@ -343,10 +345,15 @@ const Login = ({
               variant="outlined"
               onClick={() => void signIn(address)}
             >
-              Try again
+              {translate('login-error.login-error__content_try-again-button')}
             </RoundedButton>
           </div>
-          <FutureverseLogo onClick={() => setShowInfo((state) => !state)} />
+          <div
+            id="login-error__tenant-logo"
+            className="login-error__tenant-logo w-full flex flex-row items-center justify-center"
+          >
+            <TenantLogo onClick={() => setShowInfo((state) => !state)} />
+          </div>
         </div>
       </div>
     )
@@ -358,8 +365,10 @@ const Login = ({
     }
     return (
       <ProgressIndicator
-        title={`Continue with ${getConnectorName(isConnectingTo)}`}
-        text="Please accept the connection request in your wallet."
+        title={translate('progress-indicator.progress-indicator__title', {
+          targetSSO: getConnectorName(isConnectingTo),
+        })}
+        text={translate('progress-indicator.progress-indicator__text')}
       />
     )
   }
@@ -377,15 +386,15 @@ const Login = ({
         >
           <h1
             id="login-custodial__header_message"
-            className="login-custodial__header_message text-lg text-colorPrimary font-bold mb-large"
+            className="login-custodial__header_message text-lg text-colorPrimary font-bold"
           >
-            Begin your journey.
+            {translate('login-custodial.login-custodial__header_message')}
           </h1>
         </div>
 
         <div
           id="login-custodial__content"
-          className="login-custodial__content flex flex-col w-full gap-medium items-center"
+          className="login-custodial__content flex flex-col w-full gap-medium items-center my-[10px]"
         >
           <div
             id="login-custodial__content_block-1"
@@ -401,7 +410,9 @@ const Login = ({
             >
               <div className="flex flex-row items-center justify-center align-middle">
                 <Icon icon="Google" size={30} className="mr-2" />
-                Google
+                {translate(
+                  'login-custodial.login-custodial__content_google-button'
+                )}
               </div>
             </RoundedButton>
             <RoundedButton
@@ -414,7 +425,9 @@ const Login = ({
             >
               <div className="flex flex-row items-center justify-center align-middle">
                 <Icon icon="Facebook" size={30} className="mr-2" />
-                Facebook
+                {translate(
+                  'login-custodial.login-custodial__content_facebook-button'
+                )}
               </div>
             </RoundedButton>
           </div>
@@ -428,7 +441,10 @@ const Login = ({
               className="login-custodial__content_twitter-button w-full"
             >
               <div className="flex flex-row items-center justify-center align-middle">
-                <Icon icon="TwitterLogo" size={30} className="mr-2" />X
+                <Icon icon="TwitterLogo" size={30} className="mr-2" />
+                {translate(
+                  'login-custodial.login-custodial__content_twitter-button'
+                )}
               </div>
             </RoundedButton>
             <RoundedButton
@@ -441,7 +457,9 @@ const Login = ({
             >
               <div className="flex flex-row items-center justify-center align-middle">
                 <Icon icon="TiktokLogo" size={30} className="mr-2" />
-                TikTok
+                {translate(
+                  'login-custodial.login-custodial__content_tiktok-button'
+                )}
               </div>
             </RoundedButton>
           </div>
@@ -456,7 +474,9 @@ const Login = ({
           >
             <div className="flex flex-row items-center justify-center align-middle">
               <Icon icon="Email" size={30} className="mr-2" />
-              Continue with Email
+              {translate(
+                'login-custodial.login-custodial__content_email-button'
+              )}
             </div>
           </RoundedButton>
         </div>
@@ -467,7 +487,9 @@ const Login = ({
               id="login-custodial__content_alternatively"
               className="login-custodial__content_alternatively font-ObjektivMk1Medium font-normal text-xs text-colorTertiary"
             >
-              Alternatively
+              {translate(
+                'login-custodial.login-custodial__content_alternatively'
+              )}
             </p>
           </div>
 
@@ -479,7 +501,13 @@ const Login = ({
           >
             <div className="container gap-extraLarge">
               <Icon icon="Wallet" size={20} className="mr-small" />
-              {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
+              {isWeb3Login
+                ? translate(
+                    'login-custodial.login-custodial__content_switch-mode-button.custodial'
+                  )
+                : translate(
+                    'login-custodial.login-custodial__content_switch-mode-button.non-custodial'
+                  )}
             </div>
           </RoundedButton>
         </div>
@@ -488,7 +516,7 @@ const Login = ({
           id="login-custodial__content_fv-logo"
           className="login-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px] mb-2"
         >
-          <FutureverseLogo />
+          <TenantLogo />
         </div>
       </div>
     )
@@ -496,17 +524,34 @@ const Login = ({
 
   // non-custodial options
   return (
-    <div className="login-non-custodial flex container mt-auto mb-auto flex-col min-w-[300px] md:min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary">
-      <div className="login-non-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal mb-5">
-        <h1 className="login-non-custodial__header_message text-lg text-colorPrimary font-bold">
-          Begin your journey.
+    <div
+      id="login-non-custodial"
+      className="login-non-custodial flex container mt-auto mb-auto flex-col min-w-[300px] md:min-w-[400px] rounded-sm p-[20px] border-[2px] border-solid border-colorQuaternary"
+    >
+      <div
+        id="login-non-custodial__header"
+        className="login-non-custodial__header flex flex-col text-center font-ObjektivMk1Medium gap-normal mb-5"
+      >
+        <h1
+          id="login-non-custodial__header_message"
+          className="login-non-custodial__header_message text-lg text-colorPrimary font-bold"
+        >
+          {translate('login-non-custodial.login-non-custodial__header_message')}
         </h1>
       </div>
       <div className="login-non-custodial__content flex flex-col w-full gap-extraSmall items-center px-[20px]">
         {!isMobile && (
           <WalletButton
-            text="MetaMask"
-            subText={isMetamaskDetected ? 'Installed' : undefined}
+            text={translate(
+              'login-non-custodial.login-non-custodial__content_metamask-button'
+            )}
+            subText={
+              isMetamaskDetected
+                ? translate(
+                    'login-non-custodial.login-non-custodial__content_installed'
+                  )
+                : undefined
+            }
             icon="MetamaskColor"
             onClick={() => void connectWallet('metamask')}
             className="login-non-custodial__content_metamask-button"
@@ -514,7 +559,9 @@ const Login = ({
         )}
 
         <WalletButton
-          text="WalletConnect"
+          text={translate(
+            'login-non-custodial.login-non-custodial__content_walletconnect-button'
+          )}
           icon="WalletconnectBlue"
           onClick={() => void connectWallet('walletconnect')}
           className="login-non-custodial__content_walletconnect-button"
@@ -522,7 +569,9 @@ const Login = ({
 
         {isXamanEnabled && (
           <WalletButton
-            text="Xaman"
+            text={translate(
+              'login-non-custodial.login-non-custodial__content_xaman-button'
+            )}
             icon="Xaman"
             onClick={() => void connectWallet('xaman')}
             className="login-non-custodial__content_xaman-button"
@@ -530,8 +579,16 @@ const Login = ({
         )}
 
         <WalletButton
-          text="Coinbase Wallet"
-          subText={isCoinbaseWalletDetected ? 'Installed' : undefined}
+          text={translate(
+            'login-non-custodial.login-non-custodial__content_coinbase-button'
+          )}
+          subText={
+            isCoinbaseWalletDetected
+              ? translate(
+                  'login-non-custodial.login-non-custodial__content_installed'
+                )
+              : undefined
+          }
           icon="CoinBase"
           onClick={() => void connectWallet('coinbasewallet')}
           className="login-non-custodial__content_coinbase-button"
@@ -542,7 +599,9 @@ const Login = ({
         <div className="flex flex-col items-center gap-normal">
           <div className="max-w-[296px] mt-[20px]">
             <p className="login-non-custodial__content_alternatively font-ObjektivMk1Medium font-normal text-xs text-colorTertiary">
-              Alternatively
+              {translate(
+                'login-non-custodial.login-non-custodial__content_alternatively'
+              )}
             </p>
           </div>
 
@@ -553,14 +612,20 @@ const Login = ({
           >
             <div className="container gap-extraLarge">
               <Icon icon="Wallet" size={20} className="mr-small" />
-              {isWeb3Login ? 'Connect Email or Socials' : 'Connect Web3 wallet'}
+              {isWeb3Login
+                ? translate(
+                    'login-non-custodial.login-non-custodial__content_switch-mode-button.custodial'
+                  )
+                : translate(
+                    'login-non-custodial.login-non-custodial__content_switch-mode-button.non-custodial'
+                  )}
             </div>
           </RoundedButton>
         </div>
       )}
 
       <div className="login-non-custodial__content_fv-logo flex flex-row justify-center items-center mt-[15px] mb-2">
-        <FutureverseLogo />
+        <TenantLogo />
       </div>
     </div>
   )

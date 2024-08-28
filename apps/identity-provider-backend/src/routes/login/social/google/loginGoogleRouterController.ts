@@ -1,10 +1,11 @@
-import express, { Router, Request, Response } from 'express'
+import express, { Router, Request, Response, NextFunction } from 'express'
 import Provider from 'oidc-provider'
 import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
 
 import { custodialLoginAuthCheck } from '../../../../middleware/custodialLoginAuthCheck'
 import { OIDCRoutesConfig } from '../../../../oidc'
+import { config as C } from '../../../../serverConfig'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
 import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
@@ -28,7 +29,14 @@ export default class LoginGoogleRouterController extends RouterController {
         this.config
       )
 
-      return loginGoogleRouterService.googleAuthenticate(req, res)
+      return loginGoogleRouterService.googleAuthenticate(
+        req,
+        res,
+        LoginGoogleRouterService.getStrategyNameForIdpHost(
+          res.locals.idpHost ?? C.ORIGIN,
+          'google'
+        )
+      )
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Google ${JSON.stringify(e)}`,
@@ -100,9 +108,19 @@ export default class LoginGoogleRouterController extends RouterController {
       '/callback',
       custodialLoginAuthCheck,
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the google auth middleware
-      passport.authenticate('google', {
-        failureRedirect: '/login', // TODO hook this up properly
-      }),
+      (req: Request, res: Response, next: NextFunction) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call -- wrap passport.authenticate
+        return passport.authenticate(
+          LoginGoogleRouterService.getStrategyNameForIdpHost(
+            res.locals.idpHost ?? C.ORIGIN,
+            'google'
+          ),
+          {
+            failureRedirect: '/login', // TODO hook this up properly
+          }
+        )(req, res, next)
+      },
+
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
       this.googleCallback.bind(this)
     )

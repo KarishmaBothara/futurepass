@@ -157,6 +157,8 @@ const CodeDescriptions: Record<string, string> = {
   4004510: 'Launchdarkly -- failed to init the service',
   4004511: 'Launchdarkly -- invalid response',
 
+  4004600: 'Failed to get tenant assets',
+
   4004700: 'Failed to decode the API response',
   4004800: 'Failed to validate the request from identity provider frontend',
   4004801:

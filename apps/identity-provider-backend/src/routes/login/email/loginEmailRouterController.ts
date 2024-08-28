@@ -191,7 +191,7 @@ export default class LoginEmailRouterController extends RouterController {
   }
 
   public override getRouter() {
-    this.#loginEmailRouter.all('/otp/verify', M.originVerifier)
+    this.#loginEmailRouter.all('/otp/verify', M.authorizationVerifier)
 
     this.#loginEmailRouter.post('/otp', this.#sendEmailOtpCallback.bind(this))
 

@@ -6,6 +6,7 @@ export const LAUNCHDARKLY_FLAG_LIST = {
   'custodial-auth-client-ids': [],
   'custom-otp-email-templates': {},
   'custodial-auth-login-client-id-config': [],
+  'pass-online-tenant-cdn-id': {},
 }
 
 export type LAUNCHDARKLY_FLAG = keyof typeof LAUNCHDARKLY_FLAG_LIST

@@ -1,22 +1,22 @@
+import crypto from 'crypto'
 import { arrayify, BytesLike, joinSignature } from '@ethersproject/bytes'
-import { BN } from '@polkadot/util'
-import Hex from '@lapo/asn1js/hex'
-import { recoverAddress, formatUnits } from 'ethers/lib/utils'
 import ASN1 from '@lapo/asn1js'
+import Hex from '@lapo/asn1js/hex'
+import { BN } from '@polkadot/util'
 import { BigNumber } from 'ethers'
+import { recoverAddress, formatUnits } from 'ethers/lib/utils'
+import * as E from 'fp-ts/lib/Either'
 import {
   TransactionNetwork,
   RootNetwork,
   Token,
 } from '../interfaces/interfaces'
-import * as E from 'fp-ts/lib/Either'
 
 // max value on the curve
 const secp256k1N = new BN(
   'fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141',
   16
 )
-
 // half of the curve
 const secp256k1halfN = secp256k1N.div(new BN(2))
 
@@ -84,11 +84,7 @@ export function edscaToEip2Signature(
 ): string {
   const decoded = ASN1.decode(Hex.decode(rawHexString(edscaSignature)))
 
-  if (
-    decoded == null ||
-    decoded?.sub?.[0] == null ||
-    decoded?.sub?.[1] == null
-  ) {
+  if (decoded == null || decoded.sub?.[0] == null || decoded.sub[1] == null) {
     throw new Error('Invalid signature')
   }
 
@@ -134,4 +130,15 @@ export function decodeOrThrow<T>(data: E.Either<unknown, T>): T {
     throw new Error('failed decoding: ' + data.left)
   }
   return data.right
+}
+
+export function hush<E, A>(e: E.Either<E, A>): A | null {
+  if (E.isLeft(e)) {
+    return null
+  }
+  return e.right
+}
+
+export function getProviderIdForIdpDomain(domain: string): string {
+  return `fv_${crypto.createHash('md5').update(domain).digest('hex')}`
 }

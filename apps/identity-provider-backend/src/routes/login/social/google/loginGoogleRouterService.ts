@@ -3,7 +3,11 @@ import { InvalidStateError } from '../../../../types'
 import LoginRouterService from '../../loginRouterService'
 
 export default class LoginGoogleRouterService extends LoginRouterService {
-  public async googleAuthenticate(req: Request, res: Response) {
+  public async googleAuthenticate(
+    req: Request,
+    res: Response,
+    strategyName: string
+  ) {
     const { prompt } = await this.provider.interactionDetails(req, res)
 
     if (prompt.name !== 'login') {
@@ -14,6 +18,6 @@ export default class LoginGoogleRouterService extends LoginRouterService {
     const passport = LoginRouterService.getPassport()
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return -- it is safe since we know this function redirect user to the google login
-    return passport.authenticate('google', { scope: ['email'] })(req, res)
+    return passport.authenticate(strategyName, { scope: ['email'] })(req, res)
   }
 }

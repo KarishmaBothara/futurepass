@@ -137,7 +137,7 @@ export default class LoginRouterController extends RouterController {
 
   public getRouter() {
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginRouter.all('/accept_terms', M.originVerifier)
+    this.loginRouter.all('/accept_terms', M.authorizationVerifier)
 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     this.loginRouter.get('/', this.loginCallback.bind(this))

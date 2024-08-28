@@ -44,6 +44,7 @@ export class FVCustodialClient
 
     this.postMessage = (payload: unknown) => {
       // if we already have an open popup, send a follow up RPC call via post message.
+
       if (this.#popup?.closed === false) {
         this.#popup.postMessage(payload, '*')
         return

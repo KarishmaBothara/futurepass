@@ -66,7 +66,7 @@ export default class LoginRouterService extends RouterService {
           // the client MUST set these as per below.
 
           siwe.version = '1'
-          siwe.uri = this.config.hostname
+          siwe.uri = res.locals.idpOrigin ?? this.config.hostname
           siwe.chainId = this.config.chainId
 
           // TODO this MUST be inferred by client id, but we allow it via 'params' for

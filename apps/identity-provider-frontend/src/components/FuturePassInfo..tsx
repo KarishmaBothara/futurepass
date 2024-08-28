@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useHTMLTenantContext } from '../providers/HTMLTenantContextProvider'
 import RoundedButton from './RoundedButton'
 
 type Props = {
@@ -5,6 +7,8 @@ type Props = {
 }
 
 const FuturePassInfo = ({ onClick }: Props): JSX.Element => {
+  const { t: translate } = useTranslation()
+  const { tenantConfig } = useHTMLTenantContext()
   return (
     <div
       id="futurepass-info"
@@ -14,7 +18,9 @@ const FuturePassInfo = ({ onClick }: Props): JSX.Element => {
         id="futurepass-info__header"
         className="futurepass-info__header font-ObjektivMk1Thin font-bold text-fontLarge leading-[1.48] md:text-fontExtraLarge"
       >
-        What is a FuturePass??
+        {translate('futurepass-info.futurepass-info__header', {
+          tenantName: tenantConfig?.name,
+        })}
       </h1>
       <div
         id="futurepass-info__content"
@@ -24,29 +30,30 @@ const FuturePassInfo = ({ onClick }: Props): JSX.Element => {
           id="futurepass-info__content_message-1"
           className="futurepass-info__content_message-1"
         >
-          The FuturePass is your pass to journey through the Open Metaverse.
+          {translate('futurepass-info.futurepass-info__content_message-1', {
+            tenantName: tenantConfig?.name,
+          })}
         </p>
         <p
           id="futurepass-info__content_message-2"
           className="futurepass-info__content_message-2 font-ObjektivMk1Thin"
         >
-          It connects you to any experience or application, and is unique to
-          you. It protects all aspects of your identity and data, it stores your
-          assets, manages permissions, helps you build status and safeguards
-          your funds as you explore the Open Metaverse. This is the beginning of
-          your journey, simpler and safer than ever before.
+          {translate('futurepass-info.futurepass-info__content_message-2')}
         </p>
         <p
           id="futurepass-info__content_message-3"
           className="futurepass-info__content_message-3 font-ObjektivMk1Thin "
         >
-          For more information,{' '}
+          {translate('futurepass-info.futurepass-info__content_message-3')}
           <a
+            id="futurepass-info__content_message-3-link"
             href="https://www.futureverse.com/technology/futurepass"
             target="_blank"
             rel="noreferrer"
           >
-            visit website.
+            {translate(
+              'futurepass-info.futurepass-info__content_message-3-link'
+            )}
           </a>
         </p>
       </div>
@@ -56,7 +63,7 @@ const FuturePassInfo = ({ onClick }: Props): JSX.Element => {
         variant="outlined"
         onClick={onClick}
       >
-        Close
+        {translate('futurepass-info.futurepass-info__content_close-button')}
       </RoundedButton>
     </div>
   )

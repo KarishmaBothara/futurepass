@@ -328,28 +328,28 @@ export type Environment = { idpURL: string; signerURL: string; chain: Chain }
 export const ENVIRONMENTS = deepFreeze({
   production: {
     chain: CHAINS.TRN.MAINNET,
-    idpURL: 'https://login.futureverse.app',
-    signerURL: 'https://signer.futureverse.app',
+    idpURL: 'https://login.pass.online',
+    signerURL: 'https://signer.pass.online',
   },
   staging: {
     chain: CHAINS.TRN.PORCINI,
-    idpURL: 'https://login.futureverse.cloud',
-    signerURL: 'https://signer.futureverse.cloud',
+    idpURL: 'https://login.passonline.cloud',
+    signerURL: 'https://signer.passonline.cloud',
   },
   audit: {
     chain: CHAINS.TRN.PORCINI,
-    idpURL: 'https://login.futureverse.kiwi',
-    signerURL: 'https://signer.futureverse.kiwi',
+    idpURL: 'https://login.passonline.kiwi',
+    signerURL: 'https://signer.passonline.kiwi',
   },
   preview: {
     chain: CHAINS.TRN.PORCINI,
-    idpURL: 'https://login.futureverse.dev',
-    signerURL: 'https://signer.futureverse.dev',
+    idpURL: 'https://login.passonline.dev',
+    signerURL: 'https://signer.passonline.dev',
   },
   neptune: {
     chain: CHAINS.TRN.DEVNET_PORCINI,
-    idpURL: 'https://login.futureverse.red',
-    signerURL: 'https://signer.futureverse.red',
+    idpURL: 'https://login.passonline.red',
+    signerURL: 'https://signer.passonline.red',
   },
   development: {
     chain: CHAINS.TRN.PORCINI,

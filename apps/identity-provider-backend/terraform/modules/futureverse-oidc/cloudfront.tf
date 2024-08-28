@@ -1,5 +1,7 @@
 locals {
-  origin_key = replace(var.domain_name, ".", "-")
+  origin_key                     = replace(var.domain_name, ".", "-")
+  second_level_domain_name       = regex("[a-z]*.[a-z]*.[a-z]$", var.domain_name)
+  second_level_extra_domain_name = regex("[a-z]*.[a-z]*.[a-z]$", var.generic_oidc_domain)
 }
 
 module "acm" {
@@ -16,13 +18,14 @@ module "acm" {
   validation_method = "DNS"
 
   subject_alternative_names = [
-    var.extra_domain_name,
+    "*.${local.second_level_domain_name}",
+    "*.${local.second_level_extra_domain_name}",
   ]
 
-  wait_for_validation = false # disabled for multiple domains in different zones
+  wait_for_validation = false # disabled for multiple domains in different zones for a transitional period
 
   tags = {
-    Name = var.domain_name
+    Name = "oidc-cert"
   }
 }
 
@@ -30,7 +33,7 @@ module "cloudfront" {
   source  = "terraform-aws-modules/cloudfront/aws"
   version = "3.2.2"
 
-  aliases = [var.domain_name, var.extra_domain_name]
+  aliases = concat([var.domain_name, var.generic_oidc_domain], formatlist("%s.${var.pass_online_domain}", var.extra_oidc_subdomains))
 
   comment             = var.domain_name
   enabled             = true

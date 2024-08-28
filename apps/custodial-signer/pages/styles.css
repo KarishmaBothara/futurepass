@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 body {
   margin: 0;
 }
@@ -6,26 +10,70 @@ h1 {
   text-align: center;
 }
 
-@font-face {
-  font-family: 'Material Symbols Outlined';
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url(https://fonts.gstatic.com/s/materialsymbolsoutlined/v92/kJESBvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oDMzB_guZ5QyRzawHcu1WwbppMw.woff2)
-    format('woff2');
+@layer base {
+  @font-face {
+    font-family: 'ObjektivMk1WBold';
+    src: url('/fonts/ObjektivMk1_W_Bd.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+  }
+  
 }
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
+
+@keyframes pulsIn {
+  0% {
+    box-shadow: inset 0 0 0 1rem #000;
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    box-shadow: inset 0 0 0 0 #000;
+    opacity: 0;
+  }
 }
+
+@keyframes pulsOut {
+  0%,
+  50% {
+    box-shadow: 0 0 0 0 #000;
+    opacity: 0;
+  }
+
+  100% {
+    box-shadow: 0 0 0 1rem #000;
+    opacity: 1;
+  }
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 89px;
+  max-width: 89px;
+  transform: rotate3d(21, 5, 13, 93deg);
+  position: relative;
+}
+
+.loader::before,
+.loader::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  animation: pulsOut 1.8s ease-in-out infinite;
+}
+
+.loader::before {
+  width: 100%;
+  padding-bottom: 100%;
+  box-shadow: inset 0 0 0 1rem #000;
+  animation-name: pulsIn;
+}
+
+.loader::after {
+  width: calc(100% - 2rem);
+  padding-bottom: calc(100% - 2rem);
+  box-shadow: 0 0 0 0 #000;
+}
+

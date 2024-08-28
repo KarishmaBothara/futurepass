@@ -3,6 +3,12 @@ variable "image_tag" {
   description = "tag of the image to deploy"
 }
 
+locals {
+  oidc_cdn_record_weight = 255 # between 0 and 255
+  pass_online_domain     = "passonline.kiwi"
+  extra_oidc_subdomains  = []
+}
+
 module "futureverse-oidc" {
   source = "../../../modules/futureverse-oidc"
 
@@ -10,10 +16,18 @@ module "futureverse-oidc" {
   image_tag     = var.image_tag
 
   # base config
-  zone_name               = "futureverse.kiwi"
-  domain_name             = "login.futureverse.kiwi"
-  captcha_domain_name     = "login.futureverse.kiwi"
-  oidc_hostname           = "https://login.futureverse.kiwi"
+  zone_name             = "futureverse.kiwi"
+  domain_name           = "login.futureverse.kiwi"
+  captcha_domain_name   = "login.futureverse.kiwi"
+  generic_oidc_domain   = "login.${local.pass_online_domain}"
+  extra_oidc_subdomains = local.extra_oidc_subdomains
+  pass_online_domain    = local.pass_online_domain
+  oidc_hostname         = "https://login.futureverse.kiwi"
+
+  cdn_hostname = "https://cdn.passonline.kiwi"
+
+  signer_hostname = "https://signer.passonline.kiwi"
+
   sendgrid_from_email     = "verify@futureverse.kiwi"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
   foundation_api_base_url = "https://foundation.futureverse.kiwi"
@@ -36,8 +50,8 @@ module "futureverse-oidc" {
 
   # well-known clients
   signer_client_id       = "signer"
-  signer_hostname        = "https://signer.futureverse.kiwi"
-  signer_redirect_uri    = "https://signer.futureverse.kiwi/api/auth/callback/fv"
+  signer_legacy_redirect_uri  = "https://signer.futureverse.kiwi/api/auth/callback/fv"
+  signer_redirect_uri    = "https://signer.passonline.kiwi/api/auth/callback/fv"
   demo_client_id         = "demo"
   demo_redirect_uri      = "https://demo.futureverse.kiwi/api/auth/callback/fv"
   dashboard_hostname     = "https://identity-dashboard.futureverse.kiwi"
@@ -80,7 +94,20 @@ module "futureverse-oidc" {
   xrpl_json_prc_url = "wss://xrplcluster.com"
 
   fp_creation_batch_size = 450
-  total_replicas = 3
+  total_replicas         = 3
 
-  backend_denied_hosts=[]
+  backend_denied_hosts = []
+}
+
+module "futerepass-cdn" {
+  source       = "../../../modules/futurepass-cdn"
+  account_name = "neptune"
+  domain_config = {
+    root_domain_name = "${local.pass_online_domain}"
+    subdomain_name   = "cdn"
+  }
+
+  providers = {
+    aws.us-east-1 = aws.us-east-1
+  }
 }

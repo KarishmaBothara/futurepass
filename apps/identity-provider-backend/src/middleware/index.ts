@@ -1,2 +1,6 @@
 export * from './verifyAuthToken'
-export * from './originVerifier'
+export * from './authorizationVerifier'
+export * from './idpDomainVerifier'
+export * from './custodialBlocker'
+export * from './instagramBrowserRedirect'
+export * from './resolveHTMLDocument'

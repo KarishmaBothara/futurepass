@@ -3,15 +3,19 @@ import { CustodialAPI, SignRequest, User } from '@futureverse/experience-sdk'
 import { HandlerReturn, InfoFor, RPCDelegateFor } from '@futureverse/rpc-kit'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
+import i18next from 'i18next'
 import { PathReporter } from 'io-ts/lib/PathReporter'
 import { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 import { getServerSession } from 'next-auth'
 import { signIn } from 'next-auth/react'
 import * as React from 'react'
+import { config } from '../config'
 import { SignPage } from '../src/components/SignPage'
 import { InteractiveSignRequest } from '../src/interfaces/interfaces'
+import { TenantContextProvider } from '../src/providers/TenantContextProvider'
 import { ARPCServer } from '../src/rpc'
+import { getProviderIdForIdpDomain, hush } from '../src/utils'
 import { authOptions } from './api/auth/[...nextauth]'
 
 function base64UrlDecode(encoded: string): string {
@@ -52,17 +56,38 @@ function dumpRPCCall(rpc: unknown) {
   sessionStorage.setItem('request', JSON.stringify(rpc))
 }
 
-function restoreRPCCall(): unknown | null {
+function restoreRPCCall(): unknown {
   return JSON.parse(sessionStorage.getItem('request') ?? 'null')
 }
 
-export default function IndexR(props: { user?: User | null }) {
+const IDPURLRequest = t.strict({
+  payload: t.strict({ idpURL: t.string }),
+})
+
+export default function IndexR(props: {
+  defaultIdpUrl: string
+  user?: User | null
+}) {
   const user = props.user
   const router = useRouter()
+
+  const [i18nInitialized, setI18nInitialized] = React.useState(
+    i18next.isInitialized
+  )
 
   // pending interactive requests
   const [activeRequest, setActiveRequest] =
     React.useState<InteractiveSignRequest | null>(null)
+
+  const [idpURL, setIdpURL] = React.useState<string | null>(props.defaultIdpUrl)
+
+  React.useEffect(() => {
+    if (!i18nInitialized) {
+      i18next.on('initialized', () => {
+        setI18nInitialized(true)
+      })
+    }
+  }, [i18nInitialized])
 
   React.useEffect(() => {
     // helper to dump current rpc call and redirect to login page
@@ -72,8 +97,23 @@ export default function IndexR(props: { user?: User | null }) {
     async function gotoLogin<T>(rpcCall: unknown): Promise<T> {
       dumpRPCCall(rpcCall)
       incrementLoginAttempt()
-      await signIn('fv')
-      return new Promise((r) => {
+
+      const idpURLFromRequest = hush(IDPURLRequest.decode(rpcCall))?.payload
+        .idpURL
+
+      if (idpURLFromRequest) {
+        setIdpURL(idpURLFromRequest)
+      }
+
+      console.log(
+        `gotoLogin : ${idpURLFromRequest}, read from server: ${props.defaultIdpUrl} }`
+      )
+
+      const providerId = getProviderIdForIdpDomain(
+        idpURLFromRequest ?? props.defaultIdpUrl
+      )
+      await signIn(providerId)
+      return new Promise((_) => {
         /* never */
       })
     }
@@ -252,10 +292,17 @@ export default function IndexR(props: { user?: User | null }) {
 
     const server = new RPCServer({})
 
-    const pendingRPCCall: unknown | null =
+    const pendingRPCCall: unknown =
       router.query['request'] && typeof router.query['request'] === 'string'
         ? JSON.parse(base64UrlDecode(router.query['request']))
         : restoreRPCCall()
+
+    const idpURLFromRequest = hush(IDPURLRequest.decode(pendingRPCCall))
+      ?.payload.idpURL
+
+    if (idpURLFromRequest) {
+      setIdpURL(idpURLFromRequest)
+    }
 
     // try and handle the initial rpc call
     if (
@@ -278,23 +325,30 @@ export default function IndexR(props: { user?: User | null }) {
     return () => {
       server.dispose()
     }
-  }, [
-    router, // stable
-    user, // stable
-    setActiveRequest, // stable
-  ])
+  }, [router, user, setActiveRequest, props.defaultIdpUrl])
 
-  if (activeRequest?.type === 'sign') {
+  const render = React.useCallback(() => {
+    if (!i18nInitialized || activeRequest == null) {
+      return (
+        <div className="h-screen w-screen flex flex-col justify-center items-center">
+          <div id="loader" className="loader mx-auto self-center" />
+        </div>
+      )
+    }
+
     return <SignPage user={user} request={activeRequest} />
-  }
+  }, [activeRequest, i18nInitialized, user])
 
-  return null
+  return (
+    <TenantContextProvider idpURL={idpURL}>{render()}</TenantContextProvider>
+  )
 }
 
 export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
   const session = await getServerSession(req, res, authOptions)
   return {
     props: {
+      defaultIdpUrl: config.server.defaultIdpURL,
       user:
         session?.user == null
           ? null

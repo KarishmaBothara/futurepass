@@ -7,7 +7,7 @@ import { config as C } from '../serverConfig'
 import { JwsVerifiedTokenPayload } from '../types'
 import { isJwtFormat } from '../utils'
 
-export async function originVerifier(
+export async function authorizationVerifier(
   req: Request,
   res: Response,
   next: NextFunction

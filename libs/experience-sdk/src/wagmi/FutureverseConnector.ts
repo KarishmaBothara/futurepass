@@ -34,6 +34,7 @@ export class FutureverseConnector extends Connector<
   readonly #getProvider: GetProvider
   readonly #signerClient: FVCustodialClient
   #provider: Provider | null = null // late bound
+  private readonly idpUrl: string
 
   constructor(config: {
     chains?: Chain[]
@@ -55,6 +56,8 @@ export class FutureverseConnector extends Connector<
       options.environment.signerURL,
       options.environment.chain.id
     )
+
+    this.idpUrl = options.environment.idpURL
   }
 
   #requireUser(): _User {
@@ -119,7 +122,8 @@ export class FutureverseConnector extends Connector<
     return new FutureverseSigner(
       this.#user ?? null,
       account.provider,
-      this.#signerClient
+      this.#signerClient,
+      this.idpUrl
     )
   }
 

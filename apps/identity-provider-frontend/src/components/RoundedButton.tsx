@@ -31,11 +31,11 @@ const RoundedButton: React.FC<RoundedButtonProps> = ({
             variant === 'contained',
         },
         {
-          'enabled:bg-black enabled:text-white enabled:hover:bg-white enabled:hover:text-black border border-white':
+          'enabled:text-white enabled:hover:bg-white enabled:hover:text-black border border-white':
             variant === 'outlined',
         },
         {
-          'enabled:bg-black enabled:text-white  enabled:hover:text-colorPrimary border border-none enabled:hover:bg-colorTertiary':
+          ' enabled:text-white  enabled:hover:text-colorPrimary border border-none enabled:hover:bg-colorTertiary':
             variant === 'no-border',
         }
       )}

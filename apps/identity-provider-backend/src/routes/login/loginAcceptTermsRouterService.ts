@@ -154,6 +154,10 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
       'base64'
     )
 
+    const hcaptchaValidateHost: string = C.isDevelopment
+      ? C.CAPTCHA_DOMAIN_NAME
+      : res.locals.idpHost ?? C.CAPTCHA_DOMAIN_NAME
+
     const dataR = await sdk.io.fetchDecoded(
       () =>
         fetch(verificationUrl, {
@@ -161,7 +165,7 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
           },
-          body: `secret=${C.HCAPTCHA_SECRET_KEY}&response=${token}&sitekey=${C.HCAPTCHA_SITE_KEY}&host=${C.CAPTCHA_DOMAIN_NAME}&remoteip=${clientIp}&client_headers_full=${clientHeadersBase64}&behavior_type=signup`,
+          body: `secret=${C.HCAPTCHA_SECRET_KEY}&response=${token}&sitekey=${C.HCAPTCHA_SITE_KEY}&host=${hcaptchaValidateHost}&remoteip=${clientIp}&client_headers_full=${clientHeadersBase64}&behavior_type=signup`,
         }),
       {
         200: (raw) => {

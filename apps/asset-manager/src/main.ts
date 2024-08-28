@@ -14,10 +14,11 @@ const upload = multer({ storage: multer.memoryStorage() })
 app.post(
   '/customer/:uuid/assets',
   upload.fields([
-    { name: 'fonts', maxCount: 10 },
-    { name: 'images', maxCount: 10 },
-    { name: 'content', maxCount: 10 },
-    { name: 'css', maxCount: 10 },
+    { name: 'fonts', maxCount: 100 },
+    { name: 'images', maxCount: 100 },
+    { name: 'styles', maxCount: 100 },
+    { name: 'i18n', maxCount: 100 },
+    { name: 'config', maxCount: 1 },
   ]),
   async (req, res) => {
     const { uuid } = req.params

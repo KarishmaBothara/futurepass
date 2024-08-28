@@ -21,6 +21,9 @@ const SharedAPI = {
       t.partial({
         callbackUrl: t.string, // callback URL used by games.
       }),
+      t.partial({
+        idpUrl: t.string, // IDP url for auth and tenant UI customization
+      }),
     ]),
     error: t.union([
       t.type({
@@ -60,6 +63,9 @@ export const CustodialAPI = {
       }),
       t.partial({
         callbackUrl: t.string, // callback URL used by games.
+      }),
+      t.partial({
+        idpUrl: t.string, // IDP url for auth and tenant UI customization
       }),
     ]),
     error: t.union([

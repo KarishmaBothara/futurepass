@@ -1,5 +1,6 @@
 import { cn } from '@futureverse/component-library'
 import * as React from 'react'
+import { useTranslation } from 'react-i18next'
 import { Icon, RoundedButton } from '..'
 
 export const CODE_MAX_LENGTH = 6
@@ -32,6 +33,7 @@ const VerifyOtp = ({
   onCancel,
 }: Props): JSX.Element => {
   const [wasOtpReentered, setWasOtpReentered] = React.useState(false)
+  const { t: translate } = useTranslation()
 
   const isOtpReadyToBeVerified = React.useMemo(
     () =>
@@ -109,111 +111,122 @@ const VerifyOtp = ({
   }, [isOtpReadyToBeVerified, wasOtpReentered, isLoading, onVerifyCode])
 
   return (
-    <div className="page h-screen max-h-screen py-10 px-2 md:h-fit md:w-fit">
-      <div
-        id="verify-otp"
-        className="verify-otp flex flex-col border-none gap-extraLarge md:min-h-fit md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge"
-      >
-        <div className="flex flex-col gap-extraLarge">
-          <h1
-            id="verify-otp__header_message"
-            className="verify-otp__header_message font-ObjektivMk1XBold text-fontHead mt-[40px] md:mt-0"
-          >
-            {type === 'sms' ? 'SMS verification required' : 'Verify your email'}
-          </h1>
-          <p
-            id="verify-otp__header_message"
-            className="verify-otp__instruction text-colorTertiary font-ObjektivMk1Thin leading-[1.48]"
-          >
-            Enter the 6 digit code sent to {connectInfo}
-          </p>
-
-          <div>
-            <div
-              id="verify-otp__otp"
-              className="verify-otp__otp flex gap-[8px] max-w-[200px] md:gap-[10px] "
-            >
-              {Array.from({ length: CODE_MAX_LENGTH }).map((_, index) => (
-                <input
-                  key={index}
-                  value={otp[index]?.toString()}
-                  type="number"
-                  onChange={onChange(index)}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  onKeyDown={onKeyDown(index)}
-                  id="verify-otp__otp_input"
-                  className={cn(
-                    'verify-otp__otp_input bg-colorBrand w-[42px] md:w-[48px] h-[48px] p-[12px] border-colorPrimary border-solid border-[1px] text-fontMedium text-colorSecondary text-center rounded-[2px]',
-                    {
-                      'bg-gray-800': errorMessage != null,
-                    }
-                  )}
-                />
-              ))}
-            </div>
-            <div
-              id="verify-otp__otp_error"
-              className={cn(
-                'verify-otp__otp_error flex flex-row justify-center items-center mt-normal font-ObjektivMk1Thin text-fontExtraSmall gap-extraSmall leading-[1.48]',
-                {
-                  '': errorMessage != null,
-                },
-                {
-                  'hidden ': errorMessage == null,
-                }
-              )}
-            >
-              <Icon icon="Info" size={12} />
-              <p
-                id="verify-otp__otp_error-message"
-                className="verify-otp__otp_error-message max-w-[300px]"
-              >
-                {errorMessage}
-              </p>
-            </div>
-          </div>
-
-          {!areMaxAttemptsReached && (
-            <div
-              id="verify-otp__resend"
-              className="verify-otp__resend flex flex-col justify-start items-start gap-[8px] md:gap-[10px] text-colorTertiary w-[100%]"
-            >
-              <p
-                id="verify-otp__resend_message"
-                className="verify-otp__resend_message font-ObjektivMk1Thin"
-              >
-                Did not receive a code ?
-                {type === 'email' && ' Please check junk email'}
-              </p>
-              <button
-                onClick={onSendNewCode}
-                disabled={formattedTimeUntilNextRetry !== ''}
-                id="verify-otp__resend_resend-button"
-                className="verify-otp__resend_resend-button font-ObjektivMk1Medium"
-              >
-                {formattedTimeUntilNextRetry !== ''
-                  ? `Resend code in ${formattedTimeUntilNextRetry}`
-                  : `Resend`}
-              </button>{' '}
-            </div>
-          )}
-        </div>
-        <div
-          id="verify-otp__back-buttons"
-          className="verify-otp__back-buttons flex min-w-full mt-auto mb-10 md:mb-0 md:min-w-fit md:mt-0"
+    <div
+      id="verify-otp"
+      className="verify-otp flex flex-col border-none px-7 h-full w-full gap-extraLarge md:h-fit md:w-[450px] md:border-colorQuaternary md:border-[1px] md:border-solid md:rounded-lg md:p-extraLarge"
+    >
+      <div className="flex flex-col gap-extraLarge">
+        <h1
+          id="verify-otp__header_message"
+          className="verify-otp__header_message font-ObjektivMk1XBold text-fontHead mt-[40px] md:mt-0"
         >
-          <RoundedButton
-            variant="outlined"
-            id="verify-otp__back-button-container_back-button"
-            className="verify-otp__back-button-container_back-button"
-            onClick={
-              areMaxAttemptsReached ? () => window.history.back() : onCancel
-            }
+          {type === 'sms'
+            ? translate('verify-otp.verify-otp__header_message.sms')
+            : translate('verify-otp.verify-otp__header_message.email')}
+        </h1>
+        <p
+          id="verify-otp__instruction"
+          className="verify-otp__instruction text-colorTertiary font-ObjektivMk1Thin leading-[1.48]"
+        >
+          {translate('verify-otp.verify-otp__instruction', { connectInfo })}
+        </p>
+
+        <div>
+          <div
+            id="verify-otp__otp"
+            className="verify-otp__otp flex gap-[8px] max-w-[200px] md:gap-[10px] "
           >
-            Back
-          </RoundedButton>
+            {Array.from({ length: CODE_MAX_LENGTH }).map((_, index) => (
+              <input
+                key={index}
+                value={otp[index]?.toString()}
+                type="number"
+                onChange={onChange(index)}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                onKeyDown={onKeyDown(index)}
+                id="verify-otp__otp_input"
+                className={cn(
+                  'verify-otp__otp_input bg-transparent w-[42px] md:w-[48px] h-[48px] p-[12px] border-colorPrimary border-solid border-[1px] text-fontMedium text-colorSecondary text-center rounded-[2px] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none',
+                  {
+                    'bg-gray-800': errorMessage != null,
+                  }
+                )}
+              />
+            ))}
+          </div>
+          <div
+            id="verify-otp__otp_error"
+            className={cn(
+              'verify-otp__otp_error flex flex-row justify-center items-center mt-normal font-ObjektivMk1Thin text-fontExtraSmall gap-extraSmall leading-[1.48]',
+              {
+                '': errorMessage != null,
+              },
+              {
+                'hidden ': errorMessage == null,
+              }
+            )}
+          >
+            <Icon icon="Info" size={12} />
+            <p
+              id="verify-otp__otp_error-message"
+              className="verify-otp__otp_error-message max-w-[300px]"
+            >
+              {errorMessage}
+            </p>
+          </div>
         </div>
+
+        {!areMaxAttemptsReached && (
+          <div
+            id="verify-otp__resend"
+            className="verify-otp__resend flex flex-col justify-start items-start gap-[8px] md:gap-[10px] text-colorTertiary w-[100%]"
+          >
+            <p
+              id="verify-otp__resend_message"
+              className="verify-otp__resend_message font-ObjektivMk1Thin"
+            >
+              {translate('verify-otp.verify-otp__resend_message')}
+
+              {type === 'email' &&
+                translate('verify-otp.verify-otp__resend_message-email')}
+            </p>
+            <button
+              onClick={onSendNewCode}
+              disabled={formattedTimeUntilNextRetry !== ''}
+              id="verify-otp__resend_resend-button"
+              className="verify-otp__resend_resend-button font-ObjektivMk1Medium"
+            >
+              {formattedTimeUntilNextRetry !== ''
+                ? translate(
+                    'verify-otp.verify-otp__resend_resend-button.resendIn',
+                    {
+                      formattedTimeUntilNextRetry,
+                    }
+                  )
+                : translate(
+                    'verify-otp.verify-otp__resend_resend-button.resend'
+                  )}
+            </button>{' '}
+          </div>
+        )}
+      </div>
+      <div
+        id="verify-otp__back-buttons"
+        className="verify-otp__back-buttons flex min-w-full mt-auto mb-10 md:mb-0 md:min-w-fit md:mt-0"
+      >
+        <RoundedButton
+          variant="outlined"
+          id="verify-otp__back-button-container_back-button"
+          className="verify-otp__back-button-container_back-button"
+          onClick={
+            areMaxAttemptsReached ? () => window.history.back() : onCancel
+          }
+        >
+          {translate(
+            'verify-otp.verify-otp__back-button-container_back-button'
+          )}
+        </RoundedButton>
       </div>
     </div>
   )

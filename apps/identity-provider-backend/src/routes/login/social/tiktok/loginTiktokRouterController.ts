@@ -1,9 +1,10 @@
-import express, { Router, Request, Response } from 'express'
+import express, { Router, Request, Response, NextFunction } from 'express'
 import Provider from 'oidc-provider'
 import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
 import { custodialLoginAuthCheck } from '../../../../middleware/custodialLoginAuthCheck'
 import { OIDCRoutesConfig } from '../../../../oidc'
+import { config as C } from '../../../../serverConfig'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
 import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
@@ -27,7 +28,14 @@ export default class LoginTiktokRouterController extends RouterController {
         this.config
       )
 
-      return loginTiktokRouterService.tiktokAuthenticate(req, res)
+      return loginTiktokRouterService.tiktokAuthenticate(
+        req,
+        res,
+        LoginTiktokRouterService.getStrategyNameForIdpHost(
+          res.locals.idpHost ?? C.ORIGIN,
+          'tiktok'
+        )
+      )
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
         `Failed to login with Tiktok ${JSON.stringify(e)}`,
@@ -99,10 +107,22 @@ export default class LoginTiktokRouterController extends RouterController {
     this.loginTiktokRouter.get(
       '/callback',
       custodialLoginAuthCheck,
+
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the tiktok auth middleware
-      passport.authenticate('tiktok', {
-        failureRedirect: '/login',
-      }),
+      (req: Request, res: Response, next: NextFunction) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call -- wrap passport.authenticate
+        return passport.authenticate(
+          LoginTiktokRouterService.getStrategyNameForIdpHost(
+            res.locals.idpHost ?? C.ORIGIN,
+            'tiktok'
+          ),
+          {
+            scope: ['user.info.basic'],
+            failureRedirect: '/login', // TODO hook this up properly
+          }
+        )(req, res, next)
+      },
+
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
       this.tiktokCallback.bind(this)
     )

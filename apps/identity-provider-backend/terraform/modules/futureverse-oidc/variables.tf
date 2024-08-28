@@ -18,14 +18,19 @@ variable "domain_name" {
   description = "Route53 domain name to use for the oidc server"
 }
 
-variable "extra_domain_name" {
+variable "generic_oidc_domain" {
   type        = string
-  description = "Route53 extra domain name to use for the oidc server"
+  description = "Route53 generic domain name to use for the oidc server"
 }
 
-variable "extra_zone_id" {
+variable "extra_oidc_subdomains" {
+  type        = list(string)
+  description = "Route53 extra subdomains list to use for the oidc server"
+}
+
+variable "pass_online_domain" {
   type        = string
-  description = "Route53 extra zone ID to use for the oidc server"
+  description = "Route53 pass online second level domain to use for the oidc server"
 }
 
 variable "captcha_domain_name" {
@@ -83,7 +88,7 @@ variable "oidc_hostname" {
   type = string
 }
 
-variable "signer_client_id" {
+variable "cdn_hostname" {
   type = string
 }
 
@@ -91,7 +96,16 @@ variable "signer_hostname" {
   type = string
 }
 
+variable "signer_client_id" {
+  type = string
+}
+
 variable "signer_redirect_uri" {
+  type = string
+}
+
+// we need to remove this when futureverse domain is no longer required
+variable "signer_legacy_redirect_uri" {
   type = string
 }
 

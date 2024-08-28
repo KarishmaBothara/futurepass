@@ -1,0 +1,61 @@
+/* Root variables */
+:root {
+  --colors-colorBrand: #000 !important;
+  --colors-colorPrimary: #fff !important;
+  --colors-colorSecondary: #999999 !important;
+  --colors-colorTertiary: #767676 !important;
+  --colors-colorQuaternary: #4b4b4b !important;
+  --colors-transparent: transparent !important;
+  --colors-grey800: #262626 !important;
+  --fontSizes-fontExtraSmall: 12px !important;
+  --fontSizes-fontSmall: 14px !important;
+  --fontSizes-fontHead: 18px !important;
+  --fontSizes-fontMedium: 16px !important;
+  --fontSizes-fontLarge: 30px !important;
+  --fontSizes-fontExtraLarge: 36px !important;
+  --space-extraLarge: 32px !important;
+  --space-large: 20px !important;
+  --space-medium: 18px !important;
+  --space-normal: 16px !important;
+  --space-small: 12px !important;
+  --space-extraSmall: 8px !important;
+}
+
+
+/* ---------------------------------------------------------- */
+/* set background image */
+
+body {
+  background-image: url('../images/bg.png') !important;
+  background-size: cover; 
+  background-position: center;
+  background-repeat: no-repeat; 
+}
+
+/* ---------------------------------------------------------- */
+
+
+/* ---------------------------------------------------------- */
+/* set box background */
+
+.page {
+  backdrop-filter: blur(20px); 
+  /* background-color: var(--colors-colorBrand) !important; */
+}
+
+/* ---------------------------------------------------------- */
+
+
+/* ---------------------------------------------------------- */
+/* set custom font  */
+
+/* @font-face {
+  font-family: 'customTenantFont'; 
+  src: url('../fonts/JandaShineYourLightonUs.ttf'); 
+}
+
+body {
+  font-family: customTenantFont !important;
+} */
+
+/* ---------------------------------------------------------- */

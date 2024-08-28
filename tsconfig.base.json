@@ -21,6 +21,7 @@
     "strictNullChecks": true,
     "noImplicitThis": true,
     "paths": {
+      "@futureverse/common": ["libs/common/src/index.ts"],
       "@futureverse/component-library": ["libs/component-library/src/index.ts"],
       "@futureverse/experience-sdk": ["libs/experience-sdk/src/index.ts"],
       "@futureverse/experience-sdk/wagmi": [

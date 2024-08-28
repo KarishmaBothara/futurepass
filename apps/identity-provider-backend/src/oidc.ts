@@ -1,5 +1,6 @@
 import * as sdk from '@futureverse/experience-sdk'
 import RedisStore from 'connect-redis'
+import cors from 'cors'
 import { Express } from 'express'
 import session from 'express-session'
 import { either as E } from 'fp-ts'
@@ -14,6 +15,7 @@ import { experienceFinderWithInteraction } from './middleware/experienceFinderWi
 import LoginRouterController from './routes/login/loginRouterController'
 import LogoutRouterController from './routes/logout/logoutRouterController'
 import QuestRouterController from './routes/quests/questRouterController'
+import TenantAssetConfigRouterController from './routes/tenant/tenantAssetConfigRouteController'
 import { config as C } from './serverConfig'
 import { getLinkedFuturePassForEoa } from './services/accountIndexer/accountIndexer'
 import { Mailer } from './services/mailer/email'
@@ -425,6 +427,14 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
     new LoginRouterController(provider, config).getRouter()
   )
   app.use('/logout', new LogoutRouterController(provider).getRouter())
+
+  app.use(
+    '/tenant',
+    cors({
+      origin: [C.isDevelopment ? '*' : C.SIGNER_HOSTNAME],
+    }),
+    new TenantAssetConfigRouterController().getRouter()
+  )
 
   return provider
 }

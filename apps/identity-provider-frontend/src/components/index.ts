@@ -3,7 +3,6 @@ import CustomNetworkWarning from './CustomNetworkWarning'
 import Dropdown from './Dropdown'
 import ErrorContextProvider from './ErrorContextProvider'
 import FuturePassInfo from './FuturePassInfo.'
-import FutureverseLogo from './FutureverseLogo'
 import Icon from './Icon'
 import Input from './Input'
 import Layout from './Layout'
@@ -12,6 +11,7 @@ import MetaMaskBrowserPrompt from './MetaMaskBrowserPrompt'
 import MetamaskInstallPrompt from './MetamaskInstallPrompt'
 import ProgressIndicator from './ProgressIndicator'
 import RoundedButton from './RoundedButton'
+import TenantLogo from './TenantLogo'
 import WalletButton from './WalletButton'
 
 export {
@@ -19,7 +19,7 @@ export {
   WalletButton,
   CustomNetworkWarning,
   FuturePassInfo,
-  FutureverseLogo,
+  TenantLogo,
   Icon,
   Input,
   Layout,

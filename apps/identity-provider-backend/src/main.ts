@@ -37,8 +37,8 @@ import {
 } from './frontendCspDirectives'
 import { DynamodbFVUserStorage } from './FVUserStorage'
 import { CodeSystem, identityProviderBackendLogger } from './logger'
-import { custodialAuthBlocker } from './middleware/custodialBlocker'
-import { instagramBrowserRedirect } from './middleware/instagramBrowserRedirect'
+
+import * as MDW from './middleware'
 import { createOIDCRoutes } from './oidc'
 import { FuturepassCreationQueue } from './queues/futurepassCreationQueue'
 import { config as C } from './serverConfig'
@@ -89,8 +89,14 @@ async function main() {
   server.use(cookieParser())
   server.use(useragent.express())
 
-  server.use(instagramBrowserRedirect)
-  server.use(custodialAuthBlocker)
+  server.get('/health', (req, res) => {
+    //this is the one just used for health checking
+    return res.status(200).send()
+  })
+
+  server.use(MDW.idpDomainVerifier)
+  server.use(MDW.instagramBrowserRedirect)
+  server.use(MDW.custodialAuthBlocker)
 
   // select first key from JWKS for signing foundation api tokens
   const foundationAPISigningKey = (() => {
@@ -426,14 +432,6 @@ async function main() {
 
   const oidcProvider = await createOIDCRoutes(server, config)
 
-  server.get('/health', (req, res) => {
-    //this is the one just used for health checking
-    return res.status(200).send()
-  })
-
-  server.use(
-    express.static(path.join(__dirname, '..', 'identity-provider-frontend'))
-  )
 
   const identityProviderFrontendPrivateRoutes = [
     '/login/terms',
@@ -561,9 +559,7 @@ async function main() {
           sameSite: 'strict',
         })
 
-        return res.sendFile(
-          path.join(__dirname, '..', 'identity-provider-frontend', 'index.html')
-        )
+        return MDW.resolveHTMLDocument(req, res)
       }
 
       identityProviderBackendLogger.error('Invalid token', 2005005)
@@ -575,10 +571,12 @@ async function main() {
     identityProviderFrontendPublicRoutes,
     createLaunchdarklyHash,
     (req, res) => {
-      return res.sendFile(
-        path.join(__dirname, '..', 'identity-provider-frontend', 'index.html')
-      )
+      return MDW.resolveHTMLDocument(req, res)
     }
+  )
+
+  server.use(
+    express.static(path.join(__dirname, '..', 'identity-provider-frontend'))
   )
 
   server.post(identityProviderFrontendProxiesRoutes, async (req, res) => {
@@ -627,8 +625,9 @@ async function main() {
       // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- it is safe since we know that signedToken can be converted to a string
       forwardedHeaders['Authorization'] = `Bearer ${signedToken}`
 
+      const forwardOrigin = res.locals.idpOrigin ?? C.ORIGIN
       try {
-        const response = await fetch(`${C.ORIGIN}${forwaredUri}`, {
+        const response = await fetch(`${forwardOrigin}${forwaredUri}`, {
           method: 'POST',
           headers: forwardedHeaders,
           body: JSON.stringify(req.body),

@@ -1,9 +1,4 @@
-import {
-  Address,
-  Custodian,
-  Environment,
-  User,
-} from '@futureverse/experience-sdk'
+import { Address, Custodian, User } from '@futureverse/experience-sdk'
 import {
   getAccessTokenFromRefreshToken,
   isJWTExpired,
@@ -16,6 +11,7 @@ import NextAuth, { AuthOptions, CookiesOptions, Session } from 'next-auth'
 import { JWT } from 'next-auth/jwt'
 import { OAuthConfig } from 'next-auth/providers/oauth'
 import { config } from '../../../config'
+import { getProviderIdForIdpDomain } from '../../../src/utils'
 
 type FVUser = User & { id: string }
 type FVSession = Session & { user?: Session['user'] & FVUser }
@@ -26,7 +22,7 @@ const FVParams = t.strict(
     // MUST be strict to cull any other fields
     account: t.strict(
       {
-        provider: t.literal('fv'),
+        provider: t.string,
         token_type: t.literal('Bearer'),
         refresh_token: t.optional(t.string),
         access_token: t.optional(t.string),
@@ -77,9 +73,9 @@ type FVOAuthConfig = OAuthConfig<{
 }>
 
 function FVProvider(config: {
+  idpURL: string
   clientId: () => string
   clientSecret: () => string
-  environment: () => Environment
   scopes?: () => string[]
 }): FVOAuthConfig {
   const scope = (() => {
@@ -89,13 +85,15 @@ function FVProvider(config: {
     }
     return Array.from(scopes).join(' ')
   })()
+  const providerId = getProviderIdForIdpDomain(config.idpURL)
+
   return {
-    id: 'fv',
+    id: providerId,
     name: 'Futureverse',
     type: 'oauth',
     idToken: true,
     get wellKnown() {
-      return `${config.environment().idpURL}/.well-known/openid-configuration`
+      return `${config.idpURL}/.well-known/openid-configuration`
     },
     authorization: {
       params: {
@@ -120,11 +118,11 @@ function FVProvider(config: {
 }
 
 export function createAuthOptions(config: {
+  idpURLs: () => string[]
   clientId: () => string
   clientSecret: () => string
-  environment: () => Environment
-  jwtExpirySlippageSeconds?: () => number
   scopes?: () => string[]
+  jwtExpirySlippageSeconds?: () => number
   useSecureCookies?: () => boolean
   devCookiePrefix?: () => string
 }): AuthOptions {
@@ -151,7 +149,18 @@ export function createAuthOptions(config: {
       }
       return out
     },
-    providers: [FVProvider(config)],
+    providers: (() => {
+      return config.idpURLs().map((idpURL) => {
+        const provider = FVProvider({
+          idpURL,
+          clientId: config.clientId,
+          clientSecret: config.clientSecret,
+          scopes: config.scopes,
+        })
+
+        return provider
+      })
+    })(),
     callbacks: {
       async jwt(params): Promise<JWT> {
         // see docs: these may or may not be set
@@ -201,7 +210,22 @@ export function createAuthOptions(config: {
           return getAccessTokenFromRefreshToken(fields.refresh_token, {
             clientId: config.clientId(),
             clientSecret: config.clientSecret(),
-            oidcHost: config.environment().idpURL,
+            oidcHost: (() => {
+              /**
+               *
+               * for token exchange, we will try to get the idp-b passonline domain first since we may remove the futureverse domain in the future
+               * but if passonline domain doesn't exist, we can get the first idpURL from the config
+               *
+               */
+              const passonlineURLs = config
+                .idpURLs()
+                .find(
+                  (idpURL) =>
+                    idpURL.toLowerCase().includes('passonline') ||
+                    idpURL.toLowerCase().includes('pass')
+                )
+              return passonlineURLs ?? config.idpURLs()[0]
+            })(),
           })
         })()
 
@@ -247,11 +271,11 @@ export function createAuthOptions(config: {
 }
 
 export const authOptions = createAuthOptions({
+  idpURLs: () => config.public.idpURLs,
   clientId: () => config.server.clientId,
   clientSecret: () => config.server.clientSecret,
-  environment: () => config.public.environment,
-  jwtExpirySlippageSeconds: () => config.server.jwtExpirySlippageSeconds,
   scopes: () => ['openid', 'foundation:sign'],
+  jwtExpirySlippageSeconds: () => config.server.jwtExpirySlippageSeconds,
   devCookiePrefix: () => 'signer',
   useSecureCookies: () => new URL(config.server.host).protocol === 'https:',
 })

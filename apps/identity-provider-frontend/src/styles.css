@@ -6,11 +6,11 @@
 @layer components {
 
   body {
-    @apply w-screen h-screen flex items-center justify-center bg-colorBrand
+    @apply h-[100svh] w-screen flex items-center justify-center bg-colorBrand text-colorPrimary font-ObjektivMk1Thin
   }
 
   .page {
-    @apply flex flex-col h-screen py-10 px-2 md:h-fit md:w-fit
+    @apply flex flex-col md:h-fit md:w-fit
   }
 
   .terms__content strong {
