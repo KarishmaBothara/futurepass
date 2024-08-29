@@ -43,7 +43,7 @@
     "@ethersproject/transactions": "^5.7.0",
     "@ethersproject/units": "^5.7.0",
     "@futureverse/component-library": "^0.2.2",
-    "@futureverse/passport-tiktok": "^1.0.2",
+    "@futureverse/passport-tiktok": "file:libs/passport-tiktok",
     "@hcaptcha/react-hcaptcha": "^1.9.0",
     "@lapo/asn1js": "1.2.4",
     "@launchdarkly/node-server-sdk": "^9.2.0",

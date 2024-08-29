@@ -3,6 +3,10 @@ FROM node:18 as deps
 
 WORKDIR /usr/src/app
 COPY dist/apps/identity-provider-backend/package*.json ./
+
+RUN mkdir ./libs
+COPY libs/passport-tiktok ./libs/passport-tiktok
+
 RUN yarn install
 # for some reasons the nx build ignores the graphql package, will have to manually install it
 RUN yarn add graphql

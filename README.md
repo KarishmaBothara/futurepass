@@ -19,6 +19,7 @@ Othere libraries include:
 - **oidc-client**: [Read more](libs/oidc-client/README.md)
 - **rpc-kit**: [Read more](libs/rpc-kit/README.md)
 - **staboss**: [Read more](libs/staboss/README.md)
+- **passport-tiktok**: [Read more](libs/passport-tiktok/README.md)
 
 ## Publishing libraries workflow
 
@@ -74,6 +75,7 @@ There should be no JIRA ticket number references in the commits. The scope field
 - `stateboss` -> `sb`
 - `oidc-client` -> `oidc-c`
 - `nx-tools` -> `nx-t`
+- `passport-tiktok` -> `pt`
 - `common` -> `common`
 
 Additionally, a special scope of `fp` can be used when changes are made at the top-level of the monorepo (e.g. changes to this README file or the configuration of NX). It should be used sporadically.
@@ -178,13 +180,16 @@ The security of Custodial Accounts during transactions is ensured through severa
 3. **mTLS and Enclave Environment**: Communication from the Foundation Vault Signer to the Custodial Auth server involves mTLS connections. All signing processes occur within a VPC, with the Custodial Auth server deployed in an EC2 Enclave environment, ensuring complete isolation and security.
 
 ## Futurepass CDN
+
 ## Domains:
+
 - Dev: https://cdn.passonline.dev
 - Staging: https://cdn.passonline.cloud
 - Neptune: https://cdn.passonline.red
 - Prod: https://cdn.pass.online
 
 ### S3 File tructure
+
 ```
 - futurepass
   - a5439018-64cb-4b00-9a50-8cda0b433ce5 // customer id
@@ -200,16 +205,22 @@ The security of Custodial Accounts during transactions is ensured through severa
         - content.json
         - ...
 ```
+
 Example: https://cdn.passonline.dev/futurepass/a5439018-64cb-4b00-9a50-8cda0b433ce5/assets/manifest.json
+
 ## Asset manager
+
 This service provides an easy way to upload customer assets to the Futurepass CDN.
 
 ### Usage
+
 1. Update the .env file accordingly, change the cdn domain and cloudfrount distribution according to the environment.
 2. Run the following command locally `aws-vault exec <AWS_PROFILE> -- pnpm exec nx serve asset-manager`, adjust the AWS profile to upload assets to Dev, staging or prod environments.
 
 ### Endpoints
+
 Upload assets:
+
 ```
 POST http://localhost:3000/custumer/<CUSTOMER_ID>/assets
 

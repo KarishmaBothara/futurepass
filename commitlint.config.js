@@ -24,6 +24,7 @@ module.exports = {
         'fp',
         'cl',
         'asset-manager',
+        'pt',
         'common',
       ],
     ],
