@@ -126,6 +126,8 @@ Here's the corrected Markdown table:
 | `walletConnectProjectId`  | Obtain it from WalletConnect Cloud, follow the instruction [here](https://docs.walletconnect.com/2.0/cloud/explorer#setting-up-a-new-project)                                                                    |                                            |
 | `isCustodialLoginEnabled` | Set to true if you want to allow Custodial Accounts in your experience. Available only with version `1.1.0` and higher.                                                                                          | boolean                                    |
 | `isXamanLoginEnabled`     | Set to true if you want to allow Xaman as an authentication option. Available only with version `1.1.6` and higher                                                                                               | boolean (defaults to `true`)               |
+| `isTikTokLoginEnabled`    | Set to true if you want to allow TikTok as an authentication option. Available only with version `1.9.1` and higher                                                                                              | boolean (defaults to `false`)              |
+| `isTwitterLoginEnabled`   | Set to true if you want to allow Twitter as an authentication option. Available only with version `1.9.1` and higher                                                                                             | boolean (defaults to `false`)              |
 | `defaultAuthOptions`      | Use to pick whether Web3 (crypto wallets) or Web2 (email, SSO etc.) should be the default ones.                                                                                                                  | `'web3' or 'web2'`                         |
 
 ### `FutureverseAuthClient` configuration
@@ -151,6 +153,28 @@ While the `environment` object is configurable and it can be especially useful i
 > **IMPORTANT:** `staging` and `audit` may be volatile, so never depend on them for your production build. The services may become unavailable without warning, the data can be cleared. It is purely for development and testing purposes.
 
 > **Note:** Make sure to use the right client ID from the step “Register your experience” above. E.g. if you register your experience using the `Development / Staging` service and try to use it with your `environment` set to `sdk.ENVIRONMENTS.production` the service will respond with `invalid client` error.
+
+### Custodial Auth Options
+
+The SDK offers four distinct Identity Provider (IDP) authentication options:
+
+1. **Google Login**
+2. **Facebook Login**
+3. **X (Twitter) Login**
+4. **TikTok Login**
+
+#### Default Configuration
+
+By default, the SDK is configured to enable only the **Google** and **Facebook** login options as long as the **isCustodialLoginEnabled** is set to **true**
+
+#### Feature Flags
+
+To provide flexibility, the SDK includes two feature flags that allow developers to enable or disable the additional IDP options:
+
+- **isTikTokLoginEnabled**: Controls the availability of TikTok login.
+- **isTwitterLoginEnabled**: Controls the availability of X (Twitter) login.
+
+Please note that **isCustodialLoginEnabled** also needs to be set to **true** when you want to enable X (Twitter) and TikTok login
 
 ### Auth client user state listeners
 
@@ -205,6 +229,8 @@ export default function MyFutureverseExperience(): JSX.Element {
           Web3Provider="wagmi"
           walletConnectProjectId={config.public.walletConnectProjectId}
 					isCustodialLoginEnabled={true | false} // required for Custodial Auth
+          isTikTokLoginEnabled={true | false} // enable TikTok Login
+          isTwitterLoginEnabled={true | false} // enable Twitter Login
         >
           <Component {...pageProps} />
         </FutureverseProvider>

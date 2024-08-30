@@ -359,8 +359,6 @@ const ConnectWalletModal = ({
           </Button>
         </Box>
 
-        {/* Temporarily disable twitter and tiktok login */}
-
         {(isTwitterLoginEnabled || isTikTokLoginEnabled) && (
           <Box display="flex" justifyContent="left" gap={2} width="100%">
             {isTwitterLoginEnabled && (
