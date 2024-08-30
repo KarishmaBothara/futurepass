@@ -1,3 +1,10 @@
+# [1.10.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.9.0...react-sdk-v1.10.0) (2024-08-30)
+
+
+### Features
+
+* **r-sdk:** add provider properties to hide X/TikTok login ([#286](https://github.com/futureversecom/futurepass/issues/286)) ([01bc7dc](https://github.com/futureversecom/futurepass/commit/01bc7dc1c885506a24f2576298f4ee52c7046674))
+
 # [1.9.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.8.0...react-sdk-v1.9.0) (2024-07-31)
 
 
