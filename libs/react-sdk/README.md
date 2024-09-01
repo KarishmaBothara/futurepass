@@ -96,7 +96,7 @@ This step is crucial to ensure that all browser-specific functionalities, partic
 
 Before using `FutureverseProvider` container you will need to register an OAuth2 client with the Futureverse Identity Provider using the Manage Clients Console:
 
-- **Production:** https://login.pass.online/manageclients
+- **Production:** https://login.futureverse.app/manageclients
 - **Development / Staging:** https://login.passonline.cloud/manageclients
 - **Audit (Canary):** https://login.passonline.kiwi/manageclients
 
