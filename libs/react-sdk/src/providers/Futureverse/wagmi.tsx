@@ -29,7 +29,7 @@ export const WagmiWeb3Provider = (props: Web3ProviderProps): JSX.Element => {
         sdk.CHAINS.ETHEREUM.HOMESTEAD,
         sdk.CHAINS.TRN.PORCINI,
         sdk.CHAINS.TRN.MAINNET,
-        sdk.CHAINS.TRN.DEVNET_PORCINI,
+        // sdk.CHAINS.TRN.DEVNET_PORCINI,
       ],
       [
         jsonRpcProvider({

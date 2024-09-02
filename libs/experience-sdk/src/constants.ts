@@ -69,7 +69,7 @@ export const CHAINS: {
   TRN: {
     PORCINI: Chain
     MAINNET: Chain
-    DEVNET_PORCINI: Chain
+    // DEVNET_PORCINI: Chain
     DEVNET_MAINNET: Chain
   }
   XRPL: {
@@ -260,37 +260,37 @@ export const CHAINS: {
       },
       testnet: false,
     },
-    DEVNET_PORCINI: {
-      id: 17672,
-      name: 'Porcini (DevNet)',
-      network: 'sprout-1',
-      nativeCurrency: {
-        name: 'XRP',
-        symbol: 'XRP',
-        decimals: 18, // XRP has 6 decimals, but the EVM layer of TRN handles the conversion
-      },
-      rpcUrls: {
-        default: {
-          http: [resolveSupportedChainRpcHttpUrl(17672)],
-          webSocket: ['wss://porcini.devnet.rootnet.app/ws'],
-        },
-        public: {
-          http: [resolveSupportedChainRpcHttpUrl(17672)],
-          webSocket: ['wss://porcini.devnet.rootnet.app/ws'],
-        },
-      },
+    // DEVNET_PORCINI: {
+    //   id: 17672,
+    //   name: 'Porcini (DevNet)',
+    //   network: 'sprout-1',
+    //   nativeCurrency: {
+    //     name: 'XRP',
+    //     symbol: 'XRP',
+    //     decimals: 18, // XRP has 6 decimals, but the EVM layer of TRN handles the conversion
+    //   },
+    //   rpcUrls: {
+    //     default: {
+    //       http: [resolveSupportedChainRpcHttpUrl(17672)],
+    //       webSocket: ['wss://porcini.devnet.rootnet.app/ws'],
+    //     },
+    //     public: {
+    //       http: [resolveSupportedChainRpcHttpUrl(17672)],
+    //       webSocket: ['wss://porcini.devnet.rootnet.app/ws'],
+    //     },
+    //   },
 
-      blockExplorers: {
-        default: {
-          name: 'devNetPorcini',
-          url: 'https://portal.rootnet.live/?rpc=wss://porcini.devnet.rootnet.app/ws#/explorer',
-        },
-      },
-      contracts: {
-        // TODO: do we need contracts here ?
-      },
-      testnet: true,
-    },
+    //   blockExplorers: {
+    //     default: {
+    //       name: 'devNetPorcini',
+    //       url: 'https://portal.rootnet.live/?rpc=wss://porcini.devnet.rootnet.app/ws#/explorer',
+    //     },
+    //   },
+    //   contracts: {
+    //     // TODO: do we need contracts here ?
+    //   },
+    //   testnet: true,
+    // },
   },
   XRPL: {
     MAINNET: {
@@ -347,7 +347,7 @@ export const ENVIRONMENTS = deepFreeze({
     signerURL: 'https://signer.passonline.dev',
   },
   neptune: {
-    chain: CHAINS.TRN.DEVNET_PORCINI,
+    chain: CHAINS.TRN.PORCINI,
     idpURL: 'https://login.passonline.red',
     signerURL: 'https://signer.passonline.red',
   },
@@ -743,26 +743,26 @@ const ENDPOINTS = deepFreeze({
     ASSET_REGISTRY_URL:
       'https://saybx2ywpd.execute-api.us-west-2.amazonaws.com/graphql',
   },
-  NEPTUNE: {
-    ASSET_INDEXER_GRAPHQL_URL:
-      'https://w1jv6xw3jh.execute-api.us-west-2.amazonaws.com/',
-    BRIDGE_GRAPHQL_URL:
-      'https://ap-southeast-2.aws.services.cloud.mongodb.com/api/client/v2.0/app/devnet-web-app-ywdgldq/graphql',
-    ARCHIVE_GRAPHQL_URL: 'https://guided-kodiak-26.hasura.app/v1/graphql',
-    // This is the Porcini endpoint, sprout-1 version isn't ready yet.
-    FUTURESCORE_URL:
-      'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
-    //TODO: update this once it's ready. Currently, it is the same as DEVELOPMENT.
-    FUTURESCORE_CACHE_URL:
-      'https://iyatsjkgt4.execute-api.us-west-2.amazonaws.com/api/v1/cache',
-    ACCOUNTS_INDEXER_URL:
-      'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
-    FUTURESCORE_COMBINER_URL:
-      'https://devnet.account-linker.api.futurepass.futureverse.dev/api/v1',
-    BRIDGE_MONGO_URL:
-      'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
-    ASSET_REGISTRY_URL: 'https://ar-api.futureverse.dev/graphql',
-  },
+  // NEPTUNE: {
+  //   ASSET_INDEXER_GRAPHQL_URL:
+  //     'https://w1jv6xw3jh.execute-api.us-west-2.amazonaws.com/',
+  //   BRIDGE_GRAPHQL_URL:
+  //     'https://ap-southeast-2.aws.services.cloud.mongodb.com/api/client/v2.0/app/devnet-web-app-ywdgldq/graphql',
+  //   ARCHIVE_GRAPHQL_URL: 'https://guided-kodiak-26.hasura.app/v1/graphql',
+  //   // This is the Porcini endpoint, sprout-1 version isn't ready yet.
+  //   FUTURESCORE_URL:
+  //     'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
+  //   //TODO: update this once it's ready. Currently, it is the same as DEVELOPMENT.
+  //   FUTURESCORE_CACHE_URL:
+  //     'https://iyatsjkgt4.execute-api.us-west-2.amazonaws.com/api/v1/cache',
+  //   ACCOUNTS_INDEXER_URL:
+  //     'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
+  //   FUTURESCORE_COMBINER_URL:
+  //     'https://devnet.account-linker.api.futurepass.futureverse.dev/api/v1',
+  //   BRIDGE_MONGO_URL:
+  //     'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
+  //   ASSET_REGISTRY_URL: 'https://ar-api.futureverse.dev/graphql',
+  // },
 } as const)
 
 const MISC = deepFreeze({
@@ -782,7 +782,8 @@ export function getConstantsForStage(stage: Stage): Constants {
     case 'audit':
     case 'preview':
     case 'staging':
-    case 'development': {
+    case 'development':
+    case 'neptune': {
       return deepFreeze({
         // TODO: Uncomment and use once the testnet assets are present
         // ASSETS: {
@@ -807,26 +808,26 @@ export function getConstantsForStage(stage: Stage): Constants {
       } as const)
     }
 
-    case 'neptune': {
-      return deepFreeze({
-        CHAINS: {
-          ETHEREUM: CHAINS.ETHEREUM.SEPOLIA,
-          TRN: CHAINS.TRN.DEVNET_PORCINI,
-          XRPL: CHAINS.XRPL.TESTNET,
-        },
-        TOKEN_IDENTIFIERS: {
-          ETHEREUM: TOKEN_IDENTIFIERS.ETHEREUM.SEPOLIA,
-          // Devnet Porcini was forked from Porcini so all the assetIds are the same.
-          TRN: TOKEN_IDENTIFIERS.TRN.PORCINI,
-        },
-        CONTRACTS: {
-          ETHEREUM: CONTRACTS.ETHEREUM.SEPOLIA_DEVNET,
-          TRN: CONTRACTS.TRN.PORCINI,
-        },
-        ENDPOINTS: ENDPOINTS.NEPTUNE,
-        MISC: MISC.NEPTUNE,
-      } as const)
-    }
+    // case 'neptune': {
+    //   return deepFreeze({
+    //     CHAINS: {
+    //       ETHEREUM: CHAINS.ETHEREUM.SEPOLIA,
+    //       TRN: CHAINS.TRN.DEVNET_PORCINI,
+    //       XRPL: CHAINS.XRPL.TESTNET,
+    //     },
+    //     TOKEN_IDENTIFIERS: {
+    //       ETHEREUM: TOKEN_IDENTIFIERS.ETHEREUM.SEPOLIA,
+    //       // Devnet Porcini was forked from Porcini so all the assetIds are the same.
+    //       TRN: TOKEN_IDENTIFIERS.TRN.PORCINI,
+    //     },
+    //     CONTRACTS: {
+    //       ETHEREUM: CONTRACTS.ETHEREUM.SEPOLIA_DEVNET,
+    //       TRN: CONTRACTS.TRN.PORCINI,
+    //     },
+    //     ENDPOINTS: ENDPOINTS.NEPTUNE,
+    //     MISC: MISC.NEPTUNE,
+    //   } as const)
+    // }
 
     default:
     case 'production': {
