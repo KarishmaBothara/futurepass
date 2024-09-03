@@ -61,7 +61,7 @@ function restoreRPCCall(): unknown {
 }
 
 const IDPURLRequest = t.strict({
-  payload: t.strict({ idpURL: t.string }),
+  payload: t.strict({ idpUrl: t.string }),
 })
 
 export default function IndexR(props: {
@@ -99,7 +99,7 @@ export default function IndexR(props: {
       incrementLoginAttempt()
 
       const idpURLFromRequest = hush(IDPURLRequest.decode(rpcCall))?.payload
-        .idpURL
+        .idpUrl
 
       if (idpURLFromRequest) {
         setIdpURL(idpURLFromRequest)
@@ -108,7 +108,6 @@ export default function IndexR(props: {
       console.log(
         `gotoLogin : ${idpURLFromRequest}, read from server: ${props.defaultIdpUrl} }`
       )
-
       const providerId = getProviderIdForIdpDomain(
         idpURLFromRequest ?? props.defaultIdpUrl
       )
@@ -298,7 +297,7 @@ export default function IndexR(props: {
         : restoreRPCCall()
 
     const idpURLFromRequest = hush(IDPURLRequest.decode(pendingRPCCall))
-      ?.payload.idpURL
+      ?.payload.idpUrl
 
     if (idpURLFromRequest) {
       setIdpURL(idpURLFromRequest)
