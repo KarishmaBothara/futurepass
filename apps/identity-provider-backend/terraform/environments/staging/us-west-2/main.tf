@@ -6,7 +6,7 @@ variable "image_tag" {
 locals {
   oidc_cdn_record_weight = 0 # between 0 and 255
   pass_online_domain     = "passonline.cloud"
-  extra_oidc_subdomains  = []
+  extra_oidc_subdomains  = ["jen"]
 }
 
 module "futureverse-oidc" {
@@ -25,7 +25,7 @@ module "futureverse-oidc" {
   oidc_hostname           = "https://login.futureverse.cloud"
   sendgrid_from_email     = "verify@futureverse.cloud"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
-  foundation_api_base_url = "https://foundation.futureverse.cloud"
+  foundation_api_base_url = "https://foundation.passonline.cloud"
   logger_level            = "debug"
   oidc_cdn_record_weight  = local.oidc_cdn_record_weight
 
@@ -49,14 +49,14 @@ module "futureverse-oidc" {
   tiktok_client_id = "sbawrbbvm9tzgly9sx"
 
   # well-known clients
-  signer_client_id            = "signer"
-  signer_legacy_redirect_uri  = "https://signer.futureverse.cloud/api/auth/callback/fv"
-  signer_redirect_uri         = "https://signer.passonline.cloud/api/auth/callback/fv"
-  demo_client_id              = "demo"
-  demo_redirect_uri           = "https://demo.futureverse.cloud/api/auth/callback/fv"
-  dashboard_hostname          = "https://identity-dashboard.futureverse.cloud"
-  dashboard_client_id         = "dashboard"
-  dashboard_redirect_uri      = "https://identity-dashboard.futureverse.cloud/login,https://futureverse-identity-dashboard-*.vercel.app/login"
+  signer_client_id           = "signer"
+  signer_legacy_redirect_uri = "https://signer.futureverse.cloud/api/auth/callback/fv"
+  signer_redirect_uri        = "https://signer.passonline.cloud/api/auth/callback/fv"
+  demo_client_id             = "demo"
+  demo_redirect_uri          = "https://demo.futureverse.cloud/api/auth/callback/fv"
+  dashboard_hostname         = "https://identity-dashboard.futureverse.cloud"
+  dashboard_client_id        = "dashboard"
+  dashboard_redirect_uri     = "https://identity-dashboard.futureverse.cloud/login,https://futureverse-identity-dashboard-*.vercel.app/login"
 
   # allow using wildcards in the redirect url
   allow_wildcards = true
