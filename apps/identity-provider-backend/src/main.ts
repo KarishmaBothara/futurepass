@@ -432,7 +432,6 @@ async function main() {
 
   const oidcProvider = await createOIDCRoutes(server, config)
 
-
   const identityProviderFrontendPrivateRoutes = [
     '/login/terms',
     '/login/auth/sms',

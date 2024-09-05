@@ -23,65 +23,155 @@ resource "aws_lb_listener" "alb_80" {
   }
 }
 
-# uncomment the following rule once we know which frontends need to be blocked
-# resource "aws_lb_listener_rule" "deny_backend" {
-#   listener_arn = aws_lb_listener.alb_80.arn
-#   priority     = 100
+resource "aws_lb_listener_rule" "allow_reg_from_maintenance_service" {
+  listener_arn = aws_lb_listener.alb_80.arn
+  priority     = 100
 
-#   action {
-#     type = "fixed-response"
-#     fixed_response {
-#       content_type = "text/plain"
-#       message_body = "403: Forbidden"
-#       status_code  = "403"
-#     }
-#   }
+  action {
+    type             = "forward"
+    target_group_arn = module.fargate.target_group_arn[0]
+  }
 
-#   condition {
-#     host_header {
-#         values = var.backend_denied_hosts
-#     }
-#   }
+  condition {
+    path_pattern {
+      values = ["/reg*"]
+    }
+  }
 
-#   condition {
+  condition {
+    http_request_method {
+      values = ["GET"]
+    }
+  }
 
-#     # please refers to https://github.com/panva/node-oidc-provider/blob/main/docs/README.md#routes
+  condition {
+    http_header {
+      http_header_name = "Origin"
+      values           = ["https://maintenance.${var.pass_online_domain}", "https://maintenance.${var.zone_name}"]
+    }
+  }
+}
 
-#     /**
-#      *    
-#      *   {
-#           authorization: '/auth',
-#           backchannel_authentication: '/backchannel',
-#           code_verification: '/device',
-#           device_authorization: '/device/auth',
-#           end_session: '/session/end',
-#           introspection: '/token/introspection',
-#           jwks: '/jwks',
-#           pushed_authorization_request: '/request',
-#           registration: '/reg',
-#           revocation: '/token/revocation',
-#           token: '/token',
-#           userinfo: '/me'
-#         }
-#      *
-#      */
+resource "aws_lb_listener_rule" "allow_reg_from_managecilents" {
+  listener_arn = aws_lb_listener.alb_80.arn
+  priority     = 101
 
-#     path_pattern {
-#         values = [
-#           "/auth*", 
-#           "/backchannel*", 
-#           "/device*", 
-#           "/session*", 
-#           "/token*", 
-#           "/jwks*", 
-#           "/request*", 
-#           "/reg*", 
-#           "/me*",
-#           "/manageclients*"
-#         ]
-#     }
-#   }
-# }
+  action {
+    type             = "forward"
+    target_group_arn = module.fargate.target_group_arn[0]
+  }
+
+  condition {
+    path_pattern {
+      values = ["/reg*"]
+    }
+  }
+
+  condition {
+    http_header {
+      http_header_name = "Referer"
+      values           = ["https://${var.generic_oidc_domain}/manageclients", "https://${var.domain_name}/manageclients"]
+    }
+  }
+  condition {
+    host_header {
+      values = [var.generic_oidc_domain, var.domain_name]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "block_direct_reg_on_main_domains" {
+  listener_arn = aws_lb_listener.alb_80.arn
+  priority     = 102
+
+  action {
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "403: forbidden"
+      status_code  = "403"
+    }
+  }
+
+  condition {
+    path_pattern {
+      values = ["/reg*"]
+    }
+  }
+
+  condition {
+    host_header {
+      values = [var.generic_oidc_domain, var.domain_name]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "allow_manageclients_on_main_domains" {
+  listener_arn = aws_lb_listener.alb_80.arn
+  priority     = 103
+
+  action {
+    type             = "forward"
+    target_group_arn = module.fargate.target_group_arn[0]
+  }
+
+  condition {
+    path_pattern {
+      values = ["/manageclients*"]
+    }
+  }
+  condition {
+    host_header {
+      values = [var.generic_oidc_domain, var.domain_name]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "block_from_tenants" {
+  listener_arn = aws_lb_listener.alb_80.arn
+  priority     = 104
+
+  action {
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "404: not found"
+      status_code  = "404"
+    }
+  }
+
+  condition {
+    path_pattern {
+      # Note: This can include only 5 paths as per aws limitation.
+      values = ["/manageclients*", "/reg*"]
+    }
+  }
+  condition {
+    host_header {
+      values = ["*.${var.pass_online_domain}"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "block_reg_from_rest" {
+  listener_arn = aws_lb_listener.alb_80.arn
+  priority     = 105
+
+  action {
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "403: forbidden"
+      status_code  = "403"
+    }
+  }
+
+  condition {
+    path_pattern {
+      values = ["/reg*"]
+    }
+  }
+}
 
 output "alb_dns_name" {
   value = module.alb.dns_name

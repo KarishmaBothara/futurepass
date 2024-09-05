@@ -11,6 +11,7 @@ import { IOtpStorage } from '../src/services/otp/IOtpStorage'
 import { startEventListening } from './eventListener'
 import { getGenericErrorScreen } from './genericErrorScreen'
 import { identityProviderBackendLogger } from './logger'
+import * as MDW from './middleware'
 import { experienceFinderWithInteraction } from './middleware/experienceFinderWithInteraction'
 import LoginRouterController from './routes/login/loginRouterController'
 import LogoutRouterController from './routes/logout/logoutRouterController'
@@ -435,6 +436,9 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
     }),
     new TenantAssetConfigRouterController().getRouter()
   )
+
+  provider.use(MDW.openIdConfigurationMiddleware)
+
   return provider
 }
 
