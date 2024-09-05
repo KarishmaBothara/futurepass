@@ -743,26 +743,26 @@ const ENDPOINTS = deepFreeze({
     ASSET_REGISTRY_URL:
       'https://saybx2ywpd.execute-api.us-west-2.amazonaws.com/graphql',
   },
-  NEPTUNE: {
-    ASSET_INDEXER_GRAPHQL_URL:
-      'https://w1jv6xw3jh.execute-api.us-west-2.amazonaws.com/',
-    BRIDGE_GRAPHQL_URL:
-      'https://ap-southeast-2.aws.services.cloud.mongodb.com/api/client/v2.0/app/devnet-web-app-ywdgldq/graphql',
-    ARCHIVE_GRAPHQL_URL: 'https://guided-kodiak-26.hasura.app/v1/graphql',
-    // This is the Porcini endpoint, sprout-1 version isn't ready yet.
-    FUTURESCORE_URL:
-      'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
-    //TODO: update this once it's ready. Currently, it is the same as DEVELOPMENT.
-    FUTURESCORE_CACHE_URL:
-      'https://iyatsjkgt4.execute-api.us-west-2.amazonaws.com/api/v1/cache',
-    ACCOUNTS_INDEXER_URL:
-      'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
-    FUTURESCORE_COMBINER_URL:
-      'https://devnet.account-linker.api.futurepass.futureverse.dev/api/v1',
-    BRIDGE_MONGO_URL:
-      'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
-    ASSET_REGISTRY_URL: 'https://ar-api.futureverse.dev/graphql',
-  },
+  // NEPTUNE: {
+  //   ASSET_INDEXER_GRAPHQL_URL:
+  //     'https://w1jv6xw3jh.execute-api.us-west-2.amazonaws.com/',
+  //   BRIDGE_GRAPHQL_URL:
+  //     'https://ap-southeast-2.aws.services.cloud.mongodb.com/api/client/v2.0/app/devnet-web-app-ywdgldq/graphql',
+  //   ARCHIVE_GRAPHQL_URL: 'https://guided-kodiak-26.hasura.app/v1/graphql',
+  //   // This is the Porcini endpoint, sprout-1 version isn't ready yet.
+  //   FUTURESCORE_URL:
+  //     'https://pljs0td9ya.execute-api.us-west-2.amazonaws.com/api/v2/futurescore',
+  //   //TODO: update this once it's ready. Currently, it is the same as DEVELOPMENT.
+  //   FUTURESCORE_CACHE_URL:
+  //     'https://iyatsjkgt4.execute-api.us-west-2.amazonaws.com/api/v1/cache',
+  //   ACCOUNTS_INDEXER_URL:
+  //     'https://devnet.account-indexer.api.futurepass.futureverse.dev/api/v1',
+  //   FUTURESCORE_COMBINER_URL:
+  //     'https://devnet.account-linker.api.futurepass.futureverse.dev/api/v1',
+  //   BRIDGE_MONGO_URL:
+  //     'https://ap-southeast-2.aws.data.mongodb-api.com/app/data-etbhg/endpoint/data/v1',
+  //   ASSET_REGISTRY_URL: 'https://ar-api.futureverse.dev/graphql',
+  // },
 } as const)
 
 const MISC = deepFreeze({

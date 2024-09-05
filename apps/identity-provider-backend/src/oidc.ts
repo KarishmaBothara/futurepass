@@ -428,6 +428,13 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
   )
   app.use('/logout', new LogoutRouterController(provider).getRouter())
 
+  app.use(
+    '/tenant',
+    cors({
+      origin: [C.isDevelopment ? '*' : C.SIGNER_HOSTNAME],
+    }),
+    new TenantAssetConfigRouterController().getRouter()
+  )
   return provider
 }
 
