@@ -14,7 +14,7 @@ const CustodialSigner = ({ onConfirm, onCancel }: Props): JSX.Element => {
   return (
     <div
       id="page"
-      className="page h-[100vh] w-full px-6 py-5 flex flex-col text-colorBrand"
+      className="page h-[100svh] w-full px-6 py-5 flex flex-col text-colorBrand"
     >
       <div
         id="custodial-signer__tenant-logo"

@@ -17,7 +17,7 @@ function CustomApp({ Component, pageProps }: AppProps) {
   return (
     <>
       <Head>
-        <title>FuturePass</title>
+        <></>
       </Head>
       <main>
         <SessionProvider>
