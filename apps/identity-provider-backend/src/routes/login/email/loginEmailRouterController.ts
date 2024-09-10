@@ -63,7 +63,8 @@ export default class LoginEmailRouterController extends RouterController {
         await this.#oidcRoutesConfig.mailer.sendEmail(
           otpCallbackRequest.email,
           otp,
-          clientId
+          clientId,
+          req.hostname
         )
 
         identityProviderBackendLogger.streamApiData(
