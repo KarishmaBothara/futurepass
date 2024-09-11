@@ -4,18 +4,19 @@ import * as E from 'fp-ts/Either'
 import * as t from 'io-ts'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import { JEN_PASS_NAME } from '../../common/constants'
 import {
   TenantLogo,
   Icon,
   ProgressIndicator,
   RoundedButton,
 } from '../../components'
+import { useHTMLTenantContext } from '../../providers/HTMLTenantContextProvider'
 import FutureverseTerms from './futureverseTerms'
 import PassonlineTerms from './passonlineTerms'
 
 type Props = {
   sitekey: string
-  usePassonlineTerms: boolean
 }
 export default function Terms(props: Props) {
   const [isLoading, setIsLoading] = React.useState(false)
@@ -25,6 +26,13 @@ export default function Terms(props: Props) {
   const navigate = useNavigate()
   const [hCaptchaToken, setHCaptchaToken] = React.useState<string | null>(null)
   const hCaptchaRef = React.useRef<HCaptcha | null>(null)
+  const { tenantConfig } = useHTMLTenantContext()
+
+  const usePassonlineTerms = React.useMemo(() => {
+    // It is the requirement that we only need to enable the Pass T&C for Jen atm
+    // We can add more complicated logic here late
+    return tenantConfig?.name.toLowerCase() === JEN_PASS_NAME
+  }, [tenantConfig?.name])
 
   const acceptTerms = React.useCallback(() => {
     if (isLoadingRef.current) return
@@ -140,8 +148,7 @@ export default function Terms(props: Props) {
         </div>
 
         <div className="terms__content flex flex-col text-left overflow-y-scroll px-10 mb-[22px] pb-[25px] text-colorSecondary font-ObjektivMk1Medium text-fontExtraSmall gap-normal md:text-fontSmall">
-          {props.usePassonlineTerms && <PassonlineTerms />}
-          {!props.usePassonlineTerms && <FutureverseTerms />}
+          {usePassonlineTerms ? <PassonlineTerms /> : <FutureverseTerms />}
 
           <div className="terms__content_hcaptcha">
             <HCaptcha

@@ -207,3 +207,9 @@ export const COUNTRYCODES = [
   '996',
   '998',
 ]
+
+// use all lowercase names here
+export const DEFAULT_PASS_NAME = 'fv'
+export const JEN_PASS_NAME = 'jenpass'
+
+export const SUPPORTED_PASS_NAME = [DEFAULT_PASS_NAME, JEN_PASS_NAME]

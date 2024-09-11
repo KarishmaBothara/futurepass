@@ -67,11 +67,6 @@ const client = createClient({
 })
 
 function App() {
-  const usePassonlineTerms =
-    ['passonline.dev', 'passonline.cloud', 'pass.online'].filter((val) => {
-      return window.location.host.includes(val)
-    }).length > 0
-
   const router = createBrowserRouter([
     {
       path: '/',
@@ -95,12 +90,7 @@ function App() {
     },
     {
       path: '/login/terms',
-      element: (
-        <Terms
-          sitekey={hcaptchaSiteKey}
-          usePassonlineTerms={usePassonlineTerms}
-        />
-      ),
+      element: <Terms sitekey={hcaptchaSiteKey} />,
     },
     {
       path: '/login/auth/sms',
