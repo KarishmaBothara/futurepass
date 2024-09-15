@@ -1,5 +1,7 @@
 import { tenant, TenantConfigWithBaseUrl } from '@futureverse/common'
 import React from 'react'
+import enTranslations from '../assets/i18n/translation-fallback-en.json'
+import jpTranslations from '../assets/i18n/translation-fallback-jp.json'
 
 interface HTMLTenantContextType {
   initCompleted: boolean
@@ -47,7 +49,14 @@ export const HTMLTenantContextProvider: React.FC<
 
   React.useEffect(() => {
     if (tenantConfig) {
-      tenant.init(tenantConfig)
+      tenant.init(tenantConfig, undefined, {
+        en: {
+          fallback: enTranslations,
+        },
+        jp: {
+          fallback: jpTranslations,
+        },
+      })
       setInitCompleted(true)
     }
   }, [tenantConfig])

@@ -1,15 +1,11 @@
 import { LoggerProvider } from '@futureverse/stateboss'
 import * as L from '@sylo/logger'
-import { SessionProvider } from 'next-auth/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AppProps } from 'next/app'
 import dynamic from 'next/dynamic'
 import Head from 'next/head'
+import { SessionProvider } from 'next-auth/react'
 import './styles.css'
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from '@tanstack/react-query'
 
 const queryClient = new QueryClient()
 

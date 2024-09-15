@@ -2,6 +2,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { composePlugins, withNx } = require('@nx/next')
+const TerserPlugin = require('terser-webpack-plugin')
 
 /**
  * @type {import('@nx/next/plugins/with-nx').WithNxOptions}
@@ -27,15 +28,12 @@ const nextConfig = {
     return {
       ...config,
       optimization: {
-        minimize: false,
+        minimize: true,
+        minimizer: [new TerserPlugin()],
       },
     }
   },
-  transpilePackages: [
-    '@futureverse/experience-sdk',
-    '@lapo/asn1js',
-    '@futureverse/component-library',
-  ],
+  transpilePackages: ['@futureverse/experience-sdk', '@lapo/asn1js'],
 }
 
 const plugins = [

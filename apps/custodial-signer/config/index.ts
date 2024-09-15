@@ -20,9 +20,6 @@ export const config = {
     get host() {
       return sdk.io.fromEnv('NEXTAUTH_URL')
     },
-    get defaultIdpURL() {
-      return sdk.io.fromEnv('DEFAULT_IDP_DOMAIN')
-    },
   },
   public: {
     get idpURLs() {
@@ -67,6 +64,14 @@ export const config = {
         throw new Error('Invalid NEXT_PUBLIC_ETHERSCAN_API_KEY')
       }
       return apiKey
+    },
+    get defaultIdpURL() {
+      return sdk.io.fromEnvNextJS(
+        'NEXT_PUBLIC_DEFAULT_IDP_DOMAIN',
+        process.env['NEXT_PUBLIC_DEFAULT_IDP_DOMAIN'],
+        'https://login.futureverse.app',
+        t.string.decode
+      )
     },
   },
 }

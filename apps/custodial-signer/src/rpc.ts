@@ -26,7 +26,7 @@ export abstract class ARPCServer extends BaseRPCServer<
     return this.receiveMessage(msg, connection)
   }
 
-  constructor(private readonly config: unknown) {
+  constructor() {
     super(CustodialAPI)
     this.#listener = (ev: MessageEvent<unknown>) => {
       this.receiveMessage(ev.data, { origin: ev.origin })

@@ -81,6 +81,7 @@ async function main() {
   const keystore = await njose.JWK.asKeyStore(C.KEYSTORE)
 
   const server = express()
+
   server.set('trust proxy', 1) // trust first proxy
 
   server.use(AWSXRay.express.openSegment(SERVICE_NAME))
@@ -306,6 +307,17 @@ async function main() {
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the condition make the code more readable
       if (sub.type === 'email' || sub.type === 'idp') {
+        if (sub.type === 'idp') {
+          if (!sub.sub) {
+            return null
+          }
+        }
+        if (sub.type === 'email') {
+          if (!sub.email) {
+            return null
+          }
+        }
+
         // TODO we could cache this look up
         const info = await FoundationAPI.keyInfo(
           C.FOUNDATION_API_BASE_URL,

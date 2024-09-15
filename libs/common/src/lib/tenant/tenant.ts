@@ -1,4 +1,5 @@
 import * as sdk from '@futureverse/experience-sdk'
+import { ResourceLanguage } from 'i18next'
 import { initI18n } from './i18n'
 import { TenantConfigWithAssets, TenantConfigWithBaseUrl } from './tenant.types'
 
@@ -47,7 +48,11 @@ async function getTenantAssetConfigFromIDP(idpUrl: string) {
   return sdk.hush(TenantConfigWithAssets.decode(config))
 }
 
-function init(tenantConfig: TenantConfigWithBaseUrl, CSSFiles: string[] = []) {
+function init(
+  tenantConfig: TenantConfigWithBaseUrl,
+  CSSFiles: string[] = [],
+  defaultTranslations?: Record<string, ResourceLanguage>
+) {
   // set favicon
   const fav = document.createElement('link')
   fav.rel = 'icon'
@@ -58,7 +63,7 @@ function init(tenantConfig: TenantConfigWithBaseUrl, CSSFiles: string[] = []) {
   // set title
   document.title = tenantConfig.name
 
-  initI18n(tenantConfig, fallbackTenantConfig)
+  initI18n(tenantConfig, fallbackTenantConfig, defaultTranslations)
 
   CSSFiles.forEach((cssFile) => {
     const css = document.createElement('link')

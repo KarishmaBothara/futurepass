@@ -1,6 +1,11 @@
 import { tenant, TenantConfigWithBaseUrl } from '@futureverse/common'
 import { useQuery } from '@tanstack/react-query'
+import i18next from 'i18next'
 import React from 'react'
+import enTranslation from '../assets/i18n/translation-fallback-en.json'
+import jpTranslation from '../assets/i18n/translation-fallback-jp.json'
+import { Loading } from '../components/Loading'
+import { useRPCCallContext } from './rpc'
 
 interface TenantContextType {
   error: Error | null
@@ -18,14 +23,26 @@ export const TenantContext = React.createContext<TenantContextType | undefined>(
 
 interface TenantContextProviderProps {
   children: React.ReactNode
-  idpURL: string | null
 }
 
 export const TenantContextProvider: React.FC<TenantContextProviderProps> = ({
   children,
-  idpURL,
 }) => {
   const [initCompleted, setInitCompleted] = React.useState<boolean>(false)
+
+  const [i18nInitialized, setI18nInitialized] = React.useState<boolean>(
+    i18next.isInitialized
+  )
+
+  const { idpURL } = useRPCCallContext()
+
+  React.useEffect(() => {
+    if (!i18nInitialized) {
+      i18next.on('initialized', () => {
+        setI18nInitialized(true)
+      })
+    }
+  }, [i18nInitialized])
 
   const {
     data: tenantAssetConfig,
@@ -57,10 +74,21 @@ export const TenantContextProvider: React.FC<TenantContextProviderProps> = ({
 
   React.useEffect(() => {
     if (tenantAssetConfig) {
-      tenant.init(tenantAssetConfig.tenantConfig, tenantAssetConfig.cssFiles)
+      tenant.init(tenantAssetConfig.tenantConfig, tenantAssetConfig.cssFiles, {
+        en: {
+          fallback: enTranslation,
+        },
+        jp: {
+          fallback: jpTranslation,
+        },
+      })
       setInitCompleted(true)
     }
   }, [tenantAssetConfig])
+
+  if (!i18nInitialized || !initCompleted) {
+    return <Loading />
+  }
 
   return (
     <TenantContext.Provider

@@ -49,20 +49,15 @@ export async function getTenantAssets(
     const cdnHost = C.CDN_HOSTNAME
     const baseUrl = `${cdnHost}/futurepass/${tenantId}/assets`
 
-    const tenantFileStructure = await getRemoteJson(
-      `${baseUrl}/manifest.json`,
-      TenantFileManifest
-    )
+    const [tenantFileStructure, baseTenantConfig] = await Promise.all([
+      getRemoteJson(`${baseUrl}/manifest.json`, TenantFileManifest),
+      getRemoteJson(`${baseUrl}/config/config.json`, BaseTenantConfig),
+    ])
 
     const allFiles = Object.values(tenantFileStructure.files)
 
     const cssFiles = allFiles.filter((file) =>
       file.toLowerCase().endsWith('.css')
-    )
-
-    const baseTenantConfig = await getRemoteJson(
-      `${baseUrl}/config/config.json`,
-      BaseTenantConfig
     )
 
     return {
