@@ -49,3 +49,15 @@ export function toChainLocation(chainId: number, contractAddress: string) {
   }
   return chainLocationE.right
 }
+
+export const getAndStoreReferrer = () => {
+  const signerReferrerKey = 'signer:referrer'
+  const referrerHost = new URL(document.referrer).host;
+  const currentLocationHost = location.host
+  const storedReferrer = localStorage.getItem(signerReferrerKey)
+  if (referrerHost != currentLocationHost) {
+    localStorage.setItem(signerReferrerKey, referrerHost)
+    return referrerHost
+  }
+  return storedReferrer || referrerHost
+}

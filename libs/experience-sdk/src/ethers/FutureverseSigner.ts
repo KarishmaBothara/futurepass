@@ -82,7 +82,6 @@ export class FutureverseSigner extends Signer {
         account: this.#requireEOA(),
         // TODO do NOT use serializeTransaction as parseTransaction fills in wrong defaults!
         transaction: serializeTransaction(tx as UnsignedTransaction),
-
         idpUrl: this.idpUrl,
       })
     })

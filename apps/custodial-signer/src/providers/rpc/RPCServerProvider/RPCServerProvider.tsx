@@ -26,15 +26,7 @@ export const RPCServerContextProvider: React.FC<
     React.useState<InteractiveSignRequest | null>(null)
 
   React.useEffect(() => {
-    if (!pendingRPCCall) {
-      return
-    }
-
-    if (!idpURL) {
-      return
-    }
-
-    if (!user) {
+    if (!pendingRPCCall || !idpURL || !user) {
       return
     }
 

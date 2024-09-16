@@ -3,6 +3,7 @@
     "custodial-signer__content_message-1": "Please confirm you would like to transact with:",
     "custodial-signer__buttons_cancel-button": "Cancel",
     "custodial-signer__buttons_confirm-button": "Confirm",
-    "custodial-signer__content_message-2": "https://futurepass.futureverse.app/"
+    "custodial-signer__experience_host": "https://futurepass.futureverse.app/",
+    "custodial-signer__content_message_title": "Message:"
   }
 }
