@@ -1,3 +1,18 @@
+# [1.5.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.4.1...experience-sdk-v1.5.0) (2024-09-17)
+
+
+### Bug Fixes
+
+* **e-sdk:** remove the devnet porcini constant variables ([#313](https://github.com/futureversecom/futurepass/issues/313)) ([93cb724](https://github.com/futureversecom/futurepass/commit/93cb724e8ca1d519e4a648089b57e41ec0d35799))
+* **idp-b:** revert the changes on main ([#326](https://github.com/futureversecom/futurepass/issues/326)) ([42ad8aa](https://github.com/futureversecom/futurepass/commit/42ad8aaae406181bf3b1675138d0edf3afaa6525))
+
+
+### Features
+
+* **cs:** show signing info in signer pop-up ([#319](https://github.com/futureversecom/futurepass/issues/319)) ([5f7dddb](https://github.com/futureversecom/futurepass/commit/5f7dddbd1e6d19abda1cbd4fda1209f39add1a1d))
+* **e-sdk:** add ZRP token ([#334](https://github.com/futureversecom/futurepass/issues/334)) ([988e107](https://github.com/futureversecom/futurepass/commit/988e1073a5979f19314722c0fb165792bbf153cd))
+* **e-sdk:** revert SDK prod domain to futureverse.app ([#315](https://github.com/futureversecom/futurepass/issues/315)) ([2c47d39](https://github.com/futureversecom/futurepass/commit/2c47d391e846f73258c90510da8a1263dfbfe725))
+
 ## [1.4.1](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.4.0...experience-sdk-v1.4.1) (2024-08-22)
 
 
