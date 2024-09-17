@@ -216,6 +216,11 @@ export const tokenConfig = {
     chainType: 'root',
     location: '59492',
   },
+  '7672:ZRP': {
+    chainId: 7672,
+    chainType: 'root',
+    location: '200804',
+  },
   '7672:SYLO': {
     chainId: 7672,
     chainType: 'root',
@@ -454,6 +459,11 @@ export const tokenConfig = {
     chainId: 7668,
     chainType: 'root',
     location: '54372',
+  },
+  '7668:ZRP': {
+    chainId: 7668,
+    chainType: 'root',
+    location: '121956',
   },
 } as const
 
