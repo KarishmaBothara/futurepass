@@ -1,3 +1,16 @@
+# [1.11.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.10.0...react-sdk-v1.11.0) (2024-09-17)
+
+
+### Bug Fixes
+
+* **e-sdk:** remove the devnet porcini constant variables ([#313](https://github.com/futureversecom/futurepass/issues/313)) ([93cb724](https://github.com/futureversecom/futurepass/commit/93cb724e8ca1d519e4a648089b57e41ec0d35799))
+
+
+### Features
+
+* **e-sdk:** add ZRP token ([#334](https://github.com/futureversecom/futurepass/issues/334)) ([988e107](https://github.com/futureversecom/futurepass/commit/988e1073a5979f19314722c0fb165792bbf153cd))
+* **e-sdk:** revert SDK prod domain to futureverse.app ([#315](https://github.com/futureversecom/futurepass/issues/315)) ([2c47d39](https://github.com/futureversecom/futurepass/commit/2c47d391e846f73258c90510da8a1263dfbfe725))
+
 # [1.10.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.9.0...react-sdk-v1.10.0) (2024-08-30)
 
 
