@@ -3,6 +3,7 @@ import Provider from 'oidc-provider'
 
 import { identityProviderBackendLogger } from '../../logger'
 import { generateErrorRouteUri } from '../../utils'
+import { revokeTokens } from '../../utils/session'
 import { RouterController } from '../routerController'
 
 export default class LogoutRouterController extends RouterController {
@@ -21,9 +22,10 @@ export default class LogoutRouterController extends RouterController {
       // 2. remove frontend logout page
       const sessionId =
         req.cookies['_session'] || req.cookies['_session.legacy']
-        const session = await this.provider.Session.find(sessionId)
-      if(session) {
-        await session?.destroy()
+      const session = await this.provider.Session.find(sessionId)
+      if (session) {
+        revokeTokens({ sessionId, provider: this.provider })
+        await session.destroy()
       }
 
       req.session.destroy(() => {

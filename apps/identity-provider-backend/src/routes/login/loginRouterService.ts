@@ -14,6 +14,7 @@ import { OIDCRoutesConfig } from '../../oidc'
 import { config as C } from '../../serverConfig'
 import { FVSub, FVUser } from '../../types'
 import { deriveRAddress, generateErrorRouteUri } from '../../utils'
+import { revokeTokens } from '../../utils/session'
 import RouterService from '../routerService'
 
 const snowflake = new Snowflake()
@@ -596,22 +597,7 @@ export default class LoginRouterService extends RouterService {
         const session = await this.provider.Session.find(sessionId)
         const iteraction = await this.provider.Interaction.find(interaction)
         if (iteraction?.session && session?.accountId != accountId) {
-          if (session?.authorizations) {
-            await Promise.allSettled(
-              Object.entries(session.authorizations).map(
-                async ([_, { grantId }]) => {
-                  if (grantId) {
-                    await this.provider.RefreshToken.revokeByGrantId(grantId)
-                    await this.provider.AuthorizationCode.revokeByGrantId(
-                      grantId
-                    )
-                    await this.provider.DeviceCode.revokeByGrantId(grantId)
-                    await this.provider.Grant.adapter.destroy(grantId)
-                  }
-                }
-              )
-            )
-          }
+          await revokeTokens({ sessionId, provider: this.provider })
           await session?.destroy()
           delete iteraction.session
           await iteraction.save(3600) // 1h ttl
