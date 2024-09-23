@@ -6,7 +6,7 @@ variable "image_tag" {
 locals {
   oidc_cdn_record_weight = 0 # between 0 and 255
   pass_online_domain     = "pass.online"
-  extra_oidc_subdomains  = []
+  extra_oidc_subdomains  = ["jen"]
 }
 
 module "futureverse-oidc" {
@@ -25,7 +25,7 @@ module "futureverse-oidc" {
   oidc_hostname           = "https://login.futureverse.app"
   sendgrid_from_email     = "verify@futureverse.app"
   sendgrid_template_id    = "d-78f913c0d8c7473fa9fe4e158134b745"
-  foundation_api_base_url = "https://foundation.futureverse.app"
+  foundation_api_base_url = "https://foundation.pass.online"
   logger_level            = "info"
   oidc_cdn_record_weight  = local.oidc_cdn_record_weight
 
@@ -49,14 +49,14 @@ module "futureverse-oidc" {
   tiktok_client_id = "awb4s83vn3s20kd3"
 
   # well-known clients
-  signer_client_id    = "signer"
-  signer_legacy_redirect_uri  = "https://signer.futureverse.app/api/auth/callback/fv"
-  signer_redirect_uri = "https://signer.pass.online/api/auth/callback/fv"
-  demo_client_id      = "demo"
-  demo_redirect_uri   = "https://identity-demo.futureverse.app/api/auth/callback/fv"
-  dashboard_hostname     = "https://futurepass.futureverse.app,https://futurepass-preview.futureverse.cloud"
-  dashboard_client_id    = "dashboard"
-  dashboard_redirect_uri = "https://futurepass.futureverse.app/login,https://futurepass-preview.futureverse.cloud/login"
+  signer_client_id           = "signer"
+  signer_legacy_redirect_uri = "https://signer.futureverse.app/api/auth/callback/fv"
+  signer_redirect_uri        = "https://signer.pass.online/api/auth/callback/fv"
+  demo_client_id             = "demo"
+  demo_redirect_uri          = "https://identity-demo.futureverse.app/api/auth/callback/fv"
+  dashboard_hostname         = "https://futurepass.futureverse.app,https://futurepass-preview.futureverse.cloud"
+  dashboard_client_id        = "dashboard"
+  dashboard_redirect_uri     = "https://futurepass.futureverse.app/login,https://futurepass-preview.futureverse.cloud/login"
 
   # ...
   sacrifice_seekers_contract = "0x8CF70100EE87a3105a4Db1b5a941E3e43B004a94"
@@ -73,7 +73,7 @@ module "futureverse-oidc" {
   futurescore_offchain_challenge_id = "off-chain:futurepass:futurepass-quest-1d4ffb85-e71a-42f5-85f8-10b6565436ab:FuturescoreOnboarding"
 
   # Delegated account indexer api base url
-  delegated_account_indexer_api_base_url = "https://account-indexer.api.futurepass.futureverse.app/"
+  delegated_account_indexer_api_base_url = "https://account-indexer.pass.online/"
   evm_chain_id                           = 1
 
   # rate limit
@@ -84,7 +84,7 @@ module "futureverse-oidc" {
   twilio_sms_verification_service_id = "VA6d9740eca9aa507ee03b52d49785109e"
 
   trn_rpc_url_websocket = "wss://tkk-fullnode.oreg.prod.rootnet.app/ws"
-  account_linker_api    = "https://account-linker.api.futurepass.futureverse.app"
+  account_linker_api    = "https://account-linker.pass.online"
 
   asset_registry_quest_event_endpoint = "https://6invam2j0m.execute-api.us-west-2.amazonaws.com"
 
