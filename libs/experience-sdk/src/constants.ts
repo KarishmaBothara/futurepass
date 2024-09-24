@@ -328,8 +328,8 @@ export type Environment = { idpURL: string; signerURL: string; chain: Chain }
 export const ENVIRONMENTS = deepFreeze({
   production: {
     chain: CHAINS.TRN.MAINNET,
-    idpURL: 'https://login.futureverse.app',
-    signerURL: 'https://signer.futureverse.app',
+    idpURL: 'https://login.pass.online',
+    signerURL: 'https://signer.pass.online',
   },
   staging: {
     chain: CHAINS.TRN.PORCINI,
