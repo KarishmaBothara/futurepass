@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.6.0...experience-sdk-v1.7.0) (2024-09-24)
+
+
+### Features
+
+* **e-sdk:** prepare a new e-sdk release ([#354](https://github.com/futureversecom/futurepass/issues/354)) ([2d86887](https://github.com/futureversecom/futurepass/commit/2d868870fa01f2453eed0a9777a9d71dfe3eb1dd))
+
 # [1.6.0](https://github.com/futureversecom/futurepass/compare/experience-sdk-v1.5.0...experience-sdk-v1.6.0) (2024-09-24)
 
 
