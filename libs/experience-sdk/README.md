@@ -10,6 +10,7 @@ provider, various adapters for popular web3 frameworks such as web3-react and
 wagmi, and support for signing messages using custodial wallets managed by
 Futureverse.
 
+
 ## Features
 
 - **Single Sign-On:** The SDK includes an SSO system via a central OIDC provider
