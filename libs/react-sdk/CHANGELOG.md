@@ -1,3 +1,10 @@
+# [1.12.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.11.0...react-sdk-v1.12.0) (2024-09-24)
+
+
+### Features
+
+* **r-sdk:** update dependencies for r-sdk ([#353](https://github.com/futureversecom/futurepass/issues/353)) ([6907bba](https://github.com/futureversecom/futurepass/commit/6907bba69fabb6194cf90941e9da4c2aa9f969de))
+
 # [1.11.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.10.0...react-sdk-v1.11.0) (2024-09-17)
 
 
