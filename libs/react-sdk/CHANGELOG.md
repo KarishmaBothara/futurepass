@@ -1,3 +1,10 @@
+## [1.12.1](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.12.0...react-sdk-v1.12.1) (2024-09-24)
+
+
+### Bug Fixes
+
+* **r-sdk:** update the dependencies for r-sdk ([#355](https://github.com/futureversecom/futurepass/issues/355)) ([89c0a64](https://github.com/futureversecom/futurepass/commit/89c0a645f3e96ba92fb7c1c7ad61a09f937534a7))
+
 # [1.12.0](https://github.com/futureversecom/futurepass/compare/react-sdk-v1.11.0...react-sdk-v1.12.0) (2024-09-24)
 
 
