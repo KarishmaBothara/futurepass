@@ -26,15 +26,15 @@ const Dropdown: React.FC<DropdownProps> = ({
 
   return (
     <div id="dropdown" className="dropdown relative w-[85px]">
+      {label && (
+        <label
+          id="dropdown__label_text"
+          className="dropdown__label_text absolute -top-2.5 mx-3 px-1.5 bg-black text-colorPrimary text-fontExtraSmall z-10"
+        >
+          {label}
+        </label>
+      )}
       <div className="dropdown__label relative">
-        {label && (
-          <label
-            id="dropdown__label_text"
-            className="dropdown__label_text absolute -top-2 left-2 bg-transparent px-1 text-colorSecondary text-fontExtraSmall z-10"
-          >
-            {label}
-          </label>
-        )}
         <div
           onClick={() => setIsOpen(!isOpen)}
           id="dropdown__input"
