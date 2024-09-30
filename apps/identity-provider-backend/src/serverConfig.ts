@@ -327,9 +327,10 @@ export const config = (() => {
           ? {
               client_id: DEMO_CLIENT_ID,
               client_secret: DEMO_CLIENT_SECRET,
-              redirect_uris: [DEMO_REDIRECT_URI],
+              redirect_uris: parseClientRedirectUrls(DEMO_REDIRECT_URI),
               response_types,
               grant_types,
+              token_endpoint_auth_method,
             }
           : null
 
@@ -339,7 +340,7 @@ export const config = (() => {
         DEMO_CLIENT_SECRET != null
           ? {
               client_id: DEMO_REACT_CLIENT_ID,
-              redirect_uris: [DEMO_REACT_REDIRECT_URI],
+              redirect_uris: parseClientRedirectUrls(DEMO_REACT_REDIRECT_URI),
               response_types,
               grant_types,
               token_endpoint_auth_method,

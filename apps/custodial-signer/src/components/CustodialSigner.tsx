@@ -1,36 +1,34 @@
+import { cn } from '@futureverse/component-library'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { TenantLogo } from './TenantLogo'
-import { cn } from '@futureverse/component-library'
 
 type Props = {
   onConfirm: () => void
   onCancel: () => void
-  experienceHost?: string
   message?: string
 }
 
 const CustodialSigner = ({
   onConfirm,
   onCancel,
-  experienceHost,
   message,
 }: Props): JSX.Element => {
   const [isLoading, setIsLoading] = React.useState(false)
   const { t: translate } = useTranslation()
-  const [isCollapsibleOpen, setIsCollapsibleOpen] = React.useState(false);
-  const collapsibleContentRef = React.useRef<HTMLDivElement>(null);
+  const [isCollapsibleOpen, setIsCollapsibleOpen] = React.useState(false)
+  const collapsibleContentRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
     if (collapsibleContentRef.current) {
       if (isCollapsibleOpen) {
         collapsibleContentRef.current.style.maxHeight =
-          collapsibleContentRef.current.scrollHeight + "px";
+          collapsibleContentRef.current.scrollHeight + 'px'
       } else {
-        collapsibleContentRef.current.style.maxHeight = "0px";
+        collapsibleContentRef.current.style.maxHeight = '0px'
       }
     }
-  }, [isCollapsibleOpen, collapsibleContentRef]);
+  }, [isCollapsibleOpen, collapsibleContentRef])
 
   return (
     <div
@@ -57,42 +55,24 @@ const CustodialSigner = ({
             id="custodial-signer__content"
             className="custodial-signer__content h-full py-3"
           >
-            <p
-              id="custodial-signer__content_message-1"
-              className="custodial-signer__content_message-1 pt-0 pb-2  font-ObjektivMk1WBold text-colorBrand"
-            >
-              {translate(
-                'custodial-signer.custodial-signer__content_message-1'
-              )}
-            </p>
-            <div
-              id="custodial-signer__content_container"
-              className="custodial-signer__content_container-container p-1 bg-colorSecondary break-words"
-            >
-              <p
-                id="custodial-signer__experience_host"
-                className="custodial-signer__experience_host text-colorBrand w-full text-fontSmall"
-              >
-                {experienceHost
-                  ? experienceHost
-                  : translate(
-                    'custodial-signer.custodial-signer__experience_host'
-                  )}
-              </p>
-            </div>
             {message && (
               <div className="custodial-signer__collapsible_container mt-10 rounded-3xl py-3 border-secondary border-2 py-2 px-3 sm:px-10 lg:px-16">
                 <div
                   className="cursor-pointer p-2 flex justify-between font-ObjektivMk1WBold text-colorBrand "
                   onClick={() => setIsCollapsibleOpen(!isCollapsibleOpen)}
                 >
-                  <header>{translate(
-                    'custodial-signer.custodial-signer__content_message_title'
-                  )}</header>
+                  <header>
+                    {translate(
+                      'custodial-signer.custodial-signer__content_message_title'
+                    )}
+                  </header>
                   <div
-                    className={cn(`duration-500 ease-in-out flex items-center`, {
-                      'rotate-180': isCollapsibleOpen
-                    })}
+                    className={cn(
+                      `duration-500 ease-in-out flex items-center`,
+                      {
+                        'rotate-180': isCollapsibleOpen,
+                      }
+                    )}
                   >
                     <svg
                       width="16"

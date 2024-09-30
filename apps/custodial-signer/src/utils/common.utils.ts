@@ -1,6 +1,6 @@
 import crypto from 'crypto'
 import * as sdk from '@futureverse/experience-sdk'
-import { type ClassValue, clsx } from 'clsx'
+import { clsx, type ClassValue } from 'clsx'
 import * as E from 'fp-ts/lib/Either'
 import { twMerge } from 'tailwind-merge'
 
@@ -48,16 +48,4 @@ export function toChainLocation(chainId: number, contractAddress: string) {
     throw new Error('Invalid chain location')
   }
   return chainLocationE.right
-}
-
-export const getAndStoreReferrer = () => {
-  const signerReferrerKey = 'signer:referrer'
-  const referrerHost = new URL(document.referrer).host;
-  const currentLocationHost = location.host
-  const storedReferrer = localStorage.getItem(signerReferrerKey)
-  if (referrerHost != currentLocationHost) {
-    localStorage.setItem(signerReferrerKey, referrerHost)
-    return referrerHost
-  }
-  return storedReferrer || referrerHost
 }
