@@ -20,6 +20,7 @@ export const IconOptions = [
   'Xaman',
   'TiktokLogo',
   'TwitterLogo',
+  'AppleLogo',
 ] as const
 
 export type IconType = (typeof IconOptions)[number]

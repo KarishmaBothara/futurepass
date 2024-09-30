@@ -3,6 +3,7 @@ import Provider from 'oidc-provider'
 
 import { OIDCRoutesConfig } from '../../../oidc'
 import { RouterController } from '../../routerController'
+import LoginAppleRouterController from './apple/loginAppleRouterController'
 import LoginFacebookRouterController from './facebook/loginFacebookRouterController'
 import LoginGoogleRouterController from './google/loginGoogleRouterController'
 import LoginTiktokRouterController from './tiktok/loginTiktokRouterController'
@@ -38,6 +39,11 @@ export default class LoginSocialRouterController extends RouterController {
     this.loginSocialRouter.use(
       '/tiktok',
       new LoginTiktokRouterController(this.provider, this.config).getRouter()
+    )
+
+    this.loginSocialRouter.use(
+      '/apple',
+      new LoginAppleRouterController(this.provider, this.config).getRouter()
     )
 
     return this.loginSocialRouter

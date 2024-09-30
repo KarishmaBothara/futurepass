@@ -263,6 +263,9 @@ dependencies:
   passport:
     specifier: ^0.6.0
     version: 0.6.0
+  passport-apple:
+    specifier: ^2.0.2
+    version: 2.0.2
   passport-facebook:
     specifier: ^3.0.0
     version: 3.0.0
@@ -25767,6 +25770,13 @@ packages:
     resolution: {integrity: sha512-XHXfu/yOQRy9vYOtUDVMN60OEJjW013GoObG1o+xwQTpB9eYJX/BjXMsdW13ZDPruFhYYn0AG22w0xgQMwl3Nw==}
     engines: {node: '>=0.10.0'}
     dev: true
+
+  /passport-apple@2.0.2:
+    resolution: {integrity: sha512-JRXomYvirWeIq11pa/SwhXXxekFWoukMcQu45BDl3Kw5WobtWF0iw99vpkBwPEpdaou0DDSq4udxR34T6eZkdw==}
+    dependencies:
+      jsonwebtoken: 9.0.2
+      passport-oauth2: 1.8.0
+    dev: false
 
   /passport-facebook@3.0.0:
     resolution: {integrity: sha512-K/qNzuFsFISYAyC1Nma4qgY/12V3RSLFdFVsPKXiKZt434wOvthFW1p7zKa1iQihQMRhaWorVE1o3Vi1o+ZgeQ==}

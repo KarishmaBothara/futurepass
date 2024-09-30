@@ -1,29 +1,12 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { NativeFuturePassIdentityRegistry__factory } from '@futureverse/identity-contract-bindings'
-import { Strategy as TikTokStrategy } from '@futureverse/passport-tiktok'
-import { Strategy as TwitterStrategy } from '@superfaceai/passport-twitter-oauth2'
-import { Request } from 'express'
-
 import { either as E } from 'fp-ts'
 import * as t from 'io-ts'
 import { PathReporter } from 'io-ts/lib/PathReporter'
-import passport from 'passport'
-import { Strategy as FacebookStrategy } from 'passport-facebook'
-import { Strategy as GoogleStrategy, Profile } from 'passport-google-oauth20'
-
 import * as CO from '../common'
 import { identityProviderBackendLogger } from '../logger'
 import { config as C } from '../serverConfig'
-import {
-  FVSub,
-  FVUserProfile,
-  FuturePassAccount,
-  FuturePassForEoaResponse,
-  GoogleOauthUserRawProfile,
-  FacebookOauthUserRawProfile,
-  TwitterOauthUserRawProfile,
-  TiktokOauthUserRawProfile,
-} from '../types'
+import { FuturePassAccount, FuturePassForEoaResponse } from '../types'
 
 const nullAddress = '0x0000000000000000000000000000000000000000'
 
@@ -172,152 +155,6 @@ abstract class RouterService {
 
     return delegatedAccountLinkedEoasR.right
   }
-
-  public static getPassport() {
-    return passport
-  }
-
-  public static getStrategyNameForIdpHost(
-    idpHost: string,
-    strategy: 'google' | 'facebook' | 'tiktok' | 'twitter'
-  ) {
-    return `strategy-${strategy}@${idpHost}`
-  }
-}
-
-// TODO implement passport user serialization (3rd party idp support)
-passport.serializeUser(function (user, done) {
-  process.nextTick(() => {
-    done(null, user) // TODO
-  })
-})
-
-// TODO implement passport user serialization (3rd party idp support)
-passport.deserializeUser(function (user, done) {
-  process.nextTick(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/consistent-type-assertions, @typescript-eslint/no-explicit-any -- Express.User is just a interface
-    done(null, user as any)
-  })
-})
-
-const setPassportStrategy = (host: string, origin: string) => {
-  passport.use(
-    `${RouterService.getStrategyNameForIdpHost(host, 'google')}`,
-    new GoogleStrategy(
-      {
-        clientID: C.GOOGLE_CLIENT_ID,
-        clientSecret: C.GOOGLE_CLIENT_SECRET,
-        callbackURL: `${origin}/login/social/google/callback`,
-        state: true,
-        passReqToCallback: true,
-      },
-      (
-        req: Request,
-        _accessToken: string,
-        _refreshToken: string,
-        profile: Profile,
-        cb: (e: Error | null, user: FVSub, info: FVUserProfile) => void
-      ) => {
-        const data = CO.hush(GoogleOauthUserRawProfile.decode(profile._json))
-
-        cb(
-          null,
-          {
-            type: 'idp',
-            idp: 'google',
-            sub: profile.id,
-          },
-          {
-            email: data?.email,
-            hd: data?.hd,
-          }
-        )
-      }
-    )
-  )
-
-  passport.use(
-    `${RouterService.getStrategyNameForIdpHost(host, 'facebook')}`,
-    new FacebookStrategy(
-      {
-        clientID: C.FACEBOOK_CLIENT_ID,
-        clientSecret: C.FACEBOOK_CLIENT_SECRET,
-        callbackURL: `${origin}/login/social/facebook/callback`,
-        profileFields: ['id', 'email'],
-      },
-      function (_, __, profile, cb) {
-        const data = CO.hush(FacebookOauthUserRawProfile.decode(profile._json))
-
-        if (data != null) {
-          cb(
-            null,
-            {
-              type: 'idp',
-              idp: 'facebook',
-              sub: data.id,
-            },
-            {
-              email: data.email,
-            }
-          )
-        }
-      }
-    )
-  )
-
-  passport.use(
-    `${RouterService.getStrategyNameForIdpHost(host, 'twitter')}`,
-    new TwitterStrategy(
-      {
-        clientType: 'confidential', //depends on your Twitter app settings, valid values are `confidential` or `public`
-        clientID: C.TWITTER_CLIENT_ID,
-        clientSecret: C.TWITTER_CLIENT_SECRET,
-        callbackURL: `${origin}/login/social/twitter/callback`,
-      },
-      function (_, __, profile, cb) {
-        const data = CO.hush(TwitterOauthUserRawProfile.decode(profile._json))
-
-        if (data != null) {
-          cb(null, {
-            type: 'idp',
-            idp: 'twitter',
-            sub: data.id,
-          })
-        }
-      }
-    )
-  )
-
-  passport.use(
-    `${RouterService.getStrategyNameForIdpHost(host, 'tiktok')}`,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call -- passport-tiktok-auth is a js lib, no types for it
-    new TikTokStrategy(
-      {
-        clientID: C.TIKTOK_CLIENT_ID,
-        clientSecret: C.TIKTOK_CLIENT_SECRET,
-        callbackURL: `${origin}/login/social/tiktok/callback`,
-        state: true,
-        pkce: true,
-      },
-      function (_, __, profile, cb) {
-        const rawProfile = CO.hush(
-          TiktokOauthUserRawProfile.decode(profile._json)
-        )
-
-        if (rawProfile != null) {
-          cb(null, {
-            type: 'idp',
-            idp: 'tiktok',
-            sub: rawProfile.data.user.open_id,
-          })
-        }
-      }
-    )
-  )
-}
-
-for (const allowedIdpDomain of C.ALLOWED_IDP_DOMAINS) {
-  setPassportStrategy(allowedIdpDomain.host, allowedIdpDomain.origin)
 }
 
 export default RouterService

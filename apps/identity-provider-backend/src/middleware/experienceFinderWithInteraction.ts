@@ -23,7 +23,7 @@ export const experienceFinderWithInteraction = (provider: Provider) => {
       if (interactionParams == null) {
         // invalid interaction
         identityProviderBackendLogger.error(
-          `Invalid custodial login auth response: ${req.url}`,
+          `Invalid custodial login ${req.path} auth response: ${req.url}`,
           4005102
         )
 
@@ -39,7 +39,9 @@ export const experienceFinderWithInteraction = (provider: Provider) => {
       })
     } catch (e: unknown) {
       identityProviderBackendLogger.error(
-        `Failed to get interaction with error: ${JSON.stringify(e)}`,
+        `Failed to get interaction on ${req.path} with error: ${JSON.stringify(
+          e
+        )}`,
         4005101,
         {
           methodName: `custodialLoginAuthCheck`,
@@ -47,6 +49,6 @@ export const experienceFinderWithInteraction = (provider: Provider) => {
       )
     }
 
-    next()
+    return next()
   }
 }

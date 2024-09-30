@@ -9,12 +9,17 @@ else
     configure_file=$1
 fi
 
-if which docker-compose >/dev/null; then
-    docker-compose -f $configure_file up -d
-
+if command -v docker-compose >/dev/null 2>&1 || command -v docker compose >/dev/null 2>&1; then
+    if command -v docker-compose >/dev/null 2>&1; then
+        docker-compose -f "$configure_file" up -d
+    else
+        docker compose -f "$configure_file" up -d
+    fi
+    
+    # Run additional commands
     apps/identity-provider-backend/oidc-dev.sh
     pnpm exec nx build identity-provider-frontend --configuration=development
     pnpm exec nx serve identity-provider-backend
 else
-    echo "please install docker-compose first"
+    echo "Please install Docker and Docker Compose first."
 fi

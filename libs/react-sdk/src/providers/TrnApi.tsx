@@ -3,6 +3,7 @@ import { JsonRpcSigner } from '@ethersproject/providers'
 import {
   EstimateAction,
   ExtrinsicEvent,
+  FVPrefixCustodialType,
   PartialWrapper,
   SignDispatcher,
   XRP_ASSET_ID,
@@ -237,11 +238,7 @@ function useTrnApiImpl(
        */
       if (
         authenticationMethod?.method === 'wagmi' ||
-        authenticationMethod?.method === 'fv:email' ||
-        authenticationMethod?.method === 'fv:google' ||
-        authenticationMethod?.method === 'fv:facebook' ||
-        authenticationMethod?.method === 'fv:twitter' ||
-        authenticationMethod?.method === 'fv:tiktok'
+        E.isRight(FVPrefixCustodialType.decode(authenticationMethod?.method))
       ) {
         if (wagmiOptions?.signer == null) {
           throw new Error('Wagmi signer not provided')

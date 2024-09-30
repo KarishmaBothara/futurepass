@@ -3,6 +3,7 @@
 import { css, styled } from '@mui/material'
 
 import { transientPropCheck } from '../../styles/theme/utils'
+import AppleLogo from '../assets/icons/AppleLogo'
 import { ReactComponent as Coinbase } from '../assets/icons/CoinBase.svg'
 
 import { ReactComponent as FacebookLogo } from '../assets/icons/FacebookLogo.svg'
@@ -26,6 +27,7 @@ export type IconName =
   | 'FacebookLogo'
   | 'TwitterLogo'
   | 'TiktokLogo'
+  | 'AppleLogo'
   | 'FV'
 
 export type CryptoTokenName = 'XRP'
@@ -86,6 +88,8 @@ const Icon = ({ name }: { name: IconFactoryProps['name'] }) => {
       return <Futureverse />
     case 'XRP':
       return <XRP />
+    case 'AppleLogo':
+      return <AppleLogo />
     default:
       return <Fallback />
   }

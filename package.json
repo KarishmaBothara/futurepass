@@ -125,6 +125,7 @@
     "oidc-client-ts": "^2.4.0",
     "oidc-provider": "^8.4.1",
     "passport": "^0.6.0",
+    "passport-apple": "^2.0.2",
     "passport-facebook": "^3.0.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-oauth2": "^1.8.0",

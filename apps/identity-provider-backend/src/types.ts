@@ -1,6 +1,7 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { isHex } from '@polkadot/util'
 import * as t from '@sylo/io-ts'
+import * as E from 'fp-ts/Either'
 
 export type ETHAddress = string
 
@@ -60,8 +61,10 @@ export const FVSub = new t.Type<FVSubImpl, string, string>(
         const [idp, sub] = rest
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- idp could be undefined at runtime
         if (idp == null) return t.failure(u, c, 'idp is missing')
+        const socialIdp = sdk.SocialSSOType.decode(idp)
+        if (E.isLeft(socialIdp)) return t.failure(u, c, 'idp is invalid')
         if (sub === '') return t.failure(u, c, 'sub is missing')
-        return t.success({ type, idp, sub })
+        return t.success({ type, idp: socialIdp.right, sub })
       }
       case 'eoa': {
         const eoa = rest.join(':')
@@ -102,7 +105,7 @@ export const FVSubImpl = t.union([
   // e.g. google, facebook
   t.type({
     type: t.literal('idp'),
-    idp: t.string,
+    idp: sdk.SocialSSOType,
     sub: t.string,
   }),
   // e.g. siwe
@@ -370,6 +373,23 @@ export const TiktokOauthUserRawProfile = t.type({
 export type TiktokOauthUserRawProfile = t.TypeOf<
   typeof TiktokOauthUserRawProfile
 >
+
+/**
+ * Defines the type structure for a raw profile object returned from Apple OAuth.
+ *
+ * @type {t.TypeC} AppleOauthUserRawProfile - The runtime type for Apple OAuth user's raw profile.
+ *
+ * @property {t.String} sub - The unique identifier for the Apple user. Always a string.
+ * @property {t.UnionC} email - The user's email address. This field can either be a string representing the email
+ *   address or undefined if the email address is not provided or accessible.
+ *
+ */
+export const AppleOauthUserRawProfile = t.type({
+  sub: t.string,
+  email: t.union([t.string, t.undefined]),
+})
+
+export type AppleOauthUserRawProfile = t.TypeOf<typeof AppleOauthUserRawProfile>
 
 export class InvalidStateError extends Error {
   constructor(message: string) {

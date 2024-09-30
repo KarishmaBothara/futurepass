@@ -389,8 +389,14 @@ export type PublicKey = t.TypeOf<typeof PublicKey>
 
 const isString = (s: unknown): s is string => typeof s === 'string'
 
+export const EmailType = t.literal('email')
+export type EmailType = t.TypeOf<typeof EmailType>
+
+export const FVPrefixEmailType = t.literal('fv:email')
+export type FVPrefixEmailType = t.TypeOf<typeof FVPrefixEmailType>
+
 export const UserEmailAuthenticationType = t.type({
-  method: t.literal('fv:email'),
+  method: FVPrefixEmailType,
   email: t.string,
 })
 
@@ -416,13 +422,32 @@ const UserEmailAuthenticationMethod = new t.Type<
   (a) => `email:${a.email}`
 )
 
+export const SocialSSOType = t.union([
+  t.literal('google'),
+  t.literal('facebook'),
+  t.literal('twitter'),
+  t.literal('tiktok'),
+  t.literal('apple'),
+])
+export type SocialSSOType = t.TypeOf<typeof SocialSSOType>
+
+export const FVPrefixSocialSSOType = t.union([
+  t.literal('fv:google'),
+  t.literal('fv:facebook'),
+  t.literal('fv:twitter'),
+  t.literal('fv:tiktok'),
+  t.literal('fv:apple'),
+])
+export type FVPrefixSocialSSOType = t.TypeOf<typeof FVPrefixSocialSSOType>
+
+export const FVPrefixCustodialType = t.union([
+  FVPrefixEmailType,
+  FVPrefixSocialSSOType,
+])
+export type FVPrefixCustodialType = t.TypeOf<typeof FVPrefixCustodialType>
+
 export const UserIdpAuthenticationType = t.type({
-  method: t.union([
-    t.literal('fv:google'),
-    t.literal('fv:facebook'),
-    t.literal('fv:twitter'),
-    t.literal('fv:tiktok'),
-  ]),
+  method: FVPrefixSocialSSOType,
   email: t.union([t.string, t.undefined]),
 })
 
@@ -442,18 +467,15 @@ const UserIdpAuthenticationMethod = new t.Type<
         return t.failure(i, c)
       }
 
-      switch (parts[1]) {
-        case 'google':
-          return t.success({ method: 'fv:google', email: undefined })
-        case 'facebook':
-          return t.success({ method: 'fv:facebook', email: undefined })
-        case 'twitter':
-          return t.success({ method: 'fv:twitter', email: undefined })
-        case 'tiktok':
-          return t.success({ method: 'fv:tiktok', email: undefined })
-        default:
-          return t.failure(i, c)
+      const socialSsoType = SocialSSOType.decode(parts[1])
+      if (E.isLeft(socialSsoType)) {
+        return t.failure(i, c)
       }
+
+      return t.success({
+        method: `fv:${socialSsoType.right}`,
+        email: undefined,
+      })
     }
     return t.failure(i, c)
   },

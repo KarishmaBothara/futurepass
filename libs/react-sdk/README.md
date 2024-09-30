@@ -128,6 +128,7 @@ Here's the corrected Markdown table:
 | `isXamanLoginEnabled`     | Set to true if you want to allow Xaman as an authentication option. Available only with version `1.1.6` and higher                                                                                               | boolean (defaults to `true`)               |
 | `isTikTokLoginEnabled`    | Set to true if you want to allow TikTok as an authentication option. Available only with version `1.9.1` and higher                                                                                              | boolean (defaults to `false`)              |
 | `isTwitterLoginEnabled`   | Set to true if you want to allow Twitter as an authentication option. Available only with version `1.9.1` and higher                                                                                             | boolean (defaults to `false`)              |
+| `isAppleLoginEnabled`   | Set to true if you want to allow Apple as an authentication option. Available only with version `TBC` and higher                                                                                             | boolean (defaults to `false`)              |
 | `defaultAuthOptions`      | Use to pick whether Web3 (crypto wallets) or Web2 (email, SSO etc.) should be the default ones.                                                                                                                  | `'web3' or 'web2'`                         |
 
 ### `FutureverseAuthClient` configuration
@@ -169,10 +170,11 @@ By default, the SDK is configured to enable only the **Google** and **Facebook**
 
 #### Feature Flags
 
-To provide flexibility, the SDK includes two feature flags that allow developers to enable or disable the additional IDP options:
+To provide flexibility, the SDK includes feature flags that allow developers to enable or disable the additional IDP options:
 
 - **isTikTokLoginEnabled**: Controls the availability of TikTok login.
 - **isTwitterLoginEnabled**: Controls the availability of X (Twitter) login.
+- **isAppleLoginEnabled**: Controls the availability of Apple login.
 
 Please note that **isCustodialLoginEnabled** also needs to be set to **true** when you want to enable X (Twitter) and TikTok login
 
@@ -231,6 +233,7 @@ export default function MyFutureverseExperience(): JSX.Element {
 					isCustodialLoginEnabled={true | false} // required for Custodial Auth
           isTikTokLoginEnabled={true | false} // enable TikTok Login
           isTwitterLoginEnabled={true | false} // enable Twitter Login
+          isAppleLoginEnabled={true | false} // enable Apple Login
         >
           <Component {...pageProps} />
         </FutureverseProvider>

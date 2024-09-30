@@ -1,6 +1,7 @@
 import * as sdk from '@futureverse/experience-sdk'
 import { ethers } from 'ethers'
 import { Request, Response } from 'express'
+import * as E from 'fp-ts/Either'
 import * as t from 'io-ts'
 import * as njose from 'node-jose'
 import { Snowflake } from 'nodejs-snowflake'
@@ -161,10 +162,21 @@ export default class LoginRouterService extends RouterService {
           }
 
           if (loginHint[0] === 'social' && loginHint[1] != '') {
+            const ssoType = sdk.SocialSSOType.decode(loginHint[1])
+            if (E.isLeft(ssoType)) {
+              identityProviderBackendLogger.error(
+                'Invalid login hint',
+                2005103,
+                {
+                  methodName: `${this.getLoginRedirectUri.name}`,
+                }
+              )
+              return `${generateErrorRouteUri(2005103)}`
+            }
             return await this.checkUserAndRedirect(
               {
                 type: 'idp',
-                idp: loginHint[1],
+                idp: ssoType.right,
                 sub: '',
               },
               req,
@@ -299,58 +311,14 @@ export default class LoginRouterService extends RouterService {
 
       if (sub.type === 'idp') {
         if (sub.sub.length === 0) {
-          if (sub.idp == 'google') {
-            identityProviderBackendLogger.stream(
-              `Custodial account registration with google account`,
-              4001002
-            )
-            return this.redirectToLoginPage(
-              `/login/social?hint=social&target=google`,
-              sub
-            )
-          }
-          if (sub.idp == 'facebook') {
-            identityProviderBackendLogger.stream(
-              `Custodial account registration with facebook account`,
-              4001002
-            )
-
-            return this.redirectToLoginPage(
-              `/login/social?hint=social&target=facebook`,
-              sub
-            )
-          }
-          if (sub.idp == 'twitter') {
-            identityProviderBackendLogger.stream(
-              `Custodial account registration with twitter account`,
-              4001002
-            )
-
-            return this.redirectToLoginPage(
-              `/login/social?hint=social&target=twitter`,
-              sub
-            )
-          }
-          if (sub.idp == 'tiktok') {
-            identityProviderBackendLogger.stream(
-              `Custodial account registration with tiktok account`,
-              4001002
-            )
-
-            return this.redirectToLoginPage(
-              `/login/social?hint=social&target=tiktok`,
-              sub
-            )
-          }
-
-          identityProviderBackendLogger.error(
-            `Invalid sub idp: ${sub.idp}`,
-            4004105,
-            {
-              methodName: `${this.checkUserAndRedirect.name}`,
-            }
+          identityProviderBackendLogger.stream(
+            `Custodial account registration with ${sub.idp} account`,
+            4001002
           )
-          return `${generateErrorRouteUri(4004105)}`
+          return this.redirectToLoginPage(
+            `/login/social?hint=social&target=${sub.idp}`,
+            sub
+          )
         }
       }
 

@@ -1,11 +1,10 @@
-import express, { Router, Request, Response, NextFunction } from 'express'
+import express, { Router, Request, Response } from 'express'
 import Provider from 'oidc-provider'
 import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
-
 import { custodialLoginAuthCheck } from '../../../../middleware/custodialLoginAuthCheck'
 import { OIDCRoutesConfig } from '../../../../oidc'
-import { config as C } from '../../../../serverConfig'
+import { FVPassport } from '../../../../passport'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
 import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
@@ -22,32 +21,7 @@ export default class LoginGoogleRouterController extends RouterController {
     this.config = config
   }
 
-  private async googleLogin(req: Request, res: Response) {
-    try {
-      const loginGoogleRouterService = new LoginGoogleRouterService(
-        this.provider,
-        this.config
-      )
-
-      return loginGoogleRouterService.googleAuthenticate(
-        req,
-        res,
-        LoginGoogleRouterService.getStrategyNameForIdpHost(
-          res.locals.idpHost ?? C.ORIGIN,
-          'google'
-        )
-      )
-    } catch (e: unknown) {
-      identityProviderBackendLogger.error(
-        `Failed to login with Google ${JSON.stringify(e)}`,
-        2003230,
-        { methodName: `${this.googleLogin.name}` }
-      )
-      return res.status(500).redirect(generateErrorRouteUri(2003230))
-    }
-  }
-
-  private async googleCallback(req: Request, res: Response) {
+  private async handleUser(req: Request, res: Response) {
     try {
       const loginGoogleRouterService = new LoginGoogleRouterService(
         this.provider,
@@ -63,7 +37,7 @@ export default class LoginGoogleRouterController extends RouterController {
         identityProviderBackendLogger.error(
           `Failed to login with Google Callback with invalid sub`,
           4004105,
-          { methodName: `${this.googleCallback.name}` }
+          { methodName: `${this.handleUser.name}` }
         )
         return res.status(500).redirect(generateErrorRouteUri(4004105))
       }
@@ -91,38 +65,23 @@ export default class LoginGoogleRouterController extends RouterController {
       identityProviderBackendLogger.error(
         `Failed to login with Google Callback ${JSON.stringify(e)}`,
         2003231,
-        { methodName: `${this.googleCallback.name}` }
+        { methodName: `${this.handleUser.name}` }
       )
       return res.status(500).redirect(generateErrorRouteUri(2003231))
     }
   }
 
   public override getRouter() {
-    const passport = LoginGoogleRouterService.getPassport()
+    const googleLogin = FVPassport.getSocialLogin('google')
+    const googleLoginHandler = new googleLogin.handler(this.provider)
 
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginGoogleRouter.get('/', this.googleLogin.bind(this))
+    this.loginGoogleRouter.get('/', googleLoginHandler.authenticate.bind(this))
 
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     this.loginGoogleRouter.get(
       '/callback',
       custodialLoginAuthCheck,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the google auth middleware
-      (req: Request, res: Response, next: NextFunction) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call -- wrap passport.authenticate
-        return passport.authenticate(
-          LoginGoogleRouterService.getStrategyNameForIdpHost(
-            res.locals.idpHost ?? C.ORIGIN,
-            'google'
-          ),
-          {
-            failureRedirect: '/login', // TODO hook this up properly
-          }
-        )(req, res, next)
-      },
-
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-      this.googleCallback.bind(this)
+      googleLoginHandler.callback.bind(this),
+      this.handleUser.bind(this)
     )
 
     return this.loginGoogleRouter

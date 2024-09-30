@@ -1,3 +1,4 @@
+import { SocialSSOType } from '@futureverse/experience-sdk'
 import * as t from '@sylo/io-ts'
 import * as E from 'fp-ts/Either'
 import * as React from 'react'
@@ -37,9 +38,9 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
   const [loginHint, setLoginHint] = React.useState<
     'email' | 'social' | undefined
   >(undefined)
-  const [targetSSO, setTargetSSO] = React.useState<
-    'google' | 'facebook' | 'twitter' | 'tiktok' | undefined
-  >(undefined)
+  const [targetSSO, setTargetSSO] = React.useState<SocialSSOType | undefined>(
+    undefined
+  )
 
   const [email, setEmail] = React.useState('')
   const [isEmailOtpSent, setIsEmailOtpSent] = React.useState(false)
@@ -81,18 +82,11 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
     if (hint === 'social') {
       setLoginHint('social')
 
-      if (target === 'google') {
-        setTargetSSO('google')
+      const socialSSOtype = SocialSSOType.decode(target)
+      if (E.isLeft(socialSSOtype)) {
+        return
       }
-      if (target === 'facebook') {
-        setTargetSSO('facebook')
-      }
-      if (target === 'twitter') {
-        setTargetSSO('twitter')
-      }
-      if (target === 'tiktok') {
-        setTargetSSO('tiktok')
-      }
+      setTargetSSO(socialSSOtype.right)
     }
 
     if (hint === 'email') {
@@ -105,34 +99,11 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
       return
     }
     if (loginHint === 'social') {
-      switch (targetSSO) {
-        case 'facebook': {
-          setIsRedirecting(true)
-          window.location.href = '/login/social/facebook'
-          break
-        }
-        case 'google': {
-          setIsRedirecting(true)
-          window.location.href = '/login/social/google'
-
-          break
-        }
-        case 'twitter': {
-          setIsRedirecting(true)
-          window.location.href = '/login/social/twitter'
-
-          break
-        }
-        case 'tiktok': {
-          setIsRedirecting(true)
-          window.location.href = '/login/social/tiktok'
-
-          break
-        }
-
-        default:
-          break
+      if (targetSSO == null) {
+        return
       }
+      setIsLoading(true)
+      window.location.href = `/login/social/${targetSSO}`
     }
   }, [enableCustodialSupport, loginHint, targetSSO])
 

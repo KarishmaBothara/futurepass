@@ -1,3 +1,4 @@
+import { SocialSSOType } from '@futureverse/experience-sdk'
 import { Box, Card, Link, styled } from '@mui/material'
 import * as React from 'react'
 import { CreatedPayload } from 'xumm-sdk/dist/src/types'
@@ -56,6 +57,7 @@ export type Props = {
   showSdkVersion: boolean
   isTwitterLoginEnabled: boolean
   isTikTokLoginEnabled: boolean
+  isAppleLoginEnabled: boolean
   handleConnect: (
     connectorId: ConnectorId,
     signMessageCallbacks?: SignMessageCallbacks
@@ -73,6 +75,7 @@ const ConnectWalletModal = ({
   showSdkVersion,
   isTwitterLoginEnabled,
   isTikTokLoginEnabled,
+  isAppleLoginEnabled,
   handleConnect,
   handleNoMetamaskInstalled,
   handleLogin,
@@ -132,7 +135,7 @@ const ConnectWalletModal = ({
     (
       custodialLoginMethod: {
         type: 'email' | 'social'
-        targetSSO?: 'google' | 'facebook' | 'twitter' | 'tiktok'
+        targetSSO?: SocialSSOType
       },
       custodialClientState?: unknown
     ) => {
@@ -399,6 +402,26 @@ const ConnectWalletModal = ({
           </Box>
         )}
 
+        {isAppleLoginEnabled && (
+          <Box display="flex" justifyContent="left" gap={2} width="100%">
+            <Button
+              variant="contained"
+              size="medium"
+              style={{ width: 150 }}
+              startIcon={<IconFactory name="AppleLogo" />}
+              onClick={() =>
+                handleCustodialLogin(
+                  { type: 'social', targetSSO: 'apple' },
+                  customClientState
+                )
+              }
+              disabled={!isCustodialLoginEnabled}
+            >
+              Apple
+            </Button>
+          </Box>
+        )}
+
         <Box
           id="connect-wallet-modal_box_email"
           display="flex"
@@ -421,12 +444,13 @@ const ConnectWalletModal = ({
       </>
     )
   }, [
-    customClientState,
-    handleCustodialLogin,
+    isInstagramBrowser,
     isCustodialLoginEnabled,
     isTwitterLoginEnabled,
     isTikTokLoginEnabled,
-    isInstagramBrowser,
+    isAppleLoginEnabled,
+    handleCustodialLogin,
+    customClientState,
   ])
 
   if (unsupportedChainsError) {

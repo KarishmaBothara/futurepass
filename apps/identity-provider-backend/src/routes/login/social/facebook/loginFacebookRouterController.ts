@@ -1,10 +1,10 @@
-import express, { Router, Request, Response, NextFunction } from 'express'
+import express, { Router, Request, Response } from 'express'
 import Provider from 'oidc-provider'
 import * as CO from '../../../../common'
 import { identityProviderBackendLogger } from '../../../../logger'
 import { custodialLoginAuthCheck } from '../../../../middleware/custodialLoginAuthCheck'
 import { OIDCRoutesConfig } from '../../../../oidc'
-import { config as C } from '../../../../serverConfig'
+import { FVPassport } from '../../../../passport'
 import { FVSubImpl, FVUserProfile } from '../../../../types'
 import { generateErrorRouteUri } from '../../../../utils'
 import { RouterController } from '../../../routerController'
@@ -21,32 +21,7 @@ export default class LoginFacebookRouterController extends RouterController {
     this.config = config
   }
 
-  private async facebookLogin(req: Request, res: Response) {
-    try {
-      const loginFacebookRouterService = new LoginFacebookRouterService(
-        this.provider,
-        this.config
-      )
-
-      return loginFacebookRouterService.facebookAuthenticate(
-        req,
-        res,
-        LoginFacebookRouterService.getStrategyNameForIdpHost(
-          res.locals.idpHost ?? C.ORIGIN,
-          'facebook'
-        )
-      )
-    } catch (e: unknown) {
-      identityProviderBackendLogger.error(
-        `Failed to login with Facebook ${JSON.stringify(e)}`,
-        2003250,
-        { methodName: `${this.facebookLogin.name}` }
-      )
-      return res.status(500).redirect(generateErrorRouteUri(2003250))
-    }
-  }
-
-  private async facebookCallback(req: Request, res: Response) {
+  private async handleUser(req: Request, res: Response) {
     try {
       const loginFacebookRouterService = new LoginFacebookRouterService(
         this.provider,
@@ -63,7 +38,7 @@ export default class LoginFacebookRouterController extends RouterController {
           `Failed to login with Facebook Callback with invalid sub`,
           4004105,
           {
-            methodName: `${this.facebookCallback.name}`,
+            methodName: `${this.handleUser.name}`,
           }
         )
         return res.status(500).redirect(generateErrorRouteUri(4004105))
@@ -91,37 +66,26 @@ export default class LoginFacebookRouterController extends RouterController {
       identityProviderBackendLogger.error(
         `Failed to login with Facebook Callback ${JSON.stringify(e)}`,
         2003251,
-        { methodName: `${this.facebookCallback.name}` }
+        { methodName: `${this.handleUser.name}` }
       )
       return res.status(500).redirect(generateErrorRouteUri(2003251))
     }
   }
 
   public override getRouter() {
-    const passport = LoginFacebookRouterService.getPassport()
+    const facebookLogin = FVPassport.getSocialLogin('facebook')
+    const facebookLoginHandler = new facebookLogin.handler(this.provider)
 
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-    this.loginFacebookRouter.get('/', this.facebookLogin.bind(this))
+    this.loginFacebookRouter.get(
+      '/',
+      facebookLoginHandler.authenticate.bind(this)
+    )
 
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
     this.loginFacebookRouter.get(
       '/callback',
       custodialLoginAuthCheck,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- it is safe since we know that this is the facebook auth middleware
-      (req: Request, res: Response, next: NextFunction) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call -- wrap passport.authenticate
-        return passport.authenticate(
-          LoginFacebookRouterService.getStrategyNameForIdpHost(
-            res.locals.idpHost ?? C.ORIGIN,
-            'facebook'
-          ),
-          {
-            failureRedirect: '/login', // TODO hook this up properly
-          }
-        )(req, res, next)
-      },
-      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- expressjs 5 will support this
-      this.facebookCallback.bind(this)
+      facebookLoginHandler.callback.bind(this),
+      this.handleUser.bind(this)
     )
 
     return this.loginFacebookRouter

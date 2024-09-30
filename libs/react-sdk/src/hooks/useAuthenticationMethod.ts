@@ -42,6 +42,13 @@ import { useFutureverse } from '../providers'
  *   }
  *   ```
  *
+ *  *  * - For 'fv:apple' methods:
+ *   ```json
+ *   {
+ *     "method": "fv:apple",
+ *   }
+ *   ```
+ *
  * - For 'wagmi' method:
  *   ```json
  *   {

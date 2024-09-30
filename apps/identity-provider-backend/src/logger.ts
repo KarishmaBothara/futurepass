@@ -94,6 +94,7 @@ const CodeDescriptions: Record<string, string> = {
   2003006: 'Successfully login ( With Email )',
   2003007: 'Successfully login ( With Twitter )',
   2003008: 'Successfully login ( With Tiktok )',
+  2003009: 'Successfully login ( With Apple )',
 
   2003200: 'Failed to login ( unknown internal server error )',
   2003201: 'Failed to login ( invalid login details )',
@@ -110,6 +111,9 @@ const CodeDescriptions: Record<string, string> = {
   2003261: 'Failed to login ( with Twitter Callback )',
   2003270: 'Failed to login ( with Tiktok )',
   2003271: 'Failed to login ( with Tiktok Callback )',
+  2003280: 'Failed to login ( with Apple )', // failed at first step, when auth with apple is initiated
+  2003281: 'Failed to login ( with Apple Callback )', // failed second step, when callback is received from apple.
+  2003282: 'Failed to login ( with Apple /user )', // failed at third step, when user cannot be resolved from apple callback
 
   2004001: 'Failed to logout',
 

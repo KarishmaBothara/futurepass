@@ -40,7 +40,10 @@ export type LoginMethod =
     }
   | { type: 'silent'; targetEOA: string | null }
   | { type: 'email' }
-  | { type: 'social'; targetSSO: 'google' | 'facebook' | 'twitter' | 'tiktok' }
+  | {
+      type: 'social'
+      targetSSO: sdk.SocialSSOType
+    }
   | { type: 'xaman'; publicKey?: string; eoa?: string; transaction?: string }
 
 type ProviderProps = React.PropsWithChildren<{
@@ -64,6 +67,7 @@ type ProviderProps = React.PropsWithChildren<{
   defaultAuthOptions?: 'web2' | 'web3'
   isTwitterLoginEnabled?: boolean
   isTikTokLoginEnabled?: boolean
+  isAppleLoginEnabled?: boolean
 }>
 
 export const FutureverseProvider = (props: ProviderProps) => {
@@ -79,6 +83,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
     defaultAuthOptions = 'web3',
     isTwitterLoginEnabled = false,
     isTikTokLoginEnabled = false,
+    isAppleLoginEnabled = false,
   } = props
   const [loginModal, setLoginModal] = React.useState<LoginModal | null>(null)
   const [userSession, setUserSession] = React.useState<UserSession | null>(null)
@@ -459,6 +464,7 @@ export const FutureverseProvider = (props: ProviderProps) => {
             showSdkVersion={stage !== 'production'}
             isTwitterLoginEnabled={isTwitterLoginEnabled}
             isTikTokLoginEnabled={isTikTokLoginEnabled}
+            isAppleLoginEnabled={isAppleLoginEnabled}
           />
         </Dialog>
         <Dialog open={isNoMetamaskInstalledModalOpen}>

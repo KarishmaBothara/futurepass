@@ -24,6 +24,7 @@ import * as jose from 'jose'
 import * as njose from 'node-jose'
 import { JWKS } from 'oidc-provider'
 
+import passport from 'passport'
 import { DynamoDBAdapter } from '../src/adapters/DynamodbAdapter'
 import {
   MemoryOtpStorage,
@@ -40,6 +41,7 @@ import { CodeSystem, identityProviderBackendLogger } from './logger'
 
 import * as MDW from './middleware'
 import { createOIDCRoutes } from './oidc'
+import { FVPassport } from './passport'
 import { FuturepassCreationQueue } from './queues/futurepassCreationQueue'
 import { config as C } from './serverConfig'
 import {
@@ -443,6 +445,11 @@ async function main() {
   }
 
   const oidcProvider = await createOIDCRoutes(server, config)
+
+  new FVPassport().init()
+  server.use(passport.initialize())
+  server.use(passport.session())
+  server.use(passport.authenticate('session'))
 
   const identityProviderFrontendPrivateRoutes = [
     '/login/terms',

@@ -447,26 +447,44 @@ export default class LoginAcceptTermsRouterService extends LoginRouterService {
           )
           break
         case 'idp':
-          if (sub.idp.toLowerCase().includes('google')) {
-            identityProviderBackendLogger.stream(
-              `FP created by Google login: ${JSON.stringify(sub)}`,
-              4001013
-            )
-          } else if (sub.idp.toLowerCase().includes('facebook')) {
-            identityProviderBackendLogger.stream(
-              `FP created by Facebook login: ${JSON.stringify(sub)}`,
-              4001014
-            )
-          } else if (sub.idp.toLowerCase().includes('twitter')) {
-            identityProviderBackendLogger.stream(
-              `FP created by Twitter login: ${JSON.stringify(sub)}`,
-              4001016
-            )
-          } else if (sub.idp.toLowerCase().includes('tiktok')) {
-            identityProviderBackendLogger.stream(
-              `FP created by Tiktok login: ${JSON.stringify(sub)}`,
-              4001017
-            )
+          switch (sub.idp) {
+            case 'google': {
+              identityProviderBackendLogger.stream(
+                `FP created by Google login: ${JSON.stringify(sub)}`,
+                4001013
+              )
+              break
+            }
+            case 'facebook': {
+              identityProviderBackendLogger.stream(
+                `FP created by Facebook login: ${JSON.stringify(sub)}`,
+                4001014
+              )
+              break
+            }
+            case 'twitter': {
+              identityProviderBackendLogger.stream(
+                `FP created by Twitter login: ${JSON.stringify(sub)}`,
+                4001016
+              )
+              break
+            }
+            case 'tiktok': {
+              identityProviderBackendLogger.stream(
+                `FP created by Tiktok login: ${JSON.stringify(sub)}`,
+                4001017
+              )
+              break
+            }
+            case 'apple': {
+              identityProviderBackendLogger.stream(
+                `FP created by Apple login: ${JSON.stringify(sub)}`,
+                4001018
+              )
+              break
+            }
+            default:
+              break
           }
           break
         default:

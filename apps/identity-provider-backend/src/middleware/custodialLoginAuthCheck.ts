@@ -20,9 +20,9 @@ export function custodialLoginAuthCheck(
   res: Response,
   next: NextFunction
 ) {
-  const custodialLoginAuthResponse = CO.hush(
-    CustodialLoginAuthResponse.decode(req.query)
-  )
+  const custodialLoginAuthResponse =
+    CO.hush(CustodialLoginAuthResponse.decode(req.query)) ??
+    CO.hush(CustodialLoginAuthResponse.decode(req.body))
 
   if (custodialLoginAuthResponse == null) {
     // invalid response, redirect user to error page

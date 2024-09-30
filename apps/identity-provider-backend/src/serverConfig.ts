@@ -194,6 +194,20 @@ export const config = (() => {
       return sdk.io.fromEnv('TIKTOK_CLIENT_SECRET')
     },
 
+    // used for apple custodial login
+    get APPLE_CLIENT_ID() {
+      return sdk.io.fromEnv('APPLE_CLIENT_ID')
+    },
+    get APPLE_TEAM_ID() {
+      return sdk.io.fromEnv('APPLE_TEAM_ID')
+    },
+    get APPLE_KEY_ID() {
+      return sdk.io.fromEnv('APPLE_KEY_ID')
+    },
+    get APPLE_PRIVATE_KEY() {
+      return sdk.io.fromEnv('APPLE_PRIVATE_KEY').replace(/\\n/g, '\n')
+    },
+
     // futureverse api endpoints, public API endpoints
     // todo: follow the naming convention < ****_BASE_URL > ?
     get FOUNDATION_API_BASE_URL() {

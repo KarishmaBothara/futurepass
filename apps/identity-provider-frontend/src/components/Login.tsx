@@ -464,6 +464,24 @@ const Login = ({
             </RoundedButton>
           </div>
 
+          <div className="login-custodial__content_block-3 flex flex-row w-full gap-normal">
+            <RoundedButton
+              variant="contained"
+              onClick={() => {
+                window.location.href = `/login/social/apple`
+              }}
+              id="login-custodial__content_apple-button"
+              className="login-custodial__content_apple-button w-full"
+            >
+              <div className="flex flex-row items-center justify-center align-middle">
+                <Icon icon="AppleLogo" size={30} className="mr-2" />
+                {translate(
+                  'login-custodial.login-custodial__content_apple-button'
+                )}
+              </div>
+            </RoundedButton>
+          </div>
+
           <RoundedButton
             variant="outlined"
             onClick={() => {

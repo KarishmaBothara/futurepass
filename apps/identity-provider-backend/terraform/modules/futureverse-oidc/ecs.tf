@@ -121,6 +121,23 @@ module "oidc_container_definition" {
       valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:LAUNCHDARKLY_FRONTEND_SDK_KEY::"
     },
 
+    {
+      name      = "APPLE_CLIENT_ID"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:APPLE_CLIENT_ID::"
+    },
+    {
+      name      = "APPLE_TEAM_ID"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:APPLE_TEAM_ID::"
+    },
+    {
+      name      = "APPLE_KEY_ID"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:APPLE_KEY_ID::"
+    },
+    {
+      name      = "APPLE_PRIVATE_KEY"
+      valueFrom = "${data.aws_secretsmanager_secret.futureverse-oidc.arn}:APPLE_PRIVATE_KEY::"
+    },
+
   ]
   environment = [
     { name = "NODE_OPTIONS", value = "--enable-source-maps" },
