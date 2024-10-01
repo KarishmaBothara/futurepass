@@ -6,6 +6,7 @@ type Props = {
   placeHolder?: string
   errorMessage?: string
   className?: string
+  isDisabled?: boolean
   setValue: (value: string) => void
 }
 
@@ -15,6 +16,7 @@ const Input = ({
   placeHolder,
   setValue,
   className = 'input-box',
+  isDisabled,
   errorMessage,
 }: Props): JSX.Element => {
   const isError = errorMessage != null
@@ -28,6 +30,7 @@ const Input = ({
       <div id="input-box_container" className="input-box_container min-w-full">
         <div className="relative h-12">
           <input
+            disabled={isDisabled}
             type={type}
             id="input-box_input-element"
             className={cn(

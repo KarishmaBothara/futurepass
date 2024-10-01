@@ -5,7 +5,7 @@ import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { createIntervalCountdown, hush } from '../../common'
-import { ProgressIndicator, RoundedButton, Input } from '../../components'
+import { Input, ProgressIndicator, RoundedButton } from '../../components'
 import VerifyOtp from '../../components/OtpVerification/VerifyOtp'
 import { useKeyTrigger } from '../../hooks'
 
@@ -370,7 +370,12 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
           <h1 className="email__header_text font-ObjektivMk1XBold text-fontHead font-bold leading-[1.2rem] mt-[40px] md:mt-0">
             {translate('email.email__header_text')}
           </h1>
+          <p className="font-normal">
+            Logging in with email is temporarily unavailable. Please try again
+            later.
+          </p>
           <Input
+            isDisabled={true} // FIXME: temp fix for Sendgrid issues
             type="email"
             value={email}
             placeHolder={translate('email.email__header_input')}
@@ -397,10 +402,11 @@ const CustodialAuthPage = ({ enableCustodialSupport }: Props): JSX.Element => {
           <RoundedButton
             variant="contained"
             onClick={requestSendEmailOtp}
-            disabled={
-              timestampOfNextSendEmailOtpRetry > Date.now() &&
-              sendEmailOtpErrorType != null
-            }
+            disabled={true} // FIXME: temp fix for Sendgrid issues
+            // disabled={
+            //   timestampOfNextSendEmailOtpRetry > Date.now() &&
+            //   sendEmailOtpErrorType != null
+            // }
             className="email__button-container_continue-button w-full md:w-fit"
           >
             {translate('email.email__button-container.continue')}
