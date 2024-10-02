@@ -1,9 +1,10 @@
 import { hush, SocialSSOType } from '@futureverse/experience-sdk'
 import { NextFunction, Request, Response } from 'express'
-import * as t from 'io-ts'
 import { identityProviderBackendLogger } from '../logger'
 import { config as C } from '../serverConfig'
+import AuthOptionService from '../services/authOptions/AuthOptionService'
 import LaunchdarklyService from '../services/launchDarkly/LaunchDarkly'
+import { CustodialAuthLoginClientIdConfig } from '../types'
 import { generateErrorRouteUri } from '../utils'
 
 /**
@@ -108,37 +109,10 @@ const isCustodialAuthLoginEnabled = async (
     return true
   }
 
-  return isCustodialAuthLoginEnabledForTarget(
+  const authOptionService = AuthOptionService.getInstance()
+
+  return authOptionService.isCustodialAuthLoginEnabledForTarget(
     allowedLoginClientIds[socialSSOType],
     clientId
   )
 }
-
-const isCustodialAuthLoginEnabledForTarget = (
-  config: LoginClientIdConfig,
-  clientId: string
-) => {
-  if (config.enableAll) {
-    return true
-  } else if (
-    config.enableSelected != null &&
-    config.enableSelected.length != 0 &&
-    config.enableSelected.includes(clientId)
-  ) {
-    return true
-  } else {
-    return false
-  }
-}
-
-const LoginClientIdConfig = t.type({
-  enableAll: t.boolean,
-  enableSelected: t.union([t.undefined, t.array(t.string)]),
-})
-
-type LoginClientIdConfig = t.TypeOf<typeof LoginClientIdConfig>
-
-const CustodialAuthLoginClientIdConfig = t.record(
-  SocialSSOType,
-  LoginClientIdConfig
-)

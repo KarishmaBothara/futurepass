@@ -16,7 +16,6 @@ export abstract class BaseSocialLoginHandler {
     _next: NextFunction
   ): Promise<void>
 }
-
 export interface SocialLogin {
   getStrategy: (origin: string) => passport.Strategy
   handler: new (provider: Provider) => BaseSocialLoginHandler

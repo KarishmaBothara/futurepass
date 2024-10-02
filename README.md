@@ -244,6 +244,165 @@ curl --location --request DELETE 'http://localhost:3000/custumer/a5439018-64cb-4
 }'
 ```
 
+## Auth-Options API Documentation
+
+### Overview
+
+The `Auth-Options` API provides a list of available authentication options. Clients must supply a valid `x-client-id` to retrieve the corresponding authentication options.
+
+#### Request
+
+##### Domains
+
+- Dev: https://login.passonline.dev
+- Staging: https://login.passonline.cloud
+- Neptune: https://login.passonline.red
+- Prod: https://login.pass.online
+
+##### Endpoint
+
+/auth-options
+
+#### HTTP Method
+
+`GET`
+
+#### Headers
+
+| Parameter     | Type   | Required | Description                      |
+| ------------- | ------ | -------- | -------------------------------- |
+| `x-client-id` | string | Yes      | Unique identifier for the client |
+
+#### Example Requests
+
+##### Successful Request
+
+```bash
+curl --location 'http://login.passonline.red/auth-options' \
+--header 'x-client-id: 1wV4rphRYo9AZK_Ov_23r'
+```
+
+##### Invalid Request
+
+Invalid `x-client-id`
+
+```bash
+curl --location 'http://login.passonline.red/auth-options' \
+--header 'x-client-id: invalid-client-id'
+```
+
+Missing `x-client-id` Header
+
+```bash
+curl --location 'http://login.passonline.red/auth-options'
+```
+
+#### Response
+
+##### Successful Response
+
+Status Code: `200 OK`
+
+Response Body:
+
+```
+[
+    {
+        "id": "futureverseCustodialGoogle",
+        "name": "Google",
+        "iconUrls": {
+            "white": "https://cdn.passonline.red/custodial-auth-option-icons/google-white.svg",
+            "fullcolor": "https://cdn.passonline.red/custodial-auth-option-icons/google-full-color.svg"
+        }
+    },
+    {
+        "id": "futureverseCustodialFacebook",
+        "name": "Facebook",
+        "iconUrls": {
+            "white": "https://cdn.passonline.red/custodial-auth-option-icons/facebook-white.svg",
+            "fullcolor": "https://cdn.passonline.red/custodial-auth-option-icons/facebook-full-color.svg"
+        }
+    },
+    {
+        "id": "futureverseCustodialX",
+        "name": "X",
+        "iconUrls": {
+            "white": "https://cdn.passonline.red/custodial-auth-option-icons/x-white.svg",
+            "fullcolor": "https://cdn.passonline.red/custodial-auth-option-icons/x-full-color.svg"
+        }
+    },
+    {
+        "id": "futureverseCustodialTikTok",
+        "name": "TikTok",
+        "iconUrls": {
+            "white": "https://cdn.passonline.red/custodial-auth-option-icons/tiktok-white.svg",
+            "fullcolor": "https://cdn.passonline.red/custodial-auth-option-icons/tiktok-full-color.svg"
+        }
+    },
+    {
+        "id": "futureverseCustodialEmail",
+        "name": "Email",
+        "iconUrls": {
+            "white": "https://cdn.passonline.red/custodial-auth-option-icons/email-white.svg"
+        }
+    }
+]
+```
+
+Response Fields:
+
+```
+| Field Name           | Type   | Description                                                        |
+|----------------------|--------|--------------------------------------------------------------------|
+| `id`                 | string | Unique identifier for the authentication option                    |
+| `name`               | string | Name of the authentication option (e.g., Google, Facebook)         |
+| `iconUrls`           | object | URLs to the authentication option icons                            |
+| `iconUrls.white`     | string | URL to the white-themed icon                                       |
+| `iconUrls.fullcolor` | string | URL to the full-color icon (may not be available for some options) |
+```
+
+##### Error Responses
+
+###### Invalid `x-client-id`
+
+Status Code: `400 Bad Request`
+
+Response Body:
+
+```
+{
+    "error": {
+        "code": 400,
+        "message": "Invalid client id"
+    }
+}
+```
+
+###### Missing `x-client-id` Header
+
+Status Code: `400 Bad Request`
+
+Response Body:
+
+```
+{
+    "error": {
+        "code": 400,
+        "message": "Missing x-client-id header."
+    }
+}
+```
+
+Error Response Fields:
+
+```
+| Field Name      | Type    | Description                     |
+| --------------- | ------- | ------------------------------- |
+| `error`         | object  | Object containing error details |
+| `error.code`    | integer | Error code (e.g., 400)          |
+| `error.message` | string  | Detailed error message          |
+```
+
 ## Contact and Maintainer
 
 - Chris Czurylo [chris.czurylo@futureverse.com](mailto:chris.czurylo@futureverse.com)

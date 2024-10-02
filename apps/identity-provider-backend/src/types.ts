@@ -428,3 +428,20 @@ export const ExperienceData = t.type({
 })
 
 export type ExperienceData = t.TypeOf<typeof ExperienceData>
+
+export const LoginClientIdConfig = t.type({
+  enableAll: t.boolean,
+  enableSelected: t.union([t.undefined, t.array(t.string)]),
+  disableSelected: t.union([t.undefined, t.array(t.string)]),
+})
+
+export type LoginClientIdConfig = t.TypeOf<typeof LoginClientIdConfig>
+
+export const CustodialAuthLoginClientIdConfig = t.record(
+  sdk.SocialSSOType,
+  LoginClientIdConfig
+)
+
+export type CustodialAuthLoginClientIdConfig = t.TypeOf<
+  typeof CustodialAuthLoginClientIdConfig
+>

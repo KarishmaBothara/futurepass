@@ -13,6 +13,7 @@ import { getGenericErrorScreen } from './genericErrorScreen'
 import { identityProviderBackendLogger } from './logger'
 import * as MDW from './middleware'
 import { experienceFinderWithInteraction } from './middleware/experienceFinderWithInteraction'
+import AuthOptionsRouterController from './routes/authOptions/authOptionsRouterController'
 import LoginRouterController from './routes/login/loginRouterController'
 import LogoutRouterController from './routes/logout/logoutRouterController'
 import QuestRouterController from './routes/quests/questRouterController'
@@ -435,6 +436,12 @@ export async function createOIDCRoutes(app: Express, config: OIDCRoutesConfig) {
       origin: [C.isDevelopment ? '*' : C.SIGNER_HOSTNAME],
     }),
     new TenantAssetConfigRouterController().getRouter()
+  )
+
+  app.use(
+    '/auth-options',
+    cors(),
+    new AuthOptionsRouterController(provider).getRouter()
   )
 
   provider.use(MDW.openIdConfigurationMiddleware)
