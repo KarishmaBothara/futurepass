@@ -4,6 +4,7 @@ import { config as C } from '../../serverConfig'
 const CUSTODIAL_AUTH_OPTION_API_RESPONSE = t.strict({
   id: t.string,
   name: t.string,
+  loginHint: t.string,
   iconUrls: t.strict({
     white: t.string,
     fullcolor: t.union([t.string, t.undefined]),
@@ -33,6 +34,7 @@ export const ALL_AUTH_OPTIONS: CUSTODIAL_AUTH_OPTIONS = [
     apiResponse: {
       id: 'futureverseCustodialGoogle',
       name: 'Google',
+      loginHint: 'social:google',
       iconUrls: {
         white: `${AUTH_OPTION_CDN_URL}/google-white.svg`,
         fullcolor: `${AUTH_OPTION_CDN_URL}/google-full-color.svg`,
@@ -44,6 +46,7 @@ export const ALL_AUTH_OPTIONS: CUSTODIAL_AUTH_OPTIONS = [
     apiResponse: {
       id: 'futureverseCustodialFacebook',
       name: 'Facebook',
+      loginHint: 'social:facebook',
       iconUrls: {
         white: `${AUTH_OPTION_CDN_URL}/facebook-white.svg`,
         fullcolor: `${AUTH_OPTION_CDN_URL}/facebook-full-color.svg`,
@@ -55,6 +58,7 @@ export const ALL_AUTH_OPTIONS: CUSTODIAL_AUTH_OPTIONS = [
     apiResponse: {
       id: 'futureverseCustodialTikTok',
       name: 'TikTok',
+      loginHint: 'social:tiktok',
       iconUrls: {
         white: `${AUTH_OPTION_CDN_URL}/tiktok-white.svg`,
         fullcolor: `${AUTH_OPTION_CDN_URL}/tiktok-full-color.svg`,
@@ -66,6 +70,7 @@ export const ALL_AUTH_OPTIONS: CUSTODIAL_AUTH_OPTIONS = [
     apiResponse: {
       id: 'futureverseCustodialX',
       name: 'X',
+      loginHint: 'social:twitter',
       iconUrls: {
         white: `${AUTH_OPTION_CDN_URL}/x-white.svg`,
         fullcolor: `${AUTH_OPTION_CDN_URL}/x-full-color.svg`,
@@ -77,6 +82,7 @@ export const ALL_AUTH_OPTIONS: CUSTODIAL_AUTH_OPTIONS = [
     apiResponse: {
       id: 'futureverseCustodialApple',
       name: 'Apple',
+      loginHint: 'social:apple',
       iconUrls: {
         white: `${AUTH_OPTION_CDN_URL}/apple-white.svg`,
         fullcolor: `${AUTH_OPTION_CDN_URL}/apple-full-color.svg`,
@@ -88,6 +94,7 @@ export const ALL_AUTH_OPTIONS: CUSTODIAL_AUTH_OPTIONS = [
     apiResponse: {
       id: 'futureverseCustodialEmail',
       name: 'Email',
+      loginHint: 'email:',
       iconUrls: {
         white: `${AUTH_OPTION_CDN_URL}/email-white.svg`,
         fullcolor: undefined,
