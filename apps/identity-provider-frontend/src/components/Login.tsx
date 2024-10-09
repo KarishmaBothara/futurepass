@@ -431,7 +431,7 @@ const Login = ({
               </div>
             </RoundedButton>
           </div>
-          <div className="login-custodial__content_block-2 hidden flex flex-row w-full gap-normal">
+          <div className="login-custodial__content_block-2 flex flex-row w-full gap-normal">
             <RoundedButton
               variant="contained"
               onClick={() => {
