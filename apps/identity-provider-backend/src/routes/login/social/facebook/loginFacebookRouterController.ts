@@ -78,13 +78,13 @@ export default class LoginFacebookRouterController extends RouterController {
 
     this.loginFacebookRouter.get(
       '/',
-      facebookLoginHandler.authenticate.bind(this)
+      facebookLoginHandler.authenticate.bind(facebookLoginHandler)
     )
 
     this.loginFacebookRouter.get(
       '/callback',
       custodialLoginAuthCheck,
-      facebookLoginHandler.callback.bind(this),
+      facebookLoginHandler.callback.bind(facebookLoginHandler),
       this.handleUser.bind(this)
     )
 

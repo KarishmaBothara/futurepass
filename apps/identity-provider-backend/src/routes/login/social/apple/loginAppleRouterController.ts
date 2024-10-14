@@ -74,7 +74,10 @@ export default class LoginAppleRouterController extends RouterController {
     const appleLogin = FVPassport.getSocialLogin('apple')
     const appleLoginHandler = new appleLogin.handler(this.provider)
 
-    this.loginAppleRouter.get('/', appleLoginHandler.authenticate.bind(this))
+    this.loginAppleRouter.get(
+      '/',
+      appleLoginHandler.authenticate.bind(appleLoginHandler)
+    )
 
     this.loginAppleRouter.post(
       '/callback',
@@ -82,7 +85,10 @@ export default class LoginAppleRouterController extends RouterController {
       appleLoginHandler.callback.bind(this)
     )
 
-    this.loginAppleRouter.get('/callback/user', this.handleUser.bind(this))
+    this.loginAppleRouter.get(
+      '/callback/user',
+      this.handleUser.bind(appleLoginHandler)
+    )
 
     return this.loginAppleRouter
   }

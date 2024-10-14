@@ -76,12 +76,15 @@ export default class LoginTiktokRouterController extends RouterController {
     const tiktokLogin = FVPassport.getSocialLogin('tiktok')
     const tiktokLoginHandler = new tiktokLogin.handler(this.provider)
 
-    this.loginTiktokRouter.get('/', tiktokLoginHandler.authenticate.bind(this))
+    this.loginTiktokRouter.get(
+      '/',
+      tiktokLoginHandler.authenticate.bind(tiktokLoginHandler)
+    )
 
     this.loginTiktokRouter.get(
       '/callback',
       custodialLoginAuthCheck,
-      tiktokLoginHandler.callback.bind(this),
+      tiktokLoginHandler.callback.bind(tiktokLoginHandler),
       this.handleUser.bind(this)
     )
 

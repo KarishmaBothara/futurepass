@@ -75,12 +75,15 @@ export default class LoginGoogleRouterController extends RouterController {
     const googleLogin = FVPassport.getSocialLogin('google')
     const googleLoginHandler = new googleLogin.handler(this.provider)
 
-    this.loginGoogleRouter.get('/', googleLoginHandler.authenticate.bind(this))
+    this.loginGoogleRouter.get(
+      '/',
+      googleLoginHandler.authenticate.bind(googleLoginHandler)
+    )
 
     this.loginGoogleRouter.get(
       '/callback',
       custodialLoginAuthCheck,
-      googleLoginHandler.callback.bind(this),
+      googleLoginHandler.callback.bind(googleLoginHandler),
       this.handleUser.bind(this)
     )
 

@@ -73,13 +73,13 @@ export default class LoginTwitterRouterController extends RouterController {
 
     this.loginTwitterRouter.get(
       '/',
-      twitterLoginHandler.authenticate.bind(this)
+      twitterLoginHandler.authenticate.bind(twitterLoginHandler)
     )
 
     this.loginTwitterRouter.get(
       '/callback',
       custodialLoginAuthCheck,
-      twitterLoginHandler.callback.bind(this),
+      twitterLoginHandler.callback.bind(twitterLoginHandler),
       this.handleUser.bind(this)
     )
 
